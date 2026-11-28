@@ -18,19 +18,21 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, sans-serif; }
     body { display: flex; min-height: 100vh; background: var(--bg); color: var(--text); }
 
-    /* Sidebar */
+    /* Sidebar trái */
     aside {
-      width: 248px;
+      width: 256px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      justify-content: space-between;
       position: sticky;
       top: 0;
       height: 100vh;
+      flex-shrink: 0;
     }
+    .aside-top { display: flex; flex-direction: column; gap: 6px; }
     .brand {
       display: flex;
       align-items: center;
@@ -72,6 +74,51 @@
     .nav-btn:hover { background: var(--surface-soft); color: var(--text); }
     .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
     .nav-btn.active svg { color: var(--primary); }
+
+    /* Profile ở phía dưới bên trái */
+    .sidebar-profile {
+      margin-top: 14px;
+      background: #141619;
+      color: #f8fafc;
+      border: 1px solid #262a30;
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .sidebar-profile:hover {
+      transform: translateY(-1px);
+      border-color: #3f4652;
+    }
+    .sp-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #262a30;
+      margin-bottom: 8px;
+    }
+    .sp-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1.5px solid #3f4652;
+      display: grid;
+      place-items: center;
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .sp-name { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
+    .sp-meta { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .sp-class { font-size: 11px; color: #94a3b8; }
+    .sp-mini-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+      padding: 3px 0;
+    }
+    .sp-mini-row span:last-child { color: #94a3b8; }
 
     /* Main */
     main { flex: 1; padding: 28px 32px; max-width: 1400px; }
@@ -155,17 +202,16 @@
       border-radius: 999px;
     }
 
-    /* Profile Card */
-    .profile-card {
-      max-width: 680px;
+    /* Trang chi tiết Profile đầy đủ */
+    .profile-full {
+      max-width: 720px;
       background: #141619;
       color: #f8fafc;
       border-radius: 18px;
       padding: 24px;
       border: 1px solid #262a30;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
     }
-    .profile-top {
+    .pf-top {
       display: flex;
       align-items: center;
       gap: 16px;
@@ -173,7 +219,7 @@
       border-bottom: 1px solid #262a30;
       margin-bottom: 18px;
     }
-    .avatar {
+    .pf-avatar {
       width: 56px;
       height: 56px;
       border-radius: 999px;
@@ -183,10 +229,10 @@
       color: #e2e8f0;
       flex-shrink: 0;
     }
-    .profile-name { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
-    .profile-meta { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
-    .profile-class { font-size: 13px; color: #94a3b8; margin-top: 2px; }
-    .stats-heading { font-size: 12px; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 14px; text-transform: uppercase; }
+    .pf-name { font-size: 20px; font-weight: 700; }
+    .pf-meta { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+    .pf-class { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+    .pf-heading { font-size: 12px; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 14px; text-transform: uppercase; }
     .stat-row {
       display: grid;
       grid-template-columns: 165px 1fr 56px;
@@ -200,7 +246,7 @@
     .bar-fill { height: 100%; background: #64748b; border-radius: 999px; width: 0%; }
     .stat-val { text-align: right; font-size: 13px; color: #cbd5e1; }
 
-    /* Modal chi tiết */
+    /* Modal chi tiết mục lớn */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -219,7 +265,6 @@
       width: 100%;
       padding: 24px;
       border: 1px solid var(--border);
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .close-btn {
@@ -244,9 +289,7 @@
 
     @media (max-width: 768px) {
       body { flex-direction: column; }
-      aside { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; }
-      .brand { border-bottom: none; margin-bottom: 0; padding-bottom: 4px; width: 100%; }
-      .nav-btn { width: auto; padding: 8px 10px; font-size: 13px; }
+      aside { width: 100%; height: auto; position: static; }
       main { padding: 20px 16px; }
       .stat-row { grid-template-columns: 130px 1fr 48px; gap: 10px; }
     }
@@ -254,38 +297,55 @@
 </head>
 <body>
   <aside>
-    <div class="brand">
-      <div class="brand-badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-        </svg>
+    <div class="aside-top">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MINH LIFE</div>
+          <div class="brand-sub">Hệ thống cuộc đời</div>
+        </div>
       </div>
-      <div>
-        <div class="brand-title">MINH LIFE</div>
-        <div class="brand-sub">Hệ thống cuộc đời</div>
-      </div>
+
+      <button class="nav-btn active" onclick="switchView('home', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        Trang chủ
+      </button>
+      <button class="nav-btn" onclick="switchView('modules', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        Lĩnh vực lớn
+      </button>
+      <button class="nav-btn" onclick="switchView('yearbook', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Nhật ký năm
+      </button>
+      <button class="nav-btn" onclick="switchView('ai', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.7l-2.1 2.1m-8.6 8.6l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg>
+        Trợ lý AI
+      </button>
     </div>
 
-    <button class="nav-btn active" onclick="switchView('home', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-      Trang chủ
-    </button>
-    <button class="nav-btn" onclick="switchView('modules', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-      Lĩnh vực lớn
-    </button>
-    <button class="nav-btn" onclick="switchView('profile', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Hồ sơ & Chỉ số
-    </button>
-    <button class="nav-btn" onclick="switchView('yearbook', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      Nhật ký năm
-    </button>
-    <button class="nav-btn" onclick="switchView('ai', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.7l-2.1 2.1m-8.6 8.6l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg>
-      Trợ lý AI
-    </button>
+    <div class="sidebar-profile" onclick="switchView('profile', null)" title="Bấm để xem đầy đủ chỉ số">
+      <div class="sp-head">
+        <div class="sp-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sp-name">LIFE GAME</div>
+          <div class="sp-meta">Level 27 · Xây dựng gia đình</div>
+          <div class="sp-class">Civil Engineer</div>
+        </div>
+      </div>
+      <div class="sp-mini-row"><span>Strength</span><span>--/100</span></div>
+      <div class="sp-mini-row"><span>Dexterity</span><span>--/100</span></div>
+      <div class="sp-mini-row"><span>Vitality</span><span>--/100</span></div>
+      <div class="sp-mini-row"><span>Energy</span><span>--/100</span></div>
+    </div>
   </aside>
 
   <main>
@@ -323,14 +383,14 @@
       work: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`,
       self: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
       home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
-      family: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
       yearbook: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
       ai: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.7l-2.1 2.1m-8.6 8.6l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg>`,
-      dumbbell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11v11h-11z" opacity="0"/><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>`,
+      dumbbell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>`,
       chat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
       heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
       brain: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4 4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/></svg>`,
       wallet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg>`,
+      family: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
       briefcase: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`
     };
 
@@ -439,7 +499,7 @@
       const meta = {
         home: ["Chào bạn quay lại, Minh 👋", "Các mục nhỏ đã được xếp gọn vào từng mục lớn để dễ theo dõi"],
         modules: ["Các lĩnh vực lớn", "Bấm vào từng mục lớn để xem các mục nhỏ bên trong"],
-        profile: ["Hồ sơ & Chỉ số nhân vật", "Theo dõi Chapter cuộc đời và các chỉ số phát triển"],
+        profile: ["Hồ sơ & Chỉ số nhân vật", "Level 27 · Chapter: Xây dựng gia đình · Civil Engineer"],
         yearbook: ["Nhật ký cuộc đời theo năm", "Theo dõi từng năm, độ tuổi, chi phí và bài học"],
         ai: ["Trợ lý AI", "Hỗ trợ tổng hợp, phân tích và đề xuất bước tiếp theo"]
       };
@@ -456,7 +516,7 @@
       render();
     }
 
-    function renderProfile() {
+    function renderProfileFull() {
       const rows = STATS.map(s => `
         <div class="stat-row">
           <div style="display:flex;align-items:center;gap:10px;">
@@ -472,20 +532,20 @@
       `).join("");
 
       return `
-        <div class="profile-card">
-          <div class="profile-top">
-            <div class="avatar">
+        <div class="profile-full">
+          <div class="pf-top">
+            <div class="pf-avatar">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
               </svg>
             </div>
             <div>
-              <div class="profile-name">LIFE GAME</div>
-              <div class="profile-meta">Level 27 · Chapter: Xây dựng gia đình</div>
-              <div class="profile-class">Class: Civil Engineer</div>
+              <div class="pf-name">LIFE GAME</div>
+              <div class="pf-meta">Level 27 · Chapter: Xây dựng gia đình</div>
+              <div class="pf-class">Class: Civil Engineer</div>
             </div>
           </div>
-          <div class="stats-heading">CHARACTER STATS — CHƯA ĐÁNH GIÁ</div>
+          <div class="pf-heading">CHARACTER STATS — CHƯA ĐÁNH GIÁ</div>
           ${rows}
         </div>
       `;
@@ -494,7 +554,7 @@
     function render() {
       const container = document.getElementById("content");
       if (currentTab === "profile") {
-        container.innerHTML = renderProfile();
+        container.innerHTML = renderProfileFull();
         return;
       }
 
@@ -509,7 +569,7 @@
       if (currentFilter === "active") list = list.filter(x => x.status === "active");
       if (currentFilter === "fav") list = list.filter(x => x.fav);
 
-      const cards = list.map((x, idx) => `
+      const cards = list.map(x => `
         <article class="card" onclick="openGroup('${x.id}')">
           <div class="icon-box" style="background:${x.color}">${ICONS[x.icon]}</div>
           <h3>${x.title}</h3>
@@ -518,14 +578,7 @@
         </article>
       `).join("");
 
-      const profileBanner = currentTab === "home" ? `
-        <div style="margin-top: 26px;">
-          <h2 style="font-size: 17px; margin-bottom: 12px;">Hồ sơ cá nhân</h2>
-          ${renderProfile()}
-        </div>
-      ` : "";
-
-      container.innerHTML = `<div class="grid">${cards}</div>${profileBanner}`;
+      container.innerHTML = `<div class="grid">${cards}</div>`;
     }
 
     function openGroup(id) {
