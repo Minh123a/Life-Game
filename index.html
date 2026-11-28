@@ -3,384 +3,281 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LIFE GAME — Personal Life OS (Updated)</title>
+  <title>LIFE GAME — 20-Field Project OS</title>
   <style>
     :root {
-      --bg-main: #0e141b;
-      --bg-panel: #171d25;
-      --bg-card: #1b2838;
-      --bg-hover: #243447;
-      --border: #2a3a4d;
-      --text-main: #e5edf5;
-      --text-muted: #8fa1b3;
+      --bg-main: #0c1015;
+      --bg-panel: #131920;
+      --bg-card: #19212b;
+      --bg-hover: #212c39;
+      --border: #253241;
+      --text-main: #e6edf5;
+      --text-muted: #8a9bb0;
       --accent: #66c0f4;
       --accent-strong: #1a9fff;
       --gold: #f0b429;
-      --green: #4ade80;
-      --red: #f87171;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* Top Steam-like Bar */
     .topbar {
-      background: #11161d;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      background: #0f141a; border-bottom: 1px solid var(--border);
+      padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 30;
     }
-    .brand-group { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-    .brand { font-weight: 800; letter-spacing: 1px; font-size: 16px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
-    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .brand-nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .brand { font-weight: 800; color: var(--accent); letter-spacing: 0.8px; font-size: 15px; }
     .nav-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 7px 14px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      transition: 0.15s;
+      background: transparent; border: 1px solid transparent; color: var(--text-muted);
+      padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 13px;
     }
-    .nav-btn:hover { color: var(--text-main); background: var(--bg-hover); }
-    .nav-btn.active { color: #fff; background: var(--bg-card); border-color: var(--accent); }
+    .nav-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+    .nav-btn.active { background: var(--bg-card); border-color: var(--accent); color: #fff; }
 
-    .hero-mini {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
+    .hero-bar {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 6px; font-size: 12px;
     }
-    .hero-name { font-weight: 700; color: #fff; }
-    .hero-sub { color: var(--text-muted); }
-    .exp-box { min-width: 130px; }
-    .exp-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--gold); margin-bottom: 3px; font-weight: 600; }
-    .progress-track { height: 6px; background: #0b0f14; border-radius: 999px; overflow: hidden; border: 1px solid #263342; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-strong), var(--gold)); transition: width 0.25s ease; }
+    .exp-wrap { min-width: 125px; }
+    .exp-top { display: flex; justify-content: space-between; color: var(--gold); font-weight: 700; font-size: 11px; margin-bottom: 3px; }
+    .bar-bg { height: 6px; background: #090d12; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-strong), var(--gold)); }
 
-    /* Main Layout */
-    .app-shell { display: flex; flex: 1; min-height: calc(100vh - 54px); }
+    .shell { display: flex; flex: 1; }
     .sidebar {
-      width: 280px;
-      background: var(--bg-panel);
-      border-right: 1px solid var(--border);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex-shrink: 0;
+      width: 280px; background: var(--bg-panel); border-right: 1px solid var(--border);
+      padding: 14px; display: flex; flex-direction: column; gap: 14px; flex-shrink: 0;
     }
-    .search-input, .input, .textarea, .select {
-      width: 100%;
-      background: #0d1218;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 10px;
-      border-radius: 4px;
-      font-size: 13px;
+    .input {
+      width: 100%; background: #0b0f14; border: 1px solid var(--border);
+      color: var(--text-main); padding: 8px 10px; border-radius: 5px; font-size: 13px;
     }
-    .search-input:focus, .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--accent); }
-    .group-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .side-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 10px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 13px;
-      color: var(--text-main);
+    .input:focus { outline: none; border-color: var(--accent); }
+    .side-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .side-entry {
+      padding: 7px 10px; border-radius: 5px; cursor: pointer; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;
       border: 1px solid transparent;
-      margin-bottom: 3px;
     }
-    .side-item:hover { background: var(--bg-hover); }
-    .side-item.active { background: var(--bg-card); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .side-left { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .star { color: var(--gold); font-size: 13px; cursor: pointer; }
+    .side-entry:hover { background: var(--bg-hover); }
+    .side-entry.active { background: var(--bg-card); border-color: var(--accent); color: #fff; font-weight: 600; }
 
-    .content { flex: 1; padding: 22px 26px; overflow-y: auto; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
-    .page-title { font-size: 22px; font-weight: 700; }
-    .muted { color: var(--text-muted); font-size: 13px; }
-
+    .main { flex: 1; padding: 20px 24px; max-width: 1140px; width: 100%; margin: 0 auto; }
     .btn {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 13px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      transition: 0.15s;
+      background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600;
     }
     .btn:hover { background: var(--bg-hover); border-color: var(--accent); }
-    .btn-primary { background: linear-gradient(90deg, #1b6ca8, #1a9fff); border-color: var(--accent); color: #fff; }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-primary { background: linear-gradient(90deg, #1665a0, #1a9fff); border-color: var(--accent); color: #fff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
 
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-    .card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      transition: 0.15s;
-      display: flex;
-      flex-direction: column;
+    .proj-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .proj-pill {
+      padding: 6px 12px; border-radius: 999px; background: var(--bg-panel);
+      border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; cursor: pointer; font-weight: 600;
     }
-    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .card-banner { height: 76px; padding: 12px; display: flex; align-items: flex-end; justify-content: space-between; font-weight: 700; font-size: 15px; color: #fff; }
-    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
-    .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(102, 192, 244, 0.14); color: var(--accent); border: 1px solid rgba(102, 192, 244, 0.3); }
-    .badge-gold { background: rgba(240, 180, 41, 0.15); color: var(--gold); border-color: rgba(240, 180, 41, 0.35); }
+    .proj-pill.active { background: var(--bg-card); border-color: var(--accent); color: #fff; }
 
-    /* Module Detail Banner & 11 Tabs */
-    .detail-banner {
-      background: linear-gradient(120deg, #1b2838 0%, #121a24 100%);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .subtabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
+    /* Khối thông số nhanh (10 trường meta: Category, Year, Chapter, Start Date, End Date, Duration, Budget, Actual Cost...) */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
       margin-bottom: 18px;
     }
-    .subtab-btn {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 6px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
+    .meta-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 11px 14px; cursor: pointer;
     }
-    .subtab-btn.active { background: var(--accent); color: #091018; border-color: var(--accent); }
+    .meta-box:hover { border-color: var(--accent); }
+    .meta-key { font-size: 11px; color: var(--accent); font-weight: 700; }
+    .meta-title { font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
+    .meta-val { font-size: 14px; font-weight: 700; color: #f8fafc; }
 
-    .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; }
-    th { color: var(--accent); font-size: 12px; text-transform: uppercase; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(42, 58, 77, 0.5); font-size: 13px; }
-    .list-row:last-child { border-bottom: none; }
-    .row-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 10px; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    /* Danh sách 10 đầu mục nội dung/thực thi/đầu ra */
+    .feature-list {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; margin-bottom: 18px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: var(--bg-panel); border: 1px solid var(--accent); border-radius: 8px; width: 100%; max-width: 480px; padding: 18px; }
-    .modal h3 { margin-bottom: 12px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .feature-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid rgba(37, 50, 65, 0.7);
+      cursor: pointer; transition: 0.15s;
+    }
+    .feature-row:last-child { border-bottom: none; }
+    .feature-row:hover { background: var(--bg-hover); }
+    .feature-row.active { background: var(--bg-card); border-left: 3px solid var(--accent); }
+    .feature-left { display: flex; align-items: center; gap: 12px; }
+    .feature-icon { font-size: 17px; width: 24px; text-align: center; }
+    .feature-name { font-size: 14px; font-weight: 700; color: #f1f5f9; }
+    .feature-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .count-pill {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: rgba(102, 192, 244, 0.12); color: var(--accent); border: 1px solid rgba(102, 192, 244, 0.25);
+    }
 
-    @media (max-width: 860px) {
-      .app-shell { flex-direction: column; }
+    .workspace { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .entry-item {
+      padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 13px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 12px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; }
+    .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; cursor: pointer; }
+    .card:hover { border-color: var(--accent); }
+
+    @media (max-width: 820px) {
+      .shell { flex-direction: column; }
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .meta-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-group">
-      <div class="brand">🎮 LIFE GAME <span class="badge">OS v1.1</span></div>
-      <nav class="nav-tabs">
-        <button class="nav-btn active" data-nav="home" onclick="setMainNav('home')">Home</button>
-        <button class="nav-btn" data-nav="library" onclick="setMainNav('library')">Library</button>
-        <button class="nav-btn" data-nav="yearbook" onclick="setMainNav('yearbook')">Yearbook</button>
-        <button class="nav-btn" data-nav="roadmap" onclick="setMainNav('roadmap')">Roadmap</button>
-      </nav>
+    <div class="brand-nav">
+      <div class="brand">🎮 LIFE GAME</div>
+      <button class="nav-btn active" data-nav="project" onclick="setNav('project')">Project Detail (20 Fields)</button>
+      <button class="nav-btn" data-nav="home" onclick="setNav('home')">Home</button>
+      <button class="nav-btn" data-nav="yearbook" onclick="setNav('yearbook')">Yearbook</button>
     </div>
-    <div class="hero-mini" id="topbar-character"></div>
+    <div class="hero-bar" id="hero-bar"></div>
   </header>
 
-  <div class="app-shell">
+  <div class="shell">
     <aside class="sidebar">
-      <input id="search-box" class="search-input" placeholder="Tìm lĩnh vực, quest, dự án..." oninput="renderAll()" />
+      <input id="filter-input" class="input" placeholder="Tìm lĩnh vực hoặc dự án..." oninput="renderAll()" />
       <div>
-        <div class="group-title"><span>STATS (Chỉ số)</span></div>
-        <div id="sidebar-stats"></div>
+        <div class="side-label"><span>STATS</span></div>
+        <div id="side-stats"></div>
       </div>
       <div>
-        <div class="group-title">
+        <div class="side-label">
           <span>LIFE MODULES</span>
-          <button class="btn btn-sm" onclick="openAddModal()">+ Thêm</button>
+          <button class="btn btn-sm" onclick="addProject()">+ Dự án mới</button>
         </div>
-        <div id="sidebar-modules"></div>
+        <div id="side-modules"></div>
       </div>
       <div style="margin-top:auto; display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn btn-sm" onclick="exportData()">Xuất JSON</button>
-        <button class="btn btn-sm" onclick="document.getElementById('import-file').click()">Nhập JSON</button>
-        <button class="btn btn-sm" onclick="resetDemoData()">Reset mẫu</button>
-        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+        <button class="btn btn-sm" onclick="exportJson()">Lưu JSON</button>
+        <button class="btn btn-sm" onclick="document.getElementById('import-input').click()">Nạp JSON</button>
+        <button class="btn btn-sm" onclick="resetData()">Reset</button>
+        <input type="file" id="import-input" accept=".json" style="display:none" onchange="importJson(event)" />
       </div>
     </aside>
 
-    <main class="content" id="main-content"></main>
-  </div>
-
-  <!-- Modal thêm module -->
-  <div class="modal-backdrop" id="add-modal">
-    <div class="modal">
-      <h3>Thêm lĩnh vực mới vào Library</h3>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <input id="new-mod-name" class="input" placeholder="Tên module (vd: Finance / Đầu tư hoặc Health / Sức khỏe)" />
-        <select id="new-mod-group" class="select">
-          <option value="module">LIFE MODULES</option>
-          <option value="stat">STATS</option>
-        </select>
-        <input id="new-mod-desc" class="input" placeholder="Mô tả ngắn gọn mục tiêu của lĩnh vực..." />
-        <input id="new-mod-color" class="input" type="color" value="#1a9fff" style="height:38px; padding:3px;" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeAddModal()">Hủy</button>
-        <button class="btn btn-primary" onclick="createModule()">Tạo module</button>
-      </div>
-    </div>
+    <main class="main" id="main-view"></main>
   </div>
 
   <script>
-    const STORAGE_KEY = "LIFE_GAME_MINH_STATE_V1_1";
+    const STORAGE_KEY = "LIFE_GAME_20_FIELDS_V3";
 
-    const TABS = [
-      { id: "Overview", label: "Overview", desc: "Tổng quan lĩnh vực" },
-      { id: "Quests", label: "Quests", desc: "Nhiệm vụ cần thực hiện" },
-      { id: "Projects", label: "Projects", desc: "Dự án đang triển khai" },
-      { id: "Skills", label: "Skills", desc: "Cây kỹ năng" },
-      { id: "Achievements", label: "Achievements", desc: "Thành tựu" },
-      { id: "Statistics", label: "Statistics", desc: "Thống kê quá trình phát triển" },
-      { id: "Activity", label: "Activity", desc: "Lịch sử hoạt động" },
-      { id: "Journal", label: "Journal", desc: "Nhật ký trải nghiệm" },
-      { id: "Guides", label: "Guides", desc: "Kiến thức và bài học" },
-      { id: "Gallery", label: "Gallery", desc: "Hình ảnh, video" },
-      { id: "Resources", label: "Resources", desc: "Tài liệu, công cụ" }
+    // 10 đầu mục dạng thẻ thông số nhanh (bấm vào bất kỳ ô nào để sửa trực tiếp)
+    const META_FIELDS = [
+      { key: "category", code: "Category", label: "Lĩnh vực phát triển" },
+      { key: "year", code: "Year", label: "Năm thực hiện" },
+      { key: "chapter", code: "Chapter", label: "Giai đoạn cuộc đời" },
+      { key: "startDate", code: "Start Date", label: "Ngày bắt đầu" },
+      { key: "endDate", code: "End Date", label: "Ngày kết thúc" },
+      { key: "duration", code: "Duration", label: "Tổng thời gian" },
+      { key: "budget", code: "Budget", label: "Chi phí dự kiến" },
+      { key: "actualCost", code: "Actual Cost", label: "Chi phí thực tế" }
     ];
 
-    const ROADMAP = [
-      { ver: "Core Framework", title: "Khung giao diện Steam, menu, database, Library", status: "Đang triển khai" },
-      { ver: "V0.2", title: "Profile & Chapters — Hồ sơ cuộc đời, 20 Chapter", status: "Kế hoạch" },
-      { ver: "V0.3", title: "Achievements — Hệ thống thành tựu và huy hiệu", status: "Kế hoạch" },
-      { ver: "V0.4", title: "Quest System — Nhiệm vụ, lịch, EXP", status: "Kế hoạch" },
-      { ver: "V0.5", title: "Project System — Dự án, thử nghiệm, nhật ký", status: "Kế hoạch" },
-      { ver: "V0.6", title: "Skill Tree — Kỹ năng và cấp độ chuyên môn", status: "Kế hoạch" },
-      { ver: "V0.7", title: "Life Modules — Phát triển từng lĩnh vực độc lập", status: "Kế hoạch" },
-      { ver: "V0.8", title: "Workshop — Kho công cụ và kiến thức", status: "Kế hoạch" },
-      { ver: "V0.9", title: "AI Assistant — AI phân tích và đề xuất nhiệm vụ", status: "Kế hoạch" },
-      { ver: "V1.0", title: "Official Release — Hoàn thiện, kiểm thử và sao lưu", status: "Mục tiêu" }
+    // 10 đầu mục chi tiết dạng danh sách chức năng (kết hợp Project Name ở tiêu đề trang -> đủ 20 đầu mục)
+    const LIST_SECTIONS = [
+      { key: "objective", icon: "🎯", code: "Objective", title: "Mục tiêu" },
+      { key: "process", icon: "⚙️", code: "Process", title: "Quá trình thực hiện" },
+      { key: "knowledge", icon: "📖", code: "Knowledge", title: "Kiến thức học được" },
+      { key: "skills", icon: "🧠", code: "Skills", title: "Kỹ năng đạt được" },
+      { key: "mistakes", icon: "⚠️", code: "Mistakes", title: "Sai lầm mắc phải" },
+      { key: "experience", icon: "💡", code: "Experience", title: "Kinh nghiệm đúc kết" },
+      { key: "result", icon: "📌", code: "Result", title: "Kết quả thực tế" },
+      { key: "media", icon: "🖼️", code: "Media", title: "Hình ảnh, video" },
+      { key: "documents", icon: "📄", code: "Documents", title: "Tài liệu liên quan" },
+      { key: "achievement", icon: "🏆", code: "Achievement", title: "Thành tựu" },
+      { key: "review", icon: "📋", code: "Review", title: "Đánh giá lại dự án" },
+      { key: "content", icon: "✍️", code: "Content", title: "Nội dung có thể chia sẻ" }
     ];
 
-    function defaultState() {
-      const baseModules = [
-        // STATS
-        { id: "strength", group: "stat", name: "Strength / Sức khỏe", icon: "💪", color: "#dc2626", fav: true, desc: "Thể lực, sức bền, giấc ngủ và nền tảng thể chất." },
-        { id: "dexterity", group: "stat", name: "Dexterity / Giao tiếp", icon: "🗣️", color: "#059669", fav: false, desc: "Giao tiếp, thấu hiểu tâm lý, phối hợp vợ chồng và ứng xử." },
-        { id: "vitality", group: "stat", name: "Vitality / Ngoại hình", icon: "✨", color: "#d97706", fav: true, desc: "Chăm sóc da, tóc, vóc dáng và phong thái cá nhân." },
-        { id: "energy", group: "stat", name: "Energy / Trí tuệ", icon: "⚡", color: "#2563eb", fav: true, desc: "Tư duy hệ thống, kỷ luật buổi tối, quản lý năng lượng và AI." },
-        // LIFE MODULES
-        { id: "career", group: "module", name: "Career / Sự nghiệp", icon: "🏗️", color: "#1d4ed8", fav: true, desc: "Kỹ sư xây dựng, shopdrawing, biện pháp thi công và tự động hóa." },
-        { id: "wealth", group: "module", name: "Wealth / Tài chính", icon: "💰", color: "#7c3aed", fav: true, desc: "Quản lý chi tiêu, chống bẫy giá rẻ, quy đổi giờ công và tích lũy." },
-        { id: "family", group: "module", name: "Family / Gia đình", icon: "🏡", color: "#db2777", fav: true, desc: "Hôn nhân, phân chia việc nhà, gắn kết và kế hoạch sinh con." },
-        { id: "housing", group: "module", name: "Housing / Tổ ấm", icon: "🧱", color: "#0284c7", fav: true, desc: "Hoàn thiện sửa nhà, kiểm soát phát sinh và xây dựng tổ ấm." },
-        { id: "business", group: "module", name: "Business / Kinh doanh", icon: "📈", color: "#0d9488", fav: false, desc: "Thu nhập ngoài giờ, công cụ số, nội dung và kinh doanh nhỏ." },
-        { id: "entertainment", group: "module", name: "Entertainment / Giải trí", icon: "🎮", color: "#6d28d9", fav: false, desc: "Chơi game có kiểm soát, thư giãn lành mạnh và trải nghiệm." }
+    function buildProject(id, projectName, category, year, chapter, startDate, endDate, duration, budget, actualCost) {
+      return {
+        id,
+        projectName,
+        category,
+        year,
+        chapter,
+        startDate,
+        endDate,
+        duration,
+        budget,
+        actualCost,
+        sections: {
+          objective: [`Hoàn thành mục tiêu của dự án "${projectName}" trong năm ${year}.`],
+          process: ["Gặp vấn đề → Nghiên cứu → Thử nghiệm → Đo kết quả → Đúc kết."],
+          knowledge: ["Chưa ghi nhận — cập nhật kiến thức thực tế."],
+          skills: ["Chưa ghi nhận — cập nhật kỹ năng rèn được."],
+          mistakes: ["Chưa ghi nhận — lưu lại các điểm lệch dự toán/tiến độ để tránh lặp lại."],
+          experience: ["Chưa ghi nhận — đúc kết nguyên tắc làm việc hiệu quả."],
+          result: ["Đang triển khai — cập nhật kết quả thực tế."],
+          media: ["Link/ghi chú ảnh & video trước/trong/sau."],
+          documents: ["Hợp đồng, báo giá, bản vẽ, file tính toán liên quan."],
+          achievement: ["Chưa mở khóa — gắn huy hiệu khi đạt mốc."],
+          review: ["Đánh giá mức độ đạt mục tiêu, chi phí và thời gian."],
+          content: ["Ý tưởng bài viết, video hoặc checklist chia sẻ từ kinh nghiệm thực tế."]
+        }
+      };
+    }
+
+    function initialState() {
+      const modules = [
+        { id: "strength", group: "stat", name: "Strength / Sức khỏe", icon: "💪" },
+        { id: "dexterity", group: "stat", name: "Dexterity / Giao tiếp", icon: "🗣️" },
+        { id: "vitality", group: "stat", name: "Vitality / Ngoại hình", icon: "✨" },
+        { id: "energy", group: "stat", name: "Energy / Trí tuệ", icon: "⚡" },
+        { id: "career", group: "module", name: "Career / Sự nghiệp", icon: "🏗️" },
+        { id: "wealth", group: "module", name: "Wealth / Tài chính", icon: "💰" },
+        { id: "family", group: "module", name: "Family / Gia đình", icon: "🏡" },
+        { id: "housing", group: "module", name: "Housing / Tổ ấm", icon: "🧱" },
+        { id: "business", group: "module", name: "Business / Kinh doanh", icon: "📈" },
+        { id: "entertainment", group: "module", name: "Entertainment / Giải trí", icon: "🎮" }
       ];
 
-      const itemsData = {};
-      baseModules.forEach(m => {
-        itemsData[m.id] = {
-          quests: [
-            { id: m.id + "-q1", title: "Thiết lập mục tiêu & KPI cho " + m.name, exp: 10, done: false }
-          ],
-          projects: [
-            { id: m.id + "-p1", name: "Dự án nền tảng " + m.name, year: "2026–2027", budget: "Đang cập nhật", status: "Đang chạy" }
-          ],
-          skills: [
-            { name: "Nền tảng cốt lõi", level: "Lv.2", note: "Đang áp dụng thực tế" }
-          ],
-          achievements: [
-            { title: "Khởi động nhánh " + m.name, rarity: "Common", unlocked: true }
-          ],
-          journal: [
-            { date: "2026-11-28", note: "Khởi tạo dữ liệu đầu tiên cho " + m.name }
-          ],
-          guides: ["Ghi nhận dữ kiện thực tế trước khi tối ưu hóa."],
-          gallery: ["Chưa có ảnh/video đính kèm — thêm ghi chú media tại tab này."],
-          resources: ["Template LIFE GAME & Checklist kiểm soát tiến độ."]
-        };
-      });
-
-      // Dữ liệu thực tế nổi bật của Minh
-      itemsData.housing.projects.unshift({
-        id: "proj-nha-2026",
-        name: "Hoàn thiện & sửa chữa nhà cửa",
-        year: "2026–2027",
-        budget: "Dự trù 150tr -> Thực tế ~180tr",
-        status: "Ưu tiên cao"
-      });
-      itemsData.family.projects.unshift({
-        id: "proj-cuoi-2026",
-        name: "Tổ chức đám cưới & bảng phân chia việc nhà",
-        year: "2026–2027",
-        budget: "Kiểm soát chặt",
-        status: "Ưu tiên cao"
-      });
+      const projects = [
+        buildProject(
+          "proj-xay-nha", "Xây nhà", "Housing / Tổ ấm", "2027", "Xây dựng gia đình",
+          "01/03/2027", "30/06/2027", "4 tháng", "500 triệu", "Chưa cập nhật"
+        ),
+        buildProject(
+          "proj-sua-nha", "Sửa chữa & hoàn thiện nhà", "Housing / Tổ ấm", "2026", "Xây dựng gia đình",
+          "01/09/2026", "20/12/2026", "~3.5 tháng", "150 triệu", "~180 triệu"
+        ),
+        buildProject(
+          "proj-dam-cuoi", "Tổ chức đám cưới & phân chia việc nhà", "Family / Gia đình", "2026", "Xây dựng gia đình",
+          "01/10/2026", "31/12/2026", "3 tháng", "Đang cập nhật", "Chưa cập nhật"
+        ),
+        buildProject(
+          "proj-auto-xd", "Tự động hóa công việc xây dựng", "Career / Sự nghiệp", "2027", "Xây dựng gia đình",
+          "01/02/2027", "31/05/2027", "4 tháng", "0 đồng", "0 đồng"
+        ),
+        buildProject(
+          "proj-thu-nhap-phu", "Phát triển thu nhập phụ & đầu tư", "Wealth / Tài chính", "2027", "Xây dựng gia đình",
+          "01/01/2027", "31/12/2027", "12 tháng", "Quy đổi theo giờ công", "Chưa cập nhật"
+        )
+      ];
 
       return {
-        character: {
-          name: "Minh",
-          level: 27,
-          exp: 27,
-          expMax: 80,
-          chapter: "Xây dựng gia đình",
-          className: "Civil Engineer"
-        },
-        nav: "home",
-        selectedModuleId: "career",
-        selectedTab: "Overview",
+        character: { name: "Minh", level: 27, exp: 27, expMax: 80, chapter: "Xây dựng gia đình", className: "Civil Engineer" },
+        nav: "project",
+        selectedModuleId: "housing",
+        selectedProjectId: "proj-xay-nha",
+        activeSection: "objective",
         search: "",
-        modules: baseModules,
-        itemsData,
-        yearbook: [
-          { year: "2026", level: "Level 27", chapter: "Xây dựng gia đình", highlights: "Hoàn thiện nhà, chuẩn bị cưới vợ, kiểm soát phát sinh & khởi động LIFE GAME.", cost: "Cao điểm sửa nhà/cưới" },
-          { year: "2027", level: "Level 27–28", chapter: "Xây dựng gia đình", highlights: "Ổn định nhịp sống vợ chồng, tự động hóa shopdrawing, thử nghiệm thu nhập phụ.", cost: "Tối ưu tích lũy" }
-        ]
+        modules,
+        projects
       };
     }
 
@@ -389,11 +286,10 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        return { ...defaultState(), ...parsed };
+        if (!raw) return initialState();
+        return { ...initialState(), ...JSON.parse(raw) };
       } catch {
-        return defaultState();
+        return initialState();
       }
     }
 
@@ -401,135 +297,131 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function setMainNav(nav) {
+    function setNav(nav) {
       state.nav = nav;
       saveState();
       renderAll();
     }
 
-    function selectModule(id, tab = null) {
-      state.selectedModuleId = id;
-      if (tab) state.selectedTab = tab;
-      state.nav = "library";
+    function selectModule(modId) {
+      state.selectedModuleId = modId;
+      const mod = state.modules.find(m => m.id === modId);
+      const found = state.projects.find(p => p.category === mod?.name);
+      if (found) state.selectedProjectId = found.id;
+      else {
+        const created = buildProject(
+          "proj-" + Date.now(),
+          "Dự án " + (mod ? mod.name.split("/")[0].trim() : modId),
+          mod ? mod.name : "General",
+          "2027",
+          state.character.chapter,
+          "01/01/2027", "31/12/2027", "12 tháng",
+          "Chưa cập nhật", "Chưa cập nhật"
+        );
+        state.projects.push(created);
+        state.selectedProjectId = created.id;
+      }
+      state.nav = "project";
       saveState();
       renderAll();
     }
 
-    function toggleFav(e, id) {
-      e.stopPropagation();
-      const mod = state.modules.find(m => m.id === id);
-      if (mod) {
-        mod.fav = !mod.fav;
+    function selectProject(projId) {
+      state.selectedProjectId = projId;
+      const p = state.projects.find(item => item.id === projId);
+      if (p) {
+        const m = state.modules.find(mod => mod.name === p.category);
+        if (m) state.selectedModuleId = m.id;
+      }
+      state.nav = "project";
+      saveState();
+      renderAll();
+    }
+
+    function addProject() {
+      const name = prompt("Nhập tên dự án (Project Name):");
+      if (!name || !name.trim()) return;
+      const mod = state.modules.find(m => m.id === state.selectedModuleId) || state.modules[0];
+      const year = prompt("Năm thực hiện (Year):", "2027") || "2027";
+      const budget = prompt("Chi phí dự kiến (Budget):", "Chưa cập nhật") || "Chưa cập nhật";
+      const created = buildProject(
+        "proj-" + Date.now(),
+        name.trim(),
+        mod.name,
+        year.trim(),
+        state.character.chapter,
+        "01/01/" + year.trim(),
+        "31/12/" + year.trim(),
+        "Đang cập nhật",
+        budget.trim(),
+        "Chưa cập nhật"
+      );
+      state.projects.push(created);
+      state.selectedProjectId = created.id;
+      state.nav = "project";
+      saveState();
+      renderAll();
+    }
+
+    function getCurrentProject() {
+      return state.projects.find(p => p.id === state.selectedProjectId) || state.projects[0];
+    }
+
+    function editProjectName() {
+      const p = getCurrentProject();
+      const next = prompt("Cập nhật tên dự án (Project Name):", p.projectName);
+      if (next && next.trim()) {
+        p.projectName = next.trim();
         saveState();
         renderAll();
       }
     }
 
-    function addExp(amount) {
-      state.character.exp += amount;
+    function editMeta(field, label) {
+      const p = getCurrentProject();
+      const next = prompt(`Cập nhật ${label}:`, p[field] || "");
+      if (next === null) return;
+      p[field] = next.trim() || "Chưa cập nhật";
+      saveState();
+      renderAll();
+    }
+
+    function addSectionEntry(projId, secKey) {
+      const input = document.getElementById("input-" + secKey);
+      const val = input ? input.value.trim() : "";
+      if (!val) return;
+      const p = state.projects.find(item => item.id === projId);
+      if (!p) return;
+      p.sections[secKey].push(val);
+      state.character.exp += 2;
       while (state.character.exp >= state.character.expMax) {
         state.character.exp -= state.character.expMax;
         state.character.level += 1;
       }
+      input.value = "";
       saveState();
       renderAll();
     }
 
-    function toggleQuest(modId, questId) {
-      const qList = state.itemsData[modId]?.quests || [];
-      const q = qList.find(item => item.id === questId);
-      if (!q) return;
-      q.done = !q.done;
-      if (q.done) addExp(q.exp || 10);
-      else {
-        state.character.exp = Math.max(0, state.character.exp - (q.exp || 10));
-        saveState();
-        renderAll();
-      }
-    }
-
-    function addQuest(modId) {
-      const titleEl = document.getElementById("new-quest-title");
-      const expEl = document.getElementById("new-quest-exp");
-      const title = titleEl.value.trim();
-      const exp = Math.max(1, parseInt(expEl.value, 10) || 10);
-      if (!title) return;
-      state.itemsData[modId].quests.push({
-        id: "q-" + Date.now(),
-        title,
-        exp,
-        done: false
-      });
-      titleEl.value = "";
+    function deleteSectionEntry(projId, secKey, idx) {
+      const p = state.projects.find(item => item.id === projId);
+      if (!p) return;
+      p.sections[secKey].splice(idx, 1);
       saveState();
       renderAll();
     }
 
-    function addProject(modId) {
-      const name = document.getElementById("new-proj-name").value.trim();
-      const year = document.getElementById("new-proj-year").value.trim() || "2027";
-      const budget = document.getElementById("new-proj-budget").value.trim() || "Chưa cập nhật";
-      if (!name) return;
-      state.itemsData[modId].projects.push({
-        id: "p-" + Date.now(),
-        name,
-        year,
-        budget,
-        status: "Đang chạy"
-      });
-      document.getElementById("new-proj-name").value = "";
-      saveState();
-      renderAll();
-    }
-
-    function addJournal(modId) {
-      const note = document.getElementById("new-journal-note").value.trim();
-      if (!note) return;
-      state.itemsData[modId].journal.unshift({
-        date: new Date().toISOString().slice(0, 10),
-        note
-      });
-      document.getElementById("new-journal-note").value = "";
-      saveState();
-      renderAll();
-    }
-
-    function openAddModal() {
-      document.getElementById("add-modal").classList.add("open");
-    }
-    function closeAddModal() {
-      document.getElementById("add-modal").classList.remove("open");
-    }
-
-    function createModule() {
-      const name = document.getElementById("new-mod-name").value.trim();
-      const group = document.getElementById("new-mod-group").value;
-      const desc = document.getElementById("new-mod-desc").value.trim() || "Lĩnh vực phát triển tùy chỉnh.";
-      const color = document.getElementById("new-mod-color").value || "#1a9fff";
-      if (!name) return;
-      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
-      state.modules.push({ id, group, name, icon: group === "stat" ? "⚡" : "📦", color, fav: false, desc });
-      state.itemsData[id] = {
-        quests: [], projects: [], skills: [], achievements: [],
-        journal: [], guides: [], gallery: [], resources: []
-      };
-      document.getElementById("new-mod-name").value = "";
-      document.getElementById("new-mod-desc").value = "";
-      closeAddModal();
-      selectModule(id, "Overview");
-    }
-
-    function exportData() {
+    function exportJson() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "life-game-minh-backup.json";
+      a.download = "life-game-20-fields-backup.json";
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function importData(e) {
+    function importJson(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -545,281 +437,175 @@
       reader.readAsText(file);
     }
 
-    function resetDemoData() {
-      if (!confirm("Khôi phục lại dữ liệu mẫu mặc định?")) return;
-      state = defaultState();
+    function resetData() {
+      if (!confirm("Khôi phục lại dữ liệu mẫu?")) return;
+      state = initialState();
       saveState();
       renderAll();
     }
 
-    function renderTopbar() {
+    function renderHeroBar() {
       const c = state.character;
       const pct = Math.min(100, Math.round((c.exp / c.expMax) * 100));
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.nav === state.nav);
-      });
-      document.getElementById("topbar-character").innerHTML = `
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === state.nav));
+      document.getElementById("hero-bar").innerHTML = `
         <div>
-          <div class="hero-name">${c.name} · Level ${c.level} (${c.className})</div>
-          <div class="hero-sub">Chapter: ${c.chapter}</div>
+          <div style="font-weight:700; color:#fff;">${c.name} · Level ${c.level} (${c.className})</div>
+          <div style="color:var(--text-muted);">Chapter: ${c.chapter}</div>
         </div>
-        <div class="exp-box">
-          <div class="exp-label"><span>EXP</span><span>${c.exp}/${c.expMax} (${pct}%)</span></div>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="exp-wrap">
+          <div class="exp-top"><span>EXP</span><span>${c.exp}/${c.expMax} (${pct}%)</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
         </div>
       `;
     }
 
     function renderSidebar() {
-      state.search = document.getElementById("search-box").value.trim().toLowerCase();
-      const filtered = state.modules.filter(m =>
-        m.name.toLowerCase().includes(state.search) || m.desc.toLowerCase().includes(state.search)
-      );
-
-      const renderList = (arr) => arr.map(m => `
-        <div class="side-item ${state.nav === "library" && state.selectedModuleId === m.id ? "active" : ""}" onclick="selectModule('${m.id}')">
-          <span class="side-left"><span>${m.icon}</span><span>${m.name}</span></span>
-          <span class="star" onclick="toggleFav(event, '${m.id}')">${m.fav ? "★" : "☆"}</span>
+      state.search = document.getElementById("filter-input").value.trim().toLowerCase();
+      const filtered = state.modules.filter(m => m.name.toLowerCase().includes(state.search));
+      const draw = (arr) => arr.map(m => `
+        <div class="side-entry ${state.selectedModuleId === m.id && state.nav === "project" ? "active" : ""}" onclick="selectModule('${m.id}')">
+          <span>${m.icon} ${m.name}</span>
         </div>
-      `).join("") || `<div class="muted">Không có mục phù hợp.</div>`;
-
-      document.getElementById("sidebar-stats").innerHTML = renderList(filtered.filter(m => m.group === "stat"));
-      document.getElementById("sidebar-modules").innerHTML = renderList(filtered.filter(m => m.group === "module"));
+      `).join("");
+      document.getElementById("side-stats").innerHTML = draw(filtered.filter(m => m.group === "stat"));
+      document.getElementById("side-modules").innerHTML = draw(filtered.filter(m => m.group === "module"));
     }
 
-    function renderHome() {
-      const favs = state.modules.filter(m => m.fav);
-      const allQuests = Object.entries(state.itemsData).flatMap(([modId, d]) =>
-        (d.quests || []).map(q => ({ ...q, modId }))
-      );
+    function renderProjectView() {
+      const p = getCurrentProject();
+      const sec = LIST_SECTIONS.find(s => s.key === state.activeSection) || LIST_SECTIONS[0];
+      const entries = p.sections[sec.key] || [];
+
       return `
-        <div class="section-header">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <div class="page-title">HOME — Trung tâm điều phối LIFE GAME</div>
-            <div class="muted">Nhân vật: <b>${state.character.name}</b> · Level ${state.character.level} · Chapter: <b>${state.character.chapter}</b> · Class: <b>${state.character.className}</b></div>
+            <div class="muted">Project Name · Bấm vào tên dự án để sửa</div>
+            <h1 style="font-size:22px; cursor:pointer; margin-top:2px;" onclick="editProjectName()">${p.projectName} ✏️</h1>
           </div>
-          <button class="btn btn-primary" onclick="addExp(5)">+5 EXP (Ghi nhận hành động)</button>
+          <button class="btn btn-primary" onclick="addProject()">+ Dự án mới</button>
         </div>
 
-        <div class="panel">
-          <div class="group-title"><span>LĨNH VỰC ĐANG GHIM (FAVORITES)</span><span>${favs.length} mục</span></div>
-          <div class="grid-cards" style="margin-top:10px;">
-            ${favs.map(m => `
-              <div class="card" onclick="selectModule('${m.id}', 'Overview')" style="cursor:pointer;">
-                <div class="card-banner" style="background: linear-gradient(135deg, ${m.color}, #121a24);">
-                  <span>${m.icon} ${m.name}</span>
-                </div>
-                <div class="card-body">
-                  <p class="muted">${m.desc}</p>
-                  <span class="badge">${m.group === "stat" ? "STATS" : "LIFE MODULE"}</span>
-                </div>
-              </div>
-            `).join("")}
-          </div>
+        <div class="proj-strip">
+          <span class="muted">Danh sách dự án:</span>
+          ${state.projects.map(item => `
+            <button class="proj-pill ${item.id === p.id ? "active" : ""}" onclick="selectProject('${item.id}')">${item.projectName}</button>
+          `).join("")}
         </div>
 
-        <div class="panel">
-          <div class="group-title"><span>NHIỆM VỤ NHANH (QUESTS)</span><span>${allQuests.filter(q => q.done).length}/${allQuests.length} hoàn thành</span></div>
-          ${allQuests.slice(0, 8).map(q => {
-            const mod = state.modules.find(m => m.id === q.modId);
+        <!-- 8 ô thông số đầu trang (bấm để sửa trực tiếp) -->
+        <div class="meta-grid">
+          ${META_FIELDS.map(mf => `
+            <div class="meta-box" onclick="editMeta('${mf.key}', '${mf.code} — ${mf.label}')">
+              <div class="meta-key">${mf.code}</div>
+              <div class="meta-title">${mf.label}</div>
+              <div class="meta-val">${p[mf.key] || "Chưa cập nhật"}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- 12 đầu mục chi tiết dạng danh sách -->
+        <div class="feature-list">
+          ${LIST_SECTIONS.map(item => {
+            const cnt = (p.sections[item.key] || []).length;
+            const active = item.key === sec.key;
             return `
-              <div class="list-row">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" ${q.done ? "checked" : ""} onchange="toggleQuest('${q.modId}', '${q.id}')" />
-                  <span style="${q.done ? "text-decoration:line-through; color:var(--text-muted);" : ""}">${q.title}</span>
-                </label>
-                <span class="badge badge-gold">+${q.exp} EXP · ${mod ? mod.name.split("/")[0].trim() : q.modId}</span>
+              <div class="feature-row ${active ? "active" : ""}" onclick="state.activeSection='${item.key}'; renderAll();">
+                <div class="feature-left">
+                  <div class="feature-icon">${item.icon}</div>
+                  <div>
+                    <div class="feature-name">${item.code}</div>
+                    <div class="feature-sub">${item.title}</div>
+                  </div>
+                </div>
+                <span class="count-pill">${cnt} mục</span>
               </div>
             `;
           }).join("")}
         </div>
-      `;
-    }
 
-    function renderTabBody(mod, data) {
-      const t = state.selectedTab;
-      if (t === "Quests") {
-        return `
-          <div class="panel">
-            <h3>Quests — Nhiệm vụ cần thực hiện</h3>
-            ${(data.quests || []).map(q => `
-              <div class="list-row">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" ${q.done ? "checked" : ""} onchange="toggleQuest('${mod.id}', '${q.id}')" />
-                  <span style="${q.done ? "text-decoration:line-through; color:var(--text-muted);" : ""}">${q.title}</span>
-                </label>
-                <span class="badge badge-gold">+${q.exp} EXP</span>
-              </div>
-            `).join("") || `<p class="muted" style="margin-top:8px;">Chưa có nhiệm vụ nào.</p>`}
-            <div class="row-form">
-              <input id="new-quest-title" class="input" placeholder="Thêm nhiệm vụ mới..." />
-              <input id="new-quest-exp" class="input" type="number" value="10" min="1" max="200" />
-              <button class="btn btn-primary" onclick="addQuest('${mod.id}')">Thêm Quest</button>
+        <!-- Khu vực nhập & quản lý nội dung của đầu mục đang chọn -->
+        <div class="workspace">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <h3 style="font-size:16px;">${sec.icon} ${sec.code} — ${sec.title}</h3>
+              <div class="muted">Dự án: <b>${p.projectName}</b> · Bấm Thêm để lưu (+2 EXP)</div>
             </div>
+            <span class="count-pill">+2 EXP</span>
           </div>
-        `;
-      }
 
-      if (t === "Projects") {
-        return `
-          <div class="panel">
-            <h3>Projects — Dự án đang triển khai</h3>
-            <table style="margin-top:10px;">
-              <thead><tr><th>Tên dự án</th><th>Năm</th><th>Ngân sách / Chi phí</th><th>Trạng thái</th></tr></thead>
-              <tbody>
-                ${(data.projects || []).map(p => `
-                  <tr><td><b>${p.name}</b></td><td>${p.year}</td><td>${p.budget}</td><td><span class="badge">${p.status}</span></td></tr>
-                `).join("")}
-              </tbody>
-            </table>
-            <div class="row-form">
-              <input id="new-proj-name" class="input" placeholder="Tên dự án mới..." />
-              <input id="new-proj-year" class="input" placeholder="Năm (vd: 2027)" />
-              <input id="new-proj-budget" class="input" placeholder="Ngân sách / Ghi chú chi phí" />
-              <button class="btn btn-primary" onclick="addProject('${mod.id}')">Thêm Project</button>
+          ${entries.length ? entries.map((txt, idx) => `
+            <div class="entry-item">
+              <span>${txt}</span>
+              <button class="btn btn-sm" onclick="deleteSectionEntry('${p.id}', '${sec.key}', ${idx})">Xóa</button>
             </div>
-          </div>
-        `;
-      }
+          `).join("") : `<p class="muted">Chưa có nội dung cho đầu mục này.</p>`}
 
-      if (t === "Journal") {
-        return `
-          <div class="panel">
-            <h3>Journal — Nhật ký trải nghiệm</h3>
-            ${(data.journal || []).map(j => `
-              <div class="list-row"><span>${j.note}</span><span class="muted">${j.date}</span></div>
-            `).join("")}
-            <div class="row-form">
-              <input id="new-journal-note" class="input" style="grid-column: span 2;" placeholder="Ghi nhanh trải nghiệm, bài học hoặc kết quả hôm nay..." />
-              <button class="btn btn-primary" onclick="addJournal('${mod.id}')">Lưu nhật ký</button>
-            </div>
-          </div>
-        `;
-      }
-
-      if (t === "Skills") {
-        return `<div class="panel"><h3>Skills — Cây kỹ năng</h3>${(data.skills || []).map(s => `<div class="list-row"><span><b>${s.name}</b> — ${s.note}</span><span class="badge">${s.level}</span></div>`).join("")}</div>`;
-      }
-      if (t === "Achievements") {
-        return `<div class="panel"><h3>Achievements — Thành tựu</h3>${(data.achievements || []).map(a => `<div class="list-row"><span>${a.unlocked ? "✅" : "🔒"} <b>${a.title}</b></span><span class="badge badge-gold">${a.rarity}</span></div>`).join("")}</div>`;
-      }
-      if (t === "Statistics") {
-        return `<div class="panel"><h3>Statistics — Thống kê quá trình phát triển</h3><p class="muted" style="margin-top:8px;">Số Quest: ${(data.quests||[]).length} · Số Project: ${(data.projects||[]).length} · Số bài Journal: ${(data.journal||[]).length} · Level hiện tại: ${state.character.level} (${state.character.exp}/${state.character.expMax} EXP).</p></div>`;
-      }
-      if (t === "Activity") {
-        return `<div class="panel"><h3>Activity — Lịch sử hoạt động</h3>${(data.journal || []).map(j => `<div class="list-row"><span>Cập nhật nhật ký: ${j.note}</span><span class="muted">${j.date}</span></div>`).join("") || `<p class="muted" style="margin-top:8px;">Chưa có hoạt động.</p>`}</div>`;
-      }
-      if (t === "Guides") {
-        return `<div class="panel"><h3>Guides — Kiến thức và bài học</h3>${(data.guides || []).map(g => `<div class="list-row"><span>${g}</span></div>`).join("")}</div>`;
-      }
-      if (t === "Gallery") {
-        return `<div class="panel"><h3>Gallery — Hình ảnh, video</h3>${(data.gallery || []).map(g => `<div class="list-row"><span>${g}</span></div>`).join("")}</div>`;
-      }
-      if (t === "Resources") {
-        return `<div class="panel"><h3>Resources — Tài liệu, công cụ</h3>${(data.resources || []).map(r => `<div class="list-row"><span>${r}</span></div>`).join("")}</div>`;
-      }
-
-      return `
-        <div class="panel">
-          <h3>Overview — ${mod.name}</h3>
-          <p class="muted" style="margin-top:8px; line-height:1.6;">${mod.desc}</p>
-          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;">
-            <span class="badge">Quests: ${(data.quests||[]).length}</span>
-            <span class="badge">Projects: ${(data.projects||[]).length}</span>
-            <span class="badge">Journal: ${(data.journal||[]).length}</span>
-            <span class="badge badge-gold">Achievements: ${(data.achievements||[]).length}</span>
+          <div class="form-grid">
+            <input id="input-${sec.key}" class="input" style="grid-column: span 2;" placeholder="Nhập nội dung mới cho ${sec.code} (${sec.title})..." />
+            <button class="btn btn-primary" onclick="addSectionEntry('${p.id}', '${sec.key}')">Thêm</button>
           </div>
         </div>
       `;
     }
 
-    function renderLibrary() {
-      const mod = state.modules.find(m => m.id === state.selectedModuleId) || state.modules[0];
-      const data = state.itemsData[mod.id] || {};
+    function renderHome() {
+      const q = state.search;
+      const list = state.projects.filter(p =>
+        !q || p.projectName.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.year.includes(q)
+      );
       return `
-        <div class="detail-banner" style="border-left: 5px solid ${mod.color};">
-          <div>
-            <span class="badge">${mod.group === "stat" ? "STATS" : "LIFE MODULES"}</span>
-            <h1 class="page-title" style="margin-top:6px;">${mod.icon} ${mod.name}</h1>
-            <p class="muted" style="margin-top:4px;">${mod.desc}</p>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn" onclick="toggleFav(event, '${mod.id}')">${mod.fav ? "★ Đã ghim" : "☆ Ghim"}</button>
-            <button class="btn btn-primary" onclick="state.selectedTab='Quests'; renderAll();">Mở Quests</button>
-          </div>
+        <div style="margin-bottom:14px;">
+          <h1 style="font-size:22px;">HOME — Tất cả dự án (Chuẩn 20 đầu mục)</h1>
+          <div class="muted">Chọn một dự án để xem và cập nhật đầy đủ 20 đầu mục.</div>
         </div>
-
-        <div class="subtabs">
-          ${TABS.map(tab => `
-            <button class="subtab-btn ${state.selectedTab === tab.id ? "active" : ""}" onclick="state.selectedTab='${tab.id}'; renderAll();" title="${tab.desc}">
-              ${tab.label}
-            </button>
+        <div class="grid-cards">
+          ${list.map(p => `
+            <div class="card" onclick="selectProject('${p.id}')">
+              <div class="muted">${p.category} · ${p.year}</div>
+              <h3 style="font-size:15px; margin:6px 0;">${p.projectName}</h3>
+              <div class="muted">Chapter: <b>${p.chapter}</b></div>
+              <div class="muted" style="margin-top:4px;">Budget: <b>${p.budget}</b> · Actual: <b>${p.actualCost}</b></div>
+            </div>
           `).join("")}
         </div>
-
-        ${renderTabBody(mod, data)}
       `;
     }
 
     function renderYearbook() {
+      const years = [...new Set(state.projects.map(p => p.year))].sort();
       return `
-        <div class="section-header">
-          <div>
-            <div class="page-title">YEARBOOK — Nhật ký cuộc đời theo năm</div>
-            <div class="muted">Theo dõi Chapter, dự án, chi phí và bài học đúc kết theo từng năm.</div>
-          </div>
+        <div style="margin-bottom:14px;">
+          <h1 style="font-size:22px;">YEARBOOK — Tổng hợp theo năm</h1>
+          <div class="muted">Các dự án được nhóm theo năm thực hiện.</div>
         </div>
-        <div class="grid-cards">
-          ${state.yearbook.map(y => `
-            <div class="card">
-              <div class="card-banner" style="background: linear-gradient(135deg, #1b2838, #0f172a);">
-                <span>Năm ${y.year}</span>
-                <span class="badge badge-gold">${y.level}</span>
-              </div>
-              <div class="card-body">
-                <div><b>Chapter:</b> ${y.chapter}</div>
-                <p class="muted">${y.highlights}</p>
-                <div style="font-size:12px; color:var(--accent);"><b>Tài chính / Chi phí:</b> ${y.cost}</div>
+        ${years.map(yr => {
+          const ps = state.projects.filter(p => p.year === yr);
+          return `
+            <div class="workspace" style="margin-bottom:14px;">
+              <h3 style="font-size:16px; margin-bottom:10px;">Năm ${yr} (${ps.length} dự án)</h3>
+              <div class="grid-cards">
+                ${ps.map(p => `
+                  <div class="card" onclick="selectProject('${p.id}')">
+                    <b>${p.projectName}</b>
+                    <div class="muted" style="margin-top:4px;">${p.startDate} → ${p.endDate} (${p.duration})</div>
+                    <div class="muted" style="margin-top:4px;">Budget: ${p.budget}</div>
+                  </div>
+                `).join("")}
               </div>
             </div>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function renderRoadmap() {
-      return `
-        <div class="section-header">
-          <div>
-            <div class="page-title">ROADMAP — Lộ trình phiên bản LIFE GAME</div>
-            <div class="muted">Nâng cấp từng bước từ Core Framework lên V1.0, không ôm đồm cùng lúc.</div>
-          </div>
-        </div>
-        <div class="panel">
-          <table>
-            <thead><tr><th>Phiên bản</th><th>Hạng mục & Nội dung</th><th>Trạng thái</th></tr></thead>
-            <tbody>
-              ${ROADMAP.map(r => `
-                <tr>
-                  <td><b>${r.ver}</b></td>
-                  <td>${r.title}</td>
-                  <td><span class="badge ${r.ver === "Core Framework" ? "badge-gold" : ""}">${r.status}</span></td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
+          `;
+        }).join("")}
       `;
     }
 
     function renderAll() {
-      renderTopbar();
+      renderHeroBar();
       renderSidebar();
-      const main = document.getElementById("main-content");
-      if (state.nav === "library") main.innerHTML = renderLibrary();
+      const main = document.getElementById("main-view");
+      if (state.nav === "home") main.innerHTML = renderHome();
       else if (state.nav === "yearbook") main.innerHTML = renderYearbook();
-      else if (state.nav === "roadmap") main.innerHTML = renderRoadmap();
-      else main.innerHTML = renderHome();
+      else main.innerHTML = renderProjectView();
     }
 
     renderAll();
