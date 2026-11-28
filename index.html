@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIFE GAME — Personal Life OS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { display: flex; min-height: 100vh; background: #f5f7fb; color: #1e293b; }
+    aside { width: 230px; background: #ffffff; border-right: 1px solid #e2e8f0; padding: 20px 12px; }
+    .brand { font-weight: 700; font-size: 16px; padding: 0 10px 18px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
+    .brand span { display: block; font-size: 12px; font-weight: 400; color: #64748b; }
+    .nav-btn { width: 100%; text-align: left; background: none; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; color: #334155; margin-bottom: 4px; }
+    .nav-btn:hover { background: #f1f5f9; }
+    .nav-btn.active { background: #eff6ff; color: #2563eb; font-weight: 600; }
+    main { flex: 1; padding: 24px 28px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .filters { display: flex; gap: 8px; margin-bottom: 18px; }
+    .chip { padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 13px; }
+    .chip.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; }
+    .icon { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 700; margin-bottom: 12px; }
+    .card h3 { font-size: 15px; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: #64748b; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">LIFE GAME <span>Personal Life OS</span></div>
+    <button class="nav-btn active" onclick="switchView('home', this)">Trang chủ</button>
+    <button class="nav-btn" onclick="switchView('library', this)">Thư viện (Modules)</button>
+    <button class="nav-btn" onclick="switchView('yearbook', this)">Nhật ký năm (2026+)</button>
+    <button class="nav-btn" onclick="switchView('projects', this)">Dự án (Quests)</button>
+    <button class="nav-btn" onclick="switchView('ai', this)">Trợ lý AI</button>
+  </aside>
+  <main>
+    <header>
+      <div>
+        <h1 id="title" style="font-size: 22px;">Chào bạn 👋</h1>
+        <p id="subtitle" style="font-size: 13px; color: #64748b; margin-top: 4px;">Tổng quan hệ thống cuộc đời</p>
+      </div>
+      <div id="clock" style="font-size: 13px; color: #475569;"></div>
+    </header>
+    <div class="filters">
+      <button class="chip active" onclick="setFilter('all', this)">Tất cả</button>
+      <button class="chip" onclick="setFilter('active', this)">Đang chạy</button>
+      <button class="chip" onclick="setFilter('fav', this)">Đánh dấu</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+  <script>
+    const ITEMS = [
+      { title: "Career", desc: "Công việc và sự nghiệp", status: "active", fav: true, color: "#ea580c", tab: "library" },
+      { title: "Wealth", desc: "Tài chính và đầu tư", status: "active", fav: true, color: "#7c3aed", tab: "library" },
+      { title: "Family", desc: "Hôn nhân, con cái và gia đình", status: "active", fav: true, color: "#db2777", tab: "library" },
+      { title: "Housing", desc: "Xây dựng, sửa chữa và quản lý nhà cửa", status: "active", fav: true, color: "#0284c7", tab: "library" },
+      { title: "Business", desc: "Kinh doanh và kiếm tiền", status: "active", fav: false, color: "#2563eb", tab: "library" },
+      { title: "Creator", desc: "Sáng tạo nội dung", status: "active", fav: false, color: "#e11d48", tab: "library" },
+      { title: "Entertainment", desc: "Giải trí và trải nghiệm", status: "active", fav: false, color: "#16a34a", tab: "library" },
+      { title: "2026 — Chapter hiện tại", desc: "Tuổi, mục tiêu, chi phí và tổng kết năm", status: "active", fav: true, color: "#0f766e", tab: "yearbook" },
+      { title: "Xây nhà (2026–2027)", desc: "Ngân sách, nhà thầu, tiến độ, bài học", status: "active", fav: true, color: "#d97706", tab: "projects" }
+    ];
+    let currentTab = "home", currentFilter = "all";
+    function switchView(tab, el) {
+      currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      const map = {
+        home: ["Trang chủ", "Tổng quan hệ thống cuộc đời"],
+        library: ["Thư viện", "Các lĩnh vực phát triển (Life Modules)"],
+        yearbook: ["Nhật ký năm", "Theo dõi theo từng năm và độ tuổi"],
+        projects: ["Dự án", "Quản lý dự án, chi phí và kinh nghiệm"],
+        ai: ["Trợ lý AI", "Tổng hợp, phân tích và đề xuất bước tiếp theo"]
+      };
+      document.getElementById("title").textContent = map[tab][0];
+      document.getElementById("subtitle").textContent = map[tab][1];
+      render();
+    }
+    function setFilter(f, el) {
+      currentFilter = f;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      render();
+    }
+    function render() {
+      const grid = document.getElementById("grid");
+      let list = ITEMS.filter(x => currentTab === "home" || x.tab === currentTab || (currentTab === "ai" && x.title === "Wealth"));
+      if (currentFilter === "active") list = list.filter(x => x.status === "active");
+      if (currentFilter === "fav") list = list.filter(x => x.fav);
+      grid.innerHTML = list.map(x => `
+        <div class="card">
+          <div class="icon" style="background:${x.color}">${x.title[0]}</div>
+          <h3>${x.title}</h3>
+          <p>${x.desc}</p>
+        </div>
+      `).join("");
+    }
+    setInterval(() => { document.getElementById("clock").textContent = new Date().toLocaleString("vi-VN"); }, 1000);
+    render();
+  </script>
+</body>
+</html>
