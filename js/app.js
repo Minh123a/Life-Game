@@ -13,6 +13,9 @@ import {
   addJournal,
   addYearbookEntry,
   addDocument,
+  startEditDocument,
+  cancelEditDocument,
+  updateDocument,
   deleteDocument,
   setDocFilter,
   setDocSearch,
@@ -173,6 +176,20 @@ document.addEventListener("click", (e) => {
       document.getElementById("doc-cat").value,
       document.getElementById("doc-type").value,
       document.getElementById("doc-note").value
+    );
+  } else if (action === "edit-doc") {
+    startEditDocument(target.dataset.id);
+  } else if (action === "cancel-edit-doc") {
+    cancelEditDocument();
+  } else if (action === "save-edit-doc") {
+    const id = target.dataset.id;
+    updateDocument(
+      id,
+      document.getElementById("edit-doc-title-" + id).value,
+      document.getElementById("edit-doc-url-" + id).value,
+      document.getElementById("edit-doc-cat-" + id).value,
+      document.getElementById("edit-doc-type-" + id).value,
+      document.getElementById("edit-doc-note-" + id).value
     );
   } else if (action === "del-doc") {
     if (confirm("Xóa link tài liệu này?")) deleteDocument(target.dataset.id);
