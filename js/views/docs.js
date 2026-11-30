@@ -1,5 +1,30 @@
 import { state } from "../store.js";
 
+function renderEditableDocRow(d) {
+  return `
+    <tr>
+      <td style="min-width:240px;">
+        <input id="edit-doc-title-${d.id}" class="input" style="margin-bottom:6px; font-weight:700;" value="${d.title.replace(/"/g, "&quot;")}" placeholder="Tên tài liệu..." />
+        <input id="edit-doc-url-${d.id}" class="input" style="margin-bottom:6px; font-size:12px;" value="${d.url.replace(/"/g, "&quot;")}" placeholder="https://..." />
+        <input id="edit-doc-note-${d.id}" class="input" style="font-size:12px;" value="${(d.note || "").replace(/"/g, "&quot;")}" placeholder="Ghi chú..." />
+      </td>
+      <td style="min-width:165px;">
+        <select id="edit-doc-cat-${d.id}" class="select">
+          ${state.modules.map(m => `<option value="${m.id}" ${m.id === d.category ? "selected" : ""}>${m.icon} ${m.name}</option>`).join("")}
+        </select>
+      </td>
+      <td style="min-width:130px;">
+        <input id="edit-doc-type-${d.id}" class="input" value="${(d.type || "").replace(/"/g, "&quot;")}" placeholder="Loại (Drive/Sheets...)" />
+      </td>
+      <td class="muted" style="white-space:nowrap;">${d.date || ""}</td>
+      <td style="text-align:right; white-space:nowrap;">
+        <button class="btn btn-primary btn-sm" data-action="save-edit-doc" data-id="${d.id}">Lưu</button>
+        <button class="btn btn-sm" data-action="cancel-edit-doc">Hủy</button>
+      </td>
+    </tr>
+  `;
+}
+
 export function renderDocuments() {
   const q = (state.docSearch || "").toLowerCase();
   const filteredDocs = (state.documents || []).filter(d => {
@@ -12,7 +37,7 @@ export function renderDocuments() {
     <div class="section-header">
       <div>
         <div class="page-title">DOCUMENTS — Kho Link Tài Liệu & Công Cụ</div>
-        <div class="muted">Lưu tập trung link Google Drive, Sheets, Docs, Notion, bản vẽ, tài liệu học tập...</div>
+        <div class="muted">Lưu, sửa và lọc link Google Drive, Sheets, Docs, Notion, bản vẽ, tài liệu học tập...</div>
       </div>
       <span class="badge badge-gold">Tổng: ${(state.documents || []).length} link</span>
     </div>
@@ -54,6 +79,9 @@ export function renderDocuments() {
         </thead>
         <tbody>
           ${filteredDocs.map(d => {
+            if (state.editingDocId === d.id) {
+              return renderEditableDocRow(d);
+            }
             const mod = state.modules.find(m => m.id === d.category);
             return `
               <tr>
@@ -66,6 +94,7 @@ export function renderDocuments() {
                 <td class="muted">${d.date || ""}</td>
                 <td style="text-align:right; white-space:nowrap;">
                   <a class="btn btn-primary btn-sm" href="${d.url}" target="_blank" rel="noopener noreferrer">Mở link ↗</a>
+                  <button class="btn btn-sm" data-action="edit-doc" data-id="${d.id}">Sửa</button>
                   <button class="btn btn-danger btn-sm" data-action="del-doc" data-id="${d.id}">Xóa</button>
                 </td>
               </tr>
