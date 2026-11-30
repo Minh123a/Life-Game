@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LIFE GAME — Personal Life OS (Updated)</title>
+  <title>LIFE GAME — Personal Life OS</title>
   <style>
     :root {
       --bg-main: #0e141b;
@@ -137,10 +137,16 @@
       font-size: 13px;
       font-weight: 600;
       transition: 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .btn:hover { background: var(--bg-hover); border-color: var(--accent); }
     .btn-primary { background: linear-gradient(90deg, #1b6ca8, #1a9fff); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { filter: brightness(1.1); }
+    .btn-danger { border-color: rgba(248, 113, 113, 0.4); color: var(--red); }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.15); border-color: var(--red); }
     .btn-sm { padding: 4px 9px; font-size: 12px; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
@@ -196,11 +202,12 @@
 
     .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: middle; }
     th { color: var(--accent); font-size: 12px; text-transform: uppercase; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(42, 58, 77, 0.5); font-size: 13px; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(42, 58, 77, 0.5); font-size: 13px; }
     .list-row:last-child { border-bottom: none; }
-    .row-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 10px; }
+    .row-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
 
     /* Modal */
     .modal-backdrop {
@@ -221,11 +228,13 @@
 <body>
   <header class="topbar">
     <div class="brand-group">
-      <div class="brand">🎮 LIFE GAME <span class="badge">OS v1.1</span></div>
+      <div class="brand">🎮 LIFE GAME <span class="badge">OS v1.2</span></div>
       <nav class="nav-tabs">
         <button class="nav-btn active" data-nav="home" onclick="setMainNav('home')">Home</button>
         <button class="nav-btn" data-nav="library" onclick="setMainNav('library')">Library</button>
+        <button class="nav-btn" data-nav="documents" onclick="setMainNav('documents')">Tài liệu</button>
         <button class="nav-btn" data-nav="yearbook" onclick="setMainNav('yearbook')">Yearbook</button>
+        <button class="nav-btn" data-nav="changelog" onclick="setMainNav('changelog')">Lịch sử Update</button>
         <button class="nav-btn" data-nav="roadmap" onclick="setMainNav('roadmap')">Roadmap</button>
       </nav>
     </div>
@@ -278,7 +287,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "LIFE_GAME_MINH_STATE_V1_1";
+    const STORAGE_KEY = "LIFE_GAME_MINH_STATE_V1_2";
 
     const TABS = [
       { id: "Overview", label: "Overview", desc: "Tổng quan lĩnh vực" },
@@ -374,9 +383,63 @@
         nav: "home",
         selectedModuleId: "career",
         selectedTab: "Overview",
+        docFilterCat: "all",
+        docSearch: "",
         search: "",
         modules: baseModules,
         itemsData,
+        documents: [
+          {
+            id: "doc-1",
+            title: "Google Sheets — Database LIFE GAME gốc",
+            url: "https://docs.google.com/spreadsheets/",
+            category: "energy",
+            type: "Google Sheets",
+            note: "Nơi lưu dự án, chi phí và bảng tổng hợp dài hạn.",
+            date: "2026-11-28"
+          },
+          {
+            id: "doc-2",
+            title: "Thư mục Drive — Dự án Sửa Nhà 2026–2027",
+            url: "https://drive.google.com/",
+            category: "housing",
+            type: "Google Drive",
+            note: "Bản vẽ cải tạo, báo giá thầu, hóa đơn vật tư & ảnh hiện trạng.",
+            date: "2026-11-29"
+          },
+          {
+            id: "doc-3",
+            title: "Checklist Đám Cưới & Ngân Sách Gia Đình",
+            url: "https://docs.google.com/document/",
+            category: "family",
+            type: "Google Docs",
+            note: "Danh sách đầu việc cưới, phân chia việc nhà và dự trù chi phí.",
+            date: "2026-11-30"
+          }
+        ],
+        changelog: [
+          {
+            id: "log-3",
+            version: "v1.2",
+            date: "2026-11-30",
+            title: "Thêm Kho Link Tài Liệu & Lịch sử Update trang",
+            details: "Bổ sung tab Tài liệu (lưu link Drive/Sheets/Docs, lọc theo lĩnh vực) và tab Lịch sử Update để theo dõi các lần nâng cấp web."
+          },
+          {
+            id: "log-2",
+            version: "v1.1",
+            date: "2026-11-28",
+            title: "Hoàn thiện khung 11 Tab & Hồ sơ Minh Level 27",
+            details: "Thêm thanh EXP 27/80, phân nhóm 4 STATS + 6 LIFE MODULES, 11 tab chi tiết (Overview -> Resources) và Yearbook."
+          },
+          {
+            id: "log-1",
+            version: "v1.0",
+            date: "2026-11-25",
+            title: "Khởi tạo LIFE GAME & Deploy lên Vercel",
+            details: "Dựng khung giao diện nền tối kiểu Steam, kết nối repo GitHub với Vercel."
+          }
+        ],
         yearbook: [
           { year: "2026", level: "Level 27", chapter: "Xây dựng gia đình", highlights: "Hoàn thiện nhà, chuẩn bị cưới vợ, kiểm soát phát sinh & khởi động LIFE GAME.", cost: "Cao điểm sửa nhà/cưới" },
           { year: "2027", level: "Level 27–28", chapter: "Xây dựng gia đình", highlights: "Ổn định nhịp sống vợ chồng, tự động hóa shopdrawing, thử nghiệm thu nhập phụ.", cost: "Tối ưu tích lũy" }
@@ -388,10 +451,16 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("LIFE_GAME_MINH_STATE_V1_1");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        return { ...defaultState(), ...parsed };
+        const def = defaultState();
+        return {
+          ...def,
+          ...parsed,
+          documents: parsed.documents || def.documents,
+          changelog: parsed.changelog || def.changelog
+        };
       } catch {
         return defaultState();
       }
@@ -508,6 +577,76 @@
       const cost = document.getElementById("yb-cost").value.trim() || "Đang cập nhật";
       if (!year || !highlights) return;
       state.yearbook.push({ year, level, chapter, highlights, cost });
+      saveState();
+      renderAll();
+    }
+
+    /* Documents CRUD */
+    function addDocument() {
+      const title = document.getElementById("doc-title").value.trim();
+      let url = document.getElementById("doc-url").value.trim();
+      const category = document.getElementById("doc-cat").value;
+      const type = document.getElementById("doc-type").value.trim() || "Link";
+      const note = document.getElementById("doc-note").value.trim() || "";
+      if (!title || !url) return;
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+      state.documents.unshift({
+        id: "doc-" + Date.now(),
+        title,
+        url,
+        category,
+        type,
+        note,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      renderAll();
+    }
+
+    function deleteDocument(id) {
+      if (!confirm("Xóa link tài liệu này?")) return;
+      state.documents = state.documents.filter(d => d.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function setDocFilter(cat) {
+      state.docFilterCat = cat;
+      saveState();
+      renderAll();
+    }
+
+    function setDocSearch(val) {
+      state.docSearch = val;
+      renderAll();
+      const el = document.getElementById("doc-search-input");
+      if (el) {
+        el.focus();
+        el.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    /* Changelog CRUD */
+    function addChangelog() {
+      const version = document.getElementById("log-ver").value.trim() || "v1.x";
+      const title = document.getElementById("log-title").value.trim();
+      const details = document.getElementById("log-details").value.trim();
+      if (!title) return;
+      state.changelog.unshift({
+        id: "log-" + Date.now(),
+        version,
+        date: new Date().toISOString().slice(0, 10),
+        title,
+        details: details || "Cập nhật giao diện & tính năng."
+      });
+      saveState();
+      renderAll();
+    }
+
+    function deleteChangelog(id) {
+      if (!confirm("Xóa mục lịch sử cập nhật này?")) return;
+      state.changelog = state.changelog.filter(c => c.id !== id);
       saveState();
       renderAll();
     }
@@ -654,8 +793,140 @@
       `;
     }
 
+    function renderDocuments() {
+      const q = (state.docSearch || "").toLowerCase();
+      const filteredDocs = (state.documents || []).filter(d => {
+        const matchCat = state.docFilterCat === "all" || d.category === state.docFilterCat;
+        const matchText = !q || d.title.toLowerCase().includes(q) || (d.note || "").toLowerCase().includes(q) || (d.type || "").toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      return `
+        <div class="section-header">
+          <div>
+            <div class="page-title">DOCUMENTS — Kho Link Tài Liệu & Công Cụ</div>
+            <div class="muted">Lưu tập trung link Google Drive, Sheets, Docs, Notion, bản vẽ, tài liệu học tập...</div>
+          </div>
+          <span class="badge badge-gold">Tổng: ${(state.documents || []).length} link</span>
+        </div>
+
+        <div class="panel">
+          <div class="group-title"><span>+ THÊM LINK TÀI LIỆU MỚI</span></div>
+          <div class="row-form">
+            <input id="doc-title" class="input" placeholder="Tên tài liệu (vd: Bản vẽ hoàn công / Sheet chi tiêu)..." />
+            <input id="doc-url" class="input" placeholder="Dán đường link (https://...)..." />
+            <select id="doc-cat" class="select">
+              ${state.modules.map(m => `<option value="${m.id}">${m.icon} ${m.name}</option>`).join("")}
+            </select>
+            <input id="doc-type" class="input" placeholder="Loại (Drive / Sheets / PDF / Web...)" />
+          </div>
+          <div class="row-form" style="margin-top:8px;">
+            <input id="doc-note" class="input" style="grid-column: span 3;" placeholder="Ghi chú ngắn gọn nội dung bên trong tài liệu..." />
+            <button class="btn btn-primary" onclick="addDocument()">+ Lưu link tài liệu</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="filter-bar">
+            <input id="doc-search-input" class="input" style="max-width:280px;" placeholder="Tìm kiếm tài liệu..." value="${state.docSearch || ""}" oninput="setDocSearch(this.value)" />
+            <button class="subtab-btn ${state.docFilterCat === "all" ? "active" : ""}" onclick="setDocFilter('all')">Tất cả</button>
+            ${state.modules.filter(m => m.group === "module").map(m => `
+              <button class="subtab-btn ${state.docFilterCat === m.id ? "active" : ""}" onclick="setDocFilter('${m.id}')">${m.icon} ${m.name.split("/")[0].trim()}</button>
+            `).join("")}
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Tài liệu & Ghi chú</th>
+                <th>Lĩnh vực</th>
+                <th>Loại</th>
+                <th>Ngày lưu</th>
+                <th style="text-align:right;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredDocs.map(d => {
+                const mod = state.modules.find(m => m.id === d.category);
+                return `
+                  <tr>
+                    <td>
+                      <div style="font-weight:700; color:#fff;">${d.title}</div>
+                      <div class="muted" style="font-size:12px;">${d.note || d.url}</div>
+                    </td>
+                    <td><span class="badge">${mod ? mod.icon + " " + mod.name.split("/")[0].trim() : d.category}</span></td>
+                    <td><span class="badge badge-green">${d.type || "Link"}</span></td>
+                    <td class="muted">${d.date || ""}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                      <a class="btn btn-primary btn-sm" href="${d.url}" target="_blank" rel="noopener noreferrer">Mở link ↗</a>
+                      <button class="btn btn-danger btn-sm" onclick="deleteDocument('${d.id}')">Xóa</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("") || `<tr><td colspan="5" class="muted" style="text-align:center; padding:18px;">Chưa có tài liệu nào khớp bộ lọc.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderChangelog() {
+      return `
+        <div class="section-header">
+          <div>
+            <div class="page-title">CHANGELOG — Lịch Sử Cập Nhật Trang</div>
+            <div class="muted">Ghi lại từng lần nâng cấp giao diện, tính năng và dữ liệu của LIFE GAME</div>
+          </div>
+          <span class="badge badge-green">Phiên bản hiện tại: ${state.changelog[0]?.version || "v1.2"}</span>
+        </div>
+
+        <div class="panel">
+          <div class="group-title"><span>+ GHI NHẬN BẢN CẬP NHẬT MỚI</span></div>
+          <div class="row-form">
+            <input id="log-ver" class="input" placeholder="Phiên bản (vd: v1.3)" />
+            <input id="log-title" class="input" style="grid-column: span 2;" placeholder="Tiêu đề thay đổi (vd: Thêm bảng chi phí sửa nhà)..." />
+          </div>
+          <div class="row-form" style="margin-top:8px;">
+            <input id="log-details" class="input" style="grid-column: span 3;" placeholder="Mô tả chi tiết những gì đã chỉnh sửa hoặc thêm mới..." />
+            <button class="btn btn-primary" onclick="addChangelog()">+ Lưu lịch sử</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          ${(state.changelog || []).map((item, idx) => `
+            <div class="list-row" style="align-items:flex-start;">
+              <div style="flex:1;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                  <span class="badge ${idx === 0 ? "badge-green" : "badge-gold"}">${item.version}</span>
+                  <b style="font-size:14px;">${item.title}</b>
+                  <span class="muted" style="font-size:12px;">· ${item.date}</span>
+                </div>
+                <div class="muted" style="line-height:1.5;">${item.details}</div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="deleteChangelog('${item.id}')">Xóa</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
     function renderTabBody(mod, data) {
       const t = state.selectedTab;
+      if (t === "Overview") {
+        return `
+          <div class="panel">
+            <h3>Overview — Tổng quan lĩnh vực</h3>
+            <p class="muted" style="margin-top:8px; line-height:1.5;">${mod.desc}</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+              <span class="badge">Quests: ${(data.quests || []).length}</span>
+              <span class="badge badge-gold">Projects: ${(data.projects || []).length}</span>
+              <span class="badge badge-green">Skills: ${(data.skills || []).length}</span>
+              <span class="badge">Journal: ${(data.journal || []).length}</span>
+            </div>
+          </div>
+        `;
+      }
+
       if (t === "Quests") {
         return `
           <div class="panel">
@@ -716,10 +987,10 @@
       }
 
       if (t === "Skills") {
-        return `<div class="panel"><h3>Skills — Cây kỹ năng</h3>${(data.skills || []).map(s => `<div class="list-row"><span><b>${s.name}</b> — ${s.note}</span><span class="badge">${s.level}</span></div>`).join("")}</div>`;
+        return `<div class="panel"><h3>Skills — Cây kỹ năng</h3>${(data.skills || []).map(s => `<div class="list-row"><span><b>${s.name}</b> — ${s.note}</span><span class="badge">${s.level}</span></div>`).join("") || `<p class="muted" style="margin-top:8px;">Chưa có kỹ năng nào.</p>`}</div>`;
       }
       if (t === "Achievements") {
-        return `<div class="panel"><h3>Achievements — Thành tựu</h3>${(data.achievements || []).map(a => `<div class="list-row"><span>${a.unlocked ? "✅" : "🔒"} <b>${a.title}</b></span><span class="badge badge-gold">${a.rarity}</span></div>`).join("")}</div>`;
+        return `<div class="panel"><h3>Achievements — Thành tựu</h3>${(data.achievements || []).map(a => `<div class="list-row"><span>${a.unlocked ? "✅" : "🔒"} <b>${a.title}</b></span><span class="badge badge-gold">${a.rarity}</span></div>`).join("") || `<p class="muted" style="margin-top:8px;">Chưa có thành tựu nào.</p>`}</div>`;
       }
       if (t === "Statistics") {
         return `<div class="panel"><h3>Statistics — Thống kê quá trình phát triển</h3><p class="muted" style="margin-top:8px;">Số Quest: ${(data.quests||[]).length} · Số Project: ${(data.projects||[]).length} · Số bài Journal: ${(data.journal||[]).length} · Level hiện tại: ${state.character.level} (${state.character.exp}/${state.character.expMax} EXP).</p></div>`;
@@ -728,53 +999,57 @@
         return `<div class="panel"><h3>Activity — Lịch sử hoạt động</h3>${(data.journal || []).map(j => `<div class="list-row"><span>Cập nhật nhật ký: ${j.note}</span><span class="muted">${j.date}</span></div>`).join("") || `<p class="muted" style="margin-top:8px;">Chưa có hoạt động.</p>`}</div>`;
       }
       if (t === "Guides") {
-        return `<div class="panel"><h3>Guides — Kiến thức và bài học</h3>${(data.guides || []).map(g => `<div class="list-row"><span>${g}</span></div>`).join("")}</div>`;
+        return `<div class="panel"><h3>Guides — Kiến thức và bài học</h3>${(data.guides || []).map(g => `<div class="list-row"><span>${g}</span></div>`).join("") || `<p class="muted" style="margin-top:8px;">Chưa có hướng dẫn nào.</p>`}</div>`;
       }
       if (t === "Gallery") {
-        return `<div class="panel"><h3>Gallery — Hình ảnh, video</h3>${(data.gallery || []).map(g => `<div class="list-row"><span>${g}</span></div>`).join("")}</div>`;
+        return `<div class="panel"><h3>Gallery — Hình ảnh, video</h3>${(data.gallery || []).map(g => `<div class="list-row"><span>${g}</span></div>`).join("") || `<p class="muted" style="margin-top:8px;">Chưa có hình ảnh/video.</p>`}</div>`;
       }
       if (t === "Resources") {
-        return `<div class="panel"><h3>Resources — Tài liệu, công cụ</h3>${(data.resources || []).map(r => `<div class="list-row"><span>${r}</span></div>`).join("")}</div>`;
-      }
-
-      return `
-        <div class="panel">
-          <h3>Overview — ${mod.name}</h3>
-          <p class="muted" style="margin-top:8px; line-height:1.6;">${mod.desc}</p>
-          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;">
-            <span class="badge">Quests: ${(data.quests||[]).length}</span>
-            <span class="badge">Projects: ${(data.projects||[]).length}</span>
-            <span class="badge">Skills: ${(data.skills||[]).length}</span>
-            <span class="badge">Journal: ${(data.journal||[]).length}</span>
+        const linkedDocs = (state.documents || []).filter(d => d.category === mod.id);
+        return `
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>Resources — Tài liệu, công cụ</h3>
+              <button class="btn btn-sm" onclick="setMainNav('documents')">+ Quản lý tại Kho Tài Liệu</button>
+            </div>
+            ${linkedDocs.map(d => `
+              <div class="list-row">
+                <div><b>${d.title}</b> <span class="muted">— ${d.note}</span></div>
+                <a class="btn btn-primary btn-sm" href="${d.url}" target="_blank" rel="noopener noreferrer">Mở link ↗</a>
+              </div>
+            `).join("")}
+            ${(data.resources || []).map(r => `<div class="list-row"><span>${r}</span></div>`).join("")}
           </div>
-        </div>
-      `;
+        `;
+      }
+      return "";
     }
 
     function renderLibrary() {
       const mod = state.modules.find(m => m.id === state.selectedModuleId) || state.modules[0];
-      const data = state.itemsData[mod.id] || {};
-      const currentTabObj = TABS.find(tb => tb.id === state.selectedTab) || TABS[0];
+      if (!mod) return `<div class="muted">Chưa có module nào.</div>`;
+      if (!state.itemsData[mod.id]) {
+        state.itemsData[mod.id] = { quests: [], projects: [], skills: [], achievements: [], journal: [], guides: [], gallery: [], resources: [] };
+      }
+      const data = state.itemsData[mod.id];
 
       return `
         <div class="detail-banner" style="border-left: 5px solid ${mod.color};">
           <div>
-            <span class="badge" style="margin-bottom:6px;">${mod.group === "stat" ? "STATS" : "LIFE MODULE"}</span>
-            <div class="page-title">${mod.icon} ${mod.name}</div>
-            <div class="muted" style="margin-top:4px;">${mod.desc}</div>
+            <span class="badge">${mod.group === "stat" ? "STATS" : "LIFE MODULE"}</span>
+            <h1 class="page-title" style="margin-top:6px;">${mod.icon} ${mod.name}</h1>
+            <p class="muted" style="margin-top:4px;">${mod.desc}</p>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-sm" onclick="toggleFav(event, '${mod.id}')">${mod.fav ? "★ Đã ghim" : "☆ Ghim"}</button>
-            <button class="btn btn-primary btn-sm" onclick="addExp(10)">+10 EXP</button>
-          </div>
+          <button class="btn" onclick="openAddModal()">+ Thêm lĩnh vực</button>
         </div>
 
         <div class="subtabs">
-          ${TABS.map(tb => `
-            <button class="subtab-btn ${state.selectedTab === tb.id ? "active" : ""}" onclick="setSubTab('${tb.id}')">${tb.label}</button>
+          ${TABS.map(tab => `
+            <button class="subtab-btn ${state.selectedTab === tab.id ? "active" : ""}" onclick="setSubTab('${tab.id}')" title="${tab.desc}">
+              ${tab.label}
+            </button>
           `).join("")}
         </div>
-        <div class="muted" style="margin-bottom:12px;">${currentTabObj.label}: ${currentTabObj.desc}</div>
 
         ${renderTabBody(mod, data)}
       `;
@@ -784,18 +1059,24 @@
       return `
         <div class="section-header">
           <div>
-            <div class="page-title">YEARBOOK — Niên giám từng năm</div>
-            <div class="muted">Ghi lại mốc Level, Chapter, điểm nhấn và biến động chi phí theo năm.</div>
+            <div class="page-title">YEARBOOK — Nhật ký cuộc đời theo năm</div>
+            <div class="muted">Lưu lại tuổi, Chapter, cột mốc, dự án và chi phí qua từng năm</div>
           </div>
         </div>
 
         <div class="panel">
           <table>
             <thead>
-              <tr><th>Năm</th><th>Level</th><th>Chapter</th><th>Điểm nhấn</th><th>Ghi chú chi phí</th></tr>
+              <tr>
+                <th>Năm</th>
+                <th>Level / Tuổi</th>
+                <th>Chapter</th>
+                <th>Cột mốc & Dự án</th>
+                <th>Chi phí / Ghi chú</th>
+              </tr>
             </thead>
             <tbody>
-              ${state.yearbook.map(y => `
+              ${(state.yearbook || []).map(y => `
                 <tr>
                   <td><b>${y.year}</b></td>
                   <td><span class="badge badge-gold">${y.level}</span></td>
@@ -811,11 +1092,9 @@
             <input id="yb-year" class="input" placeholder="Năm (vd: 2028)" />
             <input id="yb-level" class="input" placeholder="Level (vd: Level 28)" />
             <input id="yb-chapter" class="input" placeholder="Chapter" />
-            <input id="yb-cost" class="input" placeholder="Chi phí / Ngân sách" />
-          </div>
-          <div class="row-form">
-            <input id="yb-highlights" class="input" style="grid-column: span 2;" placeholder="Điểm nhấn trong năm..." />
-            <button class="btn btn-primary" onclick="addYearbookEntry()">Thêm mốc năm</button>
+            <input id="yb-highlights" class="input" placeholder="Cột mốc / Dự án nổi bật..." />
+            <input id="yb-cost" class="input" placeholder="Chi phí / Tổng kết" />
+            <button class="btn btn-primary" onclick="addYearbookEntry()">Thêm năm</button>
           </div>
         </div>
       `;
@@ -825,29 +1104,23 @@
       return `
         <div class="section-header">
           <div>
-            <div class="page-title">ROADMAP — Lộ trình phát triển LIFE GAME OS</div>
-            <div class="muted">Tiến độ nâng cấp hệ điều hành cuộc đời từ Core Framework đến V1.0.</div>
+            <div class="page-title">ROADMAP — Lộ trình phát triển LIFE GAME</div>
+            <div class="muted">Từ Core Framework đến V1.0 Official Release</div>
           </div>
         </div>
 
         <div class="panel">
-          <table>
-            <thead>
-              <tr><th>Phiên bản</th><th>Hạng mục</th><th>Trạng thái</th></tr>
-            </thead>
-            <tbody>
-              ${ROADMAP.map(r => {
-                const badgeClass = r.status === "Đang triển khai" ? "badge-green" : (r.status === "Mục tiêu" ? "badge-gold" : "badge");
-                return `
-                  <tr>
-                    <td><b>${r.ver}</b></td>
-                    <td>${r.title}</td>
-                    <td><span class="badge ${badgeClass}">${r.status}</span></td>
-                  </tr>
-                `;
-              }).join("")}
-            </tbody>
-          </table>
+          ${ROADMAP.map(r => {
+            const badgeClass = r.status === "Đang triển khai" ? "badge-green" : (r.status === "Mục tiêu" ? "badge-gold" : "badge");
+            return `
+              <div class="list-row">
+                <div>
+                  <b>${r.ver}</b> — <span>${r.title}</span>
+                </div>
+                <span class="badge ${badgeClass}">${r.status}</span>
+              </div>
+            `;
+          }).join("")}
         </div>
       `;
     }
@@ -856,14 +1129,16 @@
       renderTopbar();
       renderSidebar();
       const main = document.getElementById("main-content");
-      if (state.nav === "library") main.innerHTML = renderLibrary();
+      if (state.nav === "home") main.innerHTML = renderHome();
+      else if (state.nav === "library") main.innerHTML = renderLibrary();
+      else if (state.nav === "documents") main.innerHTML = renderDocuments();
       else if (state.nav === "yearbook") main.innerHTML = renderYearbook();
+      else if (state.nav === "changelog") main.innerHTML = renderChangelog();
       else if (state.nav === "roadmap") main.innerHTML = renderRoadmap();
       else main.innerHTML = renderHome();
     }
 
     renderAll();
   </script>
-  <script src="./finance-module.js"></script>
 </body>
 </html>
