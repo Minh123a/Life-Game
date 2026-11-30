@@ -17,7 +17,6 @@ import {
   cancelEditDocument,
   updateDocument,
   deleteDocument,
-  updateSheetEmbedUrl,
   setDocFilter,
   setDocSearch,
   addChangelog,
@@ -30,7 +29,6 @@ import {
 import { renderHome } from "./views/home.js";
 import { renderLibrary } from "./views/library.js";
 import { renderDocuments } from "./views/docs.js";
-import { renderSheetEmbed } from "./views/sheet_embed.js";
 import { renderYearbook, renderChangelog, renderRoadmap } from "./views/logs.js";
 
 function renderTopbar() {
@@ -39,7 +37,6 @@ function renderTopbar() {
   const navItems = [
     { id: "home", label: "Home" },
     { id: "library", label: "Library" },
-    { id: "sheet", label: "Sheet Chi Tiêu" },
     { id: "documents", label: "Tài liệu" },
     { id: "yearbook", label: "Yearbook" },
     { id: "changelog", label: "Lịch sử Update" },
@@ -48,7 +45,7 @@ function renderTopbar() {
 
   document.getElementById("topbar").innerHTML = `
     <div class="brand-group">
-      <div class="brand">🎮 LIFE GAME <span class="badge">OS v1.4</span></div>
+      <div class="brand">🎮 LIFE GAME <span class="badge">OS v1.5</span></div>
       <nav class="nav-tabs">
         ${navItems.map(n => `
           <button class="nav-btn ${state.nav === n.id ? "active" : ""}" data-action="nav" data-nav="${n.id}">${n.label}</button>
@@ -109,7 +106,6 @@ export function renderAll() {
   const main = document.getElementById("main-content");
   if (state.nav === "home") main.innerHTML = renderHome();
   else if (state.nav === "library") main.innerHTML = renderLibrary();
-  else if (state.nav === "sheet") main.innerHTML = renderSheetEmbed();
   else if (state.nav === "documents") main.innerHTML = renderDocuments();
   else if (state.nav === "yearbook") main.innerHTML = renderYearbook();
   else if (state.nav === "changelog") main.innerHTML = renderChangelog();
@@ -124,7 +120,6 @@ function closeAddModal() {
   document.getElementById("add-modal").classList.remove("open");
 }
 
-// Event delegation tập trung cho toàn bộ ứng dụng
 document.addEventListener("click", (e) => {
   const target = e.target.closest("[data-action]");
   if (!target) return;
@@ -143,10 +138,7 @@ document.addEventListener("click", (e) => {
   else if (action === "export-json") exportData();
   else if (action === "trigger-import") document.getElementById("import-file")?.click();
   else if (action === "reset-demo") resetDemoData();
-  else if (action === "save-sheet-url") {
-    const val = document.getElementById("sheet-embed-input")?.value.trim();
-    if (val) updateSheetEmbedUrl(val);
-  } else if (action === "add-quest") {
+  else if (action === "add-quest") {
     const titleEl = document.getElementById("new-quest-title");
     const expEl = document.getElementById("new-quest-exp");
     addQuest(target.dataset.mod, titleEl.value, expEl.value);
