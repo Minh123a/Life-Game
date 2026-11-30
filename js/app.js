@@ -17,6 +17,7 @@ import {
   cancelEditDocument,
   updateDocument,
   deleteDocument,
+  updateSheetEmbedUrl,
   setDocFilter,
   setDocSearch,
   addChangelog,
@@ -144,10 +145,7 @@ document.addEventListener("click", (e) => {
   else if (action === "reset-demo") resetDemoData();
   else if (action === "save-sheet-url") {
     const val = document.getElementById("sheet-embed-input")?.value.trim();
-    if (val) {
-      state.sheetEmbedUrl = val;
-      saveAndRender();
-    }
+    if (val) updateSheetEmbedUrl(val);
   } else if (action === "add-quest") {
     const titleEl = document.getElementById("new-quest-title");
     const expEl = document.getElementById("new-quest-exp");
