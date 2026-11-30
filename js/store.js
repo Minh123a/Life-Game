@@ -10,7 +10,8 @@ function loadInitialState() {
       ...def,
       ...parsed,
       documents: parsed.documents || def.documents,
-      changelog: parsed.changelog || def.changelog
+      changelog: parsed.changelog || def.changelog,
+      editingDocId: null
     };
   } catch {
     return defaultState();
@@ -141,8 +142,37 @@ export function addDocument(title, url, category, type, note) {
   saveAndRender();
 }
 
+export function startEditDocument(id) {
+  state.editingDocId = id;
+  listener();
+}
+
+export function cancelEditDocument() {
+  state.editingDocId = null;
+  listener();
+}
+
+export function updateDocument(id, title, url, category, type, note) {
+  const cleanTitle = title.trim();
+  let cleanUrl = url.trim();
+  if (!cleanTitle || !cleanUrl) return;
+  if (!/^https?:\/\//i.test(cleanUrl)) cleanUrl = "https://" + cleanUrl;
+
+  const doc = state.documents.find(d => d.id === id);
+  if (doc) {
+    doc.title = cleanTitle;
+    doc.url = cleanUrl;
+    doc.category = category;
+    doc.type = type.trim() || "Link";
+    doc.note = note.trim();
+  }
+  state.editingDocId = null;
+  saveAndRender();
+}
+
 export function deleteDocument(id) {
   state.documents = state.documents.filter(d => d.id !== id);
+  if (state.editingDocId === id) state.editingDocId = null;
   saveAndRender();
 }
 
