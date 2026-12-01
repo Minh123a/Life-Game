@@ -3,6 +3,24 @@ export const STORAGE_KEY = "LIFE_GAME_MINH_STATE_V1_2";
 export const DEFAULT_EXPENSE_SHEET_URL =
   "https://docs.google.com/spreadsheets/d/14UwOJLcgrvR4w1RYYKR2Z8sWdCGAnwR3WPwEUze-Wgw/edit?usp=sharing";
 
+export const ROADMAP = [
+  {
+    phase: "Giai đoạn 1 (Hiện tại)",
+    status: "Đang làm",
+    items: "Gọn thanh tiêu đề, đưa link Bảng chi tiêu tháng 11 vào Overview của Wealth / Tài chính, chống trùng lặp chức năng."
+  },
+  {
+    phase: "Giai đoạn 2 (Tháng tới)",
+    status: "Kế hoạch",
+    items: "Nhân bản mẫu sang Bảng chi tiêu tháng 12 và đối chiếu biến động từng danh mục."
+  },
+  {
+    phase: "Giai đoạn 3 (Dài hạn)",
+    status: "Kế hoạch",
+    items: "Hoàn thiện tổng kết Yearbook 2026 và tối ưu quy trình quản lý tài chính chung."
+  }
+];
+
 export function defaultState() {
   return {
     nav: "home",
@@ -211,9 +229,6 @@ export function defaultState() {
         details: "Bỏ mục Sheet Chi Tiêu khỏi thanh tiêu đề, đưa link Bảng chi tiêu tháng 11 vào Overview của Wealth / Tài chính và phân tách rõ chức năng từng khu vực."
       }
     ],
-    roadmap: [
-      { phase: "Giai đoạn 1 (Hiện tại)", status: "Đang làm", items: "Gọn thanh tiêu đề, đưa link Bảng chi tiêu tháng 11 vào Overview của Wealth / Tài chính, chống trùng lặp chức năng." },
-      { phase: "Giai đoạn 2 (Tháng tới)", status: "Kế hoạch", items: "Nhân bản mẫu sang Bảng chi tiêu tháng 12 và đối chiếu biến động từng danh mục." }
-    ]
+    roadmap: ROADMAP
   };
 }
