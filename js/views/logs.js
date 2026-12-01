@@ -1,112 +1,116 @@
-import { ROADMAP } from "../data.js";
 import { state } from "../store.js";
+import { ROADMAP } from "../data.js";
 
 export function renderYearbook() {
+  const entries = Array.isArray(state.yearbook) ? state.yearbook : [];
   return `
     <div class="section-header">
       <div>
-        <div class="page-title">YEARBOOK — Nhật ký cuộc đời theo năm</div>
-        <div class="muted">Lưu lại tuổi, Chapter, cột mốc, dự án và chi phí qua từng năm</div>
+        <div class="page-title">📖 Yearbook</div>
+        <div class="muted">Tổng kết cột mốc theo từng năm và chặng hành trình.</div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="group-title"><span>THÊM CỘT MỐC YEARBOOK</span></div>
+      <div class="row-form">
+        <input id="yb-year" class="input" placeholder="Năm (vd: 2026)" />
+        <input id="yb-level" class="input" placeholder="Level (vd: Level 14)" />
+        <input id="yb-chapter" class="input" placeholder="Tên Chapter" />
+        <input id="yb-cost" class="input" placeholder="Chi phí / Ngân sách" />
+        <input id="yb-highlights" class="input" style="grid-column: span 2;" placeholder="Điểm nổi bật trong năm..." />
+        <button class="btn btn-primary" data-action="add-yearbook">+ Lưu cột mốc</button>
       </div>
     </div>
 
     <div class="panel">
+      <div class="group-title"><span>DANH SÁCH CỘT MỐC</span></div>
       <table>
         <thead>
           <tr>
             <th>Năm</th>
-            <th>Level / Tuổi</th>
+            <th>Level</th>
             <th>Chapter</th>
-            <th>Cột mốc & Dự án</th>
-            <th>Chi phí / Ghi chú</th>
+            <th>Điểm nổi bật</th>
+            <th>Chi phí</th>
           </tr>
         </thead>
         <tbody>
-          ${(state.yearbook || []).map(y => `
+          ${entries.map(item => `
             <tr>
-              <td><b>${y.year}</b></td>
-              <td><span class="badge badge-gold">${y.level}</span></td>
-              <td>${y.chapter}</td>
-              <td>${y.highlights}</td>
-              <td>${y.cost}</td>
+              <td style="font-weight:700; color:#fff;">${item.year || ""}</td>
+              <td><span class="badge badge-gold">${item.level || ""}</span></td>
+              <td>${item.chapter || ""}</td>
+              <td>${item.highlights || ""}</td>
+              <td>${item.cost || ""}</td>
             </tr>
-          `).join("")}
+          `).join("") || `<tr><td colspan="5" class="muted">Chưa có cột mốc Yearbook nào.</td></tr>`}
         </tbody>
       </table>
-
-      <div class="row-form" style="margin-top:14px;">
-        <input id="yb-year" class="input" placeholder="Năm (vd: 2028)" />
-        <input id="yb-level" class="input" placeholder="Level (vd: Level 28)" />
-        <input id="yb-chapter" class="input" placeholder="Chapter" />
-        <input id="yb-highlights" class="input" placeholder="Cột mốc / Dự án nổi bật..." />
-        <input id="yb-cost" class="input" placeholder="Chi phí / Tổng kết" />
-        <button class="btn btn-primary" data-action="add-yearbook">Thêm năm</button>
-      </div>
     </div>
   `;
 }
 
 export function renderChangelog() {
+  const logs = Array.isArray(state.changelog) ? state.changelog : [];
   return `
     <div class="section-header">
       <div>
-        <div class="page-title">CHANGELOG — Lịch Sử Cập Nhật Trang</div>
-        <div class="muted">Ghi lại từng lần nâng cấp giao diện, tính năng và dữ liệu của LIFE GAME</div>
+        <div class="page-title">🕒 Lịch sử Update</div>
+        <div class="muted">Ghi nhận các thay đổi, cập nhật hệ thống và thao tác quan trọng.</div>
       </div>
-      <span class="badge badge-green">Phiên bản hiện tại: ${state.changelog[0]?.version || "v1.3"}</span>
     </div>
 
-    <div class="panel">
-      <div class="group-title"><span>+ GHI NHẬN BẢN CẬP NHẬT MỚI</span></div>
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="group-title"><span>GHI NHẬN CẬP NHẬT THỦ CÔNG</span></div>
       <div class="row-form">
-        <input id="log-ver" class="input" placeholder="Phiên bản (vd: v1.4)" />
-        <input id="log-title" class="input" style="grid-column: span 2;" placeholder="Tiêu đề thay đổi (vd: Thêm bảng chi phí sửa nhà)..." />
-      </div>
-      <div class="row-form" style="margin-top:8px;">
-        <input id="log-details" class="input" style="grid-column: span 3;" placeholder="Mô tả chi tiết những gì đã chỉnh sửa hoặc thêm mới..." />
-        <button class="btn btn-primary" data-action="add-changelog">+ Lưu lịch sử</button>
+        <input id="log-ver" class="input" placeholder="Phiên bản (vd: v1.5)" />
+        <input id="log-title" class="input" placeholder="Tiêu đề cập nhật..." />
+        <input id="log-details" class="input" style="grid-column: span 2;" placeholder="Chi tiết thay đổi..." />
+        <button class="btn btn-primary" data-action="add-changelog">+ Thêm log</button>
       </div>
     </div>
 
     <div class="panel">
-      ${(state.changelog || []).map((item, idx) => `
-        <div class="list-row" style="align-items:flex-start;">
-          <div style="flex:1;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-              <span class="badge ${idx === 0 ? "badge-green" : "badge-gold"}">${item.version}</span>
-              <b style="font-size:14px;">${item.title}</b>
-              <span class="muted" style="font-size:12px;">· ${item.date}</span>
+      <div class="group-title"><span>NHẬT KÝ CẬP NHẬT (${logs.length})</span></div>
+      ${logs.map(log => `
+        <div style="padding:12px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; gap:12px; align-items:flex-start;">
+          <div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="badge badge-green">${log.version || "Update"}</span>
+              <span class="muted" style="font-size:12px;">${log.date || ""}</span>
+              <strong style="color:#fff;">${log.title || ""}</strong>
             </div>
-            <div class="muted" style="line-height:1.5;">${item.details}</div>
+            <div class="muted">${log.details || ""}</div>
           </div>
-          <button class="btn btn-danger btn-sm" data-action="del-changelog" data-id="${item.id}">Xóa</button>
+          <button class="btn btn-sm" data-action="del-changelog" data-id="${log.id}">Xóa</button>
         </div>
-      `).join("")}
+      `).join("") || `<div class="muted">Chưa có lịch sử cập nhật nào.</div>`}
     </div>
   `;
 }
 
 export function renderRoadmap() {
+  const list = Array.isArray(state.roadmap) && state.roadmap.length ? state.roadmap : ROADMAP;
   return `
     <div class="section-header">
       <div>
-        <div class="page-title">ROADMAP — Lộ trình phát triển LIFE GAME</div>
-        <div class="muted">Từ Core Framework đến V1.0 Official Release</div>
+        <div class="page-title">🗺️ Roadmap</div>
+        <div class="muted">Lộ trình phát triển và các giai đoạn tiếp theo của LIFE GAME.</div>
       </div>
     </div>
 
     <div class="panel">
-      ${ROADMAP.map(r => {
-        const badgeClass = r.status === "Đang triển khai" ? "badge-green" : (r.status === "Mục tiêu" ? "badge-gold" : "badge");
-        return `
-          <div class="list-row">
-            <div>
-              <b>${r.ver}</b> — <span>${r.title}</span>
-            </div>
-            <span class="badge ${badgeClass}">${r.status}</span>
+      <div class="group-title"><span>LỘ TRÌNH Giai đoạn</span></div>
+      ${list.map(r => `
+        <div style="padding:12px 0; border-bottom:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:4px;">
+            <strong style="color:#fff;">${r.phase || ""}</strong>
+            <span class="badge ${r.status === "Đang làm" ? "badge-gold" : "badge-green"}">${r.status || "Kế hoạch"}</span>
           </div>
-        `;
-      }).join("")}
+          <div class="muted">${r.items || ""}</div>
+        </div>
+      `).join("") || `<div class="muted">Chưa có lộ trình nào.</div>`}
     </div>
   `;
 }
