@@ -1,332 +1,316 @@
-import { STORAGE_KEY, defaultState } from "./data.js";
+import { DEFAULT_EXPENSE_SHEET_URL, defaultState, STORAGE_KEY } from "./data.js";
 
-function loadInitialState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("LIFE_GAME_MINH_STATE_V1_1");
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    const def = defaultState();
-    return {
-      ...def,
-      ...parsed,
-      documents: parsed.documents || def.documents,
-      changelog: parsed.changelog || def.changelog,
-      editingDocId: null
-    };
-  } catch {
-    return defaultState();
-  }
+const listeners = new Set();
+
+function cloneDefault() {
+  return JSON.parse(JSON.stringify(defaultState()));
 }
 
-export let state = loadInitialState();
+function normalizeState(raw) {
+  const base = cloneDefault();
+  if (!raw || typeof raw !== "object") return base;
 
-let listener = () => {};
+  const next = {
+    ...base,
+    ...raw,
+    character: {
+      ...base.character,
+      ...(raw.character && typeof raw.character === "object" ? raw.character : {})
+    },
+    modules: Array.isArray(raw.modules) && raw.modules.length ? raw.modules : base.modules,
+    itemsData: { ...base.itemsData },
+    documents: Array.isArray(raw.documents) ? raw.documents : base.documents,
+    yearbook: Array.isArray(raw.yearbook) ? raw.yearbook : base.yearbook,
+    changelog: Array.isArray(raw.changelog) ? raw.changelog : base.changelog,
+    roadmap: Array.isArray(raw.roadmap) ? raw.roadmap : base.roadmap
+  };
+
+  const allModIds = new Set([
+    ...base.modules.map(m => m.id),
+    ...next.modules.map(m => m.id)
+  ]);
+
+  allModIds.forEach((modId) => {
+    const baseItem = base.itemsData[modId] || {
+      quests: [],
+      projects: [],
+      skills: [],
+      achievements: [],
+      journal: [],
+      guides: [],
+      gallery: [],
+      resources: []
+    };
+    const rawItem = (raw.itemsData && raw.itemsData[modId]) || {};
+    next.itemsData[modId] = {
+      ...baseItem,
+      ...rawItem,
+      quests: Array.isArray(rawItem.quests) ? rawItem.quests : baseItem.quests,
+      projects: Array.isArray(rawItem.projects) ? rawItem.projects : baseItem.projects,
+      skills: Array.isArray(rawItem.skills) ? rawItem.skills : baseItem.skills,
+      achievements: Array.isArray(rawItem.achievements) ? rawItem.achievements : baseItem.achievements,
+      journal: Array.isArray(rawItem.journal) ? rawItem.journal : baseItem.journal,
+      guides: Array.isArray(rawItem.guides) ? rawItem.guides : baseItem.guides,
+      gallery: Array.isArray(rawItem.gallery) ? rawItem.gallery : baseItem.gallery,
+      resources: Array.isArray(rawItem.resources) ? rawItem.resources : baseItem.resources
+    };
+  });
+
+  if (!next.itemsData.wealth.monthlySheet) {
+    next.itemsData.wealth.monthlySheet = {
+      label: "Bảng chi tiêu tháng 11",
+      url: DEFAULT_EXPENSE_SHEET_URL,
+      monthTitle: "Tháng 11",
+      totalSpent: "5.204.000 đ",
+      sharedFund: "5.996.000 đ",
+      plannedPct: "54%",
+      incomePct: "18%"
+    };
+  }
+
+  return next;
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return normalizeState(JSON.parse(saved));
+    }
+    // Thử đọc key cũ nếu có
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("LIFE_GAME_")) {
+        const legacy = JSON.parse(localStorage.getItem(k));
+        return normalizeState(legacy);
+      }
+    }
+  } catch (err) {
+    console.warn("[LIFE GAME] Fallback to default state:", err);
+  }
+  return cloneDefault();
+}
+
+export const state = loadState();
+
 export function onStateChange(fn) {
-  listener = fn;
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
 
 export function saveAndRender() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  listener();
-}
-
-function recordAutoUpdate(title, details, version = "Auto") {
-  state.changelog = state.changelog || [];
-  const today = new Date().toISOString().slice(0, 10);
-  const top = state.changelog[0];
-  // Tránh ghi trùng liên tiếp trong cùng một ngày với cùng tiêu đề & nội dung
-  if (top && top.date === today && top.title === title && top.details === details) {
-    return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    console.warn("[LIFE GAME] Cannot save to localStorage:", err);
   }
-  state.changelog.unshift({
-    id: "log-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-    version,
-    date: today,
-    title,
-    details
-  });
+  listeners.forEach(fn => fn());
 }
 
 export function setMainNav(nav) {
-  state.nav = nav;
+  state.nav = nav || "home";
   saveAndRender();
 }
 
-export function selectModule(id, tab = null) {
-  state.selectedModuleId = id;
+export function selectModule(modId, tab = null) {
+  if (!modId) return;
+  state.selectedModuleId = modId;
   if (tab) state.selectedTab = tab;
+  else if (!state.selectedTab) state.selectedTab = "Overview";
   state.nav = "library";
   saveAndRender();
 }
 
-export function setSubTab(tabId) {
-  state.selectedTab = tabId;
+export function setSubTab(tab) {
+  state.selectedTab = tab || "Overview";
   saveAndRender();
 }
 
-export function toggleFav(id) {
-  const mod = state.modules.find(m => m.id === id);
-  if (mod) {
-    mod.fav = !mod.fav;
-    recordAutoUpdate(
-      (mod.fav ? "Ghim yêu thích: " : "Bỏ yêu thích: ") + mod.name,
-      `Cập nhật trạng thái yêu thích cho module ${mod.name}.`
-    );
-    saveAndRender();
-  }
+export function toggleFav(modId) {
+  const m = state.modules.find(item => item.id === modId);
+  if (!m) return;
+  m.fav = !m.fav;
+  saveAndRender();
 }
 
-export function addExp(amount) {
-  const prevLevel = state.character.level;
-  state.character.exp += amount;
-  let leveledUp = false;
-  while (state.character.exp >= state.character.expMax) {
-    state.character.exp -= state.character.expMax;
-    state.character.level += 1;
-    leveledUp = true;
-  }
-  if (leveledUp) {
-    recordAutoUpdate(
-      `Thăng cấp nhân vật lên Level ${state.character.level}`,
-      `Nhân vật ${state.character.name} đạt Level ${state.character.level} (từ Level ${prevLevel}).`,
-      `Lv.${state.character.level}`
-    );
+export function addExp(amount = 5) {
+  const add = Number(amount) || 0;
+  const c = state.character;
+  c.exp = Math.max(0, (Number(c.exp) || 0) + add);
+  const max = Math.max(10, Number(c.expMax) || 100);
+  while (c.exp >= max) {
+    c.exp -= max;
+    c.level = (Number(c.level) || 1) + 1;
   }
   saveAndRender();
 }
 
 export function toggleQuest(modId, questId) {
-  const mod = state.modules.find(m => m.id === modId);
-  const qList = state.itemsData[modId]?.quests || [];
-  const q = qList.find(item => item.id === questId);
+  const list = state.itemsData?.[modId]?.quests || [];
+  const q = list.find(item => item.id === questId);
   if (!q) return;
   q.done = !q.done;
-  recordAutoUpdate(
-    (q.done ? "Hoàn thành Quest: " : "Mở lại Quest: ") + q.title,
-    `Lĩnh vực: ${mod ? mod.name : modId} · ${q.done ? "+" + (q.exp || 10) + " EXP" : "Hủy trạng thái hoàn thành"}.`
-  );
-  if (q.done) addExp(q.exp || 10);
-  else {
-    state.character.exp = Math.max(0, state.character.exp - (q.exp || 10));
-    saveAndRender();
-  }
+  const delta = q.done ? (Number(q.exp) || 10) : -(Number(q.exp) || 10);
+  addExp(delta);
 }
 
-export function addQuest(modId, title, expVal) {
-  const clean = title.trim();
-  const exp = Math.max(1, parseInt(expVal, 10) || 10);
-  if (!clean) return;
-  const mod = state.modules.find(m => m.id === modId);
-  state.itemsData[modId].quests.push({
+export function addQuest(modId, title, exp = 15) {
+  const cleanTitle = (title || "").trim();
+  if (!cleanTitle || !modId) return;
+  if (!state.itemsData[modId]) state.itemsData[modId] = { quests: [] };
+  state.itemsData[modId].quests.unshift({
     id: "q-" + Date.now(),
-    title: clean,
-    exp,
+    title: cleanTitle,
+    exp: Math.max(1, parseInt(exp, 10) || 15),
     done: false
   });
-  recordAutoUpdate(
-    "Thêm Quest mới: " + clean,
-    `Lĩnh vực: ${mod ? mod.name : modId} · Thưởng ${exp} EXP.`
-  );
   saveAndRender();
 }
 
-export function addProject(modId, name, year, budget) {
-  const clean = name.trim();
-  if (!clean) return;
-  const mod = state.modules.find(m => m.id === modId);
-  const yr = year.trim() || "2027";
-  const bg = budget.trim() || "Chưa cập nhật";
-  state.itemsData[modId].projects.push({
+export function addProject(modId, name, year = "2026", budget = "") {
+  const cleanName = (name || "").trim();
+  if (!cleanName || !modId) return;
+  if (!state.itemsData[modId]) state.itemsData[modId] = { projects: [] };
+  state.itemsData[modId].projects.unshift({
     id: "p-" + Date.now(),
-    name: clean,
-    year: yr,
-    budget: bg,
+    name: cleanName,
+    year: (year || "2026").trim(),
+    budget: (budget || "0 đ").trim(),
     status: "Đang chạy"
   });
-  recordAutoUpdate(
-    "Thêm dự án mới: " + clean,
-    `Lĩnh vực: ${mod ? mod.name : modId} · Năm: ${yr} · Ngân sách: ${bg}.`
-  );
   saveAndRender();
 }
 
 export function addJournal(modId, note) {
-  const clean = note.trim();
-  if (!clean) return;
-  const mod = state.modules.find(m => m.id === modId);
+  const cleanNote = (note || "").trim();
+  if (!cleanNote || !modId) return;
+  if (!state.itemsData[modId]) state.itemsData[modId] = { journal: [] };
+  const today = new Date().toISOString().slice(0, 10);
   state.itemsData[modId].journal.unshift({
-    date: new Date().toISOString().slice(0, 10),
-    note: clean
+    date: today,
+    note: cleanNote
   });
-  recordAutoUpdate(
-    "Ghi nhật ký mới: " + (mod ? mod.name : modId),
-    clean
-  );
   saveAndRender();
 }
 
 export function addYearbookEntry(year, level, chapter, highlights, cost) {
-  if (!year.trim() || !highlights.trim()) return;
-  const yr = year.trim();
-  const lvl = level.trim() || `Level ${state.character.level}`;
-  const ch = chapter.trim() || state.character.chapter;
-  const cs = cost.trim() || "Đang cập nhật";
-  state.yearbook.push({
-    year: yr,
-    level: lvl,
-    chapter: ch,
-    highlights: highlights.trim(),
-    cost: cs
+  const y = (year || "").trim();
+  if (!y) return;
+  state.yearbook.unshift({
+    year: y,
+    level: (level || "").trim() || `Level ${state.character.level}`,
+    chapter: (chapter || "").trim() || `Chapter ${y}`,
+    highlights: (highlights || "").trim(),
+    cost: (cost || "").trim() || "Đang cập nhật"
   });
-  recordAutoUpdate(
-    `Thêm cột mốc Yearbook ${yr}`,
-    `${lvl} · ${ch} · Chi phí: ${cs} — ${highlights.trim()}.`
-  );
   saveAndRender();
 }
 
-export function addDocument(title, url, category, type, note) {
-  const cleanTitle = title.trim();
-  let cleanUrl = url.trim();
-  if (!cleanTitle || !cleanUrl) return;
-  if (!/^https?:\/\//i.test(cleanUrl)) cleanUrl = "https://" + cleanUrl;
-  const cleanType = type.trim() || "Link";
-  const mod = state.modules.find(m => m.id === category);
-
+export function addDocument(title, url, category = "wealth", type = "Link", note = "") {
+  const t = (title || "").trim();
+  const u = (url || "").trim();
+  if (!t || !u) return;
   state.documents.unshift({
     id: "doc-" + Date.now(),
-    title: cleanTitle,
-    url: cleanUrl,
-    category,
-    type: cleanType,
-    note: note.trim(),
+    title: t,
+    url: u,
+    category: category || "wealth",
+    type: (type || "Link").trim(),
+    note: (note || "").trim(),
     date: new Date().toISOString().slice(0, 10)
   });
-  recordAutoUpdate(
-    "Thêm tài liệu: " + cleanTitle,
-    `Lĩnh vực: ${mod ? mod.name : category} · Loại: ${cleanType}${note.trim() ? " · " + note.trim() : ""}.`
-  );
   saveAndRender();
 }
 
 export function startEditDocument(id) {
   state.editingDocId = id;
-  listener();
+  saveAndRender();
 }
 
 export function cancelEditDocument() {
   state.editingDocId = null;
-  listener();
+  saveAndRender();
 }
 
 export function updateDocument(id, title, url, category, type, note) {
-  const cleanTitle = title.trim();
-  let cleanUrl = url.trim();
-  if (!cleanTitle || !cleanUrl) return;
-  if (!/^https?:\/\//i.test(cleanUrl)) cleanUrl = "https://" + cleanUrl;
-  const cleanType = type.trim() || "Link";
-
   const doc = state.documents.find(d => d.id === id);
-  if (doc) {
-    const oldMod = state.modules.find(m => m.id === doc.category);
-    const newMod = state.modules.find(m => m.id === category);
-    const changes = [];
-    if (doc.title !== cleanTitle) changes.push(`Tên: "${doc.title}" → "${cleanTitle}"`);
-    if (doc.category !== category) changes.push(`Lĩnh vực: ${oldMod ? oldMod.name : doc.category} → ${newMod ? newMod.name : category}`);
-    if ((doc.type || "Link") !== cleanType) changes.push(`Loại: "${doc.type || "Link"}" → "${cleanType}"`);
-    if (doc.url !== cleanUrl) changes.push("Cập nhật URL");
-    if ((doc.note || "") !== note.trim()) changes.push("Cập nhật ghi chú");
-
-    doc.title = cleanTitle;
-    doc.url = cleanUrl;
-    doc.category = category;
-    doc.type = cleanType;
-    doc.note = note.trim();
-
-    recordAutoUpdate(
-      "Sửa tài liệu: " + cleanTitle,
-      changes.length ? changes.join(" · ") : "Cập nhật thông tin tài liệu."
-    );
-  }
+  if (!doc) return;
+  doc.title = (title || doc.title).trim();
+  doc.url = (url || doc.url).trim();
+  doc.category = category || doc.category;
+  doc.type = (type || doc.type).trim();
+  doc.note = (note ?? doc.note).trim();
   state.editingDocId = null;
   saveAndRender();
 }
 
 export function deleteDocument(id) {
-  const target = state.documents.find(d => d.id === id);
   state.documents = state.documents.filter(d => d.id !== id);
   if (state.editingDocId === id) state.editingDocId = null;
-  if (target) {
-    recordAutoUpdate(
-      "Xóa tài liệu: " + target.title,
-      `Đã xóa tài liệu loại ${target.type || "Link"} khỏi kho tài liệu.`
-    );
-  }
-  saveAndRender();
-}
-
-export function updateSheetEmbedUrl(newUrl) {
-  const clean = (newUrl || "").trim();
-  if (!clean || state.sheetEmbedUrl === clean) return;
-  state.sheetEmbedUrl = clean;
-  recordAutoUpdate(
-    "Cập nhật link Sheet Chi Tiêu",
-    `Đổi đường link nhúng bảng chi tiêu sang: ${clean}`
-  );
   saveAndRender();
 }
 
 export function setDocFilter(cat) {
-  state.docFilterCat = cat;
+  state.docFilterCat = cat || "all";
   saveAndRender();
 }
 
-export function setDocSearch(val) {
-  state.docSearch = val;
-  listener();
+export function setDocSearch(q) {
+  state.docSearch = q || "";
+  saveAndRender();
 }
 
 export function addChangelog(version, title, details) {
-  if (!title.trim()) return;
+  const cleanTitle = (title || "").trim();
+  if (!cleanTitle) return;
   state.changelog.unshift({
     id: "log-" + Date.now(),
-    version: version.trim() || "v1.x",
+    version: (version || "v1.x").trim(),
     date: new Date().toISOString().slice(0, 10),
-    title: title.trim(),
-    details: details.trim() || "Cập nhật giao diện & tính năng."
+    title: cleanTitle,
+    details: (details || "").trim()
   });
   saveAndRender();
 }
 
 export function deleteChangelog(id) {
-  state.changelog = state.changelog.filter(c => c.id !== id);
+  state.changelog = state.changelog.filter(item => item.id !== id);
   saveAndRender();
 }
 
-export function createModule(name, group, desc, color) {
-  const clean = name.trim();
-  if (!clean) return null;
-  const id = clean.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
-  const icon = group === "stat" ? "⚡" : "📦";
-  state.modules.push({
+export function createModule(name, group = "module", desc = "", color = "#60a5fa") {
+  const cleanName = (name || "").trim();
+  if (!cleanName) return null;
+  const id = cleanName
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") + "-" + Date.now().toString().slice(-4);
+
+  const newMod = {
     id,
-    group,
-    name: clean,
-    icon,
-    color: color || "#1a9fff",
+    group: group === "stat" ? "stat" : "module",
+    name: cleanName,
+    icon: group === "stat" ? "⚡" : "🧩",
+    color: color || "#60a5fa",
     fav: false,
-    desc: desc.trim() || "Lĩnh vực phát triển tùy chỉnh."
-  });
-  state.itemsData[id] = {
-    quests: [], projects: [], skills: [], achievements: [],
-    journal: [], guides: [], gallery: [], resources: []
+    desc: (desc || "").trim() || `Quản lý lĩnh vực ${cleanName}.`
   };
-  recordAutoUpdate(
-    `Tạo ${group === "stat" ? "Chỉ số" : "Module"} mới: ${clean}`,
-    desc.trim() || "Thêm mới vào hệ thống LIFE GAME."
-  );
-  selectModule(id, "Overview");
-  return id;
+
+  state.modules.push(newMod);
+  state.itemsData[id] = {
+    quests: [],
+    projects: [],
+    skills: [],
+    achievements: [],
+    journal: [],
+    guides: [],
+    gallery: [],
+    resources: []
+  };
+  saveAndRender();
+  return newMod;
 }
 
 export function exportData() {
@@ -334,7 +318,7 @@ export function exportData() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "life-game-minh-backup.json";
+  a.download = `life-game-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -344,10 +328,12 @@ export function importData(file) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      state = JSON.parse(reader.result);
-      recordAutoUpdate("Nhập dữ liệu từ file JSON", "Khôi phục / đồng bộ dữ liệu từ file backup.");
+      const parsed = JSON.parse(reader.result);
+      const normalized = normalizeState(parsed);
+      Object.keys(state).forEach(k => delete state[k]);
+      Object.assign(state, normalized);
       saveAndRender();
-    } catch {
+    } catch (err) {
       alert("File JSON không hợp lệ.");
     }
   };
@@ -355,8 +341,8 @@ export function importData(file) {
 }
 
 export function resetDemoData() {
-  if (!confirm("Khôi phục lại dữ liệu mẫu mặc định?")) return;
-  state = defaultState();
-  recordAutoUpdate("Reset dữ liệu mẫu", "Đưa toàn bộ dữ liệu về trạng thái mặc định ban đầu.");
+  const fresh = cloneDefault();
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, fresh);
   saveAndRender();
 }
