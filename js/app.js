@@ -1,5 +1,6 @@
 import { MODULES } from "./data.js";
 import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, importData, resetAll } from "./store.js";
+import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
 import { renderCharacter, renderModule, renderAchievement, renderDashboard } from "./views.js";
 
@@ -26,6 +27,7 @@ function render() {
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-a]"); if (!t) return;
   const a = t.dataset.a, m = t.dataset.m, c = state.character, d = state.modules[m];
+  const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
   if (a === "nav") { state.nav = t.dataset.n; state.tab = "Quests"; }
   else if (a === "finTab") state.finance.tab = t.dataset.t;
   else if (a === "finTheme") state.finance.settings.theme = state.finance.settings.theme === "dark" ? "light" : "dark";

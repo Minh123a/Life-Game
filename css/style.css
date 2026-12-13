@@ -107,3 +107,15 @@ select.in{cursor:pointer}details.panel summary{font-family:Georgia,serif}
 .fin .in,.fin .btn:not(.pri){background:var(--fbg);color:var(--ft);border-color:var(--fl)}
 @media(max-width:1000px){.f-top{grid-template-columns:1fr 1fr}.f-hero{grid-column:1/-1}}
 @media(max-width:860px){.fin{grid-template-columns:1fr;padding:12px}.fnav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:6px}.fnav-h,.fn-sep{display:none}.f-two{grid-template-columns:1fr}}
+
+/* v2.4 Income engine */
+.f-live{background:linear-gradient(135deg,#4f46e5,#7c3aed);border:0;color:#fff;margin-bottom:14px}
+.f-live-h{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}.f-live-b{display:flex;gap:8px}
+.f-live-n{font-size:clamp(28px,5vw,46px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;margin:4px 0}
+.f-seg{display:inline-flex;margin-top:12px;border-radius:99px;background:rgba(255,255,255,.15);padding:3px}.f-seg span{padding:5px 14px;border-radius:99px;font-size:12px;cursor:pointer}.f-seg .on{background:#fff;color:#4f46e5;font-weight:700}
+.f-live .fbtn{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
+.f-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}.f-metrics .fp-n{font-size:16px}
+.f-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f-form label{display:flex;flex-direction:column;gap:4px;font-size:12px}.f-form .in{width:100%}
+.f-act{display:flex;gap:10px;justify-content:flex-end;font-size:12px;margin-top:4px}.f-act span{cursor:pointer;color:var(--fa)}.f-act .x{color:var(--fneg)}
+.fin .badge{border-color:var(--fl);color:var(--fm)}.fin .btn.pri{background:var(--fa);border-color:var(--fa);color:#fff}
+@media(max-width:700px){.f-form{grid-template-columns:1fr}}

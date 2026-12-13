@@ -1,6 +1,7 @@
 // FINANCE — cấu hình + hàm tính toán dùng chung. Mọi module Finance đọc từ state.finance (một nguồn dữ liệu).
 // Quy ước: Vaults là phần tiền đã trích từ Accounts → KHÔNG cộng thêm vào tài sản ròng.
 import { state } from "../store.js";
+import { money } from "./engine.js";
 
 export const FIN_MODULES = [
   { id: "overview", icon: "◧", name: "Overview", vn: "Tổng quan", desc: "Tổng quan tài chính, tài sản ròng, dòng tiền.", data: "tất cả" },
@@ -18,20 +19,22 @@ export const FIN_MODULES = [
 ];
 
 export const defaultFinance = () => ({
-  tab: "overview", settings: { theme: "dark" },
+  tab: "overview", editId: null,
+  settings: { theme: "dark", currency: "VND", schedule: { hoursPerDay: 8, daysPerWeek: 5, weeksPerYear: 52, startTime: "08:00" }, counter: { mode: "working", running: false, seconds: 0 } },
   accounts: [],     // {id,name,type:cash|bank|ewallet,balance(số dư đầu kỳ)}
   transactions: [], // {id,date:YYYY-MM-DD,type:income|expense|transfer,amount,accountId,toAccountId?,category,note}
   vaults: [],       // {id,name,target,saved,deadline?}
   debts: [],        // {id,kind:borrow|lend,party,principal,paid,due?}
-  recurring: [], budgets: [], assets: [], goals: [] // assets:{id,type,name,value}; goals:{id,name,target,current,deadline?}
+  recurring: [],    // {id,kind:income|expense,name,category,amount,frequency:daily|weekly|monthly|quarterly|yearly,day,startDate?,endDate?,status:active|paused|cancelled,method,notes}
+  budgets: [], assets: [], goals: [] // assets:{id,type,name,value}; goals:{id,name,target,current,deadline?}
 });
 
 const F = () => state.finance;
 const n = x => Number(x) || 0;
-export const vnd = x => new Intl.NumberFormat("vi-VN").format(Math.round(n(x))) + " ₫";
+export const vnd = x => money(x); // tên cũ giữ lại; thực tế theo tiền tệ trong Settings
 export function short(x) {
-  const a = Math.abs(n(x)), s = x < 0 ? "-" : "";
-  const f = v => String(+v.toFixed(1)).replace(".", ",");
+  const a = Math.abs(n(x)), s = x < 0 ? "-" : "", f = v => String(+v.toFixed(1)).replace(".", ",");
+  if (state.finance.settings.currency !== "VND") return s + (a >= 1e9 ? f(a / 1e9) + "B" : a >= 1e6 ? f(a / 1e6) + "M" : a >= 1e3 ? f(a / 1e3) + "K" : a);
   return s + (a >= 1e9 ? f(a / 1e9) + " tỷ" : a >= 1e6 ? f(a / 1e6) + " tr" : a >= 1e3 ? Math.round(a / 1e3) + "k" : a);
 }
 

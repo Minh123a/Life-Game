@@ -1,6 +1,19 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.4.0] – 2026-12-13 — FINANCE: Income engine, Live Earnings, Fixed expenses (lát 1 của đặc tả Wealth Command)
+**Added**
+- `js/finance/engine.js`: nguồn tính toán duy nhất (thu nhập/tháng, chi cố định, tốc độ kiếm tiền theo giây/phút/giờ/ngày/tháng/năm, lịch đến hạn). Cộng tiền bằng số nguyên (×100) để tránh sai số dấu phẩy động.
+- Overview: **Live Earnings** (bộ đếm 100ms, 2 chế độ: Giờ làm việc / Trung bình liên tục, tạm dừng, đặt lại, lưu trạng thái), 6 thẻ tốc độ kiếm tiền, tóm tắt chi phí cố định (tháng/năm/ngày/giờ làm, % thu nhập, còn lại) và danh sách sắp đến hạn.
+- **Recurring**: CRUD đầy đủ cho thu nhập định kỳ và chi phí cố định (tên, danh mục, số tiền, tần suất ngày/tuần/tháng/quý/năm, ngày thanh toán, ngày bắt đầu/kết thúc, trạng thái, phương thức, ghi chú); sửa, tạm dừng/tiếp tục, nhân bản, xóa có xác nhận; kiểm tra dữ liệu nhập.
+- **Settings**: giờ làm/ngày, ngày làm/tuần, tuần làm/năm, giờ bắt đầu, tiền tệ (VND/USD/EUR).
+- Ngày 29/30/31 tự lùi về ngày cuối tháng; năm nhuận đúng.
+**Changed:** hiển thị tiền theo tiền tệ trong Settings (trước đây cố định VND).
+**Not included (các lát sau):** Purchase Priority Planner + phụ thuộc, Cash Allocation Engine, Financial Timeline, Claude Financial Context (xuất/nhập JSON, CSV, copy context), xác nhận "đã trả" và lịch sử thanh toán (cần module Transactions), tần suất Custom, đa tiền tệ theo từng khoản.
+**Files Changed:** mới `js/finance/engine.js`, `js/finance/finActions.js`, `js/finance/finPages.js`; sửa `js/finance/finData.js`, `js/finance/finView.js`, `js/app.js`, `js/store.js`, `css/style.css`.
+**Testing:** Chromium (Playwright): lương 30.000 → năm 360.000, ngày 1.384,62, giờ 173,08, giây 0,048077; chi cố định 7.500, năm 90.000, còn lại 22.500, tỷ lệ 25%; đổi lương 40.000 → mọi số tự cập nhật (tỷ lệ 18,75%); tạm dừng 1 chi phí → tổng giảm; bộ đếm chạy/tạm dừng/đặt lại đúng; ngày kế tiếp (31→30/04, 29/02 năm nhuận, quý, hết hạn) đúng; kiểm tra dữ liệu nhập; tải lại vẫn còn dữ liệu; mobile 390px không tràn ngang; không lỗi console. Chưa thử Vercel/điện thoại thật.
+**Notes:** đặc tả ghi Test 1 là ngày ≈ 138,46 / giờ ≈ 17,31 / giây ≈ 0,00481, nhưng chính công thức trong đặc tả (÷260, ÷2.080) cho 1.384,62 / 173,08 / 0,04808 với lương 30.000; các số trong đặc tả khớp với lương 3.000. Hệ thống dùng công thức.
+
 ## [2.3.0] – 2026-12-13 — FINANCE: khung + Overview (Phase 2, bước 1)
 **Added**
 - Trang Finance riêng: sidebar nội bộ 12 module (Overview, Transactions, Accounts, Vaults, Analytics, Debts, Recurring, Budgets, Assets, Goals, Reports, Settings), điều hướng không tải lại trang, nhớ tab đang mở.

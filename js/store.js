@@ -40,7 +40,8 @@ function load() {
 export const state = load();
 let listener = () => {};
 export const onChange = fn => (listener = fn);
-export function commit() { localStorage.setItem(KEY, JSON.stringify(state)); listener(); }
+export function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+export function commit() { save(); listener(); }
 
 export function gain(modId, amt, text) {
   const c = state.character, m = state.modules[modId];

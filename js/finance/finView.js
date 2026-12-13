@@ -1,5 +1,6 @@
 import { state } from "../store.js";
 import { renderModule, esc } from "../views.js";
+import { liveCard, earningCards, fixedSummary, recurringView, settingsView } from "./finPages.js";
 import { FIN_MODULES, vnd, short, accBalance, summary, monthFlow, lastMonths } from "./finData.js";
 
 const empty = t => `<p class="mute" style="padding:8px 0">${t}</p>`;
@@ -11,7 +12,7 @@ function overview() {
   const months = lastMonths(6).map(k => ({ k, ...monthFlow(k) })), max = Math.max(1, ...months.flatMap(x => [x.income, x.expense]));
   const rate = m.income > 0 ? Math.round((m.income - m.expense) / m.income * 100) + "%" : "—";
   const total = s.cash || 1, hasTx = f.transactions.length > 0;
-  return `
+  return liveCard() + earningCards() + fixedSummary() + `
   <div class="f-grid f-top">
     <div class="fp f-hero"><div class="fp-t">Tài sản ròng</div><div class="fp-big">${vnd(s.net)}</div>
       <div class="f-split"><span>Tiền <b>${short(s.cash)}</b></span><span>Tài sản <b>${short(s.assets)}</b></span><span>Cho vay <b>${short(s.owed)}</b></span><span>Nợ <b class="neg">-${short(s.owe)}</b></span></div>
@@ -34,7 +35,7 @@ function placeholder(m) {
 
 export function renderFinance() {
   const f = state.finance, tab = f.tab, theme = f.settings.theme, cur = FIN_MODULES.find(m => m.id === tab);
-  const body = tab === "legacy" ? renderModule("finance") : tab === "overview" ? overview() : placeholder(cur);
+  const body = tab === "legacy" ? renderModule("finance") : tab === "overview" ? overview() : tab === "recurring" ? recurringView() : tab === "settings" ? settingsView() : placeholder(cur);
   return `<div class="fin" data-theme="${theme}">
     <aside class="fnav"><div class="fnav-h">FINANCE<small>VND · Personal Finance OS</small></div>
       ${FIN_MODULES.map(m => `<div class="fn ${tab === m.id ? "on" : ""}" data-a="finTab" data-t="${m.id}"><span class="ic">${m.icon}</span><span>${m.name}</span></div>`).join("")}
