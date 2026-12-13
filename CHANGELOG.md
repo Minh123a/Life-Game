@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.0.1] – 2026-12-13 — Ảnh nhân vật
+**Added:** khung ảnh nhân vật trên trang Character (kiểu màn hình RPG: ảnh bên trái, Profile + Attributes bên phải, vòng Level, tên); ô "Đường dẫn ảnh" trong Hồ sơ; emoji tự hiện nếu ảnh lỗi.
+**Changed:** bố cục đầu trang Character; Achievements chuyển xuống hàng dưới.
+**Files Changed:** `img/character.jpg` (mới), `css/style.css`, `js/data.js`, `js/views.js`, `js/app.js`.
+**Testing:** đã kiểm tra cú pháp và render bằng script; chưa xem trên trình duyệt thật.
+
 ## [2.0.0] – 2026-12-13 — Viết lại khung (Phase 1)
 **Added**
 - Khung 11 module, Dashboard, sidebar điều hướng.

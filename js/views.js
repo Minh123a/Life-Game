@@ -11,25 +11,29 @@ export function renderCharacter() {
   const b = badges(), got = b.filter(x => x.got);
   return `
   <h1>CHARACTER — Nhân vật</h1><div class="mute">Trung tâm tổng hợp dữ liệu của toàn bộ hệ thống.</div>
-  <div class="panel hero">
-    <div class="avatar">${esc(c.avatar)}</div>
-    <div style="flex:1;min-width:220px">
-      <h2>${esc(c.name)}</h2>
-      <div class="mute">Class: <b>${esc(c.className)}</b> · Chapter: <b>${esc(c.chapter)}</b></div>
-      <div class="lv">Level ${lv}</div>
-      <div class="mute" style="display:flex;justify-content:space-between"><span>EXP</span><span>${ex}/${EXP_PER_LEVEL} · Tổng ${c.totalExp}</span></div>${bar(ex / EXP_PER_LEVEL * 100)}
+  <div class="stage">
+    <div class="figure">
+      <div class="fallback">${esc(c.avatar)}</div>
+      ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" onerror="this.remove()"/>` : ""}
+      <div class="fcap"><div class="ring"><b>${lv}</b><small>LVL</small></div><div><b style="font-size:18px">${esc(c.name)}</b><div class="mute">${esc(c.className)}</div></div></div>
+    </div>
+    <div>
+      <div class="panel" style="margin-top:0"><h3>Character Profile</h3>
+        <div class="li"><span class="mute">Class</span><b>${esc(c.className)}</b></div>
+        <div class="li"><span class="mute">Chapter</span><b>${esc(c.chapter)}</b></div>
+        <div class="li"><span class="mute">Level</span><b>${lv}</b></div>
+        <div class="mute" style="display:flex;justify-content:space-between;margin-top:10px"><span>EXP</span><span>${ex}/${EXP_PER_LEVEL} · Tổng ${c.totalExp}</span></div>${bar(ex / EXP_PER_LEVEL * 100)}
+      </div>
+      <div class="panel"><h3>Attributes</h3>
+        ${attrs().map(a => `<div class="row"><span>${a.name} <span class="mute">${a.vn}</span></span>${bar(a.value * 10)}<span class="mute">${a.value}</span></div>`).join("")}
+        <p class="mute" style="margin-top:10px">Mỗi chỉ số = tổng Level các module liên quan (${EXP_PER_MOD_LEVEL} EXP/level module).</p>
+      </div>
     </div>
   </div>
   <div class="grid">
-    <div class="panel"><h3>Attributes</h3>
-      ${attrs().map(a => `<div class="row"><span>${a.name} <span class="mute">${a.vn}</span></span>${bar(a.value * 10)}<span class="mute">${a.value} (${a.from.join(", ")})</span></div>`).join("")}
-      <p class="mute" style="margin-top:10px">Mỗi chỉ số = tổng Level của các module liên quan (${EXP_PER_MOD_LEVEL} EXP/level module).</p>
-    </div>
     <div class="panel"><h3>Achievements (${got.length}/${b.length})</h3>
       ${b.map(x => `<div class="li ${x.got ? "" : "lock"}"><span>${x.got ? "🏆" : "🔒"} ${x.name} <span class="mute">${x.desc}</span></span></div>`).join("")}
     </div>
-  </div>
-  <div class="grid">
     <div class="panel"><h3>Skills</h3>
       ${c.skills.map((s, i) => `<div class="li"><span>${esc(s.name)}</span><span><span class="badge">${esc(s.level)}</span> ${del("skills", i)}</span></div>`).join("") || `<p class="mute">Chưa có kỹ năng.</p>`}
       ${form(`<input id="sk-n" class="in" placeholder="Kỹ năng (vd: Shopdrawing)"/><input id="sk-l" class="in" placeholder="Cấp (vd: Lv.3)" style="max-width:100px"/>`, "addSkill")}
@@ -46,7 +50,7 @@ export function renderCharacter() {
     <div class="panel"><h3>Hồ sơ</h3>
       <div class="form" style="margin-top:0">
         <input id="p-n" class="in" value="${esc(c.name)}" placeholder="Tên"/><input id="p-c" class="in" value="${esc(c.className)}" placeholder="Class"/>
-        <input id="p-h" class="in" value="${esc(c.chapter)}" placeholder="Chapter"/><input id="p-a" class="in" value="${esc(c.avatar)}" placeholder="Emoji" style="max-width:80px"/>
+        <input id="p-h" class="in" value="${esc(c.chapter)}" placeholder="Chapter"/><input id="p-a" class="in" value="${esc(c.avatar)}" placeholder="Emoji dự phòng" style="max-width:110px"/><input id="p-i" class="in" value="${esc(c.image || "")}" placeholder="Đường dẫn ảnh (vd: ./img/character.jpg)"/>
         <button class="btn pri" data-a="saveProfile">Lưu</button>
       </div>
     </div>
