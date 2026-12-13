@@ -1,6 +1,44 @@
-# CHANGELOG
-## v1.4 — 2026-12-13
-- Theme Dark Fantasy (navy/đen + vàng amber), responsive hơn trên điện thoại.
-- Thêm trang Character (level, EXP, attributes, tiến độ lĩnh vực, lịch sử).
-- Thêm trang Achievement tổng hợp từ mọi lĩnh vực.
-- Thêm 5 lĩnh vực: Knowledge, Goals, Experience, Assets, Journal (tự bổ sung vào dữ liệu cũ, không ghi đè).
+# LIFE GAME — CHANGELOG
+Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
+
+## [2.0.0] – 2026-12-13 — Viết lại khung (Phase 1)
+**Added**
+- Khung 11 module, Dashboard, sidebar điều hướng.
+- Character: profile (sửa được), Level/EXP, 5 Attributes tính từ Level các module, Skills, Equipment, Achievements, lịch sử phát triển.
+- Module chung: Quests (cộng EXP), Notes, Links.
+- Achievement: 6 huy hiệu tự mở khóa theo dữ liệu.
+- Xuất/Nhập JSON, Reset.
+- Bộ tài liệu: PROJECT_MASTER, PROJECT_STATE, CHANGELOG, AI_INSTRUCTIONS.
+
+**Changed**
+- Giao diện đổi từ kiểu Steam sang Dark Fantasy (navy/đen + vàng amber).
+- Mô hình EXP chuyển sang `totalExp` (Level tính từ tổng EXP); bỏ tick quest sẽ trừ EXP đúng, Level có thể giảm.
+- Khóa lưu trữ mới `LIFE_GAME_V2`. Khóa cũ `LIFE_GAME_MINH_STATE_V1_2` chỉ được đọc một lần để chuyển dữ liệu (tên, level, EXP, yearbook, quest), không bị xóa.
+
+**Fixed**
+- Lỗi trang đen do repo lẫn file bản cũ và mới (`library.js` import `DEFAULT_EXPENSE_SHEET_URL` không tồn tại trong `data.js`) — xử lý bằng cách dựng lại khung sạch, chuyển code cũ vào `legacy/`.
+- Lỗi Level không giảm khi bỏ tick quest.
+
+**Removed**
+- Không xóa tính năng nào khỏi repo; code v1.x được chuyển vào `legacy/`. Các tính năng v1.x chưa có ở v2: Library 11 tab, Tài liệu, Yearbook, Roadmap, Lịch sử Update, Sheet Chi Tiêu nhúng, Finance ERP.
+
+**Files Changed**
+- Mới: `index.html`, `css/style.css`, `js/data.js`, `js/store.js`, `js/views.js`, `js/app.js`, 4 file tài liệu.
+- Chuyển vào `legacy/`: toàn bộ file v1.x.
+
+**Testing**
+- Đã chạy: kiểm tra cú pháp; script Node (giả lập localStorage) thử migration (Level 27 giữ nguyên), cộng/trừ EXP, lưu, render 3 view + 3 tab module, chống chèn HTML.
+- Chưa chạy: trình duyệt thật, mobile, Vercel.
+
+**Notes**
+- Công thức EXP (80/level nhân vật, 100/level module) là giá trị tạm, sửa ở `js/data.js`.
+- Tiếp theo: Phase 2 — Finance.
+
+## [1.4.0] – 2026-12-13 — Bản vá v1 (đã thay thế bởi 2.0.0)
+- Thêm theme navy/vàng, trang Character và Achievement, 5 module mới vào app v1. Chép lẫn với bản repo mới hơn nên gây lỗi trang đen. Không dùng nữa.
+
+## [1.0.0–1.3.0] – 2026-11-25 → 2026-11-30 — App v1 (nay nằm trong `legacy/`)
+- v1.0 Khởi tạo, deploy Vercel · v1.1 Khung 11 tab, EXP 27/80, Stats + Life Modules, Yearbook · v1.2 Kho link tài liệu, Lịch sử Update · v1.3 Tách code nhiều file. Sau đó repo bổ sung Sheet Chi Tiêu nhúng, dashboard overview, Finance ERP (chưa có ghi chép chính thức).
+
+## [0.1.0] – Khởi tạo bộ tài liệu
+- Xác định tầm nhìn, 11 module, Character System, lộ trình.

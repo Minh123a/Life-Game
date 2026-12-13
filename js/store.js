@@ -1,236 +1,73 @@
-import { STORAGE_KEY, defaultState } from "./data.js";
+import { KEY, defaultState, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES } from "./data.js";
 
-function migrate(s) {
-  const def = defaultState();
-  s.modules = s.modules || [];
-  s.itemsData = s.itemsData || {};
-  def.modules.forEach(m => {
-    if (!s.modules.some(x => x.id === m.id)) s.modules.push(m);
-    if (!s.itemsData[m.id]) s.itemsData[m.id] = def.itemsData[m.id];
-  });
+// Đọc dữ liệu cũ (v1.x) một lần, không xóa/ghi đè khóa cũ
+const OLD = "LIFE_GAME_MINH_STATE_V1_2";
+const MAP = { wealth: "finance", strength: "health", career: "career", family: "family", entertainment: "experience", housing: "assets", knowledge: "knowledge", goals: "goals", journal: "journal", assets: "assets", experience: "experience" };
+
+function fromOld() {
+  try {
+    const o = JSON.parse(localStorage.getItem(OLD));
+    if (!o) return null;
+    const s = defaultState(), c = o.character || {};
+    s.character.name = c.name || s.character.name;
+    s.character.className = c.className || s.character.className;
+    s.character.chapter = c.chapter || s.character.chapter;
+    s.character.totalExp = Math.max(0, ((c.level || 1) - 1) * EXP_PER_LEVEL + (c.exp || 0));
+    (o.yearbook || []).forEach(y => s.history.push({ date: y.year, text: `${y.level} · ${y.chapter}: ${y.highlights}`, exp: 0 }));
+    Object.entries(o.itemsData || {}).forEach(([k, d]) => {
+      const t = s.modules[MAP[k]];
+      if (t) (d.quests || []).forEach(q => { t.quests.push({ title: q.title, exp: q.exp || 10, done: !!q.done }); if (q.done) t.exp += q.exp || 10; });
+    });
+    return s;
+  } catch { return null; }
+}
+
+function merge(saved) {
+  const d = defaultState();
+  const s = { ...d, ...saved, character: { ...d.character, ...saved.character }, modules: { ...d.modules, ...saved.modules } };
+  Object.keys(d.modules).forEach(k => { s.modules[k] = { ...d.modules[k], ...s.modules[k] }; });
   return s;
 }
 
-function loadInitialState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("LIFE_GAME_MINH_STATE_V1_1");
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    const def = defaultState();
-    return migrate({
-      ...def,
-      ...parsed,
-      documents: parsed.documents || def.documents,
-      changelog: parsed.changelog || def.changelog
-    });
-  } catch {
-    return defaultState();
-  }
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return merge(JSON.parse(raw)); } catch {}
+  return fromOld() || defaultState();
 }
 
-export let state = loadInitialState();
-
+export const state = load();
 let listener = () => {};
-export function onStateChange(fn) {
-  listener = fn;
+export const onChange = fn => (listener = fn);
+export function commit() { localStorage.setItem(KEY, JSON.stringify(state)); listener(); }
+
+export function gain(modId, amt, text) {
+  const c = state.character, m = state.modules[modId];
+  c.totalExp = Math.max(0, c.totalExp + amt);
+  if (m) m.exp = Math.max(0, m.exp + amt);
+  if (amt > 0) { state.history.unshift({ date: new Date().toISOString().slice(0, 10), text, exp: amt }); state.history.length = Math.min(state.history.length, 100); }
 }
 
-export function saveAndRender() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  listener();
-}
-
-export function setMainNav(nav) {
-  state.nav = nav;
-  saveAndRender();
-}
-
-export function selectModule(id, tab = null) {
-  state.selectedModuleId = id;
-  if (tab) state.selectedTab = tab;
-  state.nav = "library";
-  saveAndRender();
-}
-
-export function setSubTab(tabId) {
-  state.selectedTab = tabId;
-  saveAndRender();
-}
-
-export function toggleFav(id) {
-  const mod = state.modules.find(m => m.id === id);
-  if (mod) {
-    mod.fav = !mod.fav;
-    saveAndRender();
-  }
-}
-
-export function addExp(amount) {
-  state.character.exp += amount;
-  while (state.character.exp >= state.character.expMax) {
-    state.character.exp -= state.character.expMax;
-    state.character.level += 1;
-  }
-  saveAndRender();
-}
-
-export function toggleQuest(modId, questId) {
-  const qList = state.itemsData[modId]?.quests || [];
-  const q = qList.find(item => item.id === questId);
-  if (!q) return;
-  q.done = !q.done;
-  if (q.done) addExp(q.exp || 10);
-  else {
-    state.character.exp = Math.max(0, state.character.exp - (q.exp || 10));
-    saveAndRender();
-  }
-}
-
-export function addQuest(modId, title, expVal) {
-  const clean = title.trim();
-  const exp = Math.max(1, parseInt(expVal, 10) || 10);
-  if (!clean) return;
-  state.itemsData[modId].quests.push({
-    id: "q-" + Date.now(),
-    title: clean,
-    exp,
-    done: false
-  });
-  saveAndRender();
-}
-
-export function addProject(modId, name, year, budget) {
-  const clean = name.trim();
-  if (!clean) return;
-  state.itemsData[modId].projects.push({
-    id: "p-" + Date.now(),
-    name: clean,
-    year: year.trim() || "2027",
-    budget: budget.trim() || "Chưa cập nhật",
-    status: "Đang chạy"
-  });
-  saveAndRender();
-}
-
-export function addJournal(modId, note) {
-  const clean = note.trim();
-  if (!clean) return;
-  state.itemsData[modId].journal.unshift({
-    date: new Date().toISOString().slice(0, 10),
-    note: clean
-  });
-  saveAndRender();
-}
-
-export function addYearbookEntry(year, level, chapter, highlights, cost) {
-  if (!year.trim() || !highlights.trim()) return;
-  state.yearbook.push({
-    year: year.trim(),
-    level: level.trim() || `Level ${state.character.level}`,
-    chapter: chapter.trim() || state.character.chapter,
-    highlights: highlights.trim(),
-    cost: cost.trim() || "Đang cập nhật"
-  });
-  saveAndRender();
-}
-
-export function addDocument(title, url, category, type, note) {
-  const cleanTitle = title.trim();
-  let cleanUrl = url.trim();
-  if (!cleanTitle || !cleanUrl) return;
-  if (!/^https?:\/\//i.test(cleanUrl)) cleanUrl = "https://" + cleanUrl;
-
-  state.documents.unshift({
-    id: "doc-" + Date.now(),
-    title: cleanTitle,
-    url: cleanUrl,
-    category,
-    type: type.trim() || "Link",
-    note: note.trim(),
-    date: new Date().toISOString().slice(0, 10)
-  });
-  saveAndRender();
-}
-
-export function deleteDocument(id) {
-  state.documents = state.documents.filter(d => d.id !== id);
-  saveAndRender();
-}
-
-export function setDocFilter(cat) {
-  state.docFilterCat = cat;
-  saveAndRender();
-}
-
-export function setDocSearch(val) {
-  state.docSearch = val;
-  listener();
-}
-
-export function addChangelog(version, title, details) {
-  if (!title.trim()) return;
-  state.changelog.unshift({
-    id: "log-" + Date.now(),
-    version: version.trim() || "v1.x",
-    date: new Date().toISOString().slice(0, 10),
-    title: title.trim(),
-    details: details.trim() || "Cập nhật giao diện & tính năng."
-  });
-  saveAndRender();
-}
-
-export function deleteChangelog(id) {
-  state.changelog = state.changelog.filter(c => c.id !== id);
-  saveAndRender();
-}
-
-export function createModule(name, group, desc, color) {
-  const clean = name.trim();
-  if (!clean) return null;
-  const id = clean.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
-  state.modules.push({
-    id,
-    group,
-    name: clean,
-    icon: group === "stat" ? "⚡" : "📦",
-    color: color || "#1a9fff",
-    fav: false,
-    desc: desc.trim() || "Lĩnh vực phát triển tùy chỉnh."
-  });
-  state.itemsData[id] = {
-    quests: [], projects: [], skills: [], achievements: [],
-    journal: [], guides: [], gallery: [], resources: []
-  };
-  selectModule(id, "Overview");
-  return id;
+export const charLevel = () => Math.floor(state.character.totalExp / EXP_PER_LEVEL) + 1;
+export const charExp = () => state.character.totalExp % EXP_PER_LEVEL;
+export const modLevel = id => Math.floor((state.modules[id]?.exp || 0) / EXP_PER_MOD_LEVEL) + 1;
+const all = k => Object.values(state.modules).flatMap(m => m[k] || []);
+export const questsDone = () => all("quests").filter(q => q.done).length;
+export const attrs = () => ATTRS.map(a => ({ ...a, value: a.from.reduce((n, id) => n + modLevel(id), 0) }));
+export function badges() {
+  const v = { quests: questsDone(), level: charLevel(), notes: all("notes").length };
+  return BADGES.map(b => ({ ...b, got: v[b.kind] >= b.n }));
 }
 
 export function exportData() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
-  a.download = "life-game-minh-backup.json";
-  a.click();
-  URL.revokeObjectURL(url);
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+  a.download = "life-game-backup.json"; a.click();
 }
-
 export function importData(file) {
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      state = migrate(JSON.parse(reader.result));
-      saveAndRender();
-    } catch {
-      alert("File JSON không hợp lệ.");
-    }
-  };
-  reader.readAsText(file);
+  const r = new FileReader();
+  r.onload = () => { try { Object.assign(state, merge(JSON.parse(r.result))); commit(); } catch { alert("File JSON không hợp lệ."); } };
+  r.readAsText(file);
 }
-
-export function resetDemoData() {
-  if (!confirm("Khôi phục lại dữ liệu mẫu mặc định?")) return;
-  state = defaultState();
-  saveAndRender();
+export function resetAll() {
+  if (confirm("Xóa toàn bộ dữ liệu LIFE GAME V2 trên trình duyệt này? (Nên Xuất JSON trước)")) { Object.assign(state, defaultState()); commit(); }
 }

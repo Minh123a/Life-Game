@@ -1,11 +1,49 @@
-# PROJECT_STATE — LIFE GAME (cập nhật 2026-12-13, v1.4)
+# PROJECT_STATE — LIFE GAME
+> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành, sắp bắt đầu Phase 2 (Finance)**
 
-1. **Mục tiêu:** hệ thống quản lý cuộc sống kiểu RPG (Level, EXP, Attribute, Achievement). "LIFE IS A GAME. BUILD YOUR CHARACTER."
-2. **Công nghệ:** HTML + CSS + JS thuần (ES modules), lưu localStorage (khóa `LIFE_GAME_MINH_STATE_V1_2`, không đổi), deploy Vercel.
-3. **Cấu trúc:** `index.html`, `css/style.css`, `js/{app,data,store}.js`, `js/views/{home,library,docs,logs,character}.js`. Repo GitHub còn có `finance-module.js` ở thư mục gốc (bản ZIP đã gửi không có file này).
-4. **Đã có:** Home, Library (11 tab/lĩnh vực), Tài liệu, Yearbook, Lịch sử Update, Roadmap, Quest + EXP, xuất/nhập JSON. **v1.4:** theme navy/vàng, trang Character, trang Achievement, thêm 5 lĩnh vực (Knowledge, Goals, Experience, Assets, Journal), migration giữ dữ liệu cũ.
-5. **Đối chiếu 11 module:** Finance=Wealth, Health=Strength, Career, Family, Assets (mới; Housing giữ nguyên), Experience (mới; Entertainment giữ nguyên), Knowledge/Goals/Journal (mới), Character + Achievement (trang tổng hợp).
-6. **Chưa làm:** module Finance chuyên sâu (thu/chi, Net Worth), Health chuyên sâu, ảnh nhân vật RPG, huy hiệu tự mở khóa theo điều kiện, EXP theo từng lĩnh vực, tách `finance-module.js` vào kiến trúc mới.
-7. **Lỗi/điểm cần lưu ý:** bỏ tick quest không hạ Level; Level/EXP đang là số nhập tay, chưa tính từ dữ liệu; nội dung mẫu mặc định của lĩnh vực mới là dữ liệu khởi tạo, chưa phải dữ liệu thật.
-8. **Tiếp theo:** Phase 2 — Finance. Cần xem `finance-module.js` trong repo để tái sử dụng.
-9. **Phiên mới:** gửi ZIP repo + file này, nói "tiếp tục Phase 2".
+## 1. Kiến trúc hiện tại
+Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
+```
+index.html
+css/style.css
+js/data.js    cấu hình 11 module, ATTRS (attributes), BADGES (huy hiệu), hằng số EXP, defaultState()
+js/store.js   state, commit(), gain() (cộng/trừ EXP), tính level/attributes/badges, migrate v1, xuất/nhập JSON
+js/views.js   giao diện: Dashboard, Character, module chung, Achievement
+js/app.js     điều hướng + xử lý sự kiện (data-a)
+legacy/       toàn bộ code v1.x (khuyến nghị giữ nguyên để tham khảo, gồm finance-module.js)
+```
+Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷ 100 · Attribute = tổng Level các module liên quan (`ATTRS`).
+
+## 2. Trạng thái từng hạng mục
+| Hạng mục | Trạng thái |
+|---|---|
+| Khung 11 module + Dashboard + sidebar | Đã làm, đã kiểm tra bằng script |
+| Quests / Notes / Links dùng chung cho 9 module | Đã làm, đã kiểm tra bằng script |
+| Character (profile, level/EXP, 5 attributes, skills, equipment, achievements, lịch sử) | Đã làm, đã kiểm tra bằng script |
+| Achievement (6 huy hiệu tự mở khóa) | Đã làm, đã kiểm tra bằng script |
+| Migration dữ liệu v1.x → v2 | Đã làm, kiểm tra bằng dữ liệu giả lập |
+| Giao diện dark fantasy, responsive | Đã làm, **chưa xem trên trình duyệt thật** |
+| Finance / Health chi tiết | **Chưa làm** (Phase 2) |
+| Career, Knowledge, Goals chi tiết | Chưa làm (Phase 3) |
+| Family, Experience, Assets, Journal chi tiết | Chưa làm (Phase 4) |
+| Huy hiệu theo từng lĩnh vực, liên kết liên module | Chưa làm (Phase 5) |
+| Ảnh nhân vật RPG | Chưa làm (đang dùng emoji) |
+
+## 3. Kiểm thử
+- Đã chạy: kiểm tra cú pháp JS; script Node giả lập localStorage để thử migration, cộng/trừ EXP, lưu, và render các view.
+- **Chưa chạy:** trình duyệt thật (console, bấm nút, hiển thị mobile), Vercel sau deploy.
+
+## 4. Vấn đề đã biết
+- Dữ liệu chỉ nằm trong trình duyệt: đổi máy/xóa cache sẽ mất nếu không "Xuất JSON".
+- Quest cũ được chuyển sang module mới theo bảng ánh xạ (wealth→finance, strength→health, housing→assets, entertainment→experience); các quest ở Stat cũ như dexterity/vitality/energy chưa được chuyển.
+- `finance-module.js` (v1.x, key `LIFE_GAME_FINANCE_ERP_V1`) và link Google Sheet chi tiêu chưa được tích hợp vào v2.
+- Bản Library cũ có KPI tài chính tháng 11 ghi cứng (5.204.000 đ...) — cần xác nhận có phải số thật trước khi đưa sang Finance.
+
+## 5. Việc tiếp theo (Phase 2 — Finance)
+1. Chủ dự án gửi ZIP mới nhất của repo + xác nhận đã chuyển code cũ vào `legacy/`.
+2. Đọc `legacy/finance-module.js`, xác định phần tái sử dụng.
+3. Thiết kế dữ liệu Finance (giao dịch thu/chi, tài khoản, tài sản, nợ, mục tiêu, Net Worth) kèm migration.
+4. Làm Finance → kiểm thử → bàn giao → cập nhật tài liệu. Sau đó mới tới Health.
+
+## 6. Cách bắt đầu phiên mới
+Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUCTIONS.md rồi tiếp tục Phase 2."*
