@@ -6,6 +6,7 @@ import { money } from "./engine.js";
 export const FIN_MODULES = [
   { id: "overview", icon: "◧", name: "Overview", vn: "Tổng quan", desc: "Tổng quan tài chính, tài sản ròng, dòng tiền.", data: "tất cả" },
   { id: "transactions", icon: "⇄", name: "Transactions", vn: "Giao dịch", desc: "Quản lý thu nhập, chi tiêu, chuyển tiền.", data: "finance.transactions" },
+  { id: "plans", icon: "▦", name: "Plans", vn: "Kế hoạch chi", desc: "Khoản phải chi: cưới hỏi, nhà cửa, kế hoạch theo giai đoạn.", data: "finance.plans" },
   { id: "accounts", icon: "▣", name: "Accounts", vn: "Tài khoản", desc: "Tiền mặt, ngân hàng, ví điện tử.", data: "finance.accounts" },
   { id: "vaults", icon: "◍", name: "Vaults", vn: "Quỹ tiết kiệm", desc: "Các quỹ tiết kiệm theo mục tiêu.", data: "finance.vaults" },
   { id: "analytics", icon: "↗", name: "Analytics", vn: "Phân tích", desc: "Phân tích thu nhập, chi tiêu, tiết kiệm.", data: "finance.transactions" },
@@ -19,12 +20,13 @@ export const FIN_MODULES = [
 ];
 
 export const defaultFinance = () => ({
-  tab: "overview", editId: null, range: 6, quick: { type: "expense" },
+  tab: "overview", editId: null, range: 6, quick: { type: "expense" }, ui: { modal: null, filters: {}, collapsed: {}, hist: {} }, seeded: [], historicalSpent: null, legacySnapshot: null,
   settings: { theme: "dark", currency: "VND", schedule: { hoursPerDay: 8, daysPerWeek: 5, weeksPerYear: 52, startTime: "08:00" }, counter: { mode: "working", running: false, seconds: 0 } },
+  plans: [],        // {id,name,amount,date?,dateText,cat,grp,status:unpaid|paid|deposit|postponed,paidDate,accountId,txId?,note,seedKey?}
   accounts: [],     // {id,name,type:cash|bank|ewallet,balance(số dư đầu kỳ)}
   transactions: [], // {id,date:YYYY-MM-DD,type:income|expense|transfer,amount,accountId,toAccountId?,category,note}
   vaults: [],       // {id,name,target,saved,deadline?}
-  debts: [],        // {id,kind:borrow|lend,party,principal,paid,due?}
+  debts: [],        // {id,kind:borrow,party,principal,paid,due?,dueNote,note,history:[{id,date,amount,accountId?,txId?}]}; giao dịch: income|expense|transfer|borrow(+)|debt_pay(−), có thể kèm planId/debtId
   recurring: [],    // {id,kind:income|expense,name,category,amount,frequency:daily|weekly|monthly|quarterly|yearly,day,startDate?,endDate?,status:active|paused|cancelled,method,notes}
   budgets: [], assets: [], goals: [] // assets:{id,type,name,value}; goals:{id,name,target,current,deadline?}
 });
@@ -40,7 +42,7 @@ export function short(x) {
 
 export function accBalance(a) {
   return n(a.balance) + F().transactions.reduce((s, t) => {
-    if (t.accountId === a.id) s += t.type === "income" ? n(t.amount) : -n(t.amount);
+    if (t.accountId === a.id) s += (t.type === "income" || t.type === "borrow") ? n(t.amount) : -n(t.amount);
     if (t.type === "transfer" && t.toAccountId === a.id) s += n(t.amount);
     return s;
   }, 0);

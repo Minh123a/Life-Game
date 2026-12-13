@@ -1,5 +1,6 @@
 import { MODULES } from "./data.js";
 import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, importData, resetAll } from "./store.js";
+import { importFinance } from "./finance/finPlanActions.js";
 import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
 import { renderCharacter, renderModule, renderAchievement, renderDashboard } from "./views.js";
@@ -29,7 +30,7 @@ document.addEventListener("click", e => {
   const a = t.dataset.a, m = t.dataset.m, c = state.character, d = state.modules[m];
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
   if (a === "nav") { state.nav = t.dataset.n; state.tab = "Quests"; }
-  else if (a === "finTab") state.finance.tab = t.dataset.t;
+  else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; }
   else if (a === "finTheme") state.finance.settings.theme = state.finance.settings.theme === "dark" ? "light" : "dark";
   else if (a === "tab") state.tab = t.dataset.t;
   else if (a === "toggle") { const q = d.quests[+t.dataset.i]; q.done = !q.done; gain(m, q.done ? q.exp : -q.exp, "Hoàn thành: " + q.title); }
@@ -47,7 +48,13 @@ document.addEventListener("click", e => {
   else if (a === "reset") return resetAll();
   commit();
 });
-document.addEventListener("change", e => { if (e.target.id === "imp") importData(e.target.files[0]); });
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "imp") importData(el.files[0]);
+  else if (el.id === "fin-imp") { importFinance(el.files[0]); el.value = ""; }
+  else if (el.dataset.f) { state.finance.ui.filters[el.dataset.f] = el.value; commit(); }
+});
+document.addEventListener("fin-changed", () => commit());
 
 onChange(render);
 render();

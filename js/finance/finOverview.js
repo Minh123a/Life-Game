@@ -60,8 +60,8 @@ function quickCard() {
   return card("Nhập nhanh", body, "", `<span class="f-seg2">${Object.entries(T).map(([k, l]) => `<b class="${ty === k ? "on" : ""}" data-a="qaType" data-t="${k}">${l}</b>`).join("")}</span>`);
 }
 function recentCard() {
-  const f = state.finance, L = { income: "Thu nhập", expense: "Chi tiêu", transfer: "Chuyển tiền" }, nm = id => esc(f.accounts.find(a => a.id === id)?.name || "?");
-  return card("Giao dịch gần đây", f.transactions.length ? f.transactions.map((t, i) => ({ ...t, i })).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.i - a.i).slice(0, 5).map(t => `<div class="f-row"><span>${esc(t.category || L[t.type] || t.type)} <small class="mute">${esc(t.date)} · ${nm(t.accountId)}${t.type === "transfer" ? " → " + nm(t.toAccountId) : ""}</small></span><span><b class="${t.type === "income" ? "pos" : t.type === "expense" ? "neg" : ""}">${t.type === "income" ? "+" : t.type === "expense" ? "-" : ""}${vnd(t.amount)}</b> <small class="x" data-a="txDel" data-id="${t.id}">xóa</small></span></div>`).join("") : empty("Chưa có giao dịch."));
+  const f = state.finance, L = { income: "Thu nhập", expense: "Chi tiêu", transfer: "Chuyển tiền", borrow: "Vay tiền", debt_pay: "Trả nợ" }, IN = ["income", "borrow"], OUT = ["expense", "debt_pay"], nm = id => esc(f.accounts.find(a => a.id === id)?.name || "?");
+  return card("Giao dịch gần đây", f.transactions.length ? f.transactions.map((t, i) => ({ ...t, i })).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.i - a.i).slice(0, 5).map(t => `<div class="f-row"><span>${esc(t.category || L[t.type] || t.type)} <small class="mute">${esc(t.date)} · ${nm(t.accountId)}${t.type === "transfer" ? " → " + nm(t.toAccountId) : ""}</small></span><span><b class="${IN.includes(t.type) ? "pos" : OUT.includes(t.type) ? "neg" : ""}">${IN.includes(t.type) ? "+" : OUT.includes(t.type) ? "-" : ""}${vnd(t.amount)}</b> <small class="x" data-a="txDel" data-id="${t.id}">xóa</small></span></div>`).join("") : empty("Chưa có giao dịch."));
 }
 function acctCard() {
   const a = state.finance.accounts, tot = summary().cash || 1;

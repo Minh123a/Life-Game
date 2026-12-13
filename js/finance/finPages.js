@@ -52,5 +52,5 @@ export function settingsView() {
     <label class="mute">Tuần làm / năm<input id="sc-w" class="in" type="number" value="${sc.weeksPerYear}"/></label><label class="mute">Giờ bắt đầu làm<input id="sc-t" class="in" type="time" value="${sc.startTime || "08:00"}"/></label>
     <label class="mute">Tiền tệ<select id="sc-cur" class="in">${Object.keys(CUR).map(c => `<option ${c === s.currency ? "selected" : ""}>${c}</option>`).join("")}</select></label></div>
     <div class="form"><button class="btn pri" data-a="finSettings">Lưu cài đặt</button></div><p class="mute" style="font-size:12px">Đổi tiền tệ chỉ đổi cách hiển thị, không quy đổi tỷ giá các số đã nhập.</p>`)}
-  ${fp("Sắp có", `<p class="mute">Xuất/nhập JSON, CSV và Claude Financial Context sẽ làm ở bước tiếp theo.</p>`)}</div>`;
+  ${fp("Sao lưu & xuất dữ liệu", `<div class="form" style="margin-top:0"><button class="btn pri" data-a="fExpJson">Xuất JSON</button><button class="btn" data-a="fImpJson">Nhập JSON</button><button class="btn" data-a="fExpCsv">Xuất CSV (khoản chi + công nợ)</button><input type="file" id="fin-imp" accept=".json" style="display:none"/></div><p class="mute" style="font-size:12px">Nhập JSON chỉ thêm mục chưa có (theo ID), không ghi đè và không tạo trùng. Claude Financial Context sẽ làm ở bước sau.</p>`)}</div>`;
 }

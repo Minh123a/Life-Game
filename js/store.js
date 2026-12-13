@@ -1,3 +1,4 @@
+import { seedFinance } from "./finance/finSeed.js";
 import { defaultFinance } from "./finance/finData.js";
 import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
@@ -38,6 +39,7 @@ function load() {
 }
 
 export const state = load();
+if (seedFinance(state.finance)) save();
 let listener = () => {};
 export const onChange = fn => (listener = fn);
 export function save() { localStorage.setItem(KEY, JSON.stringify(state)); }

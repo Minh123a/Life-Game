@@ -1,6 +1,18 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.6.0] – 2026-12-13 — FINANCE: Kế hoạch chi, Công nợ, nhập dữ liệu từ bảng cũ
+**Added**
+- Mục **Plans (Kế hoạch chi)**: 5 thẻ đầu trang (tiền tài khoản, tiền mặt, đã tiêu, phải chi 2026, dự kiến chi 2027) tính từ từng khoản; bảng đối chiếu với tổng hợp bảng cũ; tổng hợp tài sản ròng/đã trả/chưa trả; tiến độ cưới và sửa nhà; 4 biểu đồ (cơ cấu cưới hỏi, cơ cấu nhà cửa, công nợ, kế hoạch theo giai đoạn); các nhóm thu gọn/mở rộng với tổng – đã trả – còn lại; tìm kiếm + lọc theo nhóm/trạng thái/năm/tháng; hộp thoại thêm/sửa; thanh toán (ngày + trừ tài khoản tuỳ chọn), hoàn tác, xóa có xác nhận; màu trạng thái (xanh đã trả, vàng sắp đến hạn ≤14 ngày, đỏ quá hạn, xám chưa).
+- Mục **Debts (Công nợ)**: tổng nợ gốc/đã trả/còn nợ, trả một phần nhiều lần, lịch sử trả nợ (xóa được), thêm/sửa/xóa, nhận tiền vay vào tài khoản (tuỳ chọn).
+- Loại giao dịch mới `borrow` (vay, tiền vào) và `debt_pay` (trả nợ, tiền ra): ảnh hưởng số dư tài khoản nhưng KHÔNG tính là thu nhập hay chi tiêu; chuyển tiền nội bộ cũng không.
+- Dữ liệu ban đầu từ bảng cũ nhập 1 lần (43 khoản chi, 14 khoản nợ, 2 tài khoản, tổng đã tiêu lịch sử), mỗi mục có `seedKey` nên không bao giờ nhập trùng; sửa/xóa tự do và xóa rồi không bị nhập lại.
+- Settings: Xuất JSON tài chính, Nhập JSON (chỉ thêm mục chưa có theo ID, không ghi đè), Xuất CSV (khoản chi + công nợ).
+**Changed:** thêm mục Plans vào sidebar Finance (13 mục); số dư tài khoản tính theo loại giao dịch mới.
+**Files Changed:** mới `js/finance/finSeed.js`, `finPlans.js`, `finPlanActions.js`; sửa `js/store.js`, `js/app.js`, `js/finance/finData.js`, `finActions.js`, `finOverview.js`, `finView.js`, `finPages.js`, `css/style.css`.
+**Testing:** Chromium (Playwright): tổng từng nhóm đúng (113.779.999 / 21.900.000 / 83.500.000 / 160.000.000; nợ 144.184.932); tải lại không nhập trùng; thêm/sửa/xóa + kiểm tra dữ liệu; thanh toán trừ tài khoản và hoàn tác khôi phục số dư và tổng; lọc/tìm kiếm/thu gọn; trả nợ một phần 2 lần, chặn trả vượt, xóa lần trả; trả nợ không tính là chi tiêu; xuất/nhập JSON không trùng; CSV đúng số dòng; xóa khoản seed rồi tải lại không bị nhập lại; mobile 390px không tràn ngang; không lỗi console. Chưa thử Vercel/điện thoại thật.
+**Notes (cần người dùng xác nhận):** (1) Thẻ "Phải chi 2026" ở bảng cũ ghi 21.900.000 nhưng đó đúng bằng tổng nhóm Tháng 1/2027; tổng nhóm Tháng 12/2026 là 113.779.999. Hệ thống tính "Phải chi 2026" = 113.779.999. (2) "Dự kiến chi 2027" bảng cũ 507.684.932; tổng các khoản chi tiết 2027 (21,9 + 83,5 + 160 triệu) + nợ 144.184.932 = 409.584.932, thiếu 98.100.000. (3) Phân loại nhóm (Cưới hỏi/Nhà cửa/Sinh hoạt) do hệ thống gán theo tên khoản, sửa được. (4) Ngày dạng dd/mm giữ nguyên chữ như bảng gốc; chỉ nhóm Tháng 12/2026 có ngày chuẩn hóa (2026). (5) Mục "Sổ nợ" được nhập thành công nợ (loại vay) với nội dung giữ nguyên như bảng gốc.
+
 ## [2.5.0] – 2026-12-13 — FINANCE: nâng cấp Overview
 **Added** (tất cả tính từ `state.finance`, tự cập nhật khi dữ liệu đổi)
 - Điểm sức khỏe tài chính (0–100, vòng tròn): 4 yếu tố — tỷ lệ tiết kiệm (30đ), chi cố định/thu nhập (20đ), quỹ khẩn cấp theo số tháng chi phí (30đ), nợ/tài sản (20đ). Yếu tố thiếu dữ liệu bị bỏ qua và điểm quy về thang 100; di chuột vào từng dòng để xem tiêu chí.
