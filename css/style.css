@@ -76,3 +76,34 @@ select.in{cursor:pointer}details.panel summary{font-family:Georgia,serif}
 .vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px}.vitals .srow{margin-top:0}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px;align-items:start}.two .col{gap:14px}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
+
+/* v2.3 FINANCE — Fintech dashboard (phạm vi riêng, không ảnh hưởng module khác) */
+.fin{--fbg:#0b1220;--fc:#111a2e;--ft:#e8ecf5;--fm:#8d98b3;--fl:#243049;--fa:#6366f1;--fpos:#34d399;--fneg:#f87171;
+ display:grid;grid-template-columns:230px 1fr;gap:18px;padding:16px;border-radius:24px;background:var(--fbg);color:var(--ft);border:1px solid var(--fl)}
+.fin[data-theme=light]{--fbg:#f3f5fa;--fc:#fff;--ft:#0f172a;--fm:#64748b;--fl:#e2e8f0;--fa:#4f46e5;--fpos:#059669;--fneg:#dc2626}
+.fin *{font-family:"Segoe UI",system-ui,sans-serif}.fin .mute{color:var(--fm)}.fin h1{font-family:inherit;color:var(--ft);font-size:22px;margin:0}
+.fnav{display:flex;flex-direction:column;gap:2px;align-self:start;position:sticky;top:12px}
+.fnav-h{font-weight:800;letter-spacing:2px;font-size:15px;padding:6px 10px 14px}.fnav-h small{display:block;font-weight:400;letter-spacing:0;font-size:11px;color:var(--fm)}
+.fn{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;cursor:pointer;font-size:14px;color:var(--fm);white-space:nowrap}
+.fn:hover{background:var(--fc);color:var(--ft)}.fn.on{background:var(--fa);color:#fff;font-weight:600}.fn .ic{width:18px;text-align:center}
+.fn-sep{height:1px;background:var(--fl);margin:8px 4px}
+.fmain{min-width:0}.fhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.fbtn{background:var(--fc);color:var(--ft);border:1px solid var(--fl);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer}.fbtn:hover{border-color:var(--fa)}
+.f-grid{display:grid;gap:14px;margin-bottom:14px}.f-top{grid-template-columns:1.6fr 1fr 1fr 1fr}.f-two{grid-template-columns:1fr 1fr}
+.fp{background:var(--fc);border:1px solid var(--fl);border-radius:20px;padding:18px}
+.fp-t{font-size:12px;color:var(--fm);letter-spacing:.4px;margin-bottom:8px}.fp-n{font-size:20px;font-weight:700}.fp-big{font-size:32px;font-weight:800;letter-spacing:-.5px}
+.f-hero{background:linear-gradient(135deg,var(--fa),#8b5cf6);border:0;color:#fff}.f-hero .fp-t,.f-hero .mute{color:rgba(255,255,255,.8)}
+.f-split{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;opacity:.95}.f-split b{font-size:13px}
+.pos{color:var(--fpos)}.neg{color:var(--fneg)}.f-hero .neg{color:#fecaca}
+.f-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0 4px}
+.fin .bar{background:var(--fl);border:0;height:7px}.fin .bar i{background:var(--fa)}
+.f-chart{display:flex;gap:10px;align-items:flex-end;height:150px}.f-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:6px}
+.f-bars{display:flex;gap:4px;align-items:flex-end;height:100%;width:100%;justify-content:center}.f-bars i{width:38%;max-width:18px;border-radius:5px 5px 0 0;min-height:2px}
+.f-bars .up,.f-leg .up{background:var(--fpos)}.f-bars .dn,.f-leg .dn{background:var(--fneg)}.f-col small{font-size:11px;color:var(--fm)}
+.f-leg{display:flex;gap:14px;font-size:12px;color:var(--fm);margin-top:10px}.f-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.f-tag{display:inline-block;font-size:12px;padding:4px 12px;border-radius:99px;background:var(--fl);color:var(--fm)}
+.fin code{background:var(--fl);padding:1px 6px;border-radius:6px;font-size:12px}
+.fin .panel{background:var(--fc);border-color:var(--fl);backdrop-filter:none}.fin .panel h3{color:var(--ft)}.fin .li{border-color:var(--fl)}
+.fin .in,.fin .btn:not(.pri){background:var(--fbg);color:var(--ft);border-color:var(--fl)}
+@media(max-width:1000px){.f-top{grid-template-columns:1fr 1fr}.f-hero{grid-column:1/-1}}
+@media(max-width:860px){.fin{grid-template-columns:1fr;padding:12px}.fnav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:6px}.fnav-h,.fn-sep{display:none}.f-two{grid-template-columns:1fr}}

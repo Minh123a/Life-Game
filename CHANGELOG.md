@@ -1,6 +1,17 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.3.0] – 2026-12-13 — FINANCE: khung + Overview (Phase 2, bước 1)
+**Added**
+- Trang Finance riêng: sidebar nội bộ 12 module (Overview, Transactions, Accounts, Vaults, Analytics, Debts, Recurring, Budgets, Assets, Goals, Reports, Settings), điều hướng không tải lại trang, nhớ tab đang mở.
+- Overview hoàn chỉnh: Tài sản ròng (Tiền + Tài sản + Cho vay − Nợ), Thu/Chi tháng này, Tỷ lệ tiết kiệm, biểu đồ dòng tiền 6 tháng, danh sách tài khoản, quỹ tiết kiệm, giao dịch gần đây; có trạng thái trống khi chưa có dữ liệu.
+- Kho dữ liệu dùng chung `state.finance` (schema trong PROJECT_STATE.md), tiền tệ VND.
+- Dark/Light mode (chỉ trong khu vực Finance, lưu lại sau khi tải trang).
+- Mục "Quests & Notes" giữ lại Quest/Ghi chú/Link tài chính cũ (cộng EXP như trước).
+**Not included (chờ xác nhận):** CRUD và giao diện của 11 module còn lại — hiện là màn hình giữ chỗ ghi rõ "Sẽ triển khai ở bước tiếp theo".
+**Files Changed:** mới `js/finance/finData.js`, `js/finance/finView.js`; sửa `css/style.css`, `js/app.js`, `js/store.js`.
+**Testing:** Chromium (Playwright): vào Finance, bấm đủ 12 mục, giữ chỗ hiển thị đúng, Quests & Notes cũ còn chạy, đổi theme và tải lại vẫn giữ, tính toán Overview đúng với dữ liệu thử nghiệm (nhập tạm trong trình duyệt test, KHÔNG nằm trong sản phẩm), chuyển qua Dashboard/Character/Health, mobile 390px không tràn ngang, không lỗi console. Chưa thử Vercel/điện thoại thật.
+
 ## [2.2.0] – 2026-12-13 — Command Dashboard
 **Added**
 - Dashboard kiểu "trung tâm chỉ huy": thẻ Hero (avatar tròn, Level, Rank, tiến trình level, Power/Streak/Kỷ luật/Thành tựu), thanh HP/MP/Tiến độ/Quest chờ, ô Ghi nhanh (Quest / Ghi chú / Nhật ký vào module chọn), Active Campaigns (tick hoàn thành ngay trên Dashboard), Hôm nay, Gần đây, lưới Life OS.

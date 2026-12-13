@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
@@ -39,6 +39,13 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 - Quest cũ được chuyển sang module mới theo bảng ánh xạ (wealth→finance, strength→health, housing→assets, entertainment→experience); các quest ở Stat cũ như dexterity/vitality/energy chưa được chuyển.
 - `finance-module.js` (v1.x, key `LIFE_GAME_FINANCE_ERP_V1`) và link Google Sheet chi tiêu chưa được tích hợp vào v2.
 - Bản Library cũ có KPI tài chính tháng 11 ghi cứng (5.204.000 đ...) — cần xác nhận có phải số thật trước khi đưa sang Finance.
+
+## 4b. FINANCE (Phase 2) — trạng thái
+- Xong: khung + sidebar 12 module + Overview. Chưa làm: 11 module còn lại (đang là màn hình giữ chỗ).
+- Schema `state.finance` (mọi module dùng chung): `accounts[{id,name,type:cash|bank|ewallet,balance}]`, `transactions[{id,date,type:income|expense|transfer,amount,accountId,toAccountId?,category,note}]`, `vaults[{id,name,target,saved,deadline?}]`, `debts[{id,kind:borrow|lend,party,principal,paid,due?}]`, `assets[{id,type,name,value}]`, `goals[{id,name,target,current,deadline?}]`, `recurring[]`, `budgets[]`, `settings{theme}`, `tab`.
+- Quy ước: số dư tài khoản = số dư đầu kỳ + giao dịch; Vaults là phần tiền trích từ Accounts nên không cộng thêm vào tài sản ròng.
+- Dữ liệu `legacy/finance-module.js` (khóa `LIFE_GAME_FINANCE_ERP_V1`) chưa được di chuyển; cần xem file đó trước khi viết migration.
+- Đề xuất thứ tự tiếp: Accounts → Transactions → Vaults/Goals → Debts → Budgets → Recurring → Assets → Analytics → Reports → Settings.
 
 ## 5. Việc tiếp theo (Phase 2 — Finance)
 1. Chủ dự án gửi ZIP mới nhất của repo + xác nhận đã chuyển code cũ vào `legacy/`.
