@@ -1,6 +1,17 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.5.0] – 2026-12-13 — FINANCE: nâng cấp Overview
+**Added** (tất cả tính từ `state.finance`, tự cập nhật khi dữ liệu đổi)
+- Điểm sức khỏe tài chính (0–100, vòng tròn): 4 yếu tố — tỷ lệ tiết kiệm (30đ), chi cố định/thu nhập (20đ), quỹ khẩn cấp theo số tháng chi phí (30đ), nợ/tài sản (20đ). Yếu tố thiếu dữ liệu bị bỏ qua và điểm quy về thang 100; di chuột vào từng dòng để xem tiêu chí.
+- Xu hướng tài sản ròng (6/12 tháng), Dòng tiền thu–chi (6/12 tháng), Phân bổ tài sản (biểu đồ tròn), Dự báo cuối tháng, Mục tiêu tiết kiệm (từ goals + vaults), Sắp đến hạn 30 ngày (định kỳ + nợ có hạn), Nhập nhanh (Thu / Chi / Chuyển tiền), Giao dịch gần đây có nút xóa.
+- Nhập nhanh: kiểm tra số tiền, bắt buộc hai tài khoản khác nhau khi chuyển, cảnh báo khi số dư sẽ âm; nếu chưa có tài khoản thì tạo tài khoản đầu tiên ngay tại đó (dùng chung `finance.accounts`).
+- Nút chọn 6T/12T lưu lại sau khi tải trang.
+**Changed:** xóa thẻ "Mỗi giây" (Live Earnings giữ nguyên); 5 thẻ còn lại dàn một hàng; Overview sắp xếp lại theo từng khối; thẻ "Quỹ tiết kiệm" gộp vào "Mục tiêu tiết kiệm", "Sắp đến hạn" tách thành thẻ riêng.
+**Files Changed:** mới `js/finance/finCharts.js`, `finInsights.js`, `finOverview.js`; sửa `js/finance/engine.js`, `finData.js`, `finPages.js`, `finView.js`, `finActions.js`, `css/style.css`. Các module khác không đổi.
+**Testing:** Chromium (Playwright), dữ liệu nhập qua giao diện: thẻ "Mỗi giây" đã bỏ, còn 5 thẻ; các trạng thái trống; tạo tài khoản + ghi thu/chi → tiền, thu/chi tháng này đúng; chặn chuyển cùng tài khoản; cảnh báo số dư âm; xóa giao dịch → số cập nhật; tài sản ròng = tiền + tài sản − nợ = 50.500.000; điểm sức khỏe tính tay khớp (72); biểu đồ, phân bổ, dự báo, mục tiêu, sắp đến hạn hiển thị; 6T/12T giữ sau reload; tạm dừng lương → Live Earnings báo thiếu thu nhập; các tab khác, Dashboard, Character vẫn chạy; mobile 390px không tràn ngang; không lỗi console. Chưa thử Vercel/điện thoại thật.
+**Notes / giới hạn:** (1) Xu hướng tài sản ròng tính từ số dư đầu kỳ + thu − chi; giá trị tài sản và nợ giữ theo hiện tại vì chưa lưu lịch sử giá. (2) Dự báo cuối tháng chỉ gồm khoản định kỳ chưa đến hạn (từ hôm nay), chưa gồm chi phát sinh và chưa đối chiếu "đã trả" với lịch (cần module Transactions). (3) Mục tiêu/Quỹ/Tài sản/Nợ hiện chỉ hiển thị khi đã có dữ liệu — module nhập chúng chưa làm.
+
 ## [2.4.0] – 2026-12-13 — FINANCE: Income engine, Live Earnings, Fixed expenses (lát 1 của đặc tả Wealth Command)
 **Added**
 - `js/finance/engine.js`: nguồn tính toán duy nhất (thu nhập/tháng, chi cố định, tốc độ kiếm tiền theo giây/phút/giờ/ngày/tháng/năm, lịch đến hạn). Cộng tiền bằng số nguyên (×100) để tránh sai số dấu phẩy động.

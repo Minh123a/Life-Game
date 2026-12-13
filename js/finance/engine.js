@@ -9,7 +9,7 @@ export function money(x, digits) {
 }
 export const toMinor = x => Math.round((Number(x) || 0) * 100);
 export const major = m => m / 100;
-const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const FREQ = { daily: 365 / 12, weekly: 52 / 12, monthly: 1, quarterly: 1 / 3, yearly: 1 / 12 };
 export const activeOn = (r, d = new Date()) => r.status === "active" && (!r.startDate || r.startDate <= ymd(d)) && (!r.endDate || r.endDate >= ymd(d));
 export const monthlyEq = r => Math.round(toMinor(r.amount) * (FREQ[r.frequency] ?? 1));
@@ -53,6 +53,13 @@ export function nextDue(r, from = new Date()) {
     }
   }
   return out && (!r.endDate || ymd(out) <= r.endDate) ? out : null;
+}
+export const todayStr = () => ymd(new Date());
+export function occurrences(r, from, to) { // các ngày đến hạn trong [from, to]; chỉ mục đang chạy
+  const out = []; if (r.status !== "active") return out;
+  let c = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  for (let i = 0; i < 400; i++) { const d = nextDue(r, c); if (!d || d > to) break; out.push(d); c = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); }
+  return out;
 }
 export const fmtDate = d => (d ? ymd(d) : "—");
 

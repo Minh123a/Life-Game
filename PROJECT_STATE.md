@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
@@ -42,6 +42,7 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 
 ## 4b. FINANCE (Phase 2) — trạng thái
 - Xong: khung + sidebar 12 module + Overview, **Recurring** (thu nhập định kỳ + chi phí cố định, CRUD), **Settings** (lịch làm việc, tiền tệ), Live Earnings. Chưa làm: Transactions, Accounts, Vaults, Analytics, Debts, Budgets, Assets, Goals, Reports (đang là màn hình giữ chỗ).
+- Overview (v2.5.0) đã có: Health Score, Net Worth Trend, Cash Flow, Asset Allocation, Monthly Forecast, Goals, Upcoming, Quick Actions. Nhập nhanh tạo được tài khoản đầu tiên và giao dịch thu/chi/chuyển; quản lý đầy đủ sẽ ở Accounts/Transactions. Công thức điểm sức khỏe nằm trong `js/finance/finInsights.js`.
 - Lộ trình đặc tả Wealth Command: lát 1 xong (engine + Live Earnings + Fixed expenses). Lát 2: Accounts + Transactions (xác nhận đã trả, tránh tính trùng lịch với giao dịch thật). Lát 3: Purchase Planner (Goals/Vaults: ưu tiên, phụ thuộc, giờ làm cần thiết, xác nhận mua). Lát 4: Cash Allocation + Timeline. Lát 5: Claude Financial Context (xuất/nhập JSON, CSV, copy context) trong Settings.
 - Quy ước tiền: số lưu dạng số thập phân 2 chữ số, cộng bằng số nguyên ×100; thu nhập định kỳ = `recurring` với `kind: income`, chi cố định = `kind: expense`.
 - Schema `state.finance` (mọi module dùng chung): `accounts[{id,name,type:cash|bank|ewallet,balance}]`, `transactions[{id,date,type:income|expense|transfer,amount,accountId,toAccountId?,category,note}]`, `vaults[{id,name,target,saved,deadline?}]`, `debts[{id,kind:borrow|lend,party,principal,paid,due?}]`, `assets[{id,type,name,value}]`, `goals[{id,name,target,current,deadline?}]`, `recurring[]`, `budgets[]`, `settings{theme}`, `tab`.

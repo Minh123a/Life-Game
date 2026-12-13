@@ -19,7 +19,7 @@ export const FIN_MODULES = [
 ];
 
 export const defaultFinance = () => ({
-  tab: "overview", editId: null,
+  tab: "overview", editId: null, range: 6, quick: { type: "expense" },
   settings: { theme: "dark", currency: "VND", schedule: { hoursPerDay: 8, daysPerWeek: 5, weeksPerYear: 52, startTime: "08:00" }, counter: { mode: "working", running: false, seconds: 0 } },
   accounts: [],     // {id,name,type:cash|bank|ewallet,balance(số dư đầu kỳ)}
   transactions: [], // {id,date:YYYY-MM-DD,type:income|expense|transfer,amount,accountId,toAccountId?,category,note}

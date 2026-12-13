@@ -15,15 +15,13 @@ export function liveCard() {
     <div class="mute" style="color:#ddd6fe;margin-top:8px;font-size:12px">Đây là thu nhập ước tính theo cấu hình, không phải tiền thực nhận. Bộ đếm chỉ chạy khi trang đang mở. ${e.monthly ? "" : "Hãy thêm thu nhập ở mục Recurring để bắt đầu."}</div></div>`;
 }
 export function earningCards() {
-  const e = earnings(), L = [["Mỗi giây", money(major(e.perSec), state.finance.settings.currency === "VND" ? 2 : 6)], ["Mỗi phút", mj(e.perMin)], ["Mỗi giờ", mj(e.perHour)], ["Mỗi ngày làm", mj(e.perDay)], ["Mỗi tháng", mj(e.monthly)], ["Mỗi năm", mj(e.annual)]];
+  const e = earnings(), L = [["Mỗi phút", mj(e.perMin)], ["Mỗi giờ", mj(e.perHour)], ["Mỗi ngày làm", mj(e.perDay)], ["Mỗi tháng", mj(e.monthly)], ["Mỗi năm", mj(e.annual)]];
   return `<div class="f-metrics">${L.map(([l, v]) => `<div class="fp"><div class="fp-t">${l}</div><div class="fp-n">${v}</div></div>`).join("")}</div>`;
 }
 export function fixedSummary() {
   const t = totals(), e = earnings(), yr = t.fixedM * 12;
   const row = (l, v, c = "") => `<div class="f-row"><span>${l}</span><b class="${c}">${v}</b></div>`;
-  const up = state.finance.recurring.filter(r => r.kind === "expense" && activeOn(r)).map(r => ({ r, d: nextDue(r) })).filter(x => x.d).sort((a, b) => a.d - b.d).slice(0, 5);
-  return `<div class="f-grid f-two">${fp("Chi phí cố định", row("Mỗi tháng", mj(t.fixedM), "neg") + row("Mỗi năm", mj(yr)) + row("Trung bình mỗi ngày", mj(yr / 365)) + row("Mỗi giờ làm việc", mj(e.hours ? yr / e.hours : 0)) + row("Chiếm % thu nhập", +(t.ratio * 100).toFixed(2) + "%") + row("Còn lại mỗi tháng", mj(t.remM), "pos") + row("Còn lại mỗi năm", mj(t.remM * 12), "pos"))}
-    ${fp("Sắp đến hạn", up.length ? up.map(x => `<div class="f-row"><span>${esc(x.r.name)} <small class="mute">${fmtDate(x.d)}</small></span><b>${money(x.r.amount)}</b></div>`).join("") + `<p class="mute" style="font-size:12px;margin-top:8px">Lịch dự kiến. Việc xác nhận "đã trả" sẽ có ở module Transactions.</p>` : `<p class="mute">Chưa có chi phí cố định đang chạy.</p>`)}</div>`;
+  return fp("Chi phí cố định", row("Mỗi tháng", mj(t.fixedM), "neg") + row("Mỗi năm", mj(yr)) + row("Trung bình mỗi ngày", mj(yr / 365)) + row("Mỗi giờ làm việc", mj(e.hours ? yr / e.hours : 0)) + row("Chiếm % thu nhập", +(t.ratio * 100).toFixed(2) + "%") + row("Còn lại mỗi tháng", mj(t.remM), "pos") + row("Còn lại mỗi năm", mj(t.remM * 12), "pos"));
 }
 
 function item(r) {

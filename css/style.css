@@ -119,3 +119,17 @@ select.in{cursor:pointer}details.panel summary{font-family:Georgia,serif}
 .f-act{display:flex;gap:10px;justify-content:flex-end;font-size:12px;margin-top:4px}.f-act span{cursor:pointer;color:var(--fa)}.f-act .x{color:var(--fneg)}
 .fin .badge{border-color:var(--fl);color:var(--fm)}.fin .btn.pri{background:var(--fa);border-color:var(--fa);color:#fff}
 @media(max-width:700px){.f-form{grid-template-columns:1fr}}
+
+/* v2.5 Overview upgrade */
+.f-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}.f-metrics .fp{padding:14px}.f-metrics .fp-n{font-size:15px;overflow-wrap:anywhere}
+.f-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.fp-h .fp-t{margin:0}
+.f-seg2{display:inline-flex;background:var(--fl);border-radius:99px;padding:2px}.f-seg2 b{padding:3px 11px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;color:var(--fm)}.f-seg2 b.on{background:var(--fa);color:#fff}
+.f-hs{display:flex;gap:14px;align-items:center;margin-bottom:8px}.f-ring{width:84px;height:84px;flex-shrink:0}
+.f-ring .trk{fill:none;stroke:var(--fl);stroke-width:9}.f-ring .val{fill:none;stroke:var(--fa);stroke-width:9;stroke-linecap:round}.f-ring .rt{fill:var(--ft);font-size:26px;font-weight:800}
+.f-line{width:100%;height:auto;display:block}.f-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--fm);margin:2px 0 8px}
+.f-al{display:flex;gap:16px;align-items:center}.f-donut{width:120px;height:120px;flex-shrink:0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.f-sum{border-top:1px solid var(--fl);margin-top:6px;padding-top:10px}.f-sum b{font-size:16px}
+.f-qa{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.f-qa .btn{height:100%;min-height:36px}.fp small.x{color:var(--fneg);cursor:pointer;margin-left:6px}
+@media(max-width:1100px){.f-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.f-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.f-three{grid-template-columns:1fr}.f-al{flex-direction:column;align-items:stretch}}

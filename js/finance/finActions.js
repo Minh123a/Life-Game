@@ -1,10 +1,26 @@
 import { state } from "../store.js";
 const f = () => state.finance, v = id => (document.getElementById(id)?.value ?? "").trim();
 const uid = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const bal = a => { const x = a.id; return (+a.balance || 0) + f().transactions.reduce((s, t) => (t.accountId === x ? s + (t.type === "income" ? +t.amount : -t.amount) : s) + (t.type === "transfer" && t.toAccountId === x ? +t.amount : 0), 0); };
 const bad = m => { alert(m); return "skip"; };
 // Trả về: false = không phải việc của Finance · true = đã xử lý (cần vẽ lại) · "skip" = đã xử lý, không vẽ lại
 export function finAction(a, t) {
   const c = f().settings.counter, id = t.dataset.id, i = f().recurring.findIndex(r => r.id === id);
+  if (a === "finRange") { f().range = +t.dataset.r === 12 ? 12 : 6; return true; }
+  if (a === "qaType") { f().quick.type = t.dataset.t; return true; }
+  if (a === "qaAcc") {
+    if (!v("ac-n")) return bad("Vui lòng nhập tên tài khoản."); const b = parseFloat(v("ac-b") || "0"); if (isNaN(b)) return bad("Số dư không hợp lệ.");
+    f().accounts.push({ id: "a" + uid(), name: v("ac-n"), type: v("ac-t"), balance: b }); return true;
+  }
+  if (a === "qaSave") {
+    const type = f().quick.type, amt = parseFloat(v("qa-a")), from = f().accounts.find(x => x.id === v("qa-ac")), to = type === "transfer" ? v("qa-to") : "", date = v("qa-d") || today();
+    if (!(amt > 0)) return bad("Số tiền phải lớn hơn 0."); if (!from) return bad("Hãy chọn tài khoản.");
+    if (type === "transfer" && (!to || to === from.id)) return bad("Chuyển tiền cần hai tài khoản khác nhau.");
+    if (type !== "income" && bal(from) - amt < 0 && !confirm("Số dư tài khoản sẽ âm. Vẫn ghi giao dịch này?")) return "skip";
+    f().transactions.push({ id: "t" + uid(), date, type, amount: amt, accountId: from.id, toAccountId: to, category: v("qa-c"), note: v("qa-n") }); return true;
+  }
+  if (a === "txDel") { if (!confirm("Xóa giao dịch này?")) return "skip"; f().transactions = f().transactions.filter(x => x.id !== id); return true; }
   if (a === "liveToggle") { c.running = !c.running; return true; }
   if (a === "liveReset") { c.seconds = 0; return true; }
   if (a === "liveMode") { c.mode = t.dataset.m; return true; }
