@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.0.1: thêm ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
@@ -22,7 +22,7 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 | Character (profile, level/EXP, 5 attributes, skills, equipment, achievements, lịch sử) | Đã làm, đã kiểm tra bằng script |
 | Achievement (6 huy hiệu tự mở khóa) | Đã làm, đã kiểm tra bằng script |
 | Migration dữ liệu v1.x → v2 | Đã làm, kiểm tra bằng dữ liệu giả lập |
-| Giao diện dark fantasy, responsive | Đã làm, **chưa xem trên trình duyệt thật** |
+| Giao diện dark fantasy, Hero Profile, responsive | Đã làm, đã xem trên Chromium (desktop + mobile) |
 | Finance / Health chi tiết | **Chưa làm** (Phase 2) |
 | Career, Knowledge, Goals chi tiết | Chưa làm (Phase 3) |
 | Family, Experience, Assets, Journal chi tiết | Chưa làm (Phase 4) |
@@ -31,7 +31,8 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 
 ## 3. Kiểm thử
 - Đã chạy: kiểm tra cú pháp JS; script Node giả lập localStorage để thử migration, cộng/trừ EXP, lưu, và render các view.
-- **Chưa chạy:** trình duyệt thật (console, bấm nút, hiển thị mobile), Vercel sau deploy.
+- Đã chạy thêm (v2.1.0): Chromium headless (Playwright) cho trang Character, điều hướng, lưu/tải lại, mobile 390px, console.
+- **Chưa chạy:** Vercel sau deploy, điện thoại thật, các tab Notes/Links trong từng module.
 
 ## 4. Vấn đề đã biết
 - Dữ liệu chỉ nằm trong trình duyệt: đổi máy/xóa cache sẽ mất nếu không "Xuất JSON".

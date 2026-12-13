@@ -1,4 +1,4 @@
-import { KEY, defaultState, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES } from "./data.js";
+import { KEY, defaultState, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
 // Đọc dữ liệu cũ (v1.x) một lần, không xóa/ghi đè khóa cũ
 const OLD = "LIFE_GAME_MINH_STATE_V1_2";
@@ -51,10 +51,19 @@ export const charExp = () => state.character.totalExp % EXP_PER_LEVEL;
 export const modLevel = id => Math.floor((state.modules[id]?.exp || 0) / EXP_PER_MOD_LEVEL) + 1;
 const all = k => Object.values(state.modules).flatMap(m => m[k] || []);
 export const questsDone = () => all("quests").filter(q => q.done).length;
-export const attrs = () => ATTRS.map(a => ({ ...a, value: a.from.reduce((n, id) => n + modLevel(id), 0) }));
+export const attrs = () => ATTRS.map(a => ({ ...a, value: Object.entries(a.from).reduce((n, [id, w]) => n + w * modLevel(id), 0) }));
+const done = mod => (mod ? state.modules[mod].quests : all("quests")).filter(q => q.done).length;
 export function badges() {
-  const v = { quests: questsDone(), level: charLevel(), notes: all("notes").length };
-  return BADGES.map(b => ({ ...b, got: v[b.kind] >= b.n }));
+  const notes = all("notes").length;
+  return BADGES.map(b => ({ ...b, got: (b.kind === "quests" ? done(b.mod) : b.kind === "level" ? charLevel() : notes) >= b.n }));
+}
+export const achPoints = () => badges().filter(b => b.got).reduce((n, b) => n + b.pts, 0);
+export const power = () => charLevel() * POWER.perLevel + attrs().reduce((n, a) => n + a.value, 0) * POWER.perAttr + achPoints() * POWER.perAchievementPt;
+export const rank = () => RANKS.filter(r => r.min <= charLevel()).pop() || RANKS[0];
+const ratio = ids => { const q = ids.flatMap(i => state.modules[i].quests); return q.length ? q.filter(x => x.done).length / q.length : 0; };
+export function status() {
+  const v = Object.fromEntries(attrs().map(a => [a.key, a.value]));
+  return { hp: STATUS.hpBase + STATUS.hpPerVit * v.VIT, hpR: ratio(STATUS.hpMods), mp: STATUS.mpBase + STATUS.mpPerInt * v.INT, mpR: ratio(STATUS.mpMods), prog: ratio(Object.keys(state.modules)) };
 }
 
 export function exportData() {

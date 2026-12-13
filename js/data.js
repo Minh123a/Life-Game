@@ -17,23 +17,37 @@ export const MODULES = [
   { id: "achievement", icon: "🏆", name: "Achievement", vn: "Thành tựu", phase: 5, desc: "Huy hiệu, thành tích theo lĩnh vực, cột mốc lớn." }
 ];
 
-// Attributes của nhân vật = tổng Level của các module liên quan (tính từ dữ liệu thật)
+// ===== CẤU HÌNH TÍNH TOÁN (sửa tại đây, giao diện tự cập nhật) =====
+// Attribute = Σ (trọng số × Level module). Ví dụ STR = health×1 → tập luyện (quest Health) làm tăng STR.
 export const ATTRS = [
-  { name: "Strength", vn: "Thể lực", from: ["health"] },
-  { name: "Intellect", vn: "Trí tuệ", from: ["knowledge", "career"] },
-  { name: "Wealth", vn: "Tài lực", from: ["finance", "assets"] },
-  { name: "Charisma", vn: "Gắn kết", from: ["family", "experience"] },
-  { name: "Discipline", vn: "Kỷ luật", from: ["goals", "journal"] }
+  { key: "STR", name: "Strength", vn: "Sức mạnh", from: { health: 1 } },
+  { key: "INT", name: "Intelligence", vn: "Trí tuệ", from: { knowledge: 1, career: 1 } },
+  { key: "VIT", name: "Vitality", vn: "Thể chất", from: { health: 1, family: 1 } },
+  { key: "AGI", name: "Agility", vn: "Nhanh nhẹn", from: { goals: 1, experience: 1 } },
+  { key: "WIS", name: "Wisdom", vn: "Trí khôn", from: { knowledge: 1, journal: 1, finance: 1 } }
 ];
+// Rank/Title theo Level nhân vật (lấy dòng có min lớn nhất ≤ Level)
+export const RANKS = [
+  { min: 1, rank: "F", title: "Tân Binh" }, { min: 5, rank: "E", title: "Lữ Khách" }, { min: 10, rank: "D", title: "Chiến Binh" },
+  { min: 20, rank: "C", title: "Hiệp Sĩ" }, { min: 35, rank: "B", title: "Đội Trưởng" }, { min: 50, rank: "A", title: "Anh Hùng" }, { min: 75, rank: "S", title: "Huyền Thoại" }
+];
+// Power = Level×perLevel + (tổng Attributes)×perAttr + Điểm thành tựu×perAchievementPt
+export const POWER = { perLevel: 20, perAttr: 5, perAchievementPt: 2 };
+// HP = hpBase + hpPerVit×VIT; MP = mpBase + mpPerInt×INT. Thanh = % quest đã xong của các module liệt kê.
+export const STATUS = { hpBase: 100, hpPerVit: 20, hpMods: ["health"], mpBase: 50, mpPerInt: 15, mpMods: ["knowledge", "career", "goals"] };
 
-// Huy hiệu tự mở khóa theo dữ liệu. kind: quests | level | notes
+// Huy hiệu tự mở khóa. kind: quests (mod: chỉ tính module đó) | level | notes. pts = điểm thành tựu
 export const BADGES = [
-  { name: "Khởi hành", desc: "Hoàn thành 1 quest", kind: "quests", n: 1 },
-  { name: "Chăm chỉ", desc: "Hoàn thành 10 quest", kind: "quests", n: 10 },
-  { name: "Bền bỉ", desc: "Hoàn thành 50 quest", kind: "quests", n: 50 },
-  { name: "Lên cấp", desc: "Đạt Level 5", kind: "level", n: 5 },
-  { name: "Chiến binh", desc: "Đạt Level 10", kind: "level", n: 10 },
-  { name: "Người ghi chép", desc: "Viết 10 ghi chú", kind: "notes", n: 10 }
+  { name: "Khởi hành", desc: "Hoàn thành 1 quest", kind: "quests", n: 1, pts: 10 },
+  { name: "Chăm chỉ", desc: "Hoàn thành 10 quest", kind: "quests", n: 10, pts: 25 },
+  { name: "Bền bỉ", desc: "Hoàn thành 50 quest", kind: "quests", n: 50, pts: 60 },
+  { name: "Lên cấp", desc: "Đạt Level 5", kind: "level", n: 5, pts: 20 },
+  { name: "Chiến binh", desc: "Đạt Level 10", kind: "level", n: 10, pts: 40 },
+  { name: "Người ghi chép", desc: "Viết 10 ghi chú", kind: "notes", n: 10, pts: 20 },
+  { name: "Rèn thể lực", desc: "5 quest Health", kind: "quests", mod: "health", n: 5, pts: 30 },
+  { name: "Học không ngừng", desc: "5 quest Knowledge", kind: "quests", mod: "knowledge", n: 5, pts: 30 },
+  { name: "Thủ quỹ", desc: "3 quest Finance", kind: "quests", mod: "finance", n: 3, pts: 30 },
+  { name: "Chủ ngân sách", desc: "10 quest Finance", kind: "quests", mod: "finance", n: 10, pts: 80 }
 ];
 
 export function defaultState() {

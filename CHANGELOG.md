@@ -1,6 +1,18 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.1.0] – 2026-12-13 — RPG Hero Profile
+**Added**
+- Trang Character dạng 3 cột: Hero Profile + Status (trái), ảnh nhân vật lớn ở giữa, Attributes + Weapon & Gear + Skills (phải); panel kính mờ, bo 28px, ánh sáng vàng/tím, hiệu ứng hover.
+- Rank/Title theo Level, Power score, HP, MP, Tiến độ tổng, Điểm thành tựu.
+- Equipment theo 3 ô: Weapon, Armor, Accessory.
+- Mục "Cách tính" tự sinh từ cấu hình; thêm 4 huy hiệu theo lĩnh vực (Health, Knowledge, Finance) kèm điểm thành tựu.
+**Changed**
+- Attributes đổi thành STR/INT/VIT/AGI/WIS (trước đây Strength/Intellect/Wealth/Charisma/Discipline); đây là chỉ số tính ra, không có dữ liệu lưu bị ảnh hưởng.
+- Cấu hình ATTRS, RANKS, POWER, STATUS, BADGES nằm ở `js/data.js`.
+**Files Changed:** `css/style.css`, `js/data.js`, `js/store.js`, `js/views.js`. `js/app.js` giữ nguyên.
+**Testing:** đã chạy trong Chromium (Playwright): mở trang Character, thêm và hoàn thành quest Health, Power/EXP thay đổi đúng, tải lại trang vẫn còn dữ liệu (`LIFE_GAME_V2`), chuyển qua Finance/Goals/Achievement/Dashboard, không lỗi console, màn hình 390px không tràn ngang. Chưa thử trên Vercel và điện thoại thật.
+
 ## [2.0.1] – 2026-12-13 — Ảnh nhân vật
 **Added:** khung ảnh nhân vật trên trang Character (kiểu màn hình RPG: ảnh bên trái, Profile + Attributes bên phải, vòng Level, tên); ô "Đường dẫn ảnh" trong Hồ sơ; emoji tự hiện nếu ảnh lỗi.
 **Changed:** bố cục đầu trang Character; Achievements chuyển xuống hàng dưới.
