@@ -1,21 +1,25 @@
 import { MODULES } from "./data.js";
-import { state, commit, onChange, gain, charLevel, exportData, importData, resetAll } from "./store.js";
+import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, importData, resetAll } from "./store.js";
 import { renderCharacter, renderModule, renderAchievement, renderDashboard } from "./views.js";
 
 const $ = id => document.getElementById(id);
 const v = id => ($(id)?.value || "").trim();
 const today = () => new Date().toISOString().slice(0, 10);
 
+const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}"><span>${m.icon} ${m.name}</span><small>${m.vn}</small></div>`;
+const HERO = ["character", "achievement"];
+
 function render() {
   $("side").innerHTML = `<div class="brand">🎮 LIFE GAME</div><div class="tag">Life is a game. Build your character.</div>
-    <div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard">🏠 Dashboard</div>
-    <div class="sp">11 MODULE</div>
-    ${MODULES.map(m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}"><span>${m.icon} ${m.name}</span><small>${m.id === "character" ? "Lv." + charLevel() : ""}</small></div>`).join("")}
+    <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard"><span>🏠 Dashboard</span></div>
+    <div class="sp">HERO</div>${MODULES.filter(m => HERO.includes(m.id)).map(navItem).join("")}
+    <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id)).map(navItem).join("")}
     <div style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:12px">
       <button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav;
-  $("main").innerHTML = n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : renderModule(n);
+  $("main").innerHTML = `<div class="top"><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : renderModule(n));
 }
 
 document.addEventListener("click", e => {
@@ -31,6 +35,8 @@ document.addEventListener("click", e => {
   else if (a === "addGear") { if (!v("eq-n")) return; c.equipment.push({ slot: v("eq-s") || "Khác", name: v("eq-n") }); }
   else if (a === "saveProfile") { c.name = v("p-n") || c.name; c.className = v("p-c") || c.className; c.chapter = v("p-h") || c.chapter; c.avatar = v("p-a") || c.avatar; if ($("p-i")) c.image = v("p-i"); }
   else if (a === "del") { if (!confirm("Xóa mục này?")) return; const k = t.dataset.k, i = +t.dataset.i; (m ? d[k] : c[k]).splice(i, 1); }
+  else if (a === "quick") { const txt = v("qc-t"); if (!txt) return; const k = t.dataset.k, mod = k === "journal" ? "journal" : v("qc-m") || "goals", dd = state.modules[mod];
+    if (k === "quest") dd.quests.push({ title: txt, exp: 10, done: false }); else dd.notes.unshift({ date: today(), text: txt }); }
   else if (a === "export") return exportData();
   else if (a === "import") return $("imp").click();
   else if (a === "reset") return resetAll();

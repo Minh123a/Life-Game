@@ -66,6 +66,16 @@ export function status() {
   return { hp: STATUS.hpBase + STATUS.hpPerVit * v.VIT, hpR: ratio(STATUS.hpMods), mp: STATUS.mpBase + STATUS.mpPerInt * v.INT, mpR: ratio(STATUS.mpMods), prog: ratio(Object.keys(state.modules)) };
 }
 
+const dayKey = d => d.toISOString().slice(0, 10);
+export const todayExp = () => state.history.filter(h => h.date === dayKey(new Date())).reduce((n, h) => n + (h.exp || 0), 0);
+export function streak() { // số ngày liên tiếp có hoàn thành quest (tính từ lịch sử)
+  const days = new Set(state.history.filter(h => h.exp > 0).map(h => h.date));
+  const d = new Date(); let n = 0;
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
 export function exportData() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));

@@ -1,5 +1,5 @@
 import { MODULES, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, POWER, STATUS, RANKS } from "./data.js";
-import { state, charLevel, charExp, modLevel, questsDone, attrs, badges, rank, status, power, achPoints } from "./store.js";
+import { state, charLevel, charExp, modLevel, questsDone, attrs, badges, rank, status, power, achPoints, streak, todayExp } from "./store.js";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const bar = p => `<div class="bar"><i style="width:${Math.min(100, p)}%"></i></div>`;
@@ -101,9 +101,44 @@ export function renderAchievement() {
 }
 
 export function renderDashboard() {
-  const c = state.character, ex = charExp();
-  return `<h1>DASHBOARD — Tổng quan</h1><div class="mute">${esc(c.name)} · Level ${charLevel()} · ${esc(c.chapter)}</div>
-  <div class="panel" data-a="nav" data-n="character" style="cursor:pointer"><div class="mute" style="display:flex;justify-content:space-between"><span>EXP ${ex}/${EXP_PER_LEVEL}</span><span>Xem Character ›</span></div>${bar(ex / EXP_PER_LEVEL * 100)}</div>
-  <div class="grid" style="margin-top:14px">${MODULES.map(m => { const d = state.modules[m.id], p = d.quests.filter(q => !q.done).length;
-    return `<div class="panel cardm" style="margin:0" data-a="nav" data-n="${m.id}"><h3>${m.icon} ${m.name} <span class="mute">${m.vn}</span></h3><div class="mute">Level ${modLevel(m.id)} · ${p} quest đang chờ</div></div>`; }).join("")}</div>`;
+  const c = state.character, lv = charLevel(), ex = charExp(), rk = rank(), st = status(), pc = r => Math.round(r * 100);
+  const all = MODULES.flatMap(m => state.modules[m.id].quests.map((q, i) => ({ q, i, m })).filter(x => !x.q.done));
+  const mods = MODULES.filter(m => !["character", "achievement"].includes(m.id));
+  const vit = (l, v, r, cls) => `<div class="vit"><div class="srow"><span>${l}</span><b>${v}</b></div><div class="bar ${cls}"><i style="width:${pc(r)}%"></i></div></div>`;
+  const kpi = (l, v) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`;
+  return `<div class="dash">
+  <div class="panel hero2">
+    <div class="av" data-a="nav" data-n="character">${c.image ? `<img src="${esc(c.image)}" alt="" onerror="this.remove()"/>` : esc(c.avatar)}<span class="lvb">${lv}</span></div>
+    <div style="flex:1;min-width:230px">
+      <h1 style="margin:0">${esc(c.name)} <span class="rk">${rk.title}</span></h1>
+      <div class="mute">Rank ${rk.rank} · ${esc(c.className)} · ${esc(c.chapter)}</div>
+      <div class="mute" style="display:flex;justify-content:space-between;margin-top:14px"><span>TIẾN TRÌNH LEVEL</span><span>${ex}/${EXP_PER_LEVEL} EXP</span></div>${bar(ex / EXP_PER_LEVEL * 100)}
+    </div>
+    <div class="kpis">${kpi("POWER", power())}${kpi("STREAK", streak() + " ngày")}${kpi("KỶ LUẬT", pc(st.prog) + "%")}${kpi("THÀNH TỰU", achPoints() + " pts")}</div>
+  </div>
+  <div class="panel vitals">${vit("❤ HP", st.hp, st.hpR, "hp")}${vit("✦ MP", st.mp, st.mpR, "mp")}${vit("Tiến độ tổng", pc(st.prog) + "%", st.prog, "")}${vit("Quest đang chờ", all.length, all.length ? Math.min(1, all.length / 20) : 0, "mp")}</div>
+  <div class="two">
+    <div class="col">
+      <div class="panel"><h3>Ghi nhanh</h3>
+        <div class="form" style="margin-top:0"><input id="qc-t" class="in" placeholder="Việc cần làm hoặc ghi chú..."/>
+          <select id="qc-m" class="in" style="max-width:150px">${mods.map(m => `<option value="${m.id}">${m.name}</option>`).join("")}</select></div>
+        <div class="form"><button class="btn pri" data-a="quick" data-k="quest">+ Quest</button><button class="btn" data-a="quick" data-k="note">+ Ghi chú</button><button class="btn" data-a="quick" data-k="journal">+ Nhật ký</button></div>
+      </div>
+      <div class="panel"><h3>Active Campaigns (${all.length})</h3>
+        ${all.slice(0, 6).map(x => `<div class="li"><label><input type="checkbox" data-a="toggle" data-m="${x.m.id}" data-i="${x.i}"/> ${esc(x.q.title)} <span class="mute">${x.m.icon} ${x.m.name}</span></label><span class="badge">+${x.q.exp}</span></div>`).join("") || `<p class="mute">Chưa có quest nào. Thêm ở ô "Ghi nhanh" để bắt đầu.</p>`}
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3>Hôm nay</h3>
+        <div class="srow"><span>EXP hôm nay</span><b>+${todayExp()}</b></div><div class="srow"><span>Quest đã xong (tổng)</span><b>${questsDone()}</b></div><div class="srow"><span>Streak</span><b>${streak()} ngày</b></div>
+      </div>
+      <div class="panel"><h3>Gần đây</h3>
+        ${state.history.slice(0, 5).map(h => `<div class="li"><span><span class="mute">${esc(h.date)}</span> ${esc(h.text)}</span></div>`).join("") || `<p class="mute">Chưa có hoạt động.</p>`}
+      </div>
+    </div>
+  </div>
+  <h3 style="margin-top:20px">Life OS</h3>
+  <div class="grid">${mods.map(m => { const d = state.modules[m.id], p = d.quests.filter(q => !q.done).length;
+    return `<div class="panel cardm" style="margin:0" data-a="nav" data-n="${m.id}"><h3>${m.icon} ${m.name} <span class="mute">${m.vn}</span></h3><div class="mute">Level ${modLevel(m.id)} · ${p} quest chờ</div></div>`; }).join("")}</div>
+  </div>`;
 }

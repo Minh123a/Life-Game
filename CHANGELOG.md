@@ -1,6 +1,16 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.2.0] – 2026-12-13 — Command Dashboard
+**Added**
+- Dashboard kiểu "trung tâm chỉ huy": thẻ Hero (avatar tròn, Level, Rank, tiến trình level, Power/Streak/Kỷ luật/Thành tựu), thanh HP/MP/Tiến độ/Quest chờ, ô Ghi nhanh (Quest / Ghi chú / Nhật ký vào module chọn), Active Campaigns (tick hoàn thành ngay trên Dashboard), Hôm nay, Gần đây, lưới Life OS.
+- Thanh trên cùng: LVL, điểm thành tựu, streak. Sidebar chia nhóm COMMAND / HERO / LIFE OS.
+- Streak = số ngày liên tiếp có hoàn thành quest (tính từ lịch sử).
+**Changed:** Dashboard cũ được thay bằng Dashboard mới (dữ liệu và module không đổi).
+**Not included:** Net Worth, lịch giờ làm việc, Pomodoro, Marketplace — chưa có dữ liệu thật (Net Worth làm ở Phase 2 Finance).
+**Files Changed:** `css/style.css`, `js/app.js`, `js/store.js`, `js/views.js`.
+**Testing:** Chromium (Playwright): thêm quest/ghi chú/nhật ký từ Dashboard, tick quest cộng EXP, streak và EXP hôm nay đúng, chuyển qua 5 trang, tải lại vẫn còn dữ liệu, mobile 390px không tràn ngang, không lỗi console. Chưa thử Vercel/điện thoại thật.
+
 ## [2.1.0] – 2026-12-13 — RPG Hero Profile
 **Added**
 - Trang Character dạng 3 cột: Hero Profile + Status (trái), ảnh nhân vật lớn ở giữa, Attributes + Weapon & Gear + Skills (phải); panel kính mờ, bo 28px, ánh sáng vàng/tím, hiệu ứng hover.
