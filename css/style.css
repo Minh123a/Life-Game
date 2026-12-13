@@ -1,13 +1,13 @@
 :root {
-  --bg-main: #0e141b;
-  --bg-panel: #171d25;
-  --bg-card: #1b2838;
-  --bg-hover: #243447;
-  --border: #2a3a4d;
+  --bg-main: #070b14;
+  --bg-panel: #0d1424;
+  --bg-card: #121b30;
+  --bg-hover: #1a2744;
+  --border: #27304d;
   --text-main: #e5edf5;
   --text-muted: #8fa1b3;
-  --accent: #66c0f4;
-  --accent-strong: #1a9fff;
+  --accent: #e0b04a;
+  --accent-strong: #c8922a;
   --gold: #f0b429;
   --green: #4ade80;
   --red: #f87171;
@@ -18,7 +18,7 @@ body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; d
 
 /* Top Steam-like Bar */
 .topbar {
-  background: #11161d;
+  background: #090d18;
   border-bottom: 1px solid var(--border);
   padding: 10px 20px;
   display: flex;
@@ -161,7 +161,7 @@ body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; d
 
 /* Module Detail Banner & 11 Tabs */
 .detail-banner {
-  background: linear-gradient(120deg, #1b2838 0%, #121a24 100%);
+  background: linear-gradient(120deg, #121b30 0%, #121a24 100%);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 20px;
@@ -216,3 +216,9 @@ th { color: var(--accent); font-size: 12px; text-transform: uppercase; }
   .app-shell { flex-direction: column; }
   .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
 }
+
+/* v1.4 Dark Fantasy */
+.brand, .page-title, h3 { font-family: Georgia, "Times New Roman", serif; }
+.attr-row { display:grid; grid-template-columns: 190px 1fr 120px; gap:10px; align-items:center; margin-top:10px; font-size:13px; }
+.char-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+@media (max-width: 700px) { .attr-row { grid-template-columns: 1fr; } .sidebar { width: 100%; } .app-shell { flex-direction: column; } }
