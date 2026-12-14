@@ -1,5 +1,6 @@
 import { state } from "../store.js";
 import { planAction } from "./finPlanActions.js";
+import { accTxAction } from "./finAccTx.js";
 const f = () => state.finance, v = id => (document.getElementById(id)?.value ?? "").trim();
 const uid = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -8,6 +9,7 @@ const bad = m => { alert(m); return "skip"; };
 // Trả về: false = không phải việc của Finance · true = đã xử lý (cần vẽ lại) · "skip" = đã xử lý, không vẽ lại
 export function finAction(a, t) {
   const pr = planAction(a, t); if (pr !== undefined) return pr;
+  const xr = accTxAction(a, t); if (xr !== undefined) return xr;
   const c = f().settings.counter, id = t.dataset.id, i = f().recurring.findIndex(r => r.id === id);
   if (a === "finRange") { f().range = +t.dataset.r === 12 ? 12 : 6; return true; }
   if (a === "qaType") { f().quick.type = t.dataset.t; return true; }

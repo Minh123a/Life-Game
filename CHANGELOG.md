@@ -1,6 +1,18 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.8.0] – 2026-12-14 — Giao dịch & Tài khoản dùng được + quản lý phiên bản
+**Added**
+- Hiển thị `LIFE GAME v2.8.0 · ngày phát hành` ở thanh bên; bấm vào mở popup **Lịch sử cập nhật** (bản mới nhất nổi bật, các bản cũ giữ nguyên; đóng bằng nút, bấm nền hoặc Esc). Nguồn dữ liệu: `js/version.js`.
+- **Finance › Accounts**: thêm / sửa / xóa tài khoản (tiền mặt, ngân hàng, ví điện tử); thẻ hiện số dư hiện tại, số dư đầu kỳ, số giao dịch; nút "Xem giao dịch" nhảy sang Transactions đã lọc theo tài khoản. Không cho xóa tài khoản còn giao dịch / khoản chi / lần trả nợ liên quan.
+- **Finance › Transactions**: thêm / sửa / xóa giao dịch thu – chi – chuyển tiền (đổi loại giữ nguyên nội dung đã gõ); tìm kiếm, lọc theo loại / tài khoản / tháng; thu – chi tháng này; tổng theo bộ lọc; "Xem thêm" mỗi 100 dòng.
+- Kiểm tra dữ liệu: số tiền > 0, ngày hợp lệ, chuyển tiền cần hai tài khoản khác nhau, cảnh báo khi số dư sẽ âm (khi sửa thì không tính chính giao dịch đang sửa).
+**Changed:** hai mục Accounts và Transactions không còn là màn hình giữ chỗ. Cấu trúc dữ liệu `state.finance` KHÔNG đổi, không cần migration.
+**Locked (có chủ đích):** giao dịch sinh ra từ Kế hoạch chi / Công nợ (`planId`, `debtId`, `borrow`, `debt_pay`) chỉ xem được ở Transactions; sửa/xóa ở mục gốc để số liệu không lệch.
+**Files Changed:** mới `js/version.js`, `js/finance/finAccTx.js`; sửa `js/app.js`, `js/finance/finView.js`, `js/finance/finActions.js`, `css/style.css` (chỉ thêm cuối file).
+**Testing:** script Node giả lập localStorage + DOM, bắn sự kiện click vào đúng bộ xử lý của app: 47 kiểm tra đạt (hiện version, popup mở/đóng/Esc, thêm/sửa/xóa tài khoản và giao dịch, số dư tính đúng sau thu/chi/chuyển/sửa/xóa, các lỗi nhập, cảnh báo số dư âm, khóa giao dịch liên kết, lọc/tìm kiếm, lưu localStorage, các tab Finance và module khác vẫn vẽ được). Kiểm tra cú pháp mọi file JS đã sửa. **Chưa kiểm thử:** trình duyệt thật (giao diện, mobile 390px), Vercel, điện thoại thật.
+**Notes:** (1) Sửa "Số dư đầu kỳ" của tài khoản làm đổi số dư và tài sản ròng. (2) Ở Overview, danh sách "Giao dịch gần đây" vẫn có nút xóa cho mọi giao dịch kể cả loại sinh từ Kế hoạch chi/Công nợ (hành vi cũ, chưa sửa vì ngoài phạm vi). (3) Chưa làm: Vaults, Analytics, Budgets, Assets, Goals, Reports (vẫn là giữ chỗ); giao diện theo mẫu Dribbble để các bản sau.
+
 ## [2.7.0] – 2026-12-13 — Module Mối quan hệ (thay Gia đình)
 **Added**
 - Overview dạng kim tự tháp 5 tầng: Bản thân (1) · Gia đình · Vợ/Chồng · Bạn bè · Đồng nghiệp; mỗi tầng hiện số lượng thành viên, nhấn để xem danh sách chi tiết (thẻ người: ảnh, vai trò, tuổi, ngày gặp gần nhất).

@@ -5,7 +5,8 @@ import { renderRelationships } from "./relationships/relView.js";
 import { importFinance } from "./finance/finPlanActions.js";
 import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
-import { renderCharacter, renderModule, renderAchievement, renderDashboard } from "./views.js";
+import { renderCharacter, renderModule, renderAchievement, renderDashboard, esc } from "./views.js";
+import { VERSION, RELEASE_DATE, CHANGELOG } from "./version.js";
 
 const $ = id => document.getElementById(id);
 const v = id => ($(id)?.value || "").trim();
@@ -13,9 +14,16 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}"><span>${m.icon} ${m.name}</span><small>${m.vn}</small></div>`;
 const HERO = ["character", "achievement"];
+let logOpen = false; // popup Lịch sử cập nhật (không lưu vào dữ liệu)
+
+function changelogHtml() {
+  const item = (e, i) => `<div class="lg-ver ${i === 0 ? "lg-new" : ""}"><div class="lg-vh"><b>v${esc(e.v)}</b>${i === 0 ? `<span class="badge">Mới nhất</span>` : ""}<span class="mute">${esc(e.date)}</span></div><div class="lg-t">${esc(e.title)}</div><ul>${e.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  return `<div class="lg-modal" data-a="closeLog"><div class="lg-box" data-a="noop"><div class="lg-top"><h3>Lịch sử cập nhật</h3><button class="btn" data-a="closeLog">Đóng</button></div>${CHANGELOG.map(item).join("")}</div></div>`;
+}
 
 function render() {
   $("side").innerHTML = `<div class="brand">🎮 LIFE GAME</div><div class="tag">Life is a game. Build your character.</div>
+    <button class="ver" data-a="openLog" title="Xem lịch sử cập nhật">LIFE GAME v${VERSION} · ${RELEASE_DATE}</button>
     <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard"><span>🏠 Dashboard</span></div>
     <div class="sp">HERO</div>${MODULES.filter(m => HERO.includes(m.id)).map(navItem).join("")}
     <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id)).map(navItem).join("")}
@@ -24,7 +32,7 @@ function render() {
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav;
   $("main").innerHTML = `<div class="top"><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : renderModule(n));
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : renderModule(n)) + (logOpen ? changelogHtml() : "");
 }
 
 document.addEventListener("click", e => {
@@ -32,7 +40,9 @@ document.addEventListener("click", e => {
   const a = t.dataset.a, m = t.dataset.m, c = state.character, d = state.modules[m];
   const rr = relAction(a, t); if (rr) { if (rr === true) commit(); return; }
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
-  if (a === "nav") { state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; }
+  if (a === "openLog") logOpen = true;
+  else if (a === "closeLog") logOpen = false;
+  else if (a === "nav") { state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; }
   else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; }
   else if (a === "finTheme") state.finance.settings.theme = state.finance.settings.theme === "dark" ? "light" : "dark";
   else if (a === "tab") state.tab = t.dataset.t;
@@ -59,6 +69,8 @@ document.addEventListener("change", e => {
   else if (el.dataset.f) { state.finance.ui.filters[el.dataset.f] = el.value; commit(); }
 });
 document.addEventListener("fin-changed", () => commit());
+
+document.addEventListener("keydown", e => { if (e.key === "Escape" && logOpen) { logOpen = false; render(); } });
 
 onChange(render);
 render();

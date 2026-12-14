@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-14 · Phiên bản code: **v2.8.0** · Giai đoạn: **Phase 1 hoàn thành (v2.8.0: Accounts + Transactions dùng được, hiển thị version + Lịch sử cập nhật; v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
@@ -46,6 +46,7 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 ## 4b. FINANCE (Phase 2) — trạng thái
 - Xong: khung + sidebar 12 module + Overview, **Recurring** (thu nhập định kỳ + chi phí cố định, CRUD), **Settings** (lịch làm việc, tiền tệ), Live Earnings. Chưa làm: Transactions, Accounts, Vaults, Analytics, Debts, Budgets, Assets, Goals, Reports (đang là màn hình giữ chỗ).
 - v2.6.0: Plans (kế hoạch chi, `finance.plans`), Debts (công nợ + lịch sử trả, `finance.debts[].history`), seed 1 lần từ bảng cũ (`finance.seeded`, `seedKey`), xuất/nhập JSON + CSV. Giao dịch `borrow`/`debt_pay` không tính vào thu/chi. Việc còn chờ người dùng: xác nhận 2 chênh lệch số tổng hợp (xem CHANGELOG 2.6.0 Notes). Chưa có: tab Transactions đầy đủ, Accounts đầy đủ, nợ kiểu cho vay, nhóm tuỳ chỉnh.
+- **v2.8.0:** Accounts (CRUD, số dư, xem giao dịch theo tài khoản) và Transactions (CRUD thu/chi/chuyển, lọc, tìm kiếm) đã dùng được, trong `js/finance/finAccTx.js`. Giao dịch có `planId`/`debtId`/loại `borrow`/`debt_pay` bị khóa sửa/xóa ở Transactions. Còn là giữ chỗ: Vaults, Analytics, Budgets, Assets, Goals, Reports.
 - Overview (v2.5.0) đã có: Health Score, Net Worth Trend, Cash Flow, Asset Allocation, Monthly Forecast, Goals, Upcoming, Quick Actions. Nhập nhanh tạo được tài khoản đầu tiên và giao dịch thu/chi/chuyển; quản lý đầy đủ sẽ ở Accounts/Transactions. Công thức điểm sức khỏe nằm trong `js/finance/finInsights.js`.
 - Lộ trình đặc tả Wealth Command: lát 1 xong (engine + Live Earnings + Fixed expenses). Lát 2: Accounts + Transactions (xác nhận đã trả, tránh tính trùng lịch với giao dịch thật). Lát 3: Purchase Planner (Goals/Vaults: ưu tiên, phụ thuộc, giờ làm cần thiết, xác nhận mua). Lát 4: Cash Allocation + Timeline. Lát 5: Claude Financial Context (xuất/nhập JSON, CSV, copy context) trong Settings.
 - Quy ước tiền: số lưu dạng số thập phân 2 chữ số, cộng bằng số nguyên ×100; thu nhập định kỳ = `recurring` với `kind: income`, chi cố định = `kind: expense`.
@@ -62,3 +63,8 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 
 ## 6. Cách bắt đầu phiên mới
 Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUCTIONS.md rồi tiếp tục Phase 2."*
+
+## 7. Ghi chú kiểm tra ZIP (2026-12-14)
+- File chạy thật: `index.html` → `js/app.js` (+ `views.js`, `store.js`, `data.js`, `finance/`, `relationships/`, `version.js`, `css/style.css`).
+- File thừa KHÔNG được nạp ở đâu (tàn dư v1, chưa xóa, chờ chủ dự án quyết định chuyển vào `legacy/`): `js/life-game_js_app.js`, `js/life-game_js_views_sheet_embed.js`, `js/views/*`, `js/utils/dashboard.js`, `css/dashboard-overview.css`, `finance-module.js` (gốc), `img/character.jpg.png` (3 MB, trùng ảnh nhân vật). Thư mục `legacy/` chưa tồn tại dù tài liệu cũ nhắc tới.
+- Việc kế tiếp đề xuất: v2.9.0 giao diện theo mẫu Dribbble (giữ navy/đen/amber; Finance hiện dùng tông tím indigo, cần đồng bộ về amber); sau đó Vaults/Goals, Budgets, Analytics, Assets, Reports.

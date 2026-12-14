@@ -3,6 +3,7 @@ import { renderModule, esc } from "../views.js";
 import { recurringView, settingsView } from "./finPages.js";
 import { plansView, debtsView, modalHtml } from "./finPlans.js";
 import { overview } from "./finOverview.js";
+import { accountsView, transactionsView, accTxModal } from "./finAccTx.js";
 import { FIN_MODULES, vnd, short, accBalance, summary, monthFlow, lastMonths } from "./finData.js";
 
 const empty = t => `<p class="mute" style="padding:8px 0">${t}</p>`;
@@ -15,7 +16,7 @@ function placeholder(m) {
 
 export function renderFinance() {
   const f = state.finance, tab = f.tab, theme = f.settings.theme, cur = FIN_MODULES.find(m => m.id === tab);
-  const body = tab === "legacy" ? renderModule("finance") : tab === "overview" ? overview() : tab === "plans" ? plansView() : tab === "debts" ? debtsView() : tab === "recurring" ? recurringView() : tab === "settings" ? settingsView() : placeholder(cur);
+  const body = tab === "legacy" ? renderModule("finance") : tab === "overview" ? overview() : tab === "plans" ? plansView() : tab === "accounts" ? accountsView() : tab === "transactions" ? transactionsView() : tab === "debts" ? debtsView() : tab === "recurring" ? recurringView() : tab === "settings" ? settingsView() : placeholder(cur);
   return `<div class="fin" data-theme="${theme}">
     <aside class="fnav"><div class="fnav-h">FINANCE<small>VND · Personal Finance OS</small></div>
       ${FIN_MODULES.map(m => `<div class="fn ${tab === m.id ? "on" : ""}" data-a="finTab" data-t="${m.id}"><span class="ic">${m.icon}</span><span>${m.name}</span></div>`).join("")}
@@ -25,5 +26,5 @@ export function renderFinance() {
       <header class="fhead"><div><h1>${cur ? cur.name : "Quests & Notes"}</h1><div class="mute">${cur ? cur.vn + " · " + cur.desc : "Quest, ghi chú và link tài chính (EXP cộng cho nhân vật)."}</div></div>
         <button class="fbtn" data-a="finTheme">${theme === "dark" ? "☀ Light" : "☾ Dark"}</button></header>
       ${body}
-    </section>${modalHtml()}</div>`;
+    </section>${modalHtml()}${accTxModal()}</div>`;
 }
