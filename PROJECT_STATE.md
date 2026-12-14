@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-14 · Phiên bản code: **v2.8.0** · Giai đoạn: **Phase 1 hoàn thành (v2.8.0: Accounts + Transactions dùng được, hiển thị version + Lịch sử cập nhật; v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-14 · Phiên bản code: **v2.9.0** · Giai đoạn: **Phase 1 hoàn thành (v2.9.0: Dashboard có nền động + đồng hồ + thời tiết thực; v2.8.0: Accounts + Transactions dùng được, hiển thị version + Lịch sử cập nhật; v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
@@ -64,7 +64,12 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 ## 6. Cách bắt đầu phiên mới
 Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUCTIONS.md rồi tiếp tục Phase 2."*
 
+## 6b. Dashboard Hero — nền động (v2.9.0)
+- `renderDashboard` (views.js) có 2 ô giữ chỗ `#sky-bg-slot`, `#sky-info-slot`; `app.js` gọi `mountSky()` sau mỗi lần vẽ. Nền/đồng hồ/thời tiết là node bền vững (không tạo lại khi vẽ lại). Thêm cảnh mới: sửa `scene()` trong `sky.js` + CSS cuối `style.css`. Đổi địa điểm mặc định: `DEFAULT_LOC` trong `weatherService.js`.
+- Chưa có trang Settings chung; địa điểm đổi bằng nút ⚙ trên thẻ thời tiết.
+- Chưa kiểm thử với Open-Meteo thật (sandbox không có mạng) và Safari/Firefox/điện thoại thật.
+
 ## 7. Ghi chú kiểm tra ZIP (2026-12-14)
 - File chạy thật: `index.html` → `js/app.js` (+ `views.js`, `store.js`, `data.js`, `finance/`, `relationships/`, `version.js`, `css/style.css`).
 - File thừa KHÔNG được nạp ở đâu (tàn dư v1, chưa xóa, chờ chủ dự án quyết định chuyển vào `legacy/`): `js/life-game_js_app.js`, `js/life-game_js_views_sheet_embed.js`, `js/views/*`, `js/utils/dashboard.js`, `css/dashboard-overview.css`, `finance-module.js` (gốc), `img/character.jpg.png` (3 MB, trùng ảnh nhân vật). Thư mục `legacy/` chưa tồn tại dù tài liệu cũ nhắc tới.
-- Việc kế tiếp đề xuất: v2.9.0 giao diện theo mẫu Dribbble (giữ navy/đen/amber; Finance hiện dùng tông tím indigo, cần đồng bộ về amber); sau đó Vaults/Goals, Budgets, Analytics, Assets, Reports.
+- Việc kế tiếp đề xuất: v3.0.0 giao diện theo mẫu Dribbble (giữ navy/đen/amber; Finance hiện dùng tông tím indigo, cần đồng bộ về amber); sau đó Vaults/Goals, Budgets, Analytics, Assets, Reports.

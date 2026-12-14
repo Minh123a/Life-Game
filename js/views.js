@@ -107,7 +107,8 @@ export function renderDashboard() {
   const vit = (l, v, r, cls) => `<div class="vit"><div class="srow"><span>${l}</span><b>${v}</b></div><div class="bar ${cls}"><i style="width:${pc(r)}%"></i></div></div>`;
   const kpi = (l, v) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`;
   return `<div class="dash">
-  <div class="panel hero2">
+  <div class="panel hero2 sky-hero">
+    <div id="sky-bg-slot"></div><div id="sky-info-slot"></div>
     <div class="av" data-a="nav" data-n="character">${c.image ? `<img src="${esc(c.image)}" alt="" onerror="this.remove()"/>` : esc(c.avatar)}<span class="lvb">${lv}</span></div>
     <div style="flex:1;min-width:230px">
       <h1 style="margin:0">${esc(c.name)} <span class="rk">${rk.title}</span></h1>

@@ -1,6 +1,20 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.9.0] – 2026-12-14 — Hình nền động theo giờ & thời tiết thực tế (Dashboard)
+**Added**
+- Hero Dashboard: nền động phủ toàn bộ Hero, đồng hồ lớn + thẻ thời tiết kính mờ (Glassmorphism) nổi trên nền, lớp phủ tối để chữ trắng luôn dễ đọc.
+- **Clock** (`js/weather/clock.js`): HH:mm:ss + "Thứ Hai, ngày 14 tháng 12 năm 2026", múi giờ `Asia/Ho_Chi_Minh` cố định, cập nhật mỗi giây (căn đầu giây), tự dừng khi rời Dashboard.
+- **WeatherService** (`js/weather/weatherService.js`): Open-Meteo (không cần API key) — nhiệt độ, cảm giác, trạng thái (mã WMO → tiếng Việt), độ ẩm, gió km/h, giờ mặt trời mọc/lặn. Cache `localStorage` khóa riêng `LIFE_GAME_WEATHER_V1` (không đụng `LIFE_GAME_V2`): còn mới 15 phút thì không gọi lại; làm mới mỗi 15 phút chỉ khi tab đang hiện và đang ở Dashboard; khi lỗi thử lại giãn cách 2→4→8→15 phút; mất mạng dùng dữ liệu đã lưu kèm cảnh báo; xác thực phản hồi; timeout 8 giây.
+- **Wallpaper** (`js/weather/sky.js`): 4 khung giờ (bình minh, ban ngày, hoàng hôn, ban đêm — tính theo giờ mặt trời mọc/lặn thật, mặc định 06:00/18:00 khi chưa có dữ liệu) × 3 thời tiết (quang, nhiều mây, mưa). Toàn bộ bằng CSS/SVG (mặt trời/trăng, sao, mây trôi, mưa, thành phố lên đèn), không tải ảnh ngoài nên nhẹ, chạy được offline. Chuyển cảnh crossfade ~1,5 giây; tôn trọng `prefers-reduced-motion`.
+- **Địa điểm**: nút ⚙ trên thẻ thời tiết mở hộp thoại tìm thành phố (Open-Meteo Geocoding), lưu lại; có nút quay về Hải Phòng.
+- `js/weather/skyHero.js`: gắn nền/đồng hồ/thẻ thời tiết vào Hero. Nền là DOM node bền vững, nên app vẽ lại sau mỗi thao tác (innerHTML) không làm nền giật hay animation chạy lại.
+**Changed:** Hero Dashboard (`hero2`) có thêm 2 ô giữ chỗ; bố cục nhân vật/KPI/EXP giữ nguyên.
+**Files Changed:** mới `js/weather/clock.js`, `weatherService.js`, `sky.js`, `skyHero.js`; sửa `js/app.js` (1 import + 1 lệnh gọi `mountSky()`), `js/views.js` (Hero), `js/version.js`, `css/style.css` (chỉ thêm cuối file).
+**Testing:** Chromium thật (Playwright), giờ giả lập bằng `page.clock`, API Open-Meteo được chặn và trả JSON đúng định dạng (CHỈ trong kiểm thử): 32 kiểm tra đạt — 7 cảnh nền (sáng/trưa/chiều/tối/mưa ban ngày/nhiều mây/mưa ban đêm), đồng hồ đúng định dạng tiếng Việt và chạy mỗi giây, thẻ thời tiết đúng số liệu, trạng thái lỗi + Thử lại hồi phục, dùng cache khi mất mạng, chỉ 1 lần gọi API dù vẽ lại/chuyển trang nhiều lần, nền không bị tạo lại khi vẽ lại, đổi địa điểm (gọi đúng tọa độ, lưu sau khi tải lại), mobile 390px không tràn ngang, không lỗi console; đã xem ảnh chụp từng cảnh. Kiểm thử hồi quy v2.8.0 (47 kiểm tra Accounts/Transactions/Changelog) vẫn đạt.
+**Not tested:** gọi Open-Meteo thật từ trình duyệt của bạn (sandbox không có mạng), Vercel, điện thoại thật, Safari/Firefox.
+**Notes:** (1) Địa điểm lưu riêng ở `LIFE_GAME_WEATHER_V1` nên "Xuất JSON" của app không gồm địa điểm; mặc định Hải Phòng. (2) Open-Meteo thấy địa chỉ IP của bạn như mọi website và nhận tọa độ thành phố đã chọn; không gửi dữ liệu LIFE GAME. (3) Dùng miễn phí không cần khóa, giới hạn cho phép với mức gọi ~4 lần/giờ này. (4) Địa điểm đổi trong Hero chứ chưa có trang Settings chung của app (app chưa có trang này).
+
 ## [2.8.0] – 2026-12-14 — Giao dịch & Tài khoản dùng được + quản lý phiên bản
 **Added**
 - Hiển thị `LIFE GAME v2.8.0 · ngày phát hành` ở thanh bên; bấm vào mở popup **Lịch sử cập nhật** (bản mới nhất nổi bật, các bản cũ giữ nguyên; đóng bằng nút, bấm nền hoặc Esc). Nguồn dữ liệu: `js/version.js`.

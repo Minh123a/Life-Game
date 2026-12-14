@@ -1,9 +1,16 @@
 // PHIÊN BẢN + LỊCH SỬ CẬP NHẬT (hiển thị trong app). Khi nâng cấp: thêm mục MỚI Ở ĐẦU mảng CHANGELOG,
 // đổi VERSION/RELEASE_DATE cho khớp mục đầu tiên. Không xóa mục cũ. Bản đầy đủ nằm ở CHANGELOG.md.
-export const VERSION = "2.8.0";
+export const VERSION = "2.9.0";
 export const RELEASE_DATE = "2026-12-14";
 
 export const CHANGELOG = [
+  { v: "2.9.0", date: "2026-12-14", title: "Hình nền động theo giờ & thời tiết thực tế", items: [
+    "Hero Dashboard có đồng hồ thời gian thực (HH:mm:ss, múi giờ Asia/Ho_Chi_Minh) và ngày tháng năm tiếng Việt.",
+    "Thời tiết thật tại Hải Phòng từ Open-Meteo: nhiệt độ, trạng thái, độ ẩm, tốc độ gió; tự làm mới mỗi 15 phút.",
+    "Hình nền tự đổi theo bình minh / ban ngày / hoàng hôn / ban đêm (thành phố lên đèn) và theo mưa / nhiều mây, có hiệu ứng chuyển cảnh mượt.",
+    "Có trạng thái đang tải, báo lỗi + nút Thử lại, và dùng dữ liệu đã lưu khi mất kết nối.",
+    "Đổi địa điểm bằng nút ⚙ trên thẻ thời tiết (tìm bằng tên thành phố)."
+  ] },
   { v: "2.8.0", date: "2026-12-14", title: "Giao dịch & Tài khoản dùng được + quản lý phiên bản", items: [
     "Finance › Accounts: thêm / sửa / xóa tài khoản (tiền mặt, ngân hàng, ví điện tử), xem số dư hiện tại và số dư đầu kỳ.",
     "Finance › Transactions: thêm / sửa / xóa giao dịch thu – chi – chuyển tiền, tìm kiếm và lọc theo loại, tài khoản, tháng.",

@@ -7,6 +7,7 @@ import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
 import { renderCharacter, renderModule, renderAchievement, renderDashboard, esc } from "./views.js";
 import { VERSION, RELEASE_DATE, CHANGELOG } from "./version.js";
+import { mountSky } from "./weather/skyHero.js";
 
 const $ = id => document.getElementById(id);
 const v = id => ($(id)?.value || "").trim();
@@ -33,6 +34,7 @@ function render() {
   const n = state.nav;
   $("main").innerHTML = `<div class="top"><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
     (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : renderModule(n)) + (logOpen ? changelogHtml() : "");
+  mountSky(); // gắn lại nền động/đồng hồ/thời tiết nếu đang ở Dashboard
 }
 
 document.addEventListener("click", e => {
