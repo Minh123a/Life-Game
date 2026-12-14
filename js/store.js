@@ -1,8 +1,9 @@
 import { seedFinance } from "./finance/finSeed.js";
+import { defaultRel } from "./relationships/relData.js";
 import { defaultFinance } from "./finance/finData.js";
 import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
-const defaultState = () => ({ ...baseDefault(), finance: defaultFinance() });
+const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel() });
 
 // Đọc dữ liệu cũ (v1.x) một lần, không xóa/ghi đè khóa cũ
 const OLD = "LIFE_GAME_MINH_STATE_V1_2";
@@ -28,7 +29,7 @@ function fromOld() {
 
 function merge(saved) {
   const d = defaultState();
-  const s = { ...d, ...saved, character: { ...d.character, ...saved.character }, modules: { ...d.modules, ...saved.modules }, finance: { ...d.finance, ...saved.finance, settings: { ...d.finance.settings, ...(saved.finance || {}).settings } } };
+  const s = { ...d, ...saved, character: { ...d.character, ...saved.character }, modules: { ...d.modules, ...saved.modules }, relationships: { ...d.relationships, ...saved.relationships, ui: { ...d.relationships.ui, ...(saved.relationships || {}).ui } }, finance: { ...d.finance, ...saved.finance, settings: { ...d.finance.settings, ...(saved.finance || {}).settings } } };
   Object.keys(d.modules).forEach(k => { s.modules[k] = { ...d.modules[k], ...s.modules[k] }; });
   return s;
 }

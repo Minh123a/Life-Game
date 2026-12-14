@@ -1,6 +1,17 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.7.0] – 2026-12-13 — Module Mối quan hệ (thay Gia đình)
+**Added**
+- Overview dạng kim tự tháp 5 tầng: Bản thân (1) · Gia đình · Vợ/Chồng · Bạn bè · Đồng nghiệp; mỗi tầng hiện số lượng thành viên, nhấn để xem danh sách chi tiết (thẻ người: ảnh, vai trò, tuổi, ngày gặp gần nhất).
+- Hồ sơ từng người: họ tên, ảnh đại diện (tải ảnh lên, tự thu nhỏ 160×160), ngày sinh + tuổi tự tính, nhóm, vai trò, ghi chú; thẻ số liệu (số lần gặp + gần nhất, số lần ăn uống + gần nhất, đã giúp / được giúp kèm tổng tiền); timeline hoạt động gộp sự kiện và giúp đỡ theo ngày.
+- Sự kiện gặp mặt/ăn uống và lịch sử giúp đỡ (Tôi giúp / Được giúp; Tài chính, Công việc, Tinh thần, Vật chất, Khác; ngày, nội dung, giá trị tiền VND tuỳ chọn): thêm/sửa/xóa, kiểm tra dữ liệu, xác nhận khi xóa.
+- Cấu trúc dữ liệu `state.relationships` {people, events, helps, scores, ui}; `scores[]` chỉ là cấu trúc dự phòng cho Relationship Score (chưa có công thức).
+**Changed:** module "Gia đình" đổi tên thành "Relationships — Mối quan hệ" (icon 🤝). Mã nội bộ vẫn là `family` có chủ đích để giữ nguyên quest/ghi chú/link cũ (xem ở nút "Quests & Notes"), và Attribute VIT vẫn tính từ module này.
+**Files Changed:** mới `js/relationships/relData.js`, `relView.js`, `relActions.js`; sửa `js/data.js`, `js/store.js`, `js/app.js`, `css/style.css`.
+**Testing:** Chromium (Playwright): thêm người ở 4 nhóm → đếm đúng từng tầng; tuổi tính đúng; thêm/sửa/xóa sự kiện và giúp đỡ, thẻ số liệu và "gần nhất" cập nhật; timeline sắp theo ngày; validate tên và ngày sinh tương lai; tải ảnh đại diện; tải lại vẫn còn dữ liệu và còn ở hồ sơ; xóa người xóa luôn sự kiện/giúp đỡ liên quan; Quests & Notes cũ còn; các module khác chuyển trang bình thường; mobile 390px không tràn ngang; không lỗi console. Chưa thử Vercel/điện thoại thật.
+**Notes:** không nhập dữ liệu mẫu — danh sách trống cho tới khi bạn thêm người. Ảnh lưu trong localStorage nên nên giữ ít ảnh; sao lưu bằng "Xuất JSON" của app (đã gồm mối quan hệ).
+
 ## [2.6.0] – 2026-12-13 — FINANCE: Kế hoạch chi, Công nợ, nhập dữ liệu từ bảng cũ
 **Added**
 - Mục **Plans (Kế hoạch chi)**: 5 thẻ đầu trang (tiền tài khoản, tiền mặt, đã tiêu, phải chi 2026, dự kiến chi 2027) tính từ từng khoản; bảng đối chiếu với tổng hợp bảng cũ; tổng hợp tài sản ròng/đã trả/chưa trả; tiến độ cưới và sửa nhà; 4 biểu đồ (cơ cấu cưới hỏi, cơ cấu nhà cửa, công nợ, kế hoạch theo giai đoạn); các nhóm thu gọn/mở rộng với tổng – đã trả – còn lại; tìm kiếm + lọc theo nhóm/trạng thái/năm/tháng; hộp thoại thêm/sửa; thanh toán (ngày + trừ tài khoản tuỳ chọn), hoàn tác, xóa có xác nhận; màu trạng thái (xanh đã trả, vàng sắp đến hạn ≤14 ngày, đỏ quá hạn, xám chưa).

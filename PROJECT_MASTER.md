@@ -25,7 +25,7 @@ Mục tiêu:
 | 2 | Health – Sức khỏe | Cân nặng, tập luyện, bước chân, giấc ngủ, dinh dưỡng, lịch khám |
 | 3 | Career – Sự nghiệp | Lịch sử công việc, lương, kỹ năng, chứng chỉ, lộ trình QS/BIM/Shopdrawing, thăng tiến |
 | 4 | Knowledge – Tri thức | Sách, khóa học, ngoại ngữ, ghi chú, bài học |
-| 5 | Family – Gia đình | Vợ chồng, con cái, kỷ niệm, kế hoạch sinh con, sửa nhà, cột mốc |
+| 5 | Relationships – Mối quan hệ | Kim tự tháp quan hệ (bản thân, gia đình, vợ/chồng, bạn bè, đồng nghiệp), hồ sơ từng người, lịch sử gặp gỡ và giúp đỡ, Relationship Score (tương lai) |
 | 6 | Goals – Mục tiêu | Mục tiêu năm/quý/tháng, chia nhiệm vụ, deadline, tiến độ |
 | 7 | Experience – Trải nghiệm | Nơi đã đi, điều muốn thử, ảnh và nhật ký kỷ niệm |
 | 8 | Assets – Tài sản | Nhà đất, xe, thiết bị, giá trị theo thời gian, khấu hao, bảo trì |

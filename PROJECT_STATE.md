@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-13 · Phiên bản code: **v2.0.0** · Giai đoạn: **Phase 1 hoàn thành (v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
@@ -39,6 +39,9 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 - Quest cũ được chuyển sang module mới theo bảng ánh xạ (wealth→finance, strength→health, housing→assets, entertainment→experience); các quest ở Stat cũ như dexterity/vitality/energy chưa được chuyển.
 - `finance-module.js` (v1.x, key `LIFE_GAME_FINANCE_ERP_V1`) và link Google Sheet chi tiêu chưa được tích hợp vào v2.
 - Bản Library cũ có KPI tài chính tháng 11 ghi cứng (5.204.000 đ...) — cần xác nhận có phải số thật trước khi đưa sang Finance.
+
+## 4a. RELATIONSHIPS (Phase 4, đã làm phần cốt lõi)
+- Module id nội bộ `family` (hiển thị "Relationships / Mối quan hệ"). Dữ liệu: `state.relationships` {people[], events[], helps[], scores[] (dự phòng), ui}. Chưa làm: công thức Relationship Score, nhắc sinh nhật, tìm kiếm/lọc người, liên kết khoản cho vay ↔ Finance.
 
 ## 4b. FINANCE (Phase 2) — trạng thái
 - Xong: khung + sidebar 12 module + Overview, **Recurring** (thu nhập định kỳ + chi phí cố định, CRUD), **Settings** (lịch làm việc, tiền tệ), Live Earnings. Chưa làm: Transactions, Accounts, Vaults, Analytics, Debts, Budgets, Assets, Goals, Reports (đang là màn hình giữ chỗ).

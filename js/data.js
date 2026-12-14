@@ -10,7 +10,7 @@ export const MODULES = [
   { id: "career", icon: "🏗️", name: "Career", vn: "Sự nghiệp", phase: 3, desc: "Lịch sử công việc, kỹ năng chuyên môn, chứng chỉ, lộ trình QS/BIM/Shopdrawing." },
   { id: "knowledge", icon: "📚", name: "Knowledge", vn: "Tri thức", phase: 3, desc: "Sách, khóa học, ngoại ngữ, ghi chú và bài học." },
   { id: "goals", icon: "🎯", name: "Goals", vn: "Mục tiêu", phase: 3, desc: "Mục tiêu năm/quý/tháng, chia nhiệm vụ, deadline." },
-  { id: "family", icon: "🏡", name: "Family", vn: "Gia đình", phase: 4, desc: "Vợ chồng, con cái, ngày kỷ niệm, sửa nhà, cột mốc." },
+  { id: "family", icon: "🤝", name: "Relationships", vn: "Mối quan hệ", phase: 4, desc: "Kim tự tháp quan hệ: gia đình, vợ/chồng, bạn bè, đồng nghiệp; lịch sử gặp gỡ và giúp đỡ." },
   { id: "experience", icon: "🧭", name: "Experience", vn: "Trải nghiệm", phase: 4, desc: "Nơi đã đi, điều muốn thử, nhật ký kỷ niệm." },
   { id: "assets", icon: "💎", name: "Assets", vn: "Tài sản", phase: 4, desc: "Nhà đất, xe, thiết bị, giá trị theo thời gian, bảo trì." },
   { id: "journal", icon: "📖", name: "Journal", vn: "Nhật ký", phase: 4, desc: "Nhật ký ngày, bài học, sai lầm, tổng kết tuần/tháng/năm." },

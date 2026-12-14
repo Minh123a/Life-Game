@@ -1,5 +1,7 @@
 import { MODULES } from "./data.js";
 import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, importData, resetAll } from "./store.js";
+import { relAction, readAvatar } from "./relationships/relActions.js";
+import { renderRelationships } from "./relationships/relView.js";
 import { importFinance } from "./finance/finPlanActions.js";
 import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
@@ -22,14 +24,15 @@ function render() {
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav;
   $("main").innerHTML = `<div class="top"><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : n === "finance" ? renderFinance() : renderModule(n));
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : renderModule(n));
 }
 
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-a]"); if (!t) return;
   const a = t.dataset.a, m = t.dataset.m, c = state.character, d = state.modules[m];
+  const rr = relAction(a, t); if (rr) { if (rr === true) commit(); return; }
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
-  if (a === "nav") { state.nav = t.dataset.n; state.tab = "Quests"; }
+  if (a === "nav") { state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; }
   else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; }
   else if (a === "finTheme") state.finance.settings.theme = state.finance.settings.theme === "dark" ? "light" : "dark";
   else if (a === "tab") state.tab = t.dataset.t;
@@ -51,6 +54,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const el = e.target;
   if (el.id === "imp") importData(el.files[0]);
+  else if (el.id === "rp-img") readAvatar(el.files[0]);
   else if (el.id === "fin-imp") { importFinance(el.files[0]); el.value = ""; }
   else if (el.dataset.f) { state.finance.ui.filters[el.dataset.f] = el.value; commit(); }
 });
