@@ -1,6 +1,20 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.14.0] – 2026-12-15 — Premium UI · Giai đoạn 4: áp dụng cho toàn bộ module
+**Added**
+- Khối CSS "GĐ4" cuối `css/ui-system.css` — chỉ CSS, không đổi mẫu HTML hay logic của module nào.
+- **Đổi tông toàn app** bằng cách đổi biến màu gốc (`--gold`/`--gold2` → xanh-tím #8B9CFB/#C7D0FF, `--purple` → #A78BFA, nền/viền/chữ theo token) rồi ghi đè các chỗ vàng đặt cứng (viền panel, avatar, vòng level, huy hiệu Lv, Power, thanh tiến độ, nút chính, Relationships tier…).
+- **Finance và Development (Dark):** nền trong suốt nên thấy nền động, màu nhấn xanh-tím; hộp modal giữ nền gần đặc để dễ đọc. Chế độ Light của hai module giữ nguyên nền sáng.
+- Chuyển tab Finance: chỉ phần nội dung mờ + trượt nhẹ (`#main.ds-sub`); thẻ lưới có nhịp xuất hiện; thanh tiến độ `.bar` cũ mọc lên khi vào trang.
+- Modal dùng chung (`.lg-modal`, `.rmodal`, `.f-modal`, `.sk-modal`): nền mờ + hộp kính + hiện dần.
+**Changed:** `ambient.js` `uiAfterRender(nav, sub)` nhận thêm tab con; `app.js` truyền `state.finance.tab` (1 dòng). Tiêu đề h1–h3 chuyển sang phông không chân (Hero giữ Georgia). Tuỳ chọn hiệu ứng giảm tắt toàn bộ animation mới.
+**Files Changed:** sửa `css/ui-system.css` (chỉ thêm cuối file), `js/ui/ambient.js`, `js/app.js`, `js/version.js`, `CHANGELOG.md`, `PROJECT_STATE.md`. Không sửa `style.css`, `store.js`, `data.js`, `views.js` và các file view/module.
+**Fixed / lưu ý kỹ thuật:** không dùng `backdrop-filter` trên `.fin`/`.dv` vì nó biến phần tử thành "khung chứa" của `position:fixed` và làm modal bên trong lệch khỏi màn hình; đã kiểm tra modal Finance, Relationships, Lịch sử cập nhật vẫn phủ đúng toàn màn hình.
+**Testing:** Chromium thật (Playwright), 55/55 đạt: duyệt cả 13 trang (không tràn ngang, không lỗi JS), token màu mới, Character không còn viền vàng, Finance/Development nền trong suốt và không backdrop-filter, duyệt mọi tab Finance, đổi tab kích hoạt/gỡ hiệu ứng, modal Finance/Relationships/Lịch sử phủ đúng màn hình, hộp modal Finance đủ đặc, Finance Light vẫn nền sáng, giảm hiệu ứng tắt animation, `LIFE_GAME_V2` nguyên vẹn, mobile 390px (6 trang) không tràn ngang. Đã xem ảnh chụp Character, Finance, Development, modal. Hồi quy GĐ1–GĐ3 vẫn đạt.
+**Not tested:** Vercel, điện thoại thật, Safari/Firefox, FPS trên laptop trung bình, Development ở chế độ Light bằng mắt (chỉ kiểm tra nền đặc), dữ liệu lớn.
+**Notes:** (1) Màu nhấn đã chuyển sang xanh-tím theo đặc tả; muốn quay lại vàng amber chỉ cần xoá khối "GĐ4" cuối `ui-system.css` (dòng `:root{--bg…}` đổi biến gốc là phần quyết định màu). (2) Hộp Weather (`sk-*`) và nền trời của Hero giữ phong cách riêng. (3) Khối Hero "Live earnings" của Finance giữ gradient indigo cũ (vốn đã cùng tông). (4) Việc còn lại ở GĐ5: bàn phím cho menu, đo hiệu năng, rà responsive/animation lần cuối.
+
 ## [2.13.0] – 2026-12-15 — Premium UI · Giai đoạn 3: HOME Dashboard
 **Added**
 - `js/ui/home.js` — HOME mới (hàm `renderHome()`), dùng lại toàn bộ hàm/dữ liệu của `store.js` (không đổi logic, không đổi cấu trúc dữ liệu): Hero giữ nguyên nền động/đồng hồ/thời tiết + **lời chào theo giờ Việt Nam** + KPI đếm số; hàng **4 StatCard** (EXP hôm nay, Quest đã xong, Chuỗi ngày, Quest đang chờ); **Tiến độ** (HP/MP/tổng + tiến độ theo module từ quest thật); **biểu đồ EXP 7 ngày** (SVG, cột mọc lên khi vào trang; trạng thái trống có hướng dẫn); **Hoạt động gần đây** dạng timeline; **Thành tựu** (huy hiệu đã đạt + gần đạt kèm tiến độ, link "Xem tất cả"); lưới Life OS có thanh tiến độ quest.

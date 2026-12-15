@@ -264,3 +264,55 @@ html[data-fx="reduced"] .top,html[data-fx="reduced"] #side,html[data-fx="reduced
 html[data-fx="reduced"] #main.ds-enter .ds-bar,html[data-fx="reduced"] .ds-wb,html[data-fx="reduced"] .ds-chev{animation:none!important;transition:none}
 html[data-fx="reduced"] .ds-home .btn:hover{transform:none}
 @media(prefers-reduced-motion:reduce){#main.ds-enter .ds-bar{animation:none}.ds-wb,.ds-chev{transition:none}.ds-home .btn:hover{transform:none}}
+
+/* ===== v2.14.0 — GIAI ĐOẠN 4: áp dụng giao diện cho toàn bộ module =====
+   Cách làm: đổi biến màu gốc của style.css (--gold… → tông xanh-tím), rồi ghi đè các chỗ màu vàng đặt cứng.
+   LƯU Ý: KHÔNG dùng backdrop-filter/transform trên .fin/.dv/.panel chứa modal, vì chúng biến phần tử đó thành "khung chứa"
+   của phần tử position:fixed và làm modal lệch khỏi màn hình. */
+:root{--bg:#080B12;--panel:#0f1624;--card:#131c2e;--line:rgba(255,255,255,.10);--text:#F3F4F6;--mute:#94A3B8;--gold:#8B9CFB;--gold2:#C7D0FF;--purple:#A78BFA;--green:#34D399;--red:#F87171}
+h1,h2,h3{font-family:inherit;letter-spacing:.005em}h1{color:var(--ds-text)}h3{color:var(--ds-text)}
+.hero2 h1,.fcap b{font-family:Georgia,serif}details.panel summary{font-family:inherit}
+input[type=checkbox]{accent-color:var(--ds-primary)}
+/* Panel, thẻ, thanh, nút, ô nhập dùng chung */
+.panel{background:var(--ds-card);border:1px solid var(--ds-border);border-radius:var(--ds-r-lg);box-shadow:var(--ds-shadow)}
+.stage .panel,details.panel,.dash .panel{border-color:var(--ds-border);border-radius:var(--ds-r-lg);box-shadow:var(--ds-shadow)}
+.stage .panel:hover,.dash .panel:hover{border-color:rgba(139,156,251,.4);box-shadow:var(--ds-shadow-hi);transform:translate3d(0,-2px,0)}
+.cardm{transition:transform var(--ds-med) var(--ds-ease),box-shadow var(--ds-med),border-color var(--ds-med)}.cardm:hover{transform:translate3d(0,-3px,0);box-shadow:var(--ds-shadow-hi)}
+.avatar{background:rgba(10,16,32,.8);box-shadow:0 0 22px rgba(139,156,251,.35)}
+.bar{background:rgba(255,255,255,.07);border-color:transparent}.bar>i{transform-origin:left center;background:linear-gradient(90deg,var(--ds-primary),var(--ds-accent))}
+#main.ds-enter .bar>i{animation:ds-fill .9s var(--ds-ease) .12s backwards}
+.btn,.in{background:rgba(255,255,255,.05);border-radius:10px;color:var(--ds-text);transition:border-color var(--ds-fast),background var(--ds-fast),box-shadow var(--ds-med),transform var(--ds-fast) var(--ds-ease)}
+.btn:hover{border-color:rgba(139,156,251,.5);color:#fff}.btn:active{transform:scale(.97)}
+.btn.on{background:rgba(139,156,251,.16);border-color:rgba(139,156,251,.5);color:#fff}
+.in:focus{outline:none;border-color:rgba(139,156,251,.6);box-shadow:0 0 0 3px rgba(139,156,251,.15)}
+.pri{background:linear-gradient(135deg,var(--ds-primary),var(--ds-accent));color:#0b1020;border-color:transparent;font-weight:700}.btn.pri:hover{box-shadow:var(--ds-glow);color:#0b1020}
+.badge{background:rgba(139,156,251,.10);border-color:rgba(139,156,251,.35)}
+/* Character */
+.art{border-color:rgba(139,156,251,.28);box-shadow:0 0 40px rgba(139,156,251,.18);
+  background:radial-gradient(420px 360px at 50% 38%,rgba(167,139,250,.36),transparent 70%),radial-gradient(380px 260px at 50% 100%,rgba(139,156,251,.22),transparent 70%),#070b1a}
+.ring{box-shadow:0 0 16px rgba(139,156,251,.5)}.power b{text-shadow:0 0 14px rgba(139,156,251,.6)}
+.lvb{background:linear-gradient(135deg,var(--ds-primary),var(--ds-accent));color:#0b1020;box-shadow:0 0 12px rgba(139,156,251,.6)}
+/* Relationships */
+.tier{border-color:rgba(139,156,251,.3);background:linear-gradient(90deg,rgba(167,139,250,.24),rgba(139,156,251,.10))}
+.tier.on{background:linear-gradient(90deg,rgba(167,139,250,.46),rgba(139,156,251,.24))}
+.r-av{background:rgba(10,16,32,.8)}
+/* Modal dùng chung (Lịch sử cập nhật, Relationships, Finance/Development, thời tiết): nền mờ + hộp kính, hiện dần */
+.lg-modal,.rmodal,.f-modal,.sk-modal{background:rgba(4,6,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:ds-fade .2s ease both}
+.lg-box,.rbox,.sk-mbox{background:rgba(17,24,39,.96);border:1px solid var(--ds-border-hi);border-radius:var(--ds-r-lg);box-shadow:var(--ds-shadow-hi);animation:ds-pop .26s var(--ds-ease) both}
+.lg-new{background:rgba(139,156,251,.08)}
+/* Finance + Development (chế độ Dark): kính trong suốt thấy nền động; chế độ Light giữ nguyên nền sáng */
+.fin:not([data-theme=light]),.dv:not([data-theme=light]){--fbg:rgba(8,11,18,.50);--fc:rgba(255,255,255,.04);--fl:rgba(255,255,255,.09);--ft:#F3F4F6;--fm:#94A3B8;--fa:#8B9CFB;
+  background:rgba(14,19,31,.50);border-color:var(--ds-border);border-radius:var(--ds-r-lg);box-shadow:var(--ds-shadow)}
+.fin:not([data-theme=light]) .f-mbox,.dv:not([data-theme=light]) .f-mbox{background:rgba(17,24,39,.97);border-color:var(--ds-border-hi);box-shadow:var(--ds-shadow-hi);animation:ds-pop .26s var(--ds-ease) both}
+.fin[data-theme=light] .f-modal,.dv[data-theme=light] .f-modal{animation:ds-fade .2s ease both}
+.dv:not([data-theme=light]) .btn.pri{color:#0b1020;background:linear-gradient(135deg,var(--ds-primary),var(--ds-accent))}
+/* Chuyển tab Finance: chỉ phần nội dung mờ + trượt nhẹ (JS gắn .ds-sub), thẻ lưới có nhịp lệch */
+#main.ds-sub .fmain{animation:ds-rise .4s var(--ds-ease) backwards}
+#main.ds-enter :is(.grid,.r-cards,.pyr,.dv-cards)>*{animation:ds-rise .5s var(--ds-ease) backwards}
+#main.ds-enter :is(.grid,.r-cards,.pyr,.dv-cards)>*:nth-child(2){animation-delay:.05s}#main.ds-enter :is(.grid,.r-cards,.pyr,.dv-cards)>*:nth-child(3){animation-delay:.10s}
+#main.ds-enter :is(.grid,.r-cards,.pyr,.dv-cards)>*:nth-child(4){animation-delay:.15s}#main.ds-enter :is(.grid,.r-cards,.pyr,.dv-cards)>*:nth-child(n+5){animation-delay:.2s}
+html[data-fx="reduced"] #main.ds-sub .fmain,html[data-fx="reduced"] #main.ds-enter .bar>i,html[data-fx="reduced"] #main.ds-enter :is(.grid,.r-cards,.pyr,.dv-cards)>*,
+html[data-fx="reduced"] .lg-modal,html[data-fx="reduced"] .rmodal,html[data-fx="reduced"] .f-modal,html[data-fx="reduced"] .sk-modal,html[data-fx="reduced"] .lg-box,html[data-fx="reduced"] .rbox,html[data-fx="reduced"] .sk-mbox,html[data-fx="reduced"] .f-mbox{animation:none!important}
+html[data-fx="reduced"] .btn,html[data-fx="reduced"] .cardm,html[data-fx="reduced"] .in{transition:none}html[data-fx="reduced"] .cardm:hover,html[data-fx="reduced"] .btn:active{transform:none}
+html[data-fx="reduced"] .lg-modal,html[data-fx="reduced"] .rmodal,html[data-fx="reduced"] .f-modal,html[data-fx="reduced"] .sk-modal{backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-reduced-motion:reduce){#main.ds-sub .fmain,#main.ds-enter .bar>i,#main.ds-enter :is(.grid,.r-cards,.pyr,.dv-cards)>*,.lg-modal,.rmodal,.f-modal,.sk-modal,.lg-box,.rbox,.sk-mbox,.f-mbox{animation:none!important}.btn,.cardm,.in{transition:none}.cardm:hover,.btn:active,.stage .panel:hover,.dash .panel:hover{transform:none}}

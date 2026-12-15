@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.13.0";
+export const VERSION = "2.14.0";
 export const RELEASE_DATE = "2026-12-15";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.14.0", date: "2026-12-15", title: "Premium UI — Giai đoạn 4: áp dụng cho toàn bộ module", summary: "Thống nhất tông xanh-tím và phong cách kính mờ cho mọi module, kể cả Finance và Development; không đổi dữ liệu hay chức năng.",
+    added: ["Finance và Development (chế độ Dark) có nền trong suốt, thấy nền động phía sau; chế độ Light giữ nguyên.", "Hiệu ứng chuyển tab trong Finance (nội dung mờ + trượt nhẹ) và thanh tiến độ cũ mọc lên khi vào trang.", "Modal (Lịch sử cập nhật, Relationships, Finance/Development, chọn vị trí thời tiết) có nền mờ và hiện dần."],
+    improved: ["Màu nhấn của Character, Achievement, Relationships, các module chung và Development chuyển từ vàng sang xanh-tím; nút, ô nhập, thẻ, panel dùng chung một phong cách.", "Tiêu đề các trang dùng phông không chân, thống nhất với HOME."], fixed: [], milestone: "Toàn bộ module cao cấp" },
   { v: "2.13.0", date: "2026-12-15", title: "Premium UI — Giai đoạn 3: HOME Dashboard", summary: "Trang HOME được thiết kế lại theo phân cấp thị giác rõ ràng; dữ liệu và chức năng giữ nguyên.",
     added: ["Lời chào theo thời gian (giờ Việt Nam) trong Hero; các chỉ số Hero đếm số mượt.", "Hàng 4 thẻ Tổng quan: EXP hôm nay, Quest đã xong, Chuỗi ngày, Quest đang chờ.", "Biểu đồ EXP 7 ngày gần nhất (tính từ lịch sử thật, cột mọc lên khi vào trang).", "Tiến độ HP/MP/tổng và tiến độ theo module; dòng thời gian hoạt động; thẻ thành tựu (hiện huy hiệu đã đạt và gần đạt kèm tiến độ).", "Widget thu gọn/mở rộng (nhớ lựa chọn): Ghi nhanh, Tiến độ, EXP 7 ngày, Active Campaigns, Hoạt động, Thành tựu."],
     improved: ["Thẻ module Life OS có thanh tiến độ quest xong/tổng.", "Ô nhập và nút trong HOME đồng bộ tông kính mờ."], fixed: [], milestone: "HOME Dashboard cao cấp" },

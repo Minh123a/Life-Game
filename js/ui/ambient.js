@@ -77,7 +77,7 @@ export function initAmbient() {
 }
 
 /* ---------- Chuyển trang: chỉ phát hiệu ứng khi ĐỔI trang (không phát lại khi vẽ lại do thao tác) ---------- */
-let lastNav = null, enterTimer = 0;
+let lastNav = null, lastSub = "", enterTimer = 0, subTimer = 0;
 const counted = new Map(); // key -> giá trị đã hiển thị gần nhất
 const fmt = (v, el) => (el.dataset.dsPre || "") + v.toLocaleString("vi-VN", { minimumFractionDigits: +el.dataset.dsDec || 0, maximumFractionDigits: +el.dataset.dsDec || 0 }) + (el.dataset.dsSuf || "");
 
@@ -95,11 +95,14 @@ export function animateNumbers(root) {
 }
 
 /** Gọi cuối mỗi lần render() của app. */
-export function uiAfterRender(nav) {
+export function uiAfterRender(nav, sub = "") {
   const main = document.getElementById("main"); if (!main) return;
   if (nav !== lastNav) {
     lastNav = nav; main.classList.remove("ds-enter"); void main.offsetWidth; main.classList.add("ds-enter");
-    clearTimeout(enterTimer); enterTimer = setTimeout(() => main.classList.remove("ds-enter"), 1300);
+    clearTimeout(enterTimer); enterTimer = setTimeout(() => main.classList.remove("ds-enter"), 1300); lastSub = sub;
+  } else if (sub !== lastSub) { // đổi tab con (vd. Finance): chỉ làm mờ + trượt phần nội dung
+    lastSub = sub; main.classList.remove("ds-sub"); void main.offsetWidth; main.classList.add("ds-sub");
+    clearTimeout(subTimer); subTimer = setTimeout(() => main.classList.remove("ds-sub"), 700);
   }
   animateNumbers(main);
   navAfterRender(nav);

@@ -43,7 +43,7 @@ function render() {
   $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
     (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
   mountSky(); // gắn lại nền động/đồng hồ/thời tiết nếu đang ở Dashboard
-  uiAfterRender(n); // v2.11.0: hiệu ứng chuyển trang + đếm số (chỉ khi đổi trang)
+  uiAfterRender(n, n === "finance" ? state.finance.tab : ""); // v2.11.0: hiệu ứng chuyển trang + đếm số (chỉ khi đổi trang)
 }
 
 document.addEventListener("click", e => {
