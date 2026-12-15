@@ -6,6 +6,28 @@ function val(id) {
   return el ? el.value.trim() : "";
 }
 
+function forceRefreshPlannerUI() {
+  try {
+    if (typeof window !== "undefined") {
+      if (typeof window.render === "function") {
+        window.render();
+        return;
+      }
+      if (typeof window.renderApp === "function") {
+        window.renderApp();
+        return;
+      }
+      const host = document.getElementById("gp-day-modal")?.parentElement;
+      if (host && typeof window.renderGoalsPlanner === "function") {
+        host.outerHTML = window.renderGoalsPlanner();
+      } else {
+        const modalEl = document.getElementById("gp-day-modal");
+        if (modalEl) modalEl.remove();
+      }
+    }
+  } catch (_) {}
+}
+
 function syncWeekForDate(planner, dateStr) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
   const [y, m] = dateStr.split("-").map(Number);
@@ -52,7 +74,8 @@ export function goalsAction(a, el) {
   const gp = ensurePlanner(state);
 
   if (a === "gpMode") {
-    gp.ui.viewMode = el.dataset.mode === "classic" ? "classic" : "planner";
+    gp.ui.viewMode = el?.dataset?.mode === "classic" ? "classic" : "planner";
+    gp.ui.dayModalOpen = false;
     return true;
   }
 
@@ -94,12 +117,13 @@ export function goalsAction(a, el) {
     gp.ui.activeMonthOffset = 0;
     gp.ui.selectedDate = "2026-12-15";
     gp.ui.modalDate = "2026-12-15";
+    gp.ui.dayModalOpen = false;
     syncWeekForDate(gp, gp.ui.selectedDate);
     return true;
   }
 
   if (a === "gpPickDay") {
-    const dk = el.dataset.d;
+    const dk = el?.dataset?.d;
     if (!dk) return false;
     gp.ui.selectedDate = dk;
     gp.ui.modalDate = dk;
@@ -111,11 +135,14 @@ export function goalsAction(a, el) {
 
   if (a === "gpCloseDayModal") {
     gp.ui.dayModalOpen = false;
+    const modalEl = document.getElementById("gp-day-modal");
+    if (modalEl) modalEl.remove();
+    forceRefreshPlannerUI();
     return true;
   }
 
   if (a === "gpSelectDayStatus") {
-    const st = el.dataset.st || "";
+    const st = el?.dataset?.st || "";
     const dk = gp.ui.modalDate || gp.ui.selectedDate;
     if (!dk) return false;
     const rec = ensureDayRecord(gp, dk);
@@ -148,6 +175,9 @@ export function goalsAction(a, el) {
 
     gp.ui.selectedDate = dk;
     gp.ui.dayModalOpen = false;
+    const modalEl = document.getElementById("gp-day-modal");
+    if (modalEl) modalEl.remove();
+    forceRefreshPlannerUI();
     return true;
   }
 
@@ -159,41 +189,14 @@ export function goalsAction(a, el) {
       delete gp.days[dk];
     }
     gp.ui.dayModalOpen = false;
+    const modalEl = document.getElementById("gp-day-modal");
+    if (modalEl) modalEl.remove();
+    forceRefreshPlannerUI();
     return true;
   }
 
-  if (a === "gpSetMonthTab") {
-    const off = Number(el.dataset.off);
-    if ([0, 1, 2].includes(off)) {
-      gp.ui.activeMonthOffset = off;
-      gp.ui.weekIndex = 0;
-      const mInfo = shiftMonth(gp.ui.anchorYear, gp.ui.anchorMonth, off);
-      const weeks = buildMonthWeeks(mInfo.year, mInfo.month);
-      const firstInM = weeks[0]?.days.find(d => d.inMonth);
-      if (firstInM) gp.ui.selectedDate = firstInM.key;
-      return true;
-    }
-    return false;
-  }
-
-  if (a === "gpSetWeek") {
-    const wIdx = Number(el.dataset.w);
-    if (!Number.isNaN(wIdx) && wIdx >= 0) {
-      gp.ui.weekIndex = wIdx;
-      const mInfo = shiftMonth(gp.ui.anchorYear, gp.ui.anchorMonth, gp.ui.activeMonthOffset || 0);
-      const weeks = buildMonthWeeks(mInfo.year, mInfo.month);
-      const wk = weeks[wIdx];
-      if (wk) {
-        const dayObj = wk.days.find(d => d.inMonth) || wk.days[0];
-        if (dayObj) gp.ui.selectedDate = dayObj.key;
-      }
-      return true;
-    }
-    return false;
-  }
-
   if (a === "gpFilterGoal") {
-    gp.ui.filterGoalId = el.dataset.g || "all";
+    gp.ui.filterGoalId = el?.dataset?.g || "all";
     return true;
   }
 
@@ -213,7 +216,7 @@ export function goalsAction(a, el) {
   }
 
   if (a === "gpToggleGoal") {
-    const g = gp.goals.find(x => x.id === el.dataset.id);
+    const g = gp.goals.find(x => x.id === el?.dataset?.id);
     if (!g) return false;
     g.done = !g.done;
     return true;
@@ -221,7 +224,7 @@ export function goalsAction(a, el) {
 
   if (a === "gpDelGoal") {
     if (!confirm("Xóa Goal lớn này? Các công việc liên kết sẽ được chuyển về Không gắn Goal.")) return false;
-    const id = el.dataset.id;
+    const id = el?.dataset?.id;
     gp.goals = gp.goals.filter(x => x.id !== id);
     if (gp.ui.filterGoalId === id) gp.ui.filterGoalId = "all";
     Object.values(gp.days || {}).forEach(rec => {
@@ -234,92 +237,16 @@ export function goalsAction(a, el) {
     return true;
   }
 
-  if (a === "gpAddTask") {
-    const dk = el.dataset.d;
-    const slotId = el.dataset.s;
-    if (!dk || !slotId) return false;
-    const input = document.getElementById(`gp-tin-${dk}-${slotId}`);
-    const sel = document.getElementById(`gp-tsel-${dk}-${slotId}`);
-    const title = (input?.value || "").trim();
-    if (!title) return false;
-    const goalId = sel?.value || "";
-    const rec = ensureDayRecord(gp, dk);
-    rec[slotId].tasks.push({
-      id: "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-      title,
-      goalId,
-      done: false
-    });
-    gp.ui.selectedDate = dk;
-    return true;
-  }
-
   if (a === "gpToggleTask") {
-    const dk = el.dataset.d;
-    const slotId = el.dataset.s;
-    const taskId = el.dataset.id;
+    const dk = el?.dataset?.d;
+    const slotId = el?.dataset?.s;
+    const taskId = el?.dataset?.id;
     const rec = gp.days?.[dk]?.[slotId];
     if (!rec) return false;
     const t = rec.tasks.find(x => x.id === taskId);
     if (!t) return false;
     t.done = !t.done;
     gain("goals", t.done ? 10 : -10, `Planner (${dk}): ${t.title}`);
-    return true;
-  }
-
-  if (a === "gpEditTaskOpen") {
-    const dk = el.dataset.d;
-    const slotId = el.dataset.s;
-    const taskId = el.dataset.id;
-    const t = gp.days?.[dk]?.[slotId]?.tasks?.find(x => x.id === taskId);
-    if (!t) return false;
-    gp.ui.editingTask = { dateKey: dk, slotId, taskId, title: t.title, goalId: t.goalId || "" };
-    return true;
-  }
-
-  if (a === "gpCancelEdit") {
-    gp.ui.editingTask = null;
-    return true;
-  }
-
-  if (a === "gpSaveTaskEdit") {
-    const ed = gp.ui.editingTask;
-    if (!ed) return false;
-    const title = val("gp-edit-title");
-    if (!title) return false;
-    const goalId = val("gp-edit-goal");
-    const t = gp.days?.[ed.dateKey]?.[ed.slotId]?.tasks?.find(x => x.id === ed.taskId);
-    if (t) {
-      t.title = title;
-      t.goalId = goalId;
-    }
-    gp.ui.editingTask = null;
-    return true;
-  }
-
-  if (a === "gpDelTask") {
-    if (!confirm("Xóa công việc này?")) return false;
-    const dk = el.dataset.d;
-    const slotId = el.dataset.s;
-    const taskId = el.dataset.id;
-    const slotRec = gp.days?.[dk]?.[slotId];
-    if (!slotRec) return false;
-    const idx = slotRec.tasks.findIndex(x => x.id === taskId);
-    if (idx < 0) return false;
-    const removed = slotRec.tasks[idx];
-    if (removed.done) gain("goals", -10, `Xóa việc đã xong: ${removed.title}`);
-    slotRec.tasks.splice(idx, 1);
-    if (gp.ui.editingTask?.taskId === taskId) gp.ui.editingTask = null;
-    return true;
-  }
-
-  if (a === "gpSaveNote") {
-    const dk = el.dataset.d;
-    const slotId = el.dataset.s;
-    if (!dk || !slotId) return false;
-    const ta = document.getElementById(`gp-note-${dk}-${slotId}`);
-    const rec = ensureDayRecord(gp, dk);
-    rec[slotId].note = (ta?.value || "").trim();
     return true;
   }
 

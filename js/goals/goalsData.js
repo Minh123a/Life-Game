@@ -70,7 +70,7 @@ export function buildMonthWeeks(year, month0) {
   const lastOfMonth = new Date(year, month0 + 1, 0);
   const daysInMonth = lastOfMonth.getDate();
 
-  const startOffset = (firstOfMonth.getDay() + 6) % 7; // 0 = T2 .. 6 = CN
+  const startOffset = (firstOfMonth.getDay() + 6) % 7;
   const totalCellsNeeded = startOffset + daysInMonth;
 
   const gridStart = new Date(year, month0, 1 - startOffset);
