@@ -55,7 +55,7 @@ export function defaultState() {
   MODULES.forEach(m => (modules[m.id] = { exp: 0, quests: [], notes: [], links: [] }));
   return {
     nav: "dashboard", tab: "Quests",
-    character: { name: "Minh", className: "Civil Engineer", chapter: "Xây dựng gia đình", avatar: "🛡️", image: "./img/character.jpg", totalExp: 0, skills: [], equipment: [] },
+    character: { name: "Minh", className: "Civil Engineer", chapter: "Xây dựng gia đình", avatar: "🛡️", image: "./assets/characters/girl.png", videoUrl: "./assets/characters/girl.webm", fallbackImageUrl: "./assets/characters/girl.jpg", totalExp: 0, skills: [], equipment: [] },
     modules, history: []
   };
 }

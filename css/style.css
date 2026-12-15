@@ -42,10 +42,11 @@ a{color:var(--gold2)}.x{cursor:pointer;color:var(--red);font-size:12px}
 .stage .panel:hover{border-color:var(--gold);box-shadow:0 0 24px rgba(139,92,246,.35);transform:translateY(-2px)}
 .art{position:relative;border-radius:34px;overflow:hidden;height:clamp(540px,82vh,780px);border:1px solid rgba(224,176,74,.35);box-shadow:0 0 40px rgba(139,92,246,.25);
  background:radial-gradient(420px 360px at 50% 38%,rgba(139,92,246,.4),transparent 70%),radial-gradient(380px 260px at 50% 100%,rgba(224,176,74,.28),transparent 70%),#070b1a}
-.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:brightness(.93) contrast(1.05);animation:float 7s ease-in-out infinite;
+.art img,.art video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:brightness(.93) contrast(1.05);animation:float 7s ease-in-out infinite;
  -webkit-mask-image:linear-gradient(90deg,transparent 13%,#000 30%,#000 70%,transparent 87%),linear-gradient(180deg,#000 80%,transparent);-webkit-mask-composite:source-in;
  mask-image:linear-gradient(90deg,transparent 13%,#000 30%,#000 70%,transparent 87%),linear-gradient(180deg,#000 80%,transparent);mask-composite:intersect}
 .art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 62%,rgba(6,10,20,.92) 100%)}
+.art video{background:transparent}.fallback[hidden]{display:none}
 .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px}
 .fcap{position:absolute;left:18px;right:18px;bottom:18px;z-index:2;display:flex;align-items:center;gap:12px}
 .ring{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,10,20,.8);box-shadow:0 0 16px rgba(224,176,74,.5);line-height:1;flex-shrink:0}

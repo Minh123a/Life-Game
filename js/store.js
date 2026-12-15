@@ -33,6 +33,7 @@ function merge(saved) {
   const d = defaultState();
   const s = { ...d, ...saved, character: { ...d.character, ...saved.character }, modules: { ...d.modules, ...saved.modules }, relationships: { ...d.relationships, ...saved.relationships, ui: { ...d.relationships.ui, ...(saved.relationships || {}).ui } }, finance: { ...d.finance, ...saved.finance, settings: { ...d.finance.settings, ...(saved.finance || {}).settings } }, dev: { ...d.dev, ...(saved.dev || {}), meta: { ...d.dev.meta, ...((saved.dev || {}).meta || {}) } } };
   Object.keys(d.modules).forEach(k => { s.modules[k] = { ...d.modules[k], ...s.modules[k] }; });
+  if (s.character.image === "./img/character.jpg") s.character.image = d.character.image; // đường dẫn mặc định cũ (file không tồn tại) → nâng cấp
   return s;
 }
 

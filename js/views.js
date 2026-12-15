@@ -4,6 +4,31 @@ import { state, charLevel, charExp, modLevel, questsDone, attrs, badges, rank, s
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const bar = p => `<div class="bar"><i style="width:${Math.min(100, p)}%"></i></div>`;
 const del = (k, i, m = "") => `<span class="x" data-a="del" data-k="${k}" data-i="${i}" data-m="${m}">xóa</span>`;
+// ===== Character media: WebM → PNG (image) → JPG (fallbackImageUrl) → emoji =====
+const uniq = a => a.filter((x, i) => x && a.indexOf(x) === i);
+const charImgs = c => uniq([c.image, c.fallbackImageUrl]);
+function charMedia(c) {
+  const imgs = charImgs(c), alt = esc(c.name);
+  if (c.videoUrl) return `<video src="${esc(c.videoUrl)}" data-fb="${esc(imgs.join("|"))}" data-alt="${alt}" aria-label="${alt}" autoplay loop muted playsinline preload="metadata" disablepictureinpicture></video>`;
+  return imgs.length ? `<img src="${esc(imgs[0])}" alt="${alt}" data-fb="${esc(imgs.slice(1).join("|"))}"/>` : "";
+}
+// Lỗi tải (video/ảnh) → chuyển sang nguồn kế tiếp; hết nguồn → hiện emoji dự phòng
+document.addEventListener("error", e => {
+  const el = e.target;
+  if (!(el instanceof HTMLImageElement || el instanceof HTMLVideoElement) || el.dataset.fb === undefined) return;
+  const rest = el.dataset.fb ? el.dataset.fb.split("|") : [], next = rest.shift();
+  if (next) { const im = new Image(); im.alt = el.dataset.alt || el.alt || ""; im.dataset.fb = rest.join("|"); if (el.dataset.emoji) im.dataset.emoji = el.dataset.emoji; im.src = next; el.replaceWith(im); return; }
+  const fb = el.parentElement && el.parentElement.querySelector(".fallback");
+  if (fb) { fb.hidden = false; el.remove(); } else if (el.dataset.emoji) el.replaceWith(document.createTextNode(el.dataset.emoji)); else el.remove();
+}, true);
+// Đảm bảo muted + play; trình duyệt chặn autoplay → dùng ảnh thay thế
+document.addEventListener("loadedmetadata", e => {
+  const v = e.target;
+  if (!(v instanceof HTMLVideoElement) || v.dataset.fb === undefined) return;
+  v.muted = true;
+  const p = v.play(); if (p) p.catch(err => { if (err && err.name === "NotAllowedError") v.dispatchEvent(new Event("error")); });
+}, true);
+
 const form = (inner, a, m = "") => `<div class="form">${inner}<button class="btn pri" data-a="${a}" data-m="${m}">Thêm</button></div>`;
 
 export function renderCharacter() {
@@ -29,8 +54,8 @@ export function renderCharacter() {
       </div>
     </div>
     <div class="art">
-      <div class="fallback">${esc(c.avatar)}</div>
-      ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" onerror="this.remove()"/>` : ""}
+      <div class="fallback"${c.videoUrl || charImgs(c).length ? " hidden" : ""}>${esc(c.avatar)}</div>
+      ${charMedia(c)}
       <div class="fcap"><div class="ring"><b>${lv}</b><small>LVL</small></div><div><b style="font-size:20px;font-family:Georgia,serif">${esc(c.name)}</b><div class="mute">${esc(c.chapter)}</div></div></div>
     </div>
     <div class="col">
@@ -60,7 +85,8 @@ export function renderCharacter() {
     <div class="form" style="margin-top:0">
       <input id="p-n" class="in" value="${esc(c.name)}" placeholder="Tên"/><input id="p-c" class="in" value="${esc(c.className)}" placeholder="Class"/>
       <input id="p-h" class="in" value="${esc(c.chapter)}" placeholder="Chapter"/><input id="p-a" class="in" value="${esc(c.avatar)}" placeholder="Emoji dự phòng" style="max-width:110px"/>
-      <input id="p-i" class="in" value="${esc(c.image || "")}" placeholder="Đường dẫn ảnh (vd: ./img/character.png)"/>
+      <input id="p-v" class="in" value="${esc(c.videoUrl || "")}" placeholder="Đường dẫn video WebM (vd: ./assets/characters/girl.webm)"/>
+      <input id="p-i" class="in" value="${esc(c.image || "")}" placeholder="Đường dẫn ảnh PNG (vd: ./assets/characters/girl.png)"/>
       <button class="btn pri" data-a="saveProfile">Lưu</button>
     </div>
   </div>
@@ -109,7 +135,7 @@ export function renderDashboard() {
   return `<div class="dash">
   <div class="panel hero2 sky-hero">
     <div id="sky-bg-slot"></div><div id="sky-info-slot"></div>
-    <div class="av" data-a="nav" data-n="character">${c.image ? `<img src="${esc(c.image)}" alt="" onerror="this.remove()"/>` : esc(c.avatar)}<span class="lvb">${lv}</span></div>
+    <div class="av" data-a="nav" data-n="character">${c.image ? `<img src="${esc(c.image)}" alt="" data-fb="${esc(c.fallbackImageUrl || "")}" data-emoji="${esc(c.avatar)}"/>` : esc(c.avatar)}<span class="lvb">${lv}</span></div>
     <div style="flex:1;min-width:230px">
       <h1 style="margin:0">${esc(c.name)} <span class="rk">${rk.title}</span></h1>
       <div class="mute">Rank ${rk.rank} · ${esc(c.className)} · ${esc(c.chapter)}</div>

@@ -60,7 +60,7 @@ document.addEventListener("click", e => {
   else if (a === "addLink") { if (!v("l-t") || !v("l-u")) return; const u = /^https?:\/\//i.test(v("l-u")) ? v("l-u") : "https://" + v("l-u"); d.links.push({ title: v("l-t"), url: u }); }
   else if (a === "addSkill") { if (!v("sk-n")) return; c.skills.push({ name: v("sk-n"), level: v("sk-l") || "Lv.1" }); }
   else if (a === "addGear") { if (!v("eq-n")) return; c.equipment.push({ slot: v("eq-s") || "Khác", name: v("eq-n") }); }
-  else if (a === "saveProfile") { c.name = v("p-n") || c.name; c.className = v("p-c") || c.className; c.chapter = v("p-h") || c.chapter; c.avatar = v("p-a") || c.avatar; if ($("p-i")) c.image = v("p-i"); }
+  else if (a === "saveProfile") { c.name = v("p-n") || c.name; c.className = v("p-c") || c.className; c.chapter = v("p-h") || c.chapter; c.avatar = v("p-a") || c.avatar; if ($("p-i")) c.image = v("p-i"); if ($("p-v")) c.videoUrl = v("p-v"); }
   else if (a === "del") { if (!confirm("Xóa mục này?")) return; const k = t.dataset.k, i = +t.dataset.i; (m ? d[k] : c[k]).splice(i, 1); }
   else if (a === "quick") { const txt = v("qc-t"); if (!txt) return; const k = t.dataset.k, mod = k === "journal" ? "journal" : v("qc-m") || "goals", dd = state.modules[mod];
     if (k === "quest") dd.quests.push({ title: txt, exp: 10, done: false }); else dd.notes.unshift({ date: today(), text: txt }); }
