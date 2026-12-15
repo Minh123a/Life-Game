@@ -60,7 +60,7 @@ export function renderCharacter() {
     <div class="form" style="margin-top:0">
       <input id="p-n" class="in" value="${esc(c.name)}" placeholder="Tên"/><input id="p-c" class="in" value="${esc(c.className)}" placeholder="Class"/>
       <input id="p-h" class="in" value="${esc(c.chapter)}" placeholder="Chapter"/><input id="p-a" class="in" value="${esc(c.avatar)}" placeholder="Emoji dự phòng" style="max-width:110px"/>
-      <input id="p-i" class="in" value="${esc(c.image || "")}" placeholder="Đường dẫn ảnh (vd: ./img/character.jpg)"/>
+      <input id="p-i" class="in" value="${esc(c.image || "")}" placeholder="Đường dẫn ảnh (vd: ./img/character.png)"/>
       <button class="btn pri" data-a="saveProfile">Lưu</button>
     </div>
   </div>
