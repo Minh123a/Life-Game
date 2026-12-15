@@ -17,7 +17,8 @@ const $ = id => document.getElementById(id);
 const v = id => ($(id)?.value || "").trim();
 const today = () => new Date().toISOString().slice(0, 10);
 
-const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}"><span>${m.icon} ${m.name}</span><small>${m.vn}</small></div>`;
+const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}" title="${m.name} — ${m.vn}"><span><i class="ic">${m.icon}</i><em class="nm">${m.name}</em></span><small>${m.vn}</small></div>`;
+const pageTitle = n => n === "dashboard" ? ["🏠", "Dashboard", "Tổng quan"] : n === "development" ? ["🛠", "Development", "Phát triển"] : (m => m ? [m.icon, m.name, m.vn] : ["", n, ""])(MODULES.find(x => x.id === n));
 const HERO = ["character", "achievement"];
 let logOpen = false; // popup Lịch sử cập nhật (không lưu vào dữ liệu)
 
@@ -28,17 +29,17 @@ function changelogHtml() {
 }
 
 function render() {
-  $("side").innerHTML = `<div class="brand">🎮 LIFE GAME</div><div class="tag">Life is a game. Build your character.</div>
+  $("side").innerHTML = `<div class="brand"><i class="ic">🎮</i><em class="nm">LIFE GAME</em></div><div class="tag">Life is a game. Build your character.</div>
     <button class="ver" data-a="openLog" title="Xem lịch sử cập nhật">LIFE GAME v${VERSION} · ${RELEASE_DATE}</button>
-    <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard"><span>🏠 Dashboard</span></div>
+    <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard" title="Dashboard"><span><i class="ic">🏠</i><em class="nm">Dashboard</em></span></div>
     <div class="sp">HERO</div>${MODULES.filter(m => HERO.includes(m.id)).map(navItem).join("")}
     <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id)).map(navItem).join("")}
-    <div class="sp">SYSTEM</div><div class="nav ${state.nav === "development" ? "on" : ""}" data-a="nav" data-n="development"><span>🛠 Development</span><small>Phát triển</small></div>
-    <div style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:12px">
+    <div class="sp">SYSTEM</div><div class="nav ${state.nav === "development" ? "on" : ""}" data-a="nav" data-n="development" title="Development — Phát triển"><span><i class="ic">🛠</i><em class="nm">Development</em></span><small>Phát triển</small></div>
+    <div class="side-foot" style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:12px">
       <button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
-  const n = state.nav;
-  $("main").innerHTML = `<div class="top"><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
+  const n = state.nav, [ti, tn, tv] = pageTitle(n);
+  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
     (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
   mountSky(); // gắn lại nền động/đồng hồ/thời tiết nếu đang ở Dashboard
   uiAfterRender(n); // v2.11.0: hiệu ứng chuyển trang + đếm số (chỉ khi đổi trang)

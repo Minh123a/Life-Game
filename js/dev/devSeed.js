@@ -20,7 +20,7 @@ export const SEED_ROADMAP = [
 
   P("fin-rest", "Finance: hoàn thiện các mục còn lại", "7/13 mục Finance đã dùng được (Overview, Transactions, Plans, Accounts, Debts, Recurring, Settings). Còn giữ chỗ: Vaults, Analytics, Budgets, Assets, Goals, Reports.", "Finance", "progress", "high", 54, "2026-12-13"),
 
-  P("ui-premium", "Premium UI/UX Overhaul (5 giai đoạn)", "GĐ1 Design System + nền động (v2.11.0, đã làm, chưa thử trên Vercel/điện thoại thật). Còn: GĐ2 Sidebar/Header/Navigation · GĐ3 HOME Dashboard · GĐ4 áp dụng các module (gồm Finance/Development đang nền đặc) · GĐ5 animation, responsive, hiệu năng.", "Dashboard", "progress", "high", 20, "2026-12-15"),
+  P("ui-premium", "Premium UI/UX Overhaul (5 giai đoạn)", "GĐ1 Design System + nền động (v2.11.0) và GĐ2 Sidebar/Header/Navigation (v2.12.0) đã làm, chưa thử trên Vercel/điện thoại thật. Còn: GĐ3 HOME Dashboard · GĐ4 áp dụng các module (gồm Finance/Development đang nền đặc) · GĐ5 animation, responsive, hiệu năng.", "Dashboard", "progress", "high", 40, "2026-12-15"),
   P("health", "Health (Phase 2)", "Cân nặng, tập luyện, bước chân, giấc ngủ, dinh dưỡng, lịch khám.", "Health", "planned", "high"),
   P("ui30", "Giao diện theo mẫu Dribbble (v3.0.0)", "Làm lại giao diện hiện đại, tối giản, giữ bản sắc navy/đen/vàng amber; đồng bộ Finance (đang tông tím) về amber.", "Dashboard", "planned", "high"),
   P("clean", "Dọn file thừa v1 và tạo thư mục legacy", "Chuyển file v1 không còn được nạp vào legacy/ (không xóa).", "Hệ thống", "planned", "medium"),

@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.11.0";
+export const VERSION = "2.12.0";
 export const RELEASE_DATE = "2026-12-15";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.12.0", date: "2026-12-15", title: "Premium UI — Giai đoạn 2: Sidebar, Header, Navigation", summary: "Sidebar, header và điều hướng mobile theo phong cách kính mờ; không đổi dữ liệu hay chức năng.",
+    added: ["Sidebar kính mờ, mục đang chọn có vạch sáng; thu gọn/mở rộng mượt (nút ☰ ở header, nhớ lựa chọn).", "Header dính đầu trang: nút menu, tên trang hiện tại, LVL / Points / streak.", "Mobile: thanh điều hướng dưới (Dashboard, Character, Finance, Relationships, Menu) và sidebar thành ngăn kéo (đóng bằng nền mờ, Esc hoặc khi chọn mục)."],
+    improved: ["Nút Hiệu ứng thu gọn thành biểu tượng trên mobile; header mobile ẩn pill Points để đủ chỗ cho tên trang."], fixed: [], milestone: "Sidebar + Header + Navigation cao cấp" },
   { v: "2.11.0", date: "2026-12-15", title: "Premium UI — Giai đoạn 1: Design System + nền động", summary: "Đặt nền móng giao diện cao cấp (Dark Cinematic + Glassmorphism); chưa đổi giao diện các module.",
     added: ["Bộ design token (màu, bo góc, đổ bóng, easing) và thư viện component dùng chung: GlassCard, StatCard, SectionHeader, AnimatedNumber, ProgressBar, Modal, Tooltip, Dropdown, ChartContainer, Skeleton, Toast.", "Nền động toàn app: mesh gradient chuyển động chậm, hạt sáng nhỏ (canvas nhẹ), ánh sáng theo chuột trên desktop.", "Nút \"Hiệu ứng: đầy đủ / giảm\" góc phải dưới; tự giảm khi hệ điều hành bật giảm chuyển động.", "Hiệu ứng chuyển trang (mờ + trượt nhẹ), chỉ phát khi đổi trang."],
     improved: ["Nền html thống nhất #080B12; tuỳ chọn hiệu ứng lưu ở khóa riêng LIFE_GAME_UI_V1."], fixed: [], milestone: "Design System + nền động" },

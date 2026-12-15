@@ -1,6 +1,19 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.12.0] – 2026-12-15 — Premium UI · Giai đoạn 2: Sidebar, Header, Navigation
+**Added**
+- **Sidebar** kính mờ (blur + viền sáng), mục hiện tại có vạch sáng bên trái, hover trượt nhẹ; **thu gọn/mở rộng** 250px ↔ 76px mượt (chỉ còn biểu tượng, có tooltip `title`), lựa chọn nhớ ở `LIFE_GAME_UI_V1` (khóa `nav`). Ở chế độ thu gọn, khối Xuất/Nhập JSON/Reset và nhãn version được ẩn — mở rộng sidebar để dùng.
+- **Header** dính đầu trang (kính mờ): nút ☰, tên trang hiện tại (biểu tượng + tên + mô tả tiếng Việt), pill LVL / Points / streak.
+- **Mobile (≤760px):** thanh điều hướng dưới (Dashboard · Character · Finance · Relationships · Menu) tôn trọng vùng an toàn của điện thoại; sidebar thành **ngăn kéo** (mở bằng ☰ hoặc nút Menu; đóng bằng nền mờ, Esc, hoặc khi chọn mục; khóa cuộn nền khi mở).
+- `js/ui/nav.js` (thu gọn, ngăn kéo, thanh dưới), `js/ui/prefs.js` (đọc-gộp-ghi `LIFE_GAME_UI_V1` để các tuỳ chọn không ghi đè nhau).
+**Changed:** `app.js` chỉ đổi mẫu HTML của sidebar/header (bọc biểu tượng + tên trong `<i class="ic">`/`<em class="nm">`, thêm `title`, class `side-foot`, hàm `pageTitle`); không đổi `data-a`, `data-n` hay logic. `ambient.js` dùng `prefs.js`. Hiệu ứng chuyển trang không còn áp lên header. Nút Hiệu ứng chỉ còn biểu tượng trên mobile.
+**Files Changed:** mới `js/ui/nav.js`, `js/ui/prefs.js`; sửa `js/app.js`, `js/ui/ambient.js`, `css/ui-system.css` (chỉ thêm cuối file + 1 selector), `js/version.js`, `js/dev/devSeed.js`, `CHANGELOG.md`, `PROJECT_STATE.md`.
+**Fixed (trong lúc phát triển):** ngăn kéo không đóng khi chọn mục vì app vẽ lại `#side` ngay lúc click khiến `e.target` bị tách khỏi DOM; đã chuyển bộ xử lý sang pha capture.
+**Testing:** Chromium thật (Playwright): 30/30 đạt cho GĐ2 — sidebar 250↔76px, nhãn ẩn khi thu gọn, vẫn bấm được và giữ trạng thái sau khi vẽ lại/tải lại, tiêu đề header đổi theo trang, mục đang chọn đúng, header dính đầu trang khi cuộn, thanh dưới ẩn trên desktop; mobile 390px: thanh dưới 5 nút + mục đang chọn, ngăn kéo mở/đóng bằng ☰/Menu/nền/Esc/chọn mục, gỡ khóa cuộn, Dashboard/Development/Family/Finance/Goals không tràn ngang; tablet 820px không tràn ngang; `LIFE_GAME_V2` giữ nguyên; tuỳ chọn `nav` và `fx` không ghi đè nhau; không lỗi JS. Hồi quy GĐ1: 22/23 (mục còn lại là lỗi mạng Open-Meteo của sandbox). Đã xem ảnh chụp desktop, ngăn kéo và Dashboard mobile.
+**Not tested:** Vercel, điện thoại thật (cử chỉ chạm, thanh địa chỉ iOS/Android, notch), Safari/Firefox, FPS trên laptop trung bình.
+**Notes:** (1) Mục menu chưa điều khiển bằng bàn phím (vốn là `<div>`); cân nhắc ở GĐ5. (2) Màu nhấn xanh-tím theo đặc tả đã áp cho sidebar/header/thanh dưới; nội dung các trang vẫn vàng amber cho tới GĐ3–4 nên tạm thời có hai tông — chờ bạn chốt hướng màu. (3) Hạng mục roadmap `ui-premium` chỉ được nạp một lần: người dùng đã mở v2.11.0 sẽ giữ mô tả/tiến độ cũ, chỉnh tay trong Development Center nếu muốn.
+
 ## [2.11.0] – 2026-12-15 — Premium UI · Giai đoạn 1: Design System + nền động
 **Added**
 - `css/ui-system.css`: design token (`--ds-*`: màu theo đặc tả #080B12 / #8B9CFB / #A78BFA…, bo góc, bóng, easing) và component CSS dùng tiền tố `.ds-`: GlassCard, StatCard, SectionHeader, ProgressBar (fill động), Modal (fade+scale), Tooltip (`data-tip`), Dropdown (`<details class="ds-dd">`), ChartContainer (+ `.ds-draw` vẽ nét), Skeleton shimmer, Button (scale+glow), Toast.

@@ -1,18 +1,19 @@
 // NỀN ĐỘNG + CHẾ ĐỘ GIẢM HIỆU ỨNG + CHUYỂN TRANG + ĐẾM SỐ + TOAST (v2.11.0).
 // Chỉ thêm DOM node riêng (#ds-ambient, #ds-fx-btn, #ds-toasts) ngoài #side/#main nên app vẽ lại innerHTML không ảnh hưởng.
 // Lưu tuỳ chọn ở khóa RIÊNG `LIFE_GAME_UI_V1`; KHÔNG đụng `LIFE_GAME_V2`.
-const KEY = "LIFE_GAME_UI_V1";
+import { getUi, setUi } from "./prefs.js";
+import { initNav, navAfterRender } from "./nav.js";
 const sysReduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 let pref = "full", inited = false, canvas, ctx, parts = [], W = 0, H = 0, raf = 0, last = 0, glow, gx = 0, gy = 0, tx = 0, ty = 0, glowRaf = 0, btn;
 const reduced = () => pref === "reduced" || sysReduced();
 
-const loadPref = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}").fx === "reduced" ? "reduced" : "full"; } catch { return "full"; } };
-const savePref = () => { try { localStorage.setItem(KEY, JSON.stringify({ fx: pref })); } catch { /* bộ nhớ đầy/bị chặn: bỏ qua */ } };
+const loadPref = () => getUi().fx === "reduced" ? "reduced" : "full";
+const savePref = () => setUi({ fx: pref });
 
 function applyFx() {
   const r = reduced();
   document.documentElement.dataset.fx = r ? "reduced" : "full";
-  if (btn) { btn.textContent = sysReduced() ? "✨ Hiệu ứng: giảm (theo hệ thống)" : r ? "✨ Hiệu ứng: giảm" : "✨ Hiệu ứng: đầy đủ"; btn.disabled = sysReduced(); btn.setAttribute("aria-pressed", String(r)); btn.title = sysReduced() ? "Hệ điều hành đang bật giảm chuyển động" : "Bật/tắt hiệu ứng nền và chuyển động"; }
+  if (btn) { const lb = sysReduced() ? "Hiệu ứng: giảm (theo hệ thống)" : r ? "Hiệu ứng: giảm" : "Hiệu ứng: đầy đủ"; btn.innerHTML = `<i class="ic">✨</i> <span class="fx-t">${lb}</span>`; btn.setAttribute("aria-label", lb); btn.disabled = sysReduced(); btn.setAttribute("aria-pressed", String(r)); btn.title = sysReduced() ? "Hệ điều hành đang bật giảm chuyển động" : "Bật/tắt hiệu ứng nền và chuyển động"; }
   r ? stopParticles() : startParticles();
 }
 
@@ -57,6 +58,7 @@ function onMove(e) {
 export function initAmbient() {
   if (inited) return; inited = true;
   pref = loadPref();
+  initNav(); // v2.12.0: sidebar thu gọn + điều hướng mobile
   const amb = document.createElement("div"); amb.id = "ds-ambient"; amb.setAttribute("aria-hidden", "true");
   amb.innerHTML = `<div class="ds-mesh"><i></i><i></i><i></i></div><canvas></canvas><div class="ds-glow"></div><div class="ds-vig"></div>`;
   document.body.prepend(amb);
@@ -98,6 +100,7 @@ export function uiAfterRender(nav) {
     clearTimeout(enterTimer); enterTimer = setTimeout(() => main.classList.remove("ds-enter"), 1300);
   }
   animateNumbers(main);
+  navAfterRender(nav);
 }
 
 /** Toast: trượt vào + mờ dần. type: "ok" | "err" | "" */
