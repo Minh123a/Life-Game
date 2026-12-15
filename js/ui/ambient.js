@@ -3,6 +3,7 @@
 // Lưu tuỳ chọn ở khóa RIÊNG `LIFE_GAME_UI_V1`; KHÔNG đụng `LIFE_GAME_V2`.
 import { getUi, setUi } from "./prefs.js";
 import { initNav, navAfterRender } from "./nav.js";
+import { initWidgets } from "./widgets.js";
 const sysReduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 let pref = "full", inited = false, canvas, ctx, parts = [], W = 0, H = 0, raf = 0, last = 0, glow, gx = 0, gy = 0, tx = 0, ty = 0, glowRaf = 0, btn;
 const reduced = () => pref === "reduced" || sysReduced();
@@ -59,6 +60,7 @@ export function initAmbient() {
   if (inited) return; inited = true;
   pref = loadPref();
   initNav(); // v2.12.0: sidebar thu gọn + điều hướng mobile
+  initWidgets(); // v2.13.0: widget thu gọn/mở rộng
   const amb = document.createElement("div"); amb.id = "ds-ambient"; amb.setAttribute("aria-hidden", "true");
   amb.innerHTML = `<div class="ds-mesh"><i></i><i></i><i></i></div><canvas></canvas><div class="ds-glow"></div><div class="ds-vig"></div>`;
   document.body.prepend(amb);

@@ -1,6 +1,18 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.13.0] – 2026-12-15 — Premium UI · Giai đoạn 3: HOME Dashboard
+**Added**
+- `js/ui/home.js` — HOME mới (hàm `renderHome()`), dùng lại toàn bộ hàm/dữ liệu của `store.js` (không đổi logic, không đổi cấu trúc dữ liệu): Hero giữ nguyên nền động/đồng hồ/thời tiết + **lời chào theo giờ Việt Nam** + KPI đếm số; hàng **4 StatCard** (EXP hôm nay, Quest đã xong, Chuỗi ngày, Quest đang chờ); **Tiến độ** (HP/MP/tổng + tiến độ theo module từ quest thật); **biểu đồ EXP 7 ngày** (SVG, cột mọc lên khi vào trang; trạng thái trống có hướng dẫn); **Hoạt động gần đây** dạng timeline; **Thành tựu** (huy hiệu đã đạt + gần đạt kèm tiến độ, link "Xem tất cả"); lưới Life OS có thanh tiến độ quest.
+- `js/ui/widgets.js` — widget thu gọn/mở rộng (chuột + Enter/Space), nhớ ở `LIFE_GAME_UI_V1.dash.closed`; bấm gập chỉ đổi class nên chữ đang gõ ở "Ghi nhanh" không bị mất.
+- CSS HOME (cuối `css/ui-system.css`, phạm vi `.ds-home`): grid 4→2 cột, 2 cột→1 cột; hỗ trợ giảm hiệu ứng.
+**Changed:** `app.js` gọi `renderHome()` thay `renderDashboard()` (1 dòng + 1 import). **`renderDashboard()` cũ trong `views.js` còn nguyên** — muốn quay về bản cũ chỉ cần đổi lại dòng đó. Tất cả chức năng cũ của HOME còn: Ghi nhanh (Quest/Ghi chú/Nhật ký), tick hoàn thành quest, bấm avatar/thẻ module để chuyển trang, Hero sky.
+**Files Changed:** mới `js/ui/home.js`, `js/ui/widgets.js`; sửa `js/app.js`, `js/ui/ambient.js` (+1 import, +1 lệnh), `css/ui-system.css` (chỉ thêm cuối file), `js/version.js`, `CHANGELOG.md`, `PROJECT_STATE.md`. Không sửa `store.js`, `data.js`, `views.js`.
+**Fixed (trong lúc phát triển):** thẻ Thành tựu ban đầu xếp huy hiệu chưa đạt lên trước nên huy hiệu đã đạt không bao giờ hiện; đã đổi để luôn hiện tối đa 2 huy hiệu đã đạt rồi tới huy hiệu gần đạt nhất.
+**Testing:** Chromium thật (Playwright), 31/31 đạt: thêm quest/ghi chú qua UI, tick hoàn thành (dữ liệu `LIFE_GAME_V2` đúng: 1 quest xong, EXP hôm nay khớp lịch sử), số liệu 4 StatCard khớp store, Hero giữ ô nền/đồng hồ, lời chào, biểu đồ 7 cột (cột hôm nay có giá trị), timeline, 4 thẻ thành tựu (có "Khởi hành" đã mở), 9 thẻ module và điều hướng, thu gọn widget (nội dung ẩn, nhớ sau đổi trang/tải lại, lưu đúng khóa UI, mở lại bằng Enter, không mất chữ đang gõ), link "Xem tất cả", chế độ giảm hiệu ứng tắt animation cột, không tràn ngang ở desktop 1280 / tablet 820 / mobile 390, không lỗi JS. Đã xem ảnh chụp desktop và mobile. Hồi quy GĐ1 (22/23, mục còn lại là lỗi mạng Open-Meteo của sandbox) và GĐ2 (30/30) vẫn đạt.
+**Not tested:** Vercel, điện thoại thật, Safari/Firefox, FPS trên laptop trung bình, dữ liệu lớn (nhiều trăm quest).
+**Notes:** (1) Biểu đồ/streak dùng `state.history` (tối đa 100 mục gần nhất, ngày theo UTC như `todayExp`/`streak` hiện có), nên từ 0h–7h giờ Việt Nam EXP có thể tính vào "hôm qua". (2) Lời chào tính mỗi lần vẽ lại, không tự đổi khi để yên qua mốc giờ. (3) Hero vẫn dùng tông vàng amber (kiểu cũ), phần mới dùng tím-xanh — chờ bạn chốt hướng màu ở GĐ4. (4) Quest "Active Campaigns" vẫn hiện tối đa 6 quest như bản cũ. (5) Chưa có nguồn dữ liệu Goals riêng ngoài quest, nên "Tiến độ mục tiêu" tính từ quest của các module.
+
 ## [2.12.0] – 2026-12-15 — Premium UI · Giai đoạn 2: Sidebar, Header, Navigation
 **Added**
 - **Sidebar** kính mờ (blur + viền sáng), mục hiện tại có vạch sáng bên trái, hover trượt nhẹ; **thu gọn/mở rộng** 250px ↔ 76px mượt (chỉ còn biểu tượng, có tooltip `title`), lựa chọn nhớ ở `LIFE_GAME_UI_V1` (khóa `nav`). Ở chế độ thu gọn, khối Xuất/Nhập JSON/Reset và nhãn version được ẩn — mở rộng sidebar để dùng.

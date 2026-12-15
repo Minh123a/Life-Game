@@ -5,7 +5,8 @@ import { renderRelationships } from "./relationships/relView.js";
 import { importFinance } from "./finance/finPlanActions.js";
 import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
-import { renderCharacter, renderModule, renderAchievement, renderDashboard, esc } from "./views.js";
+import { renderCharacter, renderModule, renderAchievement, esc } from "./views.js";
+import { renderHome } from "./ui/home.js"; // v2.13.0: HOME mới (renderDashboard cũ vẫn còn trong views.js để quay lại nếu cần)
 import { VERSION, RELEASE_DATE } from "./version.js";
 import { devAction, devChange } from "./dev/devActions.js";
 import { renderDev } from "./dev/devView.js";
@@ -40,7 +41,7 @@ function render() {
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
   $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
   mountSky(); // gắn lại nền động/đồng hồ/thời tiết nếu đang ở Dashboard
   uiAfterRender(n); // v2.11.0: hiệu ứng chuyển trang + đếm số (chỉ khi đổi trang)
 }

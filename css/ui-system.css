@@ -203,3 +203,64 @@ html[data-fx="reduced"] #side,html[data-fx="reduced"] .nav,html[data-fx="reduced
 html[data-fx="reduced"] .nav:hover{transform:none}
 html[data-fx="reduced"] .top,html[data-fx="reduced"] #side,html[data-fx="reduced"] #ds-bnav{backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(prefers-reduced-motion:reduce){#side,.nav,.ds-burger,#ds-scrim,#ds-bnav button{transition:none}.nav:hover{transform:none}}
+
+/* ===== v2.13.0 — GIAI ĐOẠN 3: HOME Dashboard (phạm vi .ds-home) ===== */
+.ds-home{display:block}
+.ds-home .ds-sh{margin-top:26px}
+.ds-eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c7d0ff;margin-bottom:4px}
+.ds-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ds-cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:18px}
+.ds-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ds-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ds-mod{display:flex;flex-direction:column;gap:8px;cursor:pointer;min-width:0}.ds-mod b{font-size:15px}.ds-mod b small{font-weight:400;color:var(--ds-muted);margin-left:4px}
+/* Widget thu gọn/mở rộng */
+.ds-w{padding:0}
+.ds-wh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;user-select:none;border-radius:var(--ds-r-lg)}
+.ds-wh:focus-visible{outline:2px solid var(--ds-primary);outline-offset:-2px}
+.ds-wt h3{margin:0;font-family:inherit;font-size:15px;font-weight:700;color:var(--ds-text)}.ds-wt small{display:block;font-size:12px;color:var(--ds-muted);margin-top:2px}
+.ds-wr{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ds-chev{display:inline-block;color:var(--ds-muted);font-style:normal;transition:transform var(--ds-med) var(--ds-ease)}
+.ds-w.ds-closed .ds-chev{transform:rotate(-90deg)}
+.ds-wb{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--ds-med) var(--ds-ease)}
+.ds-wbi{min-height:0;overflow:hidden;padding:0 16px 16px}
+.ds-w.ds-closed .ds-wb{grid-template-rows:0fr}.ds-w.ds-closed .ds-wbi{padding-bottom:0}
+.ds-chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;color:#c7d0ff;background:rgba(139,156,251,.12);border:1px solid rgba(139,156,251,.28)}
+.ds-more{font-size:12px;color:var(--ds-primary);cursor:pointer;text-decoration:none;white-space:nowrap}.ds-more:hover{text-decoration:underline}
+/* Tiến độ */
+.ds-vits{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.ds-vit-h{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--ds-muted)}.ds-vit-h b{color:var(--ds-text)}
+.ds-sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ds-muted);margin:18px 0 8px}
+.ds-mrow{display:grid;grid-template-columns:minmax(90px,150px) 1fr 48px;gap:10px;align-items:center;font-size:13px;margin-top:8px}.ds-mrow b{text-align:right;font-variant-numeric:tabular-nums}
+/* Biểu đồ */
+.ds-chart{padding:8px 8px 4px;background:transparent;border:0;min-height:0}
+.ds-bar{transform-box:fill-box;transform-origin:50% 100%}.ds-bar.now{filter:drop-shadow(0 0 8px rgba(167,139,250,.45))}
+.ds-bv{font-size:11px;font-weight:700;fill:#dbe1ff}.ds-bl{font-size:11px;fill:var(--ds-muted)}.ds-bl.now{fill:var(--ds-text);font-weight:700}
+#main.ds-enter .ds-bar{animation:ds-grow .7s var(--ds-ease) backwards;animation-delay:calc(var(--i,0)*.06s + .1s)}
+@keyframes ds-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+/* Active Campaigns */
+.ds-q{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ds-border);font-size:14px}.ds-q:last-child{border-bottom:0}
+.ds-q label{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;cursor:pointer}.ds-q input{accent-color:var(--ds-primary)}
+/* Timeline */
+.ds-tl{list-style:none;position:relative;margin:0;padding:0 0 0 18px}
+.ds-tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--ds-primary),rgba(139,156,251,.05))}
+.ds-tl li{position:relative;padding:0 0 14px}.ds-tl li:last-child{padding-bottom:0}
+.ds-tl li>i{position:absolute;left:-18px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--ds-bg);border:2px solid var(--ds-primary);box-shadow:0 0 10px rgba(139,156,251,.5)}
+.ds-tl b{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}.ds-tl small{color:var(--ds-muted);font-size:12px}
+/* Thành tựu */
+.ds-achs{display:flex;flex-direction:column;gap:10px}
+.ds-ach{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:var(--ds-r-md);background:rgba(255,255,255,.03);border:1px solid var(--ds-border);transition:border-color var(--ds-med),background var(--ds-med)}
+.ds-ach:hover{border-color:var(--ds-border-hi);background:rgba(255,255,255,.05)}
+.ds-ach.got{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.06)}
+.ds-ach-i{font-size:22px;text-align:center;opacity:.9}.ds-ach b{display:block;font-size:13.5px}.ds-ach small{display:block;color:var(--ds-muted);font-size:12px;margin-top:1px}.ds-ach .ds-progress{margin:6px 0 3px;height:6px}
+/* Điều khiển trong HOME: đồng bộ tông kính mờ/tím-xanh (chỉ trong .ds-home) */
+.ds-home .in,.ds-home .btn{background:rgba(255,255,255,.05);border:1px solid var(--ds-border);border-radius:10px;color:var(--ds-text);transition:border-color var(--ds-fast),background var(--ds-fast),transform var(--ds-fast) var(--ds-ease),box-shadow var(--ds-med)}
+.ds-home .in:focus{outline:none;border-color:rgba(139,156,251,.6);box-shadow:0 0 0 3px rgba(139,156,251,.15)}
+.ds-home .btn:hover{border-color:rgba(139,156,251,.5);color:var(--ds-text);transform:scale(1.03)}.ds-home .btn:active{transform:scale(.97)}
+.ds-home .btn.pri{background:linear-gradient(135deg,var(--ds-primary),var(--ds-accent));color:#0b1020;border-color:transparent;font-weight:700}
+.ds-home .btn.pri:hover{box-shadow:var(--ds-glow)}
+@media(max-width:1000px){.ds-cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.ds-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ds-stats{gap:10px}.ds-mods{grid-template-columns:minmax(0,1fr)}.ds-mrow{grid-template-columns:minmax(80px,120px) 1fr 40px}}
+html[data-fx="reduced"] #main.ds-enter .ds-bar,html[data-fx="reduced"] .ds-wb,html[data-fx="reduced"] .ds-chev{animation:none!important;transition:none}
+html[data-fx="reduced"] .ds-home .btn:hover{transform:none}
+@media(prefers-reduced-motion:reduce){#main.ds-enter .ds-bar{animation:none}.ds-wb,.ds-chev{transition:none}.ds-home .btn:hover{transform:none}}
