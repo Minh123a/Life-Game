@@ -5,6 +5,7 @@ import {
   WEEKDAYS,
   buildMonthWeeks,
   calcStats,
+  ensurePlanner,
   formatShortDate,
   getDayTasks,
   getGoalProgress,
@@ -343,37 +344,29 @@ function renderWeeklyDetail(gp, filterGoalId) {
 }
 
 export function renderGoalsPlanner() {
-  const gp = state.goalsPlanner;
-  const filterGoalId = gp.ui?.filterGoalId || "all";
+  try {
+    const gp = ensurePlanner(state);
+    const filterGoalId = gp.ui?.filterGoalId || "all";
+    const isClassic = gp.ui?.viewMode === "classic";
 
-  if (gp.ui?.viewMode === "classic") {
     return `
     ${gpStyles}
     <div class="gp-wrap">
       <div class="gp-headbar">
-        <div class="mute" style="font-size:12.5px">Đang xem chế độ <b>Quests / Notes / Links cũ</b> của mục <b>Goals</b>:</div>
+        <div class="mute" style="font-size:12.5px">Chế độ làm việc của mục <b>Goals</b>:</div>
         <div class="gp-seg">
-          <button type="button" data-a="gpMode" data-mode="planner">← Quay lại 3-Month Planner</button>
-          <button type="button" class="on" data-a="gpMode" data-mode="classic">Quests / Notes / Links cũ</button>
+          <button type="button" class="${!isClassic ? "on" : ""}" data-a="gpMode" data-mode="planner">3-Month Planner</button>
+          <button type="button" class="${isClassic ? "on" : ""}" data-a="gpMode" data-mode="classic">Quests / Notes / Links cũ</button>
         </div>
       </div>
+
+      ${isClassic ? "" : `
+        ${renderThreeMonthOverview(gp, filterGoalId)}
+        ${renderGoalsLinker(gp, filterGoalId)}
+        ${renderWeeklyDetail(gp, filterGoalId)}
+      `}
     </div>`;
+  } catch (err) {
+    return `<div class="panel" style="margin-top:12px"><b>Không tải được 3-Month Planner:</b> <span class="mute">${esc(err?.message || String(err))}</span></div>`;
   }
-
-
-  return `
-  ${gpStyles}
-  <div class="gp-wrap">
-    <div class="gp-headbar">
-      <div class="mute" style="font-size:12.5px">Chế độ làm việc của mục <b>Goals</b>:</div>
-      <div class="gp-seg">
-        <button type="button" class="${gp.ui.viewMode !== "classic" ? "on" : ""}" data-a="gpMode" data-mode="planner">3-Month Planner</button>
-        <button type="button" class="${gp.ui.viewMode === "classic" ? "on" : ""}" data-a="gpMode" data-mode="classic">Quests / Notes / Links cũ</button>
-      </div>
-    </div>
-
-    ${renderThreeMonthOverview(gp, filterGoalId)}
-    ${renderGoalsLinker(gp, filterGoalId)}
-    ${renderWeeklyDetail(gp, filterGoalId)}
-  </div>`;
 }

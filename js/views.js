@@ -5,7 +5,6 @@ import { renderGoalsPlanner } from "./goals/goalsView.js";
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const bar = p => `<div class="bar"><i style="width:${Math.min(100, p)}%"></i></div>`;
 const del = (k, i, m = "") => `<span class="x" data-a="del" data-k="${k}" data-i="${i}" data-m="${m}">xóa</span>`;
-// ===== Character media: WebM → PNG (image) → JPG (fallbackImageUrl) → emoji =====
 const uniq = a => a.filter((x, i) => x && a.indexOf(x) === i);
 const charImgs = c => uniq([c.image, c.fallbackImageUrl]);
 function charMedia(c) {
@@ -13,7 +12,6 @@ function charMedia(c) {
   if (c.videoUrl) return `<video src="${esc(c.videoUrl)}" data-fb="${esc(imgs.join("|"))}" data-alt="${alt}" aria-label="${alt}" autoplay loop muted playsinline preload="metadata" disablepictureinpicture></video>`;
   return imgs.length ? `<img src="${esc(imgs[0])}" alt="${alt}" data-fb="${esc(imgs.slice(1).join("|"))}"/>` : "";
 }
-// Lỗi tải (video/ảnh) → chuyển sang nguồn kế tiếp; hết nguồn → hiện emoji dự phòng
 document.addEventListener("error", e => {
   const el = e.target;
   if (!(el instanceof HTMLImageElement || el instanceof HTMLVideoElement) || el.dataset.fb === undefined) return;
@@ -22,7 +20,6 @@ document.addEventListener("error", e => {
   const fb = el.parentElement && el.parentElement.querySelector(".fallback");
   if (fb) { fb.hidden = false; el.remove(); } else if (el.dataset.emoji) el.replaceWith(document.createTextNode(el.dataset.emoji)); else el.remove();
 }, true);
-// Đảm bảo muted + play; trình duyệt chặn autoplay → dùng ảnh thay thế
 document.addEventListener("loadedmetadata", e => {
   const v = e.target;
   if (!(v instanceof HTMLVideoElement) || v.dataset.fb === undefined) return;
@@ -112,13 +109,14 @@ export function renderModule(id) {
   if (state.tab === "Notes") body += form(`<input id="n-t" class="in" placeholder="Ghi chú / bài học..."/>`, "addNote", id);
   if (state.tab === "Links") body = d.links.map((l, i) => `<div class="li"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.title)} ↗</a>${del("links", i, id)}</div>`).join("") || `<p class="mute">Chưa có link (Sheet, Drive, tài liệu...).</p>`;
   if (state.tab === "Links") body += form(`<input id="l-t" class="in" placeholder="Tên"/><input id="l-u" class="in" placeholder="https://..."/>`, "addLink", id);
-  const extraGoals = id === "goals" && state.goalsPlanner?.ui?.viewMode !== "classic" ? renderGoalsPlanner() : "";
+  const isGoalsPlanner = id === "goals" && state.goalsPlanner?.ui?.viewMode !== "classic";
+  const extraGoals = id === "goals" ? renderGoalsPlanner() : "";
   return `
   <h1>${m.icon} ${m.name.toUpperCase()} — ${m.vn}</h1><div class="mute">${m.desc}</div>
   <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lv" style="font-size:22px">Level ${lv}</span><span class="badge">Chi tiết: Phase ${m.phase}</span></div>
     <div class="mute" style="margin:6px 0">EXP ${ex}/${EXP_PER_MOD_LEVEL}</div>${bar(ex / EXP_PER_MOD_LEVEL * 100)}
     <p class="mute" style="margin-top:10px">Đây là bộ khung. Các chức năng chuyên sâu của ${m.name} sẽ được xây ở Phase ${m.phase}.</p></div>
-  ${id === "goals" ? extraGoals : `<div class="tabs">${tabs.map(t => `<button class="btn ${state.tab === t ? "on" : ""}" data-a="tab" data-t="${t}">${t}</button>`).join("")}</div>
+  ${id === "goals" ? (extraGoals + (isGoalsPlanner ? "" : `<div class="tabs">${tabs.map(t => `<button class="btn ${state.tab === t ? "on" : ""}" data-a="tab" data-t="${t}">${t}</button>`).join("")}</div><div class="panel">${body}</div>`)) : `<div class="tabs">${tabs.map(t => `<button class="btn ${state.tab === t ? "on" : ""}" data-a="tab" data-t="${t}">${t}</button>`).join("")}</div>
   <div class="panel">${body}</div>`}`;
 }
 

@@ -8,7 +8,6 @@ import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATT
 const seededDev = () => { const x = defaultDev(); syncDev(x); return x; };
 const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel(), dev: seededDev(), goalsPlanner: defaultGoals() });
 
-// Đọc dữ liệu cũ (v1.x) một lần, không xóa/ghi đè khóa cũ
 const OLD = "LIFE_GAME_MINH_STATE_V1_2";
 const MAP = { wealth: "finance", strength: "health", career: "career", family: "family", entertainment: "experience", housing: "assets", knowledge: "knowledge", goals: "goals", journal: "journal", assets: "assets", experience: "experience" };
 
@@ -32,24 +31,26 @@ function fromOld() {
 
 function merge(saved) {
   const d = defaultState();
+  const safeSaved = (saved && typeof saved === "object") ? saved : {};
+  const gpSaved = (safeSaved.goalsPlanner && typeof safeSaved.goalsPlanner === "object") ? safeSaved.goalsPlanner : {};
   const s = {
     ...d,
-    ...saved,
-    character: { ...d.character, ...saved.character },
-    modules: { ...d.modules, ...saved.modules },
-    relationships: { ...d.relationships, ...saved.relationships, ui: { ...d.relationships.ui, ...(saved.relationships || {}).ui } },
-    finance: { ...d.finance, ...saved.finance, settings: { ...d.finance.settings, ...(saved.finance || {}).settings } },
-    dev: { ...d.dev, ...(saved.dev || {}), meta: { ...d.dev.meta, ...((saved.dev || {}).meta || {}) } },
+    ...safeSaved,
+    character: { ...d.character, ...(safeSaved.character || {}) },
+    modules: { ...d.modules, ...(safeSaved.modules || {}) },
+    relationships: { ...d.relationships, ...(safeSaved.relationships || {}), ui: { ...d.relationships.ui, ...((safeSaved.relationships || {}).ui || {}) } },
+    finance: { ...d.finance, ...(safeSaved.finance || {}), settings: { ...d.finance.settings, ...((safeSaved.finance || {}).settings || {}) } },
+    dev: { ...d.dev, ...(safeSaved.dev || {}), meta: { ...d.dev.meta, ...((safeSaved.dev || {}).meta || {}) } },
     goalsPlanner: {
       ...d.goalsPlanner,
-      ...(saved.goalsPlanner || {}),
-      goals: Array.isArray((saved.goalsPlanner || {}).goals) ? saved.goalsPlanner.goals : d.goalsPlanner.goals,
-      days: (saved.goalsPlanner && typeof saved.goalsPlanner.days === "object") ? saved.goalsPlanner.days : d.goalsPlanner.days,
-      ui: { ...d.goalsPlanner.ui, ...((saved.goalsPlanner || {}).ui || {}) }
+      ...gpSaved,
+      goals: Array.isArray(gpSaved.goals) ? gpSaved.goals : d.goalsPlanner.goals,
+      days: (gpSaved.days && typeof gpSaved.days === "object") ? gpSaved.days : d.goalsPlanner.days,
+      ui: { ...d.goalsPlanner.ui, ...(gpSaved.ui || {}) }
     }
   };
   Object.keys(d.modules).forEach(k => { s.modules[k] = { ...d.modules[k], ...s.modules[k] }; });
-  if (s.character.image === "./img/character.jpg") s.character.image = d.character.image; // đường dẫn mặc định cũ (file không tồn tại) → nâng cấp
+  if (s.character.image === "./img/character.jpg") s.character.image = d.character.image;
   return s;
 }
 
@@ -60,7 +61,7 @@ function load() {
 
 export const state = load();
 if (seedFinance(state.finance)) save();
-if (syncDev(state.dev)) save(); // bản phát hành mới trong code được thêm vào Development Center (không ghi đè chỉnh sửa)
+if (syncDev(state.dev)) save();
 let listener = () => {};
 export const onChange = fn => (listener = fn);
 export function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -95,7 +96,7 @@ export function status() {
 
 const dayKey = d => d.toISOString().slice(0, 10);
 export const todayExp = () => state.history.filter(h => h.date === dayKey(new Date())).reduce((n, h) => n + (h.exp || 0), 0);
-export function streak() { // số ngày liên tiếp có hoàn thành quest (tính từ lịch sử)
+export function streak() {
   const days = new Set(state.history.filter(h => h.exp > 0).map(h => h.date));
   const d = new Date(); let n = 0;
   if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);

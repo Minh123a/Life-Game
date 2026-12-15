@@ -1,5 +1,5 @@
 import { state, gain } from "../store.js";
-import { buildMonthWeeks, ensureDayRecord, shiftMonth, SLOTS } from "./goalsData.js";
+import { buildMonthWeeks, ensureDayRecord, ensurePlanner, shiftMonth, SLOTS } from "./goalsData.js";
 
 function val(id) {
   const el = document.getElementById(id);
@@ -21,7 +21,6 @@ function syncWeekForDate(planner, dateStr) {
       return;
     }
   }
-  // Nếu chọn ngày ngoài dải 3 tháng hiện tại, dời anchor để chứa tháng đó
   planner.ui.anchorYear = y;
   planner.ui.anchorMonth = m0;
   planner.ui.activeMonthOffset = 0;
@@ -31,8 +30,8 @@ function syncWeekForDate(planner, dateStr) {
 }
 
 export function goalsAction(a, el) {
-  const gp = state.goalsPlanner;
-  if (!gp || !a.startsWith("gp")) return false;
+  if (!a || !a.startsWith("gp")) return false;
+  const gp = ensurePlanner(state);
 
   if (a === "gpMode") {
     gp.ui.viewMode = el.dataset.mode === "classic" ? "classic" : "planner";

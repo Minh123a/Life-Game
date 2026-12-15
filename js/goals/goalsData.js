@@ -38,15 +38,10 @@ export function formatShortDate(dateStr) {
   return `${d}/${m}/${y}`;
 }
 
-/**
- * Trả về danh sách các tuần (mỗi tuần 7 ngày từ Thứ 2 đến Chủ nhật)
- * bao phủ trọn vẹn tháng (year, month0).
- */
 export function buildMonthWeeks(year, month0) {
   const firstOfMonth = new Date(year, month0, 1);
   const lastOfMonth = new Date(year, month0 + 1, 0);
 
-  // JS getDay(): 0 = CN, 1 = T2 ... 6 = T7 -> offset về Thứ 2
   const startOffset = (firstOfMonth.getDay() + 6) % 7;
   const gridStart = new Date(year, month0, 1 - startOffset);
 
@@ -87,19 +82,33 @@ export function buildMonthWeeks(year, month0) {
 
 export function defaultGoals() {
   return {
-    goals: [], // { id, title, deadline, color, done }
-    days: {},  // { "2026-12-15": { morning: { tasks: [{ id, title, goalId, done }], note: "" }, afternoon: ..., evening: ... } }
+    goals: [],
+    days: {},
     ui: {
       anchorYear: DEFAULT_ANCHOR.year,
       anchorMonth: DEFAULT_ANCHOR.month,
-      activeMonthOffset: 0, // 0, 1, 2 trong dải 3 tháng
+      activeMonthOffset: 0,
       selectedDate: "2026-12-15",
       weekIndex: 0,
       filterGoalId: "all",
-      viewMode: "planner", // "planner" | "classic"
-      editingTask: null // { dateKey, slotId, taskId, title, goalId }
+      viewMode: "planner",
+      editingTask: null
     }
   };
+}
+
+export function ensurePlanner(stateObj) {
+  const def = defaultGoals();
+  if (!stateObj || typeof stateObj !== "object") return def;
+  if (!stateObj.goalsPlanner || typeof stateObj.goalsPlanner !== "object") {
+    stateObj.goalsPlanner = def;
+    return stateObj.goalsPlanner;
+  }
+  const gp = stateObj.goalsPlanner;
+  if (!Array.isArray(gp.goals)) gp.goals = [];
+  if (!gp.days || typeof gp.days !== "object") gp.days = {};
+  gp.ui = { ...def.ui, ...(gp.ui && typeof gp.ui === "object" ? gp.ui : {}) };
+  return gp;
 }
 
 export function ensureDayRecord(planner, dateKey) {

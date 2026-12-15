@@ -7,7 +7,7 @@ import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
 import { goalsAction } from "./goals/goalsActions.js";
 import { renderCharacter, renderModule, renderAchievement, esc } from "./views.js";
-import { renderHome } from "./ui/home.js"; // v2.13.0: HOME mới (renderDashboard cũ vẫn còn trong views.js để quay lại nếu cần)
+import { renderHome } from "./ui/home.js";
 import { VERSION, RELEASE_DATE } from "./version.js";
 import { devAction, devChange } from "./dev/devActions.js";
 import { renderDev } from "./dev/devView.js";
@@ -22,7 +22,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}" title="${m.name} — ${m.vn}"><span><i class="ic">${m.icon}</i><em class="nm">${m.name}</em></span><small>${m.vn}</small></div>`;
 const pageTitle = n => n === "dashboard" ? ["🏠", "Dashboard", "Tổng quan"] : n === "development" ? ["🛠", "Development", "Phát triển"] : (m => m ? [m.icon, m.name, m.vn] : ["", n, ""])(MODULES.find(x => x.id === n));
 const HERO = ["character", "achievement"];
-let logOpen = false; // popup Lịch sử cập nhật (không lưu vào dữ liệu)
+let logOpen = false;
 
 function changelogHtml() {
   const grp = (t, a) => a.length ? `<div class="lg-g"><b>${t}</b><ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
@@ -43,8 +43,8 @@ function render() {
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
   $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
     (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
-  mountSky(); // gắn lại nền động/đồng hồ/thời tiết nếu đang ở Dashboard
-  uiAfterRender(n, n === "finance" ? state.finance.tab : ""); // v2.11.0: hiệu ứng chuyển trang + đếm số (chỉ khi đổi trang)
+  mountSky();
+  uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
 
 document.addEventListener("click", e => {
@@ -87,6 +87,6 @@ document.addEventListener("fin-changed", () => commit());
 
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (logOpen) { logOpen = false; render(); } else if (devUi.modal) { devUi.modal = null; render(); } });
 
-initAmbient(); // v2.11.0: nền động (node riêng ngoài #side/#main)
+initAmbient();
 onChange(render);
 render();
