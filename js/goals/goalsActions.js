@@ -29,6 +29,24 @@ function syncWeekForDate(planner, dateStr) {
   planner.ui.weekIndex = foundIdx >= 0 ? foundIdx : 0;
 }
 
+function syncSlotTasksFromText(slotRec, rawText, defaultGoalId = "") {
+  const lines = String(rawText || "")
+    .split(/\n|;/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  const prevTasks = Array.isArray(slotRec.tasks) ? slotRec.tasks : [];
+  slotRec.tasks = lines.map((line, idx) => {
+    const cleanTitle = line.replace(/^✓\s*/, "").trim() || line;
+    const prev = prevTasks[idx];
+    return {
+      id: prev?.id || ("t_" + Date.now().toString(36) + "_" + idx + "_" + Math.random().toString(36).slice(2, 5)),
+      title: cleanTitle,
+      goalId: prev?.goalId ?? defaultGoalId ?? "",
+      done: prev ? !!prev.done : line.startsWith("✓")
+    };
+  });
+}
+
 export function goalsAction(a, el) {
   if (!a || !a.startsWith("gp")) return false;
   const gp = ensurePlanner(state);
@@ -75,6 +93,7 @@ export function goalsAction(a, el) {
     gp.ui.anchorMonth = 11;
     gp.ui.activeMonthOffset = 0;
     gp.ui.selectedDate = "2026-12-15";
+    gp.ui.modalDate = "2026-12-15";
     syncWeekForDate(gp, gp.ui.selectedDate);
     return true;
   }
@@ -83,12 +102,63 @@ export function goalsAction(a, el) {
     const dk = el.dataset.d;
     if (!dk) return false;
     gp.ui.selectedDate = dk;
+    gp.ui.modalDate = dk;
+    gp.ui.dayModalOpen = true;
     gp.ui.editingTask = null;
     syncWeekForDate(gp, dk);
-    setTimeout(() => {
-      const target = document.getElementById("gp-detail-section");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 30);
+    return true;
+  }
+
+  if (a === "gpCloseDayModal") {
+    gp.ui.dayModalOpen = false;
+    return true;
+  }
+
+  if (a === "gpSelectDayStatus") {
+    const st = el.dataset.st || "";
+    const dk = gp.ui.modalDate || gp.ui.selectedDate;
+    if (!dk) return false;
+    const rec = ensureDayRecord(gp, dk);
+    rec.status = rec.status === st ? "" : st;
+    return true;
+  }
+
+  if (a === "gpSaveDayModal") {
+    const dk = gp.ui.modalDate || gp.ui.selectedDate;
+    if (!dk) return false;
+    const rec = ensureDayRecord(gp, dk);
+
+    const activeBtn = document.querySelector("#gp-day-modal [data-a='gpSelectDayStatus'].is-active");
+    if (activeBtn) {
+      rec.status = activeBtn.dataset.st || "";
+    }
+
+    const defaultGoal = gp.ui.filterGoalId && gp.ui.filterGoalId !== "all" ? gp.ui.filterGoalId : "";
+    SLOTS.forEach(s => {
+      const ta = document.getElementById(`gp-m-${s.id}`);
+      if (ta) {
+        syncSlotTasksFromText(rec[s.id], ta.value, defaultGoal);
+      }
+    });
+
+    const extraEl = document.getElementById("gp-m-extra");
+    if (extraEl) {
+      rec.extraNote = extraEl.value.trim();
+    }
+
+    gp.ui.selectedDate = dk;
+    gp.ui.dayModalOpen = false;
+    return true;
+  }
+
+  if (a === "gpClearDayData") {
+    const dk = gp.ui.modalDate || gp.ui.selectedDate;
+    if (!dk) return false;
+    if (!confirm(`Xóa toàn bộ trạng thái, công việc Sáng/Chiều/Tối và ghi chú của ngày ${dk}?`)) return false;
+    if (gp.days && gp.days[dk]) {
+      delete gp.days[dk];
+    }
+    gp.ui.dayModalOpen = false;
     return true;
   }
 
