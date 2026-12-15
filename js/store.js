@@ -2,10 +2,11 @@ import { seedFinance } from "./finance/finSeed.js";
 import { defaultRel } from "./relationships/relData.js";
 import { defaultFinance } from "./finance/finData.js";
 import { defaultDev, syncDev } from "./dev/devData.js";
+import { defaultGoals } from "./goals/goalsData.js";
 import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
 const seededDev = () => { const x = defaultDev(); syncDev(x); return x; };
-const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel(), dev: seededDev() });
+const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel(), dev: seededDev(), goalsPlanner: defaultGoals() });
 
 // Đọc dữ liệu cũ (v1.x) một lần, không xóa/ghi đè khóa cũ
 const OLD = "LIFE_GAME_MINH_STATE_V1_2";
@@ -31,7 +32,22 @@ function fromOld() {
 
 function merge(saved) {
   const d = defaultState();
-  const s = { ...d, ...saved, character: { ...d.character, ...saved.character }, modules: { ...d.modules, ...saved.modules }, relationships: { ...d.relationships, ...saved.relationships, ui: { ...d.relationships.ui, ...(saved.relationships || {}).ui } }, finance: { ...d.finance, ...saved.finance, settings: { ...d.finance.settings, ...(saved.finance || {}).settings } }, dev: { ...d.dev, ...(saved.dev || {}), meta: { ...d.dev.meta, ...((saved.dev || {}).meta || {}) } } };
+  const s = {
+    ...d,
+    ...saved,
+    character: { ...d.character, ...saved.character },
+    modules: { ...d.modules, ...saved.modules },
+    relationships: { ...d.relationships, ...saved.relationships, ui: { ...d.relationships.ui, ...(saved.relationships || {}).ui } },
+    finance: { ...d.finance, ...saved.finance, settings: { ...d.finance.settings, ...(saved.finance || {}).settings } },
+    dev: { ...d.dev, ...(saved.dev || {}), meta: { ...d.dev.meta, ...((saved.dev || {}).meta || {}) } },
+    goalsPlanner: {
+      ...d.goalsPlanner,
+      ...(saved.goalsPlanner || {}),
+      goals: Array.isArray((saved.goalsPlanner || {}).goals) ? saved.goalsPlanner.goals : d.goalsPlanner.goals,
+      days: (saved.goalsPlanner && typeof saved.goalsPlanner.days === "object") ? saved.goalsPlanner.days : d.goalsPlanner.days,
+      ui: { ...d.goalsPlanner.ui, ...((saved.goalsPlanner || {}).ui || {}) }
+    }
+  };
   Object.keys(d.modules).forEach(k => { s.modules[k] = { ...d.modules[k], ...s.modules[k] }; });
   if (s.character.image === "./img/character.jpg") s.character.image = d.character.image; // đường dẫn mặc định cũ (file không tồn tại) → nâng cấp
   return s;

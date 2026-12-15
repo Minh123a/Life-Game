@@ -5,6 +5,7 @@ import { renderRelationships } from "./relationships/relView.js";
 import { importFinance } from "./finance/finPlanActions.js";
 import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
+import { goalsAction } from "./goals/goalsActions.js";
 import { renderCharacter, renderModule, renderAchievement, esc } from "./views.js";
 import { renderHome } from "./ui/home.js"; // v2.13.0: HOME mới (renderDashboard cũ vẫn còn trong views.js để quay lại nếu cần)
 import { VERSION, RELEASE_DATE } from "./version.js";
@@ -52,6 +53,7 @@ document.addEventListener("click", e => {
   const dv = devAction(a, t); if (dv) { if (dv === true) commit(); return; }
   const rr = relAction(a, t); if (rr) { if (rr === true) commit(); return; }
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
+  const gr = goalsAction(a, t); if (gr) { if (gr === true) commit(); return; }
   if (a === "openLog") logOpen = true;
   else if (a === "closeLog") logOpen = false;
   else if (a === "nav") { logOpen = false; devUi.modal = null; state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; }
