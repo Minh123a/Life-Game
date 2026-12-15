@@ -89,6 +89,18 @@ const gpStyles = `
 </style>
 `;
 
+function bindEscapeGuard() {
+  if (typeof window !== "undefined" && typeof document !== "undefined" && !window.__gpModalEscBound) {
+    window.__gpModalEscBound = true;
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        const m = document.getElementById("gp-day-modal");
+        if (m) m.remove();
+      }
+    });
+  }
+}
+
 function goalMap(goals) {
   const map = {};
   (goals || []).forEach(g => { map[g.id] = g; });
@@ -334,6 +346,7 @@ function renderGoalsLinker(gp, filterGoalId) {
 
 export function renderGoalsPlanner() {
   try {
+    bindEscapeGuard();
     const gp = ensurePlanner(state);
     const filterGoalId = gp.ui?.filterGoalId || "all";
     const isClassic = gp.ui?.viewMode === "classic";
@@ -359,15 +372,3 @@ export function renderGoalsPlanner() {
     return `<div class="panel" style="margin-top:12px"><b>Không tải được 3-Month Planner:</b> <span class="mute">${esc(err?.message || String(err))}</span></div>`;
   }
 }
-
-<script id="gp-modal-esc-guard">
-  if (!window.__gpModalEscBound) {
-    window.__gpModalEscBound = true;
-    document.addEventListener("keydown", function(ev) {
-      if (ev.key === "Escape") {
-        const m = document.getElementById("gp-day-modal");
-        if (m) m.remove();
-      }
-    });
-  }
-</script>
