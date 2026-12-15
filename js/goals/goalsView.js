@@ -346,6 +346,21 @@ export function renderGoalsPlanner() {
   const gp = state.goalsPlanner;
   const filterGoalId = gp.ui?.filterGoalId || "all";
 
+  if (gp.ui?.viewMode === "classic") {
+    return `
+    ${gpStyles}
+    <div class="gp-wrap">
+      <div class="gp-headbar">
+        <div class="mute" style="font-size:12.5px">Đang xem chế độ <b>Quests / Notes / Links cũ</b> của mục <b>Goals</b>:</div>
+        <div class="gp-seg">
+          <button type="button" data-a="gpMode" data-mode="planner">← Quay lại 3-Month Planner</button>
+          <button type="button" class="on" data-a="gpMode" data-mode="classic">Quests / Notes / Links cũ</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+
   return `
   ${gpStyles}
   <div class="gp-wrap">
