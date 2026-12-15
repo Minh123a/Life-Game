@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-14 · Phiên bản code: **v2.9.0** · Giai đoạn: **Phase 1 hoàn thành (v2.9.0: Dashboard có nền động + đồng hồ + thời tiết thực; v2.8.0: Accounts + Transactions dùng được, hiển thị version + Lịch sử cập nhật; v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-14 · Phiên bản code: **v2.10.0** · Giai đoạn: **Phase 1 hoàn thành (v2.10.0: Development Center; v2.9.0: Dashboard có nền động + đồng hồ + thời tiết thực; v2.8.0: Accounts + Transactions dùng được, hiển thị version + Lịch sử cập nhật; v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
@@ -63,6 +63,11 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 
 ## 6. Cách bắt đầu phiên mới
 Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUCTIONS.md rồi tiếp tục Phase 2."*
+
+## 6c. Development Center (v2.10.0)
+- Trang `development` (sidebar nhóm SYSTEM, không thuộc MODULES nên không ảnh hưởng EXP/Quests). Dữ liệu `state.dev = {meta, versions[], roadmap[], tasks[], seeded[]}`.
+- Mỗi nâng cấp: (1) đổi VERSION/RELEASE_DATE, (2) thêm bản mới vào `RELEASES` trong `js/version.js`, (3) nếu có hạng mục roadmap/nhiệm vụ mẫu mới thì thêm vào `devSeed.js` với key MỚI, (4) cập nhật CHANGELOG.md và file này. Người dùng sửa trong app không bị ghi đè.
+- Hạng mục Completed chỉ được đặt khi đã triển khai thật (xác nhận thủ công). Chưa kiểm thử trên Vercel/điện thoại thật.
 
 ## 6b. Dashboard Hero — nền động (v2.9.0)
 - `renderDashboard` (views.js) có 2 ô giữ chỗ `#sky-bg-slot`, `#sky-info-slot`; `app.js` gọi `mountSky()` sau mỗi lần vẽ. Nền/đồng hồ/thời tiết là node bền vững (không tạo lại khi vẽ lại). Thêm cảnh mới: sửa `scene()` trong `sky.js` + CSS cuối `style.css`. Đổi địa điểm mặc định: `DEFAULT_LOC` trong `weatherService.js`.

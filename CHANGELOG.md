@@ -1,6 +1,22 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.10.0] – 2026-12-14 — Development Center (khu vực theo dõi phát triển LifeOS)
+**Added**
+- Trang **Development** ở cuối thanh bên (nhóm SYSTEM), gồm 7 khu vực có thu gọn/mở rộng: 1 Overview (hệ thống, version hiện tại, trạng thái Stable/Beta/Development, cập nhật gần nhất, tổng phiên bản, tính năng hoàn thành, tiến độ tổng thể) · 2 Current Version · 3 Changelog Timeline (Major/Minor/Patch tự suy từ số version, xem chi tiết từng bản) · 4 Development Progress (roadmap 4 trạng thái Completed/In Progress/Planned/Backlog, lọc theo trạng thái và nhóm module, ưu tiên, tiến độ %, ngày bắt đầu/dự kiến) · 5 Completed Milestones & Report (thẻ thống kê + 3 khối tách bạch: đã hoàn thành thực tế / đang triển khai / chỉ mới lên kế hoạch; cột mốc; lỗi đã xử lý) · 6 Upcoming Roadmap (Next Up + Upcoming, thứ tự triển khai, kết quả mong muốn) · 7 Future Vision.
+- Thêm / sửa / xóa **phiên bản**, **hạng mục roadmap**, **nhiệm vụ**; đổi trạng thái nhiệm vụ nhanh bằng ô chọn; tự ghi ngày chỉnh sửa (giờ Việt Nam).
+- Quy tắc chống đánh dấu sai: Completed luôn 100% và phải xác nhận ("chỉ khi đã thực sự triển khai"); Planned/Backlog luôn 0%; In Progress không thể là 100%.
+- Dữ liệu mẫu ban đầu là **lịch sử thật** lấy từ CHANGELOG/PROJECT_STATE/PROJECT_MASTER (15 phiên bản, 30 hạng mục roadmap, 13 nhiệm vụ); mục "Completed" đều ghi rõ phiên bản đã triển khai. Ngày để trống khi tài liệu không có ghi chép.
+**Changed**
+- Dữ liệu lưu ở `state.dev` trong `LIFE_GAME_V2` (được sao lưu cùng Xuất/Nhập JSON). Không cần migration: người dùng cũ tự nhận dữ liệu mẫu. Bản phát hành mới trong `js/version.js` (`RELEASES`) tự đồng bộ vào Development Center; mục đã nạp một lần không bị nạp lại, mục bạn xóa không bị khôi phục, chỉnh sửa của bạn không bị ghi đè.
+- Popup Lịch sử cập nhật (v2.8.0) đọc cùng dữ liệu với Development Center, hiện đủ Mới / Cải tiến / Lỗi đã sửa và có nút mở Development Center.
+- Dark/Light dùng chung công tắc với Finance.
+**Files Changed:** mới `js/dev/devData.js`, `devSeed.js`, `devActions.js`, `devView.js`; sửa `js/version.js` (thêm `RELEASES`), `js/store.js` (thêm `dev`), `js/app.js` (mục sidebar, điều hướng, popup), `css/style.css` (chỉ thêm cuối file).
+**Testing:** Chromium thật (Playwright), 55 kiểm tra đạt cho Development Center: 7 khu vực, số liệu khớp dữ liệu (15/30/13, 12 hoàn thành, 52%), thêm/sửa/xóa phiên bản (từ chối version sai/trùng), quy tắc hoàn thành (từ chối 100% khi chưa Completed, từ chối Planned có tiến độ, hủy xác nhận thì không đổi), lọc, đổi trạng thái nhiệm vụ, thu gọn, lưu và tải lại, đồng bộ bản phát hành (khôi phục bản mới của code, không khôi phục bản đã xóa, không ghi đè chỉnh sửa, không nhân đôi), popup, Dark/Light, mobile 390px không tràn ngang, hồi quy Dashboard/Finance/các module, không lỗi console. Cộng thêm hồi quy cũ: 47 kiểm tra Accounts/Transactions (Node) và 32 kiểm tra nền động/thời tiết (Chromium) vẫn đạt. Đã xem ảnh chụp Dark, Light, mobile.
+**Also tested (6 kiểm tra):** người dùng cũ chưa có `dev` được nạp dữ liệu mẫu mà dữ liệu cũ (nhân vật, giao dịch) giữ nguyên; Reset khôi phục dữ liệu mẫu; Nhập JSON bằng file thật khôi phục cả Development Center lẫn dữ liệu khác, không nhân đôi; nhập bản sao lưu cũ (không có `dev`) vẫn ra dữ liệu Development.
+**Not tested:** Vercel, điện thoại thật, Safari/Firefox.
+**Notes:** (1) Mức ưu tiên và nhóm của các hạng mục Planned/Backlog là đề xuất dựa trên thứ tự phase trong PROJECT_MASTER — bạn chỉnh được. (2) "Major/Minor/Patch" suy từ so sánh với bản liền trước nên v1.3.0 hiện là Major (so với 0.1.0). (3) "Module hoàn thiện" = nhóm không còn hạng mục Planned/In Progress. (4) Tiến độ tổng thể = trung bình % của các hạng mục không tính Backlog. (5) Reset trong app xóa cả Development Center rồi nạp lại dữ liệu mẫu.
+
 ## [2.9.0] – 2026-12-14 — Hình nền động theo giờ & thời tiết thực tế (Dashboard)
 **Added**
 - Hero Dashboard: nền động phủ toàn bộ Hero, đồng hồ lớn + thẻ thời tiết kính mờ (Glassmorphism) nổi trên nền, lớp phủ tối để chữ trắng luôn dễ đọc.

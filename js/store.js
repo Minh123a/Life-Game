@@ -1,9 +1,11 @@
 import { seedFinance } from "./finance/finSeed.js";
 import { defaultRel } from "./relationships/relData.js";
 import { defaultFinance } from "./finance/finData.js";
+import { defaultDev, syncDev } from "./dev/devData.js";
 import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
-const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel() });
+const seededDev = () => { const x = defaultDev(); syncDev(x); return x; };
+const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel(), dev: seededDev() });
 
 // Đọc dữ liệu cũ (v1.x) một lần, không xóa/ghi đè khóa cũ
 const OLD = "LIFE_GAME_MINH_STATE_V1_2";
@@ -29,7 +31,7 @@ function fromOld() {
 
 function merge(saved) {
   const d = defaultState();
-  const s = { ...d, ...saved, character: { ...d.character, ...saved.character }, modules: { ...d.modules, ...saved.modules }, relationships: { ...d.relationships, ...saved.relationships, ui: { ...d.relationships.ui, ...(saved.relationships || {}).ui } }, finance: { ...d.finance, ...saved.finance, settings: { ...d.finance.settings, ...(saved.finance || {}).settings } } };
+  const s = { ...d, ...saved, character: { ...d.character, ...saved.character }, modules: { ...d.modules, ...saved.modules }, relationships: { ...d.relationships, ...saved.relationships, ui: { ...d.relationships.ui, ...(saved.relationships || {}).ui } }, finance: { ...d.finance, ...saved.finance, settings: { ...d.finance.settings, ...(saved.finance || {}).settings } }, dev: { ...d.dev, ...(saved.dev || {}), meta: { ...d.dev.meta, ...((saved.dev || {}).meta || {}) } } };
   Object.keys(d.modules).forEach(k => { s.modules[k] = { ...d.modules[k], ...s.modules[k] }; });
   return s;
 }
@@ -41,6 +43,7 @@ function load() {
 
 export const state = load();
 if (seedFinance(state.finance)) save();
+if (syncDev(state.dev)) save(); // bản phát hành mới trong code được thêm vào Development Center (không ghi đè chỉnh sửa)
 let listener = () => {};
 export const onChange = fn => (listener = fn);
 export function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -91,7 +94,7 @@ export function exportData() {
 export function importData(file) {
   if (!file) return;
   const r = new FileReader();
-  r.onload = () => { try { Object.assign(state, merge(JSON.parse(r.result))); commit(); } catch { alert("File JSON không hợp lệ."); } };
+  r.onload = () => { try { Object.assign(state, merge(JSON.parse(r.result))); syncDev(state.dev); commit(); } catch { alert("File JSON không hợp lệ."); } };
   r.readAsText(file);
 }
 export function resetAll() {
