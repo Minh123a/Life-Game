@@ -1,5 +1,18 @@
 # LIFE GAME — CHANGELOG
-Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
+Ghi mới nhất ở trên cùng, không xóa lịch sử cũ.
+
+## [2.11.1] – 2026-12-15 — Thử ảnh nền Hero (2 ảnh)
+**Added:** `js/weather/photoBg.js` (2 lớp crossfade 1,8 giây, đổi ảnh mỗi 45 giây, Ken Burns nhẹ, dừng khi tab ẩn); `img/bg/moon-fairy.webp` (143 KB), `img/bg/moon-silhouette.webp` (61 KB) chuyển từ 2 ảnh bạn gửi; CSS cuối `design-system.css`.
+**Changed:** `js/weather/skyHero.js` (+1 import, +1 lệnh gọi). Ảnh lỗi/mất mạng → tự về nền CSS/SVG cũ. Thêm ảnh: bỏ WebP vào `img/bg/` và thêm vào `PHOTOS`.
+**Testing:** Chromium: ảnh nạp, 2 lớp, mobile 390px không tràn ngang, không lỗi console; đã xem ảnh chụp ảnh 1. **Not tested:** ảnh 2 trên màn hình thật, Vercel, điện thoại thật.
+
+## [2.11.0] – 2026-12-15 — Design System (Phase 1–2 của kế hoạch Premium UI)
+**Added:** `css/design-system.css` (token + giao diện Apple-inspired, nạp sau style.css); `js/ui/prefs.js` (Sáng/Tối, Tắt hiệu ứng, khóa riêng `LIFE_GAME_UI_V1`); animation vào trang chỉ khi đổi trang.
+**Changed:** `index.html` (+1 link CSS), `js/app.js` (+import, 2 nút, cờ `ds-enter`), `js/version.js`. Không sửa `style.css`, store, storage keys, logic module.
+**Testing:** Chromium: đổi Sáng/Tối, Tắt hiệu ứng, chuyển trang, dữ liệu `LIFE_GAME_V2` giữ nguyên, không lỗi console; đã xem ảnh Light.
+**Not tested:** Vercel, Safari/Firefox, điện thoại thật; module Finance/Development/Relationships ở Light mode chưa rà từng màn hình.
+**Notes:** Backup toàn bộ trước khi sửa: `BACKUP_truoc_khi_nang_cap_v2.10.0.zip`.
+
 
 ## [2.10.0] – 2026-12-14 — Development Center (khu vực theo dõi phát triển LifeOS)
 **Added**

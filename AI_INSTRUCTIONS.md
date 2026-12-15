@@ -41,7 +41,7 @@ Luôn tách rõ 4 nhóm: **Đã làm · Đã kiểm thử · Chưa kiểm thử 
 - Sau mỗi phiên cập nhật `PROJECT_STATE.md` và `CHANGELOG.md` (theo mẫu: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes). Tài liệu phải khớp với code thật.
 - Khi người dùng báo lỗi: nhận lỗi nếu do mình, chỉ cách khôi phục (Revert / file cũ) trước, rồi mới sửa.
 
-## 7. Giao diện
+## 7. Giao diện (v2.11+: dùng token trong css/design-system.css, không hardcode màu; Sáng/Tối qua data-ui)
 Dark fantasy, navy/đen + vàng amber, bố cục rõ, sidebar nhất quán, responsive. Tránh hiệu ứng thừa và dashboard rối. Dễ dùng hơn hiệu ứng.
 
 ## 8. Quản lý phiên làm việc
