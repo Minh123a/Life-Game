@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.10.0";
-export const RELEASE_DATE = "2026-12-14";
+export const VERSION = "2.11.0";
+export const RELEASE_DATE = "2026-12-15";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.11.0", date: "2026-12-15", title: "Premium UI — Giai đoạn 1: Design System + nền động", summary: "Đặt nền móng giao diện cao cấp (Dark Cinematic + Glassmorphism); chưa đổi giao diện các module.",
+    added: ["Bộ design token (màu, bo góc, đổ bóng, easing) và thư viện component dùng chung: GlassCard, StatCard, SectionHeader, AnimatedNumber, ProgressBar, Modal, Tooltip, Dropdown, ChartContainer, Skeleton, Toast.", "Nền động toàn app: mesh gradient chuyển động chậm, hạt sáng nhỏ (canvas nhẹ), ánh sáng theo chuột trên desktop.", "Nút \"Hiệu ứng: đầy đủ / giảm\" góc phải dưới; tự giảm khi hệ điều hành bật giảm chuyển động.", "Hiệu ứng chuyển trang (mờ + trượt nhẹ), chỉ phát khi đổi trang."],
+    improved: ["Nền html thống nhất #080B12; tuỳ chọn hiệu ứng lưu ở khóa riêng LIFE_GAME_UI_V1."], fixed: [], milestone: "Design System + nền động" },
   { v: "2.10.0", date: "2026-12-14", title: "Development Center", summary: "Khu vực theo dõi quá trình phát triển LifeOS ngay trong app.",
     added: ["Trang Development ở cuối thanh bên: Overview, Version hiện tại, Changelog timeline, Development Progress (Roadmap), Cột mốc & Report, Upcoming Roadmap, Future Vision.", "Thêm / sửa / xóa phiên bản, hạng mục roadmap và nhiệm vụ; cập nhật trạng thái; tự ghi ngày chỉnh sửa; lọc theo trạng thái và nhóm module.", "Dữ liệu lưu lâu dài trong LIFE_GAME_V2 (được sao lưu cùng Xuất JSON); bản phát hành mới trong code tự đồng bộ mà không ghi đè chỉnh sửa."],
     improved: ["Popup Lịch sử cập nhật đọc cùng nguồn dữ liệu với Development Center và hiện đủ Mới / Cải tiến / Lỗi đã sửa.", "Dark/Light dùng chung công tắc với Finance."], fixed: [], milestone: "Theo dõi tiến trình phát triển ngay trong app" },

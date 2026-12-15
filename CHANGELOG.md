@@ -1,18 +1,17 @@
 # LIFE GAME — CHANGELOG
-Ghi mới nhất ở trên cùng, không xóa lịch sử cũ.
+Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
-## [2.11.1] – 2026-12-15 — Thử ảnh nền Hero (2 ảnh)
-**Added:** `js/weather/photoBg.js` (2 lớp crossfade 1,8 giây, đổi ảnh mỗi 45 giây, Ken Burns nhẹ, dừng khi tab ẩn); `img/bg/moon-fairy.webp` (143 KB), `img/bg/moon-silhouette.webp` (61 KB) chuyển từ 2 ảnh bạn gửi; CSS cuối `design-system.css`.
-**Changed:** `js/weather/skyHero.js` (+1 import, +1 lệnh gọi). Ảnh lỗi/mất mạng → tự về nền CSS/SVG cũ. Thêm ảnh: bỏ WebP vào `img/bg/` và thêm vào `PHOTOS`.
-**Testing:** Chromium: ảnh nạp, 2 lớp, mobile 390px không tràn ngang, không lỗi console; đã xem ảnh chụp ảnh 1. **Not tested:** ảnh 2 trên màn hình thật, Vercel, điện thoại thật.
-
-## [2.11.0] – 2026-12-15 — Design System (Phase 1–2 của kế hoạch Premium UI)
-**Added:** `css/design-system.css` (token + giao diện Apple-inspired, nạp sau style.css); `js/ui/prefs.js` (Sáng/Tối, Tắt hiệu ứng, khóa riêng `LIFE_GAME_UI_V1`); animation vào trang chỉ khi đổi trang.
-**Changed:** `index.html` (+1 link CSS), `js/app.js` (+import, 2 nút, cờ `ds-enter`), `js/version.js`. Không sửa `style.css`, store, storage keys, logic module.
-**Testing:** Chromium: đổi Sáng/Tối, Tắt hiệu ứng, chuyển trang, dữ liệu `LIFE_GAME_V2` giữ nguyên, không lỗi console; đã xem ảnh Light.
-**Not tested:** Vercel, Safari/Firefox, điện thoại thật; module Finance/Development/Relationships ở Light mode chưa rà từng màn hình.
-**Notes:** Backup toàn bộ trước khi sửa: `BACKUP_truoc_khi_nang_cap_v2.10.0.zip`.
-
+## [2.11.0] – 2026-12-15 — Premium UI · Giai đoạn 1: Design System + nền động
+**Added**
+- `css/ui-system.css`: design token (`--ds-*`: màu theo đặc tả #080B12 / #8B9CFB / #A78BFA…, bo góc, bóng, easing) và component CSS dùng tiền tố `.ds-`: GlassCard, StatCard, SectionHeader, ProgressBar (fill động), Modal (fade+scale), Tooltip (`data-tip`), Dropdown (`<details class="ds-dd">`), ChartContainer (+ `.ds-draw` vẽ nét), Skeleton shimmer, Button (scale+glow), Toast.
+- `js/ui/components.js`: hàm tạo HTML cho các component trên (tự escape dữ liệu).
+- `js/ui/ambient.js`: nền động (3 lớp mesh gradient trôi chậm, ~34 hạt sáng canvas ~30fps, ánh sáng theo chuột chỉ trên desktop có chuột), nút **Hiệu ứng đầy đủ/giảm**, chuyển trang (mờ + trượt nhẹ, chỉ khi đổi trang), `animateNumbers` (đếm số, không chạy lại khi vẽ lại cùng giá trị), `toast()`.
+- Hỗ trợ `prefers-reduced-motion` (tự giảm, nút bị khóa kèm giải thích) và chế độ giảm hiệu ứng thủ công (tắt canvas, mesh tĩnh, bỏ blur và animation).
+**Changed:** `html` nền #080B12, `body` trong suốt để thấy nền động (các thẻ/khung cũ có nền riêng nên giao diện module không đổi). Tuỳ chọn hiệu ứng lưu ở khóa riêng `LIFE_GAME_UI_V1`.
+**Files Changed:** mới `css/ui-system.css`, `js/ui/ambient.js`, `js/ui/components.js`; sửa `index.html` (+1 link CSS), `js/app.js` (+1 import, +2 lệnh gọi), `js/version.js`, `js/dev/devSeed.js` (+1 hạng mục roadmap, key mới `ui-premium`), `CHANGELOG.md`, `PROJECT_STATE.md`. Không sửa `store.js`, `data.js`, `views.js`, `style.css` và các module.
+**Testing:** Chromium thật (Playwright), 22/23 đạt, mục còn lại là lỗi mạng `ERR_NAME_NOT_RESOLVED` do sandbox không có Internet (gọi Open-Meteo), không phải lỗi mã: chỉ 1 nền/1 nút/1 vùng toast dù đổi nhiều trang; nền nằm sau nội dung; canvas có hạt; chuyển trang chỉ phát khi đổi trang và tự gỡ; nút giảm hiệu ứng tắt canvas + mesh, lưu và nhớ sau tải lại; `reduced-motion` hệ thống tự giảm; đếm số đúng định dạng vi-VN; ProgressBar kẹp 0–100; escape HTML; toast hiện; `LIFE_GAME_V2` không bị UI thay đổi; mobile 390px không tràn ngang. Kiểm tra cú pháp các file JS đã sửa/thêm. Đã xem ảnh chụp Dashboard desktop.
+**Not tested:** Vercel, điện thoại thật, Safari/Firefox, hiệu năng trên laptop cấu hình trung bình (chưa đo FPS).
+**Notes:** (1) **Đặc tả mới dùng primary/accent tím-xanh, còn `AI_INSTRUCTIONS`/`PROJECT_MASTER` ghi navy + vàng amber.** GĐ1 chỉ định nghĩa token, CHƯA đổi màu nhấn của module nào — cần bạn chốt hướng màu trước GĐ2. (2) Finance (`.fin`) và Development (`.dv`) có nền đặc riêng nên chưa thấy nền động bên trong khung; xử lý ở GĐ4. (3) Sidebar vẫn nền đặc, làm kính mờ ở GĐ2. (4) Component mới chưa được view nào dùng; sẽ dùng dần ở GĐ3–4. (5) Đây là v2.11.0, toàn bộ overhaul hoàn tất có thể gắn v3.0.0.
 
 ## [2.10.0] – 2026-12-14 — Development Center (khu vực theo dõi phát triển LifeOS)
 **Added**

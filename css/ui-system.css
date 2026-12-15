@@ -1,0 +1,132 @@
+/* ===== v2.11.0 — PREMIUM UI · GIAI ĐOẠN 1: Design System + Nền động =====
+   File BỔ SUNG, nạp sau style.css. Không đổi dữ liệu/logic. Component mới dùng tiền tố .ds-
+   Chưa áp màu primary/accent mới lên module cũ (làm ở giai đoạn 2-4). */
+:root{
+  --ds-bg:#080B12; --ds-surface:#111827; --ds-card:rgba(255,255,255,.04); --ds-card-hi:rgba(255,255,255,.07);
+  --ds-border:rgba(255,255,255,.08); --ds-border-hi:rgba(255,255,255,.16);
+  --ds-primary:#8B9CFB; --ds-accent:#A78BFA; --ds-success:#34D399; --ds-danger:#F87171; --ds-warn:#FBBF24;
+  --ds-text:#F3F4F6; --ds-muted:#94A3B8;
+  --ds-r-sm:8px; --ds-r-md:14px; --ds-r-lg:20px;
+  --ds-sp-1:4px; --ds-sp-2:8px; --ds-sp-3:12px; --ds-sp-4:16px; --ds-sp-5:24px; --ds-sp-6:32px;
+  --ds-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.28);
+  --ds-shadow-hi:0 1px 0 rgba(255,255,255,.08) inset,0 2px 4px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.4),0 0 0 1px rgba(139,156,251,.12);
+  --ds-glow:0 0 0 1px rgba(139,156,251,.35),0 6px 24px rgba(139,156,251,.22);
+  --ds-ease:cubic-bezier(.22,.8,.3,1); --ds-fast:.16s; --ds-med:.3s; --ds-slow:.5s;
+  --ds-blur:14px;
+}
+/* Nền: chỉ đặt trên <html>; body trong suốt để lớp #ds-ambient (z-index:-1) hiện ra phía sau nội dung */
+html{background:var(--ds-bg)}
+body{background:transparent;color:var(--ds-text)}
+
+/* ---------- Nền động ---------- */
+#ds-ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;
+  background:radial-gradient(900px 520px at 85% -8%,rgba(139,156,251,.10),transparent 70%),radial-gradient(800px 600px at -5% 105%,rgba(167,139,250,.08),transparent 70%),var(--ds-bg)}
+#ds-ambient .ds-mesh i{position:absolute;border-radius:50%;will-change:transform;opacity:.9}
+#ds-ambient .ds-mesh i:nth-child(1){width:70vmax;height:70vmax;left:-20vmax;top:-26vmax;background:radial-gradient(circle,rgba(139,156,251,.17) 0,transparent 62%);animation:ds-drift-a 58s ease-in-out infinite alternate}
+#ds-ambient .ds-mesh i:nth-child(2){width:60vmax;height:60vmax;right:-22vmax;top:18vh;background:radial-gradient(circle,rgba(167,139,250,.14) 0,transparent 62%);animation:ds-drift-b 72s ease-in-out infinite alternate}
+#ds-ambient .ds-mesh i:nth-child(3){width:55vmax;height:55vmax;left:22vw;bottom:-30vmax;background:radial-gradient(circle,rgba(96,165,250,.11) 0,transparent 62%);animation:ds-drift-c 66s ease-in-out infinite alternate}
+@keyframes ds-drift-a{to{transform:translate3d(14vw,10vh,0) scale(1.12)}}
+@keyframes ds-drift-b{to{transform:translate3d(-12vw,-8vh,0) scale(.92)}}
+@keyframes ds-drift-c{to{transform:translate3d(10vw,-12vh,0) scale(1.1)}}
+#ds-ambient canvas{position:absolute;inset:0;width:100%;height:100%}
+#ds-ambient .ds-glow{position:absolute;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;opacity:0;transition:opacity .6s;will-change:transform;
+  background:radial-gradient(circle,rgba(139,156,251,.13) 0,rgba(167,139,250,.05) 40%,transparent 68%)}
+#ds-ambient .ds-glow.on{opacity:1}
+#ds-ambient .ds-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.35) 100%)}
+
+/* Nút Hiệu ứng đầy đủ / giảm (node bền vững, nằm ngoài vùng vẽ lại) */
+#ds-fx-btn{position:fixed;right:14px;bottom:14px;z-index:60;height:30px;padding:0 12px;border-radius:99px;cursor:pointer;font:600 12px/1 "Segoe UI",system-ui,sans-serif;
+  color:var(--ds-muted);background:rgba(17,24,39,.72);border:1px solid var(--ds-border);backdrop-filter:blur(var(--ds-blur));-webkit-backdrop-filter:blur(var(--ds-blur));
+  opacity:.75;transition:opacity var(--ds-fast),border-color var(--ds-fast),color var(--ds-fast)}
+#ds-fx-btn:hover,#ds-fx-btn:focus-visible{opacity:1;color:var(--ds-text);border-color:var(--ds-border-hi);outline:none}
+
+/* ---------- Chuyển trang (chỉ khi đổi trang, JS gắn .ds-enter lên #main) ---------- */
+@keyframes ds-rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+#main.ds-enter>*:not(.lg-modal){animation:ds-rise .45s var(--ds-ease) backwards}
+#main.ds-enter>*:nth-child(2){animation-delay:.04s}#main.ds-enter>*:nth-child(3){animation-delay:.08s}
+#main.ds-enter>*:nth-child(4){animation-delay:.12s}#main.ds-enter>*:nth-child(5){animation-delay:.16s}
+#main.ds-enter>*:nth-child(n+6){animation-delay:.2s}
+/* Stagger cho thẻ: thêm class ds-stagger vào khung chứa, mỗi con trực tiếp lệch nhịp (chỉ phát khi #main.ds-enter) */
+#main.ds-enter .ds-stagger>*{animation:ds-rise .5s var(--ds-ease) backwards}
+#main.ds-enter .ds-stagger>*:nth-child(1){animation-delay:.05s}#main.ds-enter .ds-stagger>*:nth-child(2){animation-delay:.10s}
+#main.ds-enter .ds-stagger>*:nth-child(3){animation-delay:.15s}#main.ds-enter .ds-stagger>*:nth-child(4){animation-delay:.20s}
+#main.ds-enter .ds-stagger>*:nth-child(5){animation-delay:.25s}#main.ds-enter .ds-stagger>*:nth-child(n+6){animation-delay:.3s}
+
+/* ---------- Component: GlassCard ---------- */
+.ds-glass{background:var(--ds-card);border:1px solid var(--ds-border);border-radius:var(--ds-r-lg);box-shadow:var(--ds-shadow);padding:var(--ds-sp-4);
+  backdrop-filter:blur(var(--ds-blur)) saturate(1.2);-webkit-backdrop-filter:blur(var(--ds-blur)) saturate(1.2);
+  transition:transform var(--ds-med) var(--ds-ease),box-shadow var(--ds-med) var(--ds-ease),border-color var(--ds-med),background var(--ds-med);color:var(--ds-text)}
+.ds-glass.ds-solid{background:rgba(17,24,39,.86)}   /* nơi cần đọc rõ: giảm trong suốt */
+.ds-glass.ds-hover:hover{transform:translate3d(0,-3px,0);border-color:var(--ds-border-hi);box-shadow:var(--ds-shadow-hi);background:var(--ds-card-hi)}
+.ds-glass.ds-active{border-color:rgba(139,156,251,.55);box-shadow:var(--ds-glow)}
+/* ---------- StatCard ---------- */
+.ds-stat{display:flex;flex-direction:column;gap:var(--ds-sp-1);min-width:0}
+.ds-stat .ds-stat-l{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ds-muted)}
+.ds-stat .ds-stat-v{font-size:28px;line-height:1.15;font-weight:800;color:var(--ds-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ds-stat .ds-stat-s{font-size:12px;color:var(--ds-muted)}.ds-stat .ds-up{color:var(--ds-success)}.ds-stat .ds-down{color:var(--ds-danger)}
+/* ---------- SectionHeader ---------- */
+.ds-sh{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--ds-sp-3);flex-wrap:wrap;margin:var(--ds-sp-5) 0 var(--ds-sp-3)}
+.ds-sh h2{font-family:inherit;font-size:18px;font-weight:700;color:var(--ds-text);letter-spacing:.01em}
+.ds-sh p{font-size:13px;color:var(--ds-muted);margin-top:2px}
+/* ---------- ProgressBar ---------- */
+.ds-progress{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.ds-progress>i{display:block;height:100%;width:var(--w,0%);border-radius:inherit;background:linear-gradient(90deg,var(--ds-primary),var(--ds-accent));transform-origin:left center}
+#main.ds-enter .ds-progress>i{animation:ds-fill .9s var(--ds-ease) .15s backwards}
+@keyframes ds-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ds-progress.ok>i{background:linear-gradient(90deg,#10b981,var(--ds-success))}
+/* ---------- Modal ---------- */
+.ds-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:var(--ds-sp-4);background:rgba(4,6,12,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:ds-fade .2s ease both}
+.ds-modal-box{width:min(560px,100%);max-height:86vh;overflow:auto;background:rgba(17,24,39,.94);border:1px solid var(--ds-border-hi);border-radius:var(--ds-r-lg);box-shadow:var(--ds-shadow-hi);padding:var(--ds-sp-5);animation:ds-pop .26s var(--ds-ease) both}
+@keyframes ds-fade{from{opacity:0}to{opacity:1}}@keyframes ds-pop{from{opacity:0;transform:scale(.96) translate3d(0,6px,0)}to{opacity:1;transform:none}}
+/* ---------- Tooltip (CSS thuần: data-tip="...") ---------- */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate3d(-50%,4px,0);white-space:nowrap;max-width:260px;pointer-events:none;z-index:70;
+  font-size:12px;padding:6px 10px;border-radius:var(--ds-r-sm);color:var(--ds-text);background:rgba(17,24,39,.96);border:1px solid var(--ds-border-hi);box-shadow:var(--ds-shadow);opacity:0;transition:opacity var(--ds-fast),transform var(--ds-fast)}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transform:translate3d(-50%,0,0)}
+/* ---------- Dropdown (dùng <details class="ds-dd"><summary>…</summary><div class="ds-menu">…</div></details>) ---------- */
+.ds-dd{position:relative;display:inline-block}.ds-dd>summary{list-style:none;cursor:pointer}.ds-dd>summary::-webkit-details-marker{display:none}
+.ds-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:180px;z-index:70;padding:6px;border-radius:var(--ds-r-md);background:rgba(17,24,39,.96);border:1px solid var(--ds-border-hi);box-shadow:var(--ds-shadow-hi);
+  backdrop-filter:blur(var(--ds-blur));-webkit-backdrop-filter:blur(var(--ds-blur));animation:ds-pop .18s var(--ds-ease) both}
+.ds-menu>*{display:block;padding:8px 10px;border-radius:var(--ds-r-sm);font-size:13px;color:var(--ds-text);cursor:pointer;transition:background var(--ds-fast)}.ds-menu>*:hover{background:rgba(139,156,251,.14)}
+/* ---------- ChartContainer ---------- */
+.ds-chart{position:relative;min-height:180px;padding:var(--ds-sp-4);border-radius:var(--ds-r-lg);background:var(--ds-card);border:1px solid var(--ds-border);overflow:hidden}
+.ds-chart svg{max-width:100%;height:auto;display:block}
+#main.ds-enter .ds-chart .ds-draw{stroke-dasharray:var(--len,1000);stroke-dashoffset:var(--len,1000);animation:ds-draw 1.1s var(--ds-ease) .1s forwards}
+@keyframes ds-draw{to{stroke-dashoffset:0}}
+/* ---------- LoadingSkeleton ---------- */
+.ds-skel{display:block;border-radius:var(--ds-r-sm);min-height:12px;background:linear-gradient(100deg,rgba(255,255,255,.04) 20%,rgba(255,255,255,.10) 40%,rgba(255,255,255,.04) 60%);background-size:220% 100%;animation:ds-shimmer 1.4s linear infinite}
+@keyframes ds-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+/* ---------- Nút: scale + glow (opt-in, không đổi .btn cũ) ---------- */
+.ds-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--ds-r-md);border:1px solid var(--ds-border-hi);background:var(--ds-card-hi);color:var(--ds-text);font-size:13px;font-weight:600;cursor:pointer;transition:transform var(--ds-fast) var(--ds-ease),box-shadow var(--ds-med),border-color var(--ds-fast)}
+.ds-btn:hover{transform:scale(1.03);box-shadow:var(--ds-glow);border-color:rgba(139,156,251,.5)}.ds-btn:active{transform:scale(.97)}
+.ds-btn.pri{background:linear-gradient(135deg,var(--ds-primary),var(--ds-accent));color:#0b1020;border-color:transparent}
+/* ---------- Toast ---------- */
+#ds-toasts{position:fixed;right:14px;top:14px;z-index:90;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.ds-toast{pointer-events:auto;min-width:200px;max-width:320px;padding:10px 14px;border-radius:var(--ds-r-md);font-size:13px;color:var(--ds-text);background:rgba(17,24,39,.94);border:1px solid var(--ds-border-hi);box-shadow:var(--ds-shadow-hi);animation:ds-toast-in .32s var(--ds-ease) both}
+.ds-toast.ok{border-left:3px solid var(--ds-success)}.ds-toast.err{border-left:3px solid var(--ds-danger)}.ds-toast.out{animation:ds-toast-out .28s ease both}
+@keyframes ds-toast-in{from{opacity:0;transform:translate3d(24px,0,0)}to{opacity:1;transform:none}}@keyframes ds-toast-out{to{opacity:0;transform:translate3d(24px,0,0)}}
+/* Focus rõ ràng cho phần tử tương tác mới */
+.ds-btn:focus-visible,.ds-dd>summary:focus-visible{outline:2px solid var(--ds-primary);outline-offset:2px}
+
+/* ---------- Responsive ---------- */
+@media(max-width:760px){
+  #ds-ambient .ds-mesh i{animation-duration:90s}
+  .ds-stat .ds-stat-v{font-size:24px}.ds-glass{padding:var(--ds-sp-3)}
+  #ds-fx-btn{bottom:10px;right:10px}
+  .ds-modal{align-items:flex-end;padding:0}.ds-modal-box{border-radius:var(--ds-r-lg) var(--ds-r-lg) 0 0;width:100%}
+}
+/* ---------- Giảm hiệu ứng: theo hệ thống HOẶC theo nút Hiệu ứng (html[data-fx=reduced]) ---------- */
+html[data-fx="reduced"] #ds-ambient .ds-mesh i{animation:none}
+html[data-fx="reduced"] #ds-ambient canvas,html[data-fx="reduced"] #ds-ambient .ds-glow{display:none}
+html[data-fx="reduced"] .ds-glass,html[data-fx="reduced"] .ds-menu,html[data-fx="reduced"] #ds-fx-btn{backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-fx="reduced"] #main.ds-enter>*,html[data-fx="reduced"] #main.ds-enter .ds-stagger>*,html[data-fx="reduced"] #main.ds-enter .ds-progress>i,html[data-fx="reduced"] #main.ds-enter .ds-chart .ds-draw,
+html[data-fx="reduced"] .ds-modal,html[data-fx="reduced"] .ds-modal-box,html[data-fx="reduced"] .ds-menu,html[data-fx="reduced"] .ds-toast,html[data-fx="reduced"] .ds-skel{animation:none!important}
+html[data-fx="reduced"] #main.ds-enter .ds-chart .ds-draw{stroke-dashoffset:0}
+html[data-fx="reduced"] .ds-glass,html[data-fx="reduced"] .ds-btn,html[data-fx="reduced"] [data-tip]::after{transition:none}
+html[data-fx="reduced"] .ds-glass.ds-hover:hover,html[data-fx="reduced"] .ds-btn:hover{transform:none}
+@media(prefers-reduced-motion:reduce){
+  #ds-ambient .ds-mesh i{animation:none}#ds-ambient canvas,#ds-ambient .ds-glow{display:none}
+  #main.ds-enter>*,#main.ds-enter .ds-stagger>*,#main.ds-enter .ds-progress>i,.ds-modal,.ds-modal-box,.ds-menu,.ds-toast,.ds-skel{animation:none!important}
+  #main.ds-enter .ds-chart .ds-draw{animation:none;stroke-dashoffset:0}
+  .ds-glass,.ds-btn,[data-tip]::after{transition:none}.ds-glass.ds-hover:hover,.ds-btn:hover{transform:none}
+}

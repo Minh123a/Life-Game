@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-14 · Phiên bản code: **v2.10.0** · Giai đoạn: **Phase 1 hoàn thành (v2.10.0: Development Center; v2.9.0: Dashboard có nền động + đồng hồ + thời tiết thực; v2.8.0: Accounts + Transactions dùng được, hiển thị version + Lịch sử cập nhật; v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-15 · Phiên bản code: **v2.11.0** (Premium UI GĐ1: design system + nền động; xem mục 6d) · trước đó **v2.10.0** · Giai đoạn: **Phase 1 hoàn thành (v2.10.0: Development Center; v2.9.0: Dashboard có nền động + đồng hồ + thời tiết thực; v2.8.0: Accounts + Transactions dùng được, hiển thị version + Lịch sử cập nhật; v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
@@ -73,6 +73,12 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 - `renderDashboard` (views.js) có 2 ô giữ chỗ `#sky-bg-slot`, `#sky-info-slot`; `app.js` gọi `mountSky()` sau mỗi lần vẽ. Nền/đồng hồ/thời tiết là node bền vững (không tạo lại khi vẽ lại). Thêm cảnh mới: sửa `scene()` trong `sky.js` + CSS cuối `style.css`. Đổi địa điểm mặc định: `DEFAULT_LOC` trong `weatherService.js`.
 - Chưa có trang Settings chung; địa điểm đổi bằng nút ⚙ trên thẻ thời tiết.
 - Chưa kiểm thử với Open-Meteo thật (sandbox không có mạng) và Safari/Firefox/điện thoại thật.
+
+## 6d. Premium UI/UX Overhaul (v2.11.0 → GĐ1 xong)
+- Lớp bổ sung, không đổi logic/dữ liệu: `css/ui-system.css` (token `--ds-*`, component `.ds-*`, nạp sau `style.css`), `js/ui/ambient.js` (nền `#ds-ambient`, nút `#ds-fx-btn`, `#ds-toasts`, chuyển trang, `animateNumbers`, `toast`), `js/ui/components.js` (hàm tạo HTML component). `app.js` chỉ gọi `initAmbient()` một lần và `uiAfterRender(nav)` cuối `render()`.
+- Hiệu ứng chuyển trang/đếm số phải gắn theo **đổi trang** hoặc **giá trị đổi** vì app vẽ lại bằng innerHTML sau mỗi thao tác; đừng animation vô điều kiện lên phần tử vẽ lại. Hiệu ứng tuỳ chọn lưu `LIFE_GAME_UI_V1`.
+- Lộ trình: GĐ2 Sidebar/Header/Navigation (kính mờ, mobile nav) → GĐ3 HOME → GĐ4 các module (Finance `.fin`, Development `.dv` đang nền đặc) → GĐ5 animation/responsive/performance. **Chờ chủ dự án chốt màu nhấn: tím-xanh theo đặc tả mới hay giữ vàng amber** (token đã có sẵn, chưa áp lên module).
+- Chưa kiểm thử: Vercel, điện thoại thật, Safari/Firefox, FPS trên laptop trung bình.
 
 ## 7. Ghi chú kiểm tra ZIP (2026-12-14)
 - File chạy thật: `index.html` → `js/app.js` (+ `views.js`, `store.js`, `data.js`, `finance/`, `relationships/`, `version.js`, `css/style.css`).

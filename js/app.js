@@ -11,6 +11,7 @@ import { devAction, devChange } from "./dev/devActions.js";
 import { renderDev } from "./dev/devView.js";
 import { ui as devUi, sortedVersions } from "./dev/devData.js";
 import { mountSky } from "./weather/skyHero.js";
+import { initAmbient, uiAfterRender } from "./ui/ambient.js";
 
 const $ = id => document.getElementById(id);
 const v = id => ($(id)?.value || "").trim();
@@ -40,6 +41,7 @@ function render() {
   $("main").innerHTML = `<div class="top"><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
     (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderDashboard() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
   mountSky(); // gắn lại nền động/đồng hồ/thời tiết nếu đang ở Dashboard
+  uiAfterRender(n); // v2.11.0: hiệu ứng chuyển trang + đếm số (chỉ khi đổi trang)
 }
 
 document.addEventListener("click", e => {
@@ -60,7 +62,7 @@ document.addEventListener("click", e => {
   else if (a === "addLink") { if (!v("l-t") || !v("l-u")) return; const u = /^https?:\/\//i.test(v("l-u")) ? v("l-u") : "https://" + v("l-u"); d.links.push({ title: v("l-t"), url: u }); }
   else if (a === "addSkill") { if (!v("sk-n")) return; c.skills.push({ name: v("sk-n"), level: v("sk-l") || "Lv.1" }); }
   else if (a === "addGear") { if (!v("eq-n")) return; c.equipment.push({ slot: v("eq-s") || "Khác", name: v("eq-n") }); }
-  else if (a === "saveProfile") { c.name = v("p-n") || c.name; c.className = v("p-c") || c.className; c.chapter = v("p-h") || c.chapter; c.avatar = v("p-a") || c.avatar; if ($("p-i")) c.image = v("p-i"); if ($("p-v")) c.videoUrl = v("p-v"); }
+  else if (a === "saveProfile") { c.name = v("p-n") || c.name; c.className = v("p-c") || c.className; c.chapter = v("p-h") || c.chapter; c.avatar = v("p-a") || c.avatar; if ($("p-i")) c.image = v("p-i"); }
   else if (a === "del") { if (!confirm("Xóa mục này?")) return; const k = t.dataset.k, i = +t.dataset.i; (m ? d[k] : c[k]).splice(i, 1); }
   else if (a === "quick") { const txt = v("qc-t"); if (!txt) return; const k = t.dataset.k, mod = k === "journal" ? "journal" : v("qc-m") || "goals", dd = state.modules[mod];
     if (k === "quest") dd.quests.push({ title: txt, exp: 10, done: false }); else dd.notes.unshift({ date: today(), text: txt }); }
@@ -81,5 +83,6 @@ document.addEventListener("fin-changed", () => commit());
 
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (logOpen) { logOpen = false; render(); } else if (devUi.modal) { devUi.modal = null; render(); } });
 
+initAmbient(); // v2.11.0: nền động (node riêng ngoài #side/#main)
 onChange(render);
 render();
