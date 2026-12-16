@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.15.0";
+export const VERSION = "2.15.1";
 export const RELEASE_DATE = "2026-12-15";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.15.1", date: "2026-12-16", title: "Lịch kế hoạch: giao diện Apple Minimal × Linear", summary: "Làm lại giao diện lịch 3 tháng; không đổi dữ liệu hay chức năng.",
+    added: ["Nút ＋ thêm nhanh khi di chuột vào ngày; dải \"Sự kiện trong khoảng đang xem\" liệt kê tên đầy đủ.", "Nhãn dạng pill (tối đa 3/ô, phần còn lại +N); ô hẹp tự thu gọn thành thanh/chấm."],
+    improved: ["Nền xám than, ít viền, khoảng trắng rộng; chữ tháng 16px, thứ 12px, ngày 13.5px; ô bo 11px; hôm nay nền xanh nhạt.", "Bảng màu pastel: Slate, cam đất, đỏ hồng trầm, xanh ngọc (chỉ đổi màu mặc định cũ, màu người dùng tự chọn được giữ)."], fixed: [], milestone: "" },
   { v: "2.15.0", date: "2026-12-16", title: "Goals Planner v3.0.0", summary: "Module Goals được làm lại thành hệ thống công việc + lịch 3 tháng dùng chung một nguồn dữ liệu; các module khác không đổi.",
     added: ["3 bảng: Tuần này, Tuần sau, Đã hoàn thành (kho lịch sử, khôi phục được, lọc theo thời gian/danh mục, thống kê tuần/tháng/năm).", "Lịch 3 tháng (T2–CN) với chế độ Tháng/Tuần/Danh sách, tô màu ngày hoặc khoảng ngày, kéo thả công việc và sự kiện, danh mục màu tùy chỉnh.", "Đồng bộ hai chiều Calendar ↔ bảng tuần; tự phân loại lại khi sang tuần mới; công việc lặp, sao chép tuần/tháng, ưu tiên, deadline, nhắc việc, tiến độ, lịch sử chỉnh sửa."],
     improved: ["Dữ liệu Planner cũ được chuyển tự động sang cấu trúc mới, có bản sao lưu (LIFE_GAME_GOALS_BACKUP_V1) và giữ nguyên dữ liệu cũ."],

@@ -1,6 +1,6 @@
 // GOALS PLANNER v3 — dữ liệu & truy vấn. Một nguồn dữ liệu duy nhất: tasks[] (công việc) + events[] (lịch).
 // Bảng Tuần này / Tuần sau / Đã hoàn thành và Lịch 3 tháng chỉ là các "góc nhìn" lọc từ cùng tasks[]/events[].
-export const GOALS_VERSION = "3.0.0";
+export const GOALS_VERSION = "3.0.1";
 
 export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
 export const WD_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -12,10 +12,10 @@ export const PRIORITIES = [
 export const STATUSES = [{ id: "todo", label: "Chưa làm" }, { id: "doing", label: "Đang làm" }];
 export const REPEATS = [{ id: "none", label: "Không lặp" }, { id: "day", label: "Hằng ngày" }, { id: "week", label: "Hằng tuần" }, { id: "month", label: "Hằng tháng" }];
 export const DEFAULT_EVENT_CATS = [
-  { id: "work", name: "Đi làm", color: "#9ca3af", builtin: true },
-  { id: "leave", name: "Nghỉ phép", color: "#f97316", builtin: true },
-  { id: "holiday", name: "Nghỉ lễ", color: "#ef4444", builtin: true },
-  { id: "other", name: "Sự kiện khác", color: "#22c55e", builtin: true }
+  { id: "work", name: "Đi làm", color: "#94a3b8", builtin: true },
+  { id: "leave", name: "Nghỉ phép", color: "#e0a47a", builtin: true },
+  { id: "holiday", name: "Nghỉ lễ", color: "#d98a96", builtin: true },
+  { id: "other", name: "Sự kiện khác", color: "#6fc4b4", builtin: true }
 ];
 export const DEFAULT_TASK_CATS = [
   { id: "c_work", name: "Công việc", color: "#8b9cfb" },
@@ -97,6 +97,8 @@ export function ensurePlanner(stateObj) {
   if (!Array.isArray(gp.taskCats) || !gp.taskCats.length) gp.taskCats = def.taskCats;
   if (!Array.isArray(gp.eventCats) || !gp.eventCats.length) gp.eventCats = def.eventCats;
   DEFAULT_EVENT_CATS.forEach(c => { if (!gp.eventCats.some(x => x.id === c.id)) gp.eventCats.push({ ...c }); });
+  const OLD_COLOR = { work: "#9ca3af", leave: "#f97316", holiday: "#ef4444", other: "#22c55e" }; // chỉ nâng cấp màu mặc định cũ sang pastel; màu người dùng chọn được giữ nguyên
+  gp.eventCats.forEach(c => { if (OLD_COLOR[c.id] && String(c.color).toLowerCase() === OLD_COLOR[c.id]) c.color = DEFAULT_EVENT_CATS.find(x => x.id === c.id).color; });
   gp.ui = { ...def.ui, ...(gp.ui && typeof gp.ui === "object" ? gp.ui : {}) };
   if (!booted) { booted = true; gp.ui.modal = null; }
   if (!gp.ver || gp.ver < 3) migrateV3(gp);
