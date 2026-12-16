@@ -1,10 +1,14 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.14.0";
+export const VERSION = "2.15.0";
 export const RELEASE_DATE = "2026-12-15";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.15.0", date: "2026-12-16", title: "Goals Planner v3.0.0", summary: "Module Goals được làm lại thành hệ thống công việc + lịch 3 tháng dùng chung một nguồn dữ liệu; các module khác không đổi.",
+    added: ["3 bảng: Tuần này, Tuần sau, Đã hoàn thành (kho lịch sử, khôi phục được, lọc theo thời gian/danh mục, thống kê tuần/tháng/năm).", "Lịch 3 tháng (T2–CN) với chế độ Tháng/Tuần/Danh sách, tô màu ngày hoặc khoảng ngày, kéo thả công việc và sự kiện, danh mục màu tùy chỉnh.", "Đồng bộ hai chiều Calendar ↔ bảng tuần; tự phân loại lại khi sang tuần mới; công việc lặp, sao chép tuần/tháng, ưu tiên, deadline, nhắc việc, tiến độ, lịch sử chỉnh sửa."],
+    improved: ["Dữ liệu Planner cũ được chuyển tự động sang cấu trúc mới, có bản sao lưu (LIFE_GAME_GOALS_BACKUP_V1) và giữ nguyên dữ liệu cũ."],
+    fixed: ["Nút Lưu/Trạng thái/Xóa trong cửa sổ chi tiết ngày không hoạt động (popup chặn sự kiện click) nên không lưu được công việc.", "Cửa sổ ngày mất nội dung khi bấm nút bên trong; công việc bị gán sai theo số dòng khi sửa.", "Biến màu --ink không tồn tại; lịch 5 hàng làm gộp ngày cuối tháng."], milestone: "Goals Planner v3" },
   { v: "2.14.0", date: "2026-12-15", title: "Premium UI — Giai đoạn 4: áp dụng cho toàn bộ module", summary: "Thống nhất tông xanh-tím và phong cách kính mờ cho mọi module, kể cả Finance và Development; không đổi dữ liệu hay chức năng.",
     added: ["Finance và Development (chế độ Dark) có nền trong suốt, thấy nền động phía sau; chế độ Light giữ nguyên.", "Hiệu ứng chuyển tab trong Finance (nội dung mờ + trượt nhẹ) và thanh tiến độ cũ mọc lên khi vào trang.", "Modal (Lịch sử cập nhật, Relationships, Finance/Development, chọn vị trí thời tiết) có nền mờ và hiện dần."],
     improved: ["Màu nhấn của Character, Achievement, Relationships, các module chung và Development chuyển từ vàng sang xanh-tím; nút, ô nhập, thẻ, panel dùng chung một phong cách.", "Tiêu đề các trang dùng phông không chân, thống nhất với HOME."], fixed: [], milestone: "Toàn bộ module cao cấp" },

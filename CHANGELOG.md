@@ -1,6 +1,14 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.15.0] — 2026-12-16 · Goals Planner v3.0.0
+**Added:** 3 bảng (Tuần này / Tuần sau / Đã hoàn thành) + lịch 3 tháng (Tháng/Tuần/Danh sách) cùng một nguồn dữ liệu `goalsPlanner.tasks[]` + `events[]`; kéo thả, tô màu khoảng ngày, danh mục tùy chỉnh, lặp lại, sao chép tuần/tháng, nhắc việc, thống kê, lịch sử.
+**Changed:** viết lại `js/goals/goalsData.js`, `goalsActions.js`, `goalsView.js`; thêm `goalsStyle.js`; `views.js` bỏ dòng "bộ khung" ở trang Goals; `version.js`.
+**Fixed:** nút Lưu trong popup ngày không chạy (stopPropagation chặn bộ xử lý click chung); mất chữ khi re-render; gán sai task theo số dòng; `--ink` không tồn tại; lịch 5 hàng gộp ngày.
+**Files Changed:** js/goals/goalsData.js, goalsActions.js, goalsView.js, goalsStyle.js (mới), js/views.js, js/version.js, CHANGELOG.md, PROJECT_STATE.md.
+**Testing:** 72 test tự động bằng Chromium headless (CRUD, hoàn thành/khôi phục, đồng bộ lịch, sự kiện nhiều ngày, kéo thả, lặp lại, sang tuần mới, reload, migration, responsive). **Chưa kiểm thử:** Vercel, điện thoại thật, Safari/Firefox.
+**Notes:** dữ liệu cũ `days` được giữ nguyên (chỉ đọc) + sao lưu `LIFE_GAME_GOALS_BACKUP_V1`. File trùng `js/goals/*.js.js` không được nạp, nên xóa khi tiện.
+
 ## [2.14.0] – 2026-12-15 — Premium UI · Giai đoạn 4: áp dụng cho toàn bộ module
 **Added**
 - Khối CSS "GĐ4" cuối `css/ui-system.css` — chỉ CSS, không đổi mẫu HTML hay logic của module nào.

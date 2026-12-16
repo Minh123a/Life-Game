@@ -1,374 +1,223 @@
-import { state } from "../store.js";
+import { state, save } from "../store.js";
 import { esc } from "../views.js";
 import {
-  DAY_STATUSES,
-  WEEKDAYS,
-  buildMonthWeeks,
-  calcStats,
-  ensurePlanner,
-  formatShortDate,
-  getDayStatusInfo,
-  getGoalProgress,
-  getMonthStatusCounts,
-  getMonthTasks,
-  getSlotSummaryText,
-  getThreeMonthSummary,
-  monthLabel,
-  shiftMonth,
-  todayKey
+  GOALS_VERSION, PRIORITIES, STATUSES, REPEATS, WD_SHORT, addDays, buildIndex, buildMonthGrid, buildWeek, consumeMigrated, doneStats, ensurePlanner,
+  evCat, fmtMinutes, fmtShort, formatShortDate, goalProgress, inDoneRange, isKey, isOverdue, isoWeek, monthLabel, monthTaskStats, monthlySeries,
+  parseKey, passes, passesEvent, planLabel, priInfo, reminders, shiftMonth, taskCat, todayKey, toDateKey, weekStart, weekStats, weekdayIdx, weekdayName, weeklySeries
 } from "./goalsData.js";
+import { ensureGoalsStyle } from "./goalsStyle.js";
 
-const gpStyles = `
-<style id="gp-apple-style">
-  .gp-wrap{display:flex;flex-direction:column;gap:16px;margin-top:12px}
-  .gp-headbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-  .gp-seg{display:inline-flex;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
-  .gp-seg button{border:0;background:transparent;color:var(--mute);padding:6px 12px;border-radius:9px;font-size:12.5px;cursor:pointer;transition:all .18s ease}
-  .gp-seg button.on{background:var(--gold);color:#121316;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.22)}
-  .gp-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+const LOG_LABEL = { create: "Tạo", edit: "Sửa", done: "Hoàn thành", restore: "Khôi phục", delete: "Xóa", move: "Dời", status: "Trạng thái", copy: "Sao chép", migrate: "Nâng cấp" };
+const dot = c => `<i class="gp-dot" style="background:${esc(c)}"></i>`;
+const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(sel) === String(v) ? "selected" : ""}>${esc(label)}</option>`;
+const fmtDT = iso => { const d = new Date(iso); return isNaN(d) ? "" : `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const dayTitle = k => `${weekdayName(k)} · ${fmtShort(k)}`;
 
-  .gp-stats-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
-  @media (max-width:900px){.gp-stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .gp-stat-box{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
-  .gp-stat-box small{font-size:11px;color:var(--mute)}
-  .gp-stat-box b{font-size:16px;color:var(--ink)}
-
-  .gp-legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:12px;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)}
-  .gp-leg-item{display:inline-flex;align-items:center;gap:6px}
-  .gp-sw{width:10px;height:10px;border-radius:999px;display:inline-block;flex-shrink:0}
-  .gp-sw.work{background:#3b82f6}
-  .gp-sw.leave{background:#f97316}
-  .gp-sw.holiday{background:#ef4444}
-
-  .gp-3m-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
-  @media (max-width:1180px){.gp-3m-grid{grid-template-columns:1fr}}
-  .gp-mcard{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:14px;padding:10px;transition:border-color .2s ease,transform .2s ease;overflow:hidden}
-  .gp-mcard:hover{border-color:rgba(255,255,255,.22)}
-  .gp-mcard-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:6px}
-  .gp-mcard-top b{font-size:13.5px}
-  .gp-cal-dow,.gp-cal-rows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-  .gp-cal-dow{text-align:center}
-  .gp-cal-dow span{font-size:10.5px;color:var(--mute);padding:3px 0;font-weight:600}
-
-  .gp-daycell{position:relative;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:var(--ink);border-radius:8px;min-height:76px;padding:4px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:2px;text-align:left;transition:all .15s ease;overflow:hidden}
-  .gp-daycell:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
-  .gp-daycell.out{opacity:.38}
-  .gp-daycell.today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
-  .gp-daycell.sel{border:2px solid var(--gold2);background:color-mix(in srgb,var(--gold) 12%,transparent)}
-  .gp-daycell.st-work{border-color:rgba(59,130,246,.55);background:rgba(59,130,246,.08)}
-  .gp-daycell.st-leave{border-color:rgba(249,115,22,.55);background:rgba(249,115,22,.08)}
-  .gp-daycell.st-holiday{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.08)}
-  .gp-daycell-top{display:flex;align-items:center;justify-content:space-between;gap:2px;line-height:1.1}
-  .gp-daynum{font-size:11px;font-weight:700}
-  .gp-day-slots{display:flex;flex-direction:column;gap:1.5px;margin-top:1px;overflow:hidden}
-  .gp-slot-line{display:flex;align-items:baseline;gap:3px;font-size:9px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
-  .gp-slot-tag{font-weight:700;color:var(--gold2);flex-shrink:0;font-size:8.5px}
-  .gp-slot-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);opacity:.88}
-  .gp-slot-empty{opacity:.35;font-style:italic}
-
-  .gp-pbar{height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
-  .gp-pbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:999px;transition:width .28s ease}
-  .gp-pbar.ok>i{background:linear-gradient(90deg,#16a34a,#22c55e)}
-
-  .gp-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:999;display:flex;align-items:center;justify-content:center;padding:14px}
-  .gp-modal-box{width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
-  .gp-status-group{display:flex;flex-wrap:wrap;gap:8px}
-  .gp-st-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s ease}
-  .gp-st-btn:hover{background:rgba(255,255,255,.08)}
-  .gp-st-btn.is-active.st-work{border-color:#3b82f6;background:rgba(59,130,246,.2);color:#93c5fd}
-  .gp-st-btn.is-active.st-leave{border-color:#f97316;background:rgba(249,115,22,.2);color:#fdba74}
-  .gp-st-btn.is-active.st-holiday{border-color:#ef4444;background:rgba(239,68,68,.2);color:#fca5a5}
-  .gp-modal-field{display:flex;flex-direction:column;gap:4px}
-  .gp-modal-field label{font-size:12px;font-weight:600;color:var(--gold2)}
-  .gp-modal-field textarea{width:100%;min-height:60px;resize:vertical;font-size:12.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink)}
-  .gp-modal-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
-
-  .gp-goals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
-  .gp-gitem{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:6px;transition:border-color .18s ease}
-  .gp-gitem.active-f{border-color:var(--gold2)}
-</style>
-`;
-
-function bindEscapeGuard() {
-  if (typeof window !== "undefined" && typeof document !== "undefined" && !window.__gpModalEscBound) {
-    window.__gpModalEscBound = true;
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") {
-        const m = document.getElementById("gp-day-modal");
-        if (m) m.remove();
-      }
-    });
-  }
+/* ---------- dòng công việc ---------- */
+function taskRow(gp, t, today, ctx, showDate) {
+  const pr = priInfo(t.priority), cat = taskCat(gp, t.catId), over = isOverdue(t, today), goal = t.goalId && gp.goals.find(g => g.id === t.goalId);
+  const soon = t.deadline && !t.done && t.deadline >= today && t.deadline <= addDays(today, 2);
+  const tags = [
+    `<span class="gp-tag">${dot(pr.color)}${pr.label}</span>`,
+    cat ? `<span class="gp-tag">${dot(cat.color)}${esc(cat.name)}</span>` : "",
+    goal ? `<span class="gp-tag">${dot(goal.color || "#8b9cfb")}${esc(goal.title)}</span>` : "",
+    t.deadline ? `<span class="gp-tag ${over ? "red" : soon ? "amb" : ""}">⚑ ${fmtShort(t.deadline)}</span>` : "",
+    showDate && t.date ? `<span class="gp-tag ${over ? "red" : ""}">📅 ${fmtShort(t.date)}</span>` : "",
+    t.repeat && t.repeat !== "none" ? `<span class="gp-tag" title="Lặp lại">↻ ${REPEATS.find(r => r.id === t.repeat)?.label || ""}</span>` : "",
+    t.note ? `<span class="gp-tag" title="${esc(t.note)}">📝</span>` : ""
+  ].join("");
+  const mv = ctx === "next" ? `<button class="gp-ico" data-a="gpMoveWeek" data-id="${esc(t.id)}" data-w="this" title="Chuyển sang tuần này">‹</button>` : `<button class="gp-ico" data-a="gpMoveWeek" data-id="${esc(t.id)}" data-w="next" title="Chuyển sang tuần sau">›</button>`;
+  const prog = (t.progress > 0 || t.status === "doing") ? `<div class="gp-prog"><div class="gp-pbar"><i style="width:${t.progress}%"></i></div>${t.progress}%</div>` : "";
+  return `<div class="gp-task" draggable="true" data-drag="t:${esc(t.id)}">
+    <input type="checkbox" class="gp-chk" data-a="gpToggleDone" data-id="${esc(t.id)}" aria-label="Hoàn thành"/>
+    <div><div class="gp-tt" data-a="gpEditTask" data-id="${esc(t.id)}">${esc(t.title)}</div><div class="gp-meta">${tags}</div></div>
+    <div class="gp-acts"><button class="gp-st ${t.status === "doing" ? "doing" : ""}" data-a="gpCycleStatus" data-id="${esc(t.id)}" title="Đổi trạng thái">${t.status === "doing" ? "Đang làm" : "Chưa làm"}</button>${mv}
+      <button class="gp-ico" data-a="gpEditTask" data-id="${esc(t.id)}" title="Sửa">✎</button><button class="gp-ico" data-a="gpDupTask" data-id="${esc(t.id)}" title="Nhân bản">⧉</button><button class="gp-ico x" data-a="gpDelTask" data-id="${esc(t.id)}" title="Xóa">✕</button></div>
+    ${prog}</div>`;
 }
 
-function goalMap(goals) {
-  const map = {};
-  (goals || []).forEach(g => { map[g.id] = g; });
-  return map;
+function weekCard(gp, w, kind, today) {
+  const st = weekStats(gp, w.start, kind === "this"), wk = isoWeek(w.start);
+  const group = (title, list, cls, showDate) => list.length ? `<div class="gp-day"><div class="gp-dayh ${cls}"><b>${title}</b><span>${list.length}</span></div>${list.map(t => taskRow(gp, t, today, kind, showDate)).join("")}</div>` : "";
+  return `<section class="gp-card" aria-label="${kind === "this" ? "Tuần này" : "Tuần sau"}">
+    <div class="gp-wk-h"><div><h3>${kind === "this" ? "Tuần này" : "Tuần sau"}</h3><div class="gp-mu">Tuần ${wk.week} · ${fmtShort(w.start)} – ${fmtShort(w.end)}</div></div>
+      <div style="min-width:120px;text-align:right"><div class="gp-mu"><b style="color:var(--tx)">${st.done}/${st.total}</b> · ${st.pct}%</div><div class="gp-pbar ${st.total && st.pct === 100 ? "ok" : ""}" style="margin-top:6px"><i style="width:${st.pct}%"></i></div></div></div>
+    <div class="gp-row"><button class="gp-btn sm" data-a="gpCopyWeek" data-from="${kind}" title="Sao chép kế hoạch tuần này sang tuần kế tiếp (không trùng lặp)">⧉ Sao chép sang tuần kế</button></div>
+    <div class="gp-qa"><input class="gp-in" id="gp-qa-${kind}" data-gp-enter="gpQuickAdd" data-w="${kind}" placeholder="Thêm nhanh vào ${kind === "this" ? "hôm nay" : "đầu tuần sau"}… (Enter)"/><button class="gp-btn pri" data-a="gpQuickAdd" data-w="${kind}">＋</button></div>
+    ${group("Quá hạn", w.overdue, "red", true)}${group("Chưa xếp ngày", w.undated, "", false)}
+    ${w.days.map(d => `<div class="gp-day" data-drop="${d.key}"><div class="gp-dayh ${d.key === today ? "today" : ""}"><b>${weekdayName(d.key)}</b><span>${fmtShort(d.key)}${d.key === today ? " · Hôm nay" : ""}</span><span class="gp-sp"></span><button class="gp-ico" data-a="gpNewTask" data-d="${d.key}" title="Thêm công việc vào ngày này">＋</button></div>
+      ${d.tasks.length ? d.tasks.map(t => taskRow(gp, t, today, kind, false)).join("") : `<div class="gp-empty">Trống</div>`}</div>`).join("")}
+    ${group("Sau tuần sau", w.later, "", true)}</section>`;
 }
 
-function renderThreeMonthOverview(gp, filterGoalId) {
-  const realToday = todayKey();
-  const months = [0, 1, 2].map(off => {
-    const mInfo = shiftMonth(gp.ui.anchorYear, gp.ui.anchorMonth, off);
-    const weeks = buildMonthWeeks(mInfo.year, mInfo.month);
-    const mTasks = getMonthTasks(gp, mInfo.year, mInfo.month, filterGoalId);
-    const stats = calcStats(mTasks);
-    const stCounts = getMonthStatusCounts(gp, mInfo.year, mInfo.month);
-    return { ...mInfo, offset: off, weeks, stats, stCounts };
-  });
-
-  const summary3M = getThreeMonthSummary(gp, gp.ui.anchorYear, gp.ui.anchorMonth, filterGoalId);
-  const rangeTitle = `${monthLabel(months[0].year, months[0].month)} — ${monthLabel(months[2].year, months[2].month)}`;
-
-  return `
-  <section class="gp-card" aria-label="Lịch tổng quan 3 tháng">
-    <div class="gp-headbar">
-      <div>
-        <h3 style="margin:0">🗓️ Lịch tổng quan 3 tháng</h3>
-        <div class="mute" style="font-size:12.5px;margin-top:2px">Đang xem: <b style="color:var(--gold2)">${esc(rangeTitle)}</b> · Tối đa 5 hàng/tháng · Click ngày để mở bảng chi tiết</div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">
-        <button class="btn" data-a="gpPrev3M">« 3 tháng</button>
-        <button class="btn" data-a="gpPrevMonth">‹ Tháng</button>
-        <button class="btn" data-a="gpReset3M">12/2026 – 02/2027</button>
-        <button class="btn" data-a="gpNextMonth">Tháng ›</button>
-        <button class="btn" data-a="gpNext3M">3 tháng »</button>
-      </div>
-    </div>
-
-    <div class="gp-stats-row" aria-label="Thống kê lịch 3 tháng">
-      <div class="gp-stat-box"><small>🔵 Ngày đi làm</small><b>${summary3M.work} ngày</b></div>
-      <div class="gp-stat-box"><small>🟠 Ngày nghỉ phép</small><b>${summary3M.leave} ngày</b></div>
-      <div class="gp-stat-box"><small>🔴 Ngày nghỉ lễ</small><b>${summary3M.holiday} ngày</b></div>
-      <div class="gp-stat-box"><small>📋 Công việc đã lên lịch</small><b>${summary3M.totalTasks} việc</b></div>
-      <div class="gp-stat-box"><small>✅ Tỷ lệ hoàn thành</small><b>${summary3M.completionRate}% (${summary3M.doneTasks}/${summary3M.totalTasks})</b></div>
-    </div>
-
-    <div class="gp-legend" aria-label="Chú giải màu trạng thái">
-      <span class="mute" style="font-weight:600">Chú giải:</span>
-      <span class="gp-leg-item"><span class="gp-sw work"></span> 🔵 Đi làm</span>
-      <span class="gp-leg-item"><span class="gp-sw leave"></span> 🟠 Nghỉ phép</span>
-      <span class="gp-leg-item"><span class="gp-sw holiday"></span> 🔴 Nghỉ lễ</span>
-      <span class="gp-leg-item mute">· Viền vàng sáng: Ngày đang chọn · Viền nhấn: Hôm nay (${formatShortDate(realToday)})</span>
-    </div>
-
-    <div class="gp-3m-grid">
-      ${months.map(m => {
-        const allDays = m.weeks.flatMap(w => w.days);
-        return `
-        <div class="gp-mcard">
-          <div class="gp-mcard-top">
-            <b>${esc(monthLabel(m.year, m.month))}</b>
-            <span class="mute" style="font-size:11.5px">${m.stats.done}/${m.stats.total} việc (${m.stats.pct}%) · 🔵${m.stCounts.work} 🟠${m.stCounts.leave} 🔴${m.stCounts.holiday}</span>
-          </div>
-          <div class="gp-pbar ${m.stats.total > 0 && m.stats.pct === 100 ? "ok" : ""}"><i style="width:${m.stats.pct}%"></i></div>
-          <div class="gp-cal-dow" style="margin-top:6px">
-            ${WEEKDAYS.map(w => `<span>${w === "Chủ nhật" ? "CN" : w.replace("Thứ ", "T")}</span>`).join("")}
-          </div>
-          <div class="gp-cal-rows" style="margin-top:3px">
-            ${allDays.map(d => {
-              const rec = gp.days?.[d.key] || {};
-              const stInfo = getDayStatusInfo(rec.status);
-              const isToday = d.key === realToday;
-              const isSel = d.key === gp.ui.selectedDate;
-              const morningTxt = getSlotSummaryText(gp, d.key, "morning", filterGoalId);
-              const afternoonTxt = getSlotSummaryText(gp, d.key, "afternoon", filterGoalId);
-              const eveningTxt = getSlotSummaryText(gp, d.key, "evening", filterGoalId);
-
-              const ovList = Array.isArray(d.overflowDays) ? d.overflowDays : [];
-              const dayLabelText = ovList.length ? `${d.day}/${ovList.map(x => x.day).join("/")}` : String(d.day);
-              const isAnySel = isSel || ovList.some(x => x.key === gp.ui.selectedDate);
-              const isAnyToday = isToday || ovList.some(x => x.key === realToday);
-              const cls = [
-                "gp-daycell",
-                d.inMonth ? "" : "out",
-                isAnyToday ? "today" : "",
-                isAnySel ? "sel" : "",
-                stInfo ? `st-${stInfo.id}` : ""
-              ].filter(Boolean).join(" ");
-
-              return `
-              <button type="button" class="${cls}" data-a="gpPickDay" data-d="${d.key}" title="${formatShortDate(d.key)}${ovList.length ? " (gộp thêm " + ovList.map(x => formatShortDate(x.key)).join(", ") + ")" : ""}${stInfo ? " · " + stInfo.label : ""}">
-                <div class="gp-daycell-top">
-                  <span class="gp-daynum">${dayLabelText}</span>
-                  <span>${stInfo ? stInfo.icon : ""}</span>
-                </div>
-                <div class="gp-day-slots">
-                  <div class="gp-slot-line"><span class="gp-slot-tag">S</span><span class="gp-slot-val ${morningTxt ? "" : "gp-slot-empty"}">${morningTxt ? esc(morningTxt) : "—"}</span></div>
-                  <div class="gp-slot-line"><span class="gp-slot-tag">C</span><span class="gp-slot-val ${afternoonTxt ? "" : "gp-slot-empty"}">${afternoonTxt ? esc(afternoonTxt) : "—"}</span></div>
-                  <div class="gp-slot-line"><span class="gp-slot-tag">T</span><span class="gp-slot-val ${eveningTxt ? "" : "gp-slot-empty"}">${eveningTxt ? esc(eveningTxt) : "—"}</span></div>
-                </div>
-              </button>`;
-            }).join("")}
-          </div>
-        </div>`;
-      }).join("")}
-    </div>
-  </section>`;
+/* ---------- bảng Đã hoàn thành ---------- */
+function doneCard(gp, today) {
+  const u = gp.ui, ds = doneStats(gp, today), ser = weeklySeries(gp, today, 8), mx = Math.max(1, ...ser.map(s => s.n));
+  let rows = gp.tasks.filter(t => t.done && passes(gp, t) && inDoneRange(u.doneRange, t, today)).sort((a, b) => (b.doneAt || "").localeCompare(a.doneAt || ""));
+  const head = `<div class="gp-sec-h"><button class="gp-tgl ${u.doneOpen ? "open" : ""}" data-a="gpToggle" data-s="doneOpen"><i>▸</i> Đã hoàn thành <span class="gp-mu">· ${ds.total} công việc</span></button>
+    ${u.doneOpen ? `<select class="gp-in" data-gp-f="doneRange" aria-label="Lọc theo thời gian">${opt("all", "Mọi thời gian", u.doneRange)}${opt("week", "Tuần này", u.doneRange)}${opt("month", "Tháng này", u.doneRange)}${opt("3m", "3 tháng gần đây", u.doneRange)}${opt("year", "Năm nay", u.doneRange)}</select>` : ""}</div>`;
+  if (!u.doneOpen) return `<section class="gp-card">${head}</section>`;
+  return `<section class="gp-card" aria-label="Đã hoàn thành">${head}
+    <div class="gp-dstats">${[["Tổng đã xong", ds.total], ["Tuần này", ds.week], ["Tháng này", ds.month], ["Năm nay", ds.year]].map(([l, n]) => `<div class="gp-stat"><small>${l}</small><b>${n}</b></div>`).join("")}
+      <div class="gp-stat"><small>8 tuần gần nhất</small><div class="gp-bars">${ser.map(s => `<div title="Tuần ${s.label}: ${s.n} việc"><i style="height:${Math.round((s.n / mx) * 100)}%"></i>${s.n}</div>`).join("")}</div></div></div>
+    <div class="gp-dtable"><div class="gp-drow h"><span>Công việc</span><span>Danh mục</span><span>Ngày tạo</span><span>Hoàn thành</span><span>Thuộc kế hoạch</span><span>Thời gian</span><span>Ghi chú / kết quả</span><span></span></div>
+    ${rows.length ? rows.map(t => { const c = taskCat(gp, t.catId); return `<div class="gp-drow"><span class="t" data-a="gpEditTask" data-id="${esc(t.id)}">${esc(t.title)}</span><span class="n">${c ? dot(c.color) + " " + esc(c.name) : "—"}</span><span class="n">${formatShortDate(t.createdAt) || "—"}</span><span class="n">${formatShortDate(t.doneAt) || "—"}</span><span class="n">${esc(planLabel(t))}</span><span class="n">${fmtMinutes(t.minutes) || "—"}</span><span class="n" title="${esc((t.result || "") + " " + (t.note || ""))}">${esc(t.result || t.note || "—")}</span>
+      <span class="gp-acts" style="opacity:1"><button class="gp-btn sm" data-a="gpRestore" data-id="${esc(t.id)}" title="Đưa về danh sách chưa hoàn thành">↺ Khôi phục</button><button class="gp-ico x" data-a="gpDelTask" data-id="${esc(t.id)}" title="Xóa vĩnh viễn">✕</button></span></div>`; }).join("") : `<div class="gp-empty" style="padding:14px 6px">Chưa có công việc hoàn thành${u.q || u.fCat !== "all" || u.fPri !== "all" || u.doneRange !== "all" ? " khớp bộ lọc" : ""}.</div>`}</div></section>`;
 }
 
-function renderDayDetailModal(gp) {
-  if (!gp?.ui?.dayModalOpen) {
-    if (typeof document !== "undefined") {
-      const stray = document.getElementById("gp-day-modal");
-      if (stray) stray.remove();
-    }
-    return "";
-  }
-  const dk = gp.ui.modalDate || gp.ui.selectedDate || "2026-12-15";
-  const rec = gp.days?.[dk] || {
-    status: "",
-    extraNote: "",
-    morning: { tasks: [], note: "" },
-    afternoon: { tasks: [], note: "" },
-    evening: { tasks: [], note: "" }
-  };
-
-  const getSlotTextareaVal = slotId => {
-    const slotRec = rec[slotId] || { tasks: [], note: "" };
-    const lines = (slotRec.tasks || []).map(t => (t.done ? `✓ ${t.title}` : t.title));
-    if (slotRec.note && slotRec.note.trim()) lines.push(slotRec.note.trim());
-    return lines.join("\n");
-  };
-
-  return `
-  <div id="gp-day-modal" class="gp-modal-backdrop" data-a="gpCloseDayModal" onclick="if(event.target===this){this.remove();}">
-    <div class="gp-modal-box" data-a="noop" onclick="event.stopPropagation()">
-      <div class="gp-headbar">
-        <div>
-          <h3 style="margin:0">📌 Chi tiết ngày ${formatShortDate(dk)}</h3>
-          <div class="mute" style="font-size:12px">Chỉnh sửa trạng thái, công việc Sáng – Chiều – Tối và ghi chú thêm</div>
-        </div>
-        <button type="button" class="btn" data-a="gpCloseDayModal" onclick="const m=document.getElementById('gp-day-modal');if(m)m.remove();">✕</button>
-      </div>
-
-      <div class="gp-modal-field">
-        <label>Trạng thái ngày (bấm lại để bỏ chọn)</label>
-        <div class="gp-status-group">
-          ${DAY_STATUSES.map(st => {
-            const active = rec.status === st.id;
-            return `<button type="button" class="gp-st-btn st-${st.id} ${active ? "is-active" : ""}" data-a="gpSelectDayStatus" data-st="${st.id}">${st.icon} ${st.label}</button>`;
-          }).join("")}
-        </div>
-      </div>
-
-      <div class="gp-modal-field">
-        <label for="gp-m-morning">🌅 Công việc / trạng thái buổi sáng</label>
-        <textarea id="gp-m-morning" placeholder="Nhập nội dung buổi sáng (mỗi dòng hoặc dấu ; là 1 việc)...">${esc(getSlotTextareaVal("morning"))}</textarea>
-      </div>
-
-      <div class="gp-modal-field">
-        <label for="gp-m-afternoon">☀️ Công việc / trạng thái buổi chiều</label>
-        <textarea id="gp-m-afternoon" placeholder="Nhập nội dung buổi chiều...">${esc(getSlotTextareaVal("afternoon"))}</textarea>
-      </div>
-
-      <div class="gp-modal-field">
-        <label for="gp-m-evening">🌙 Công việc / trạng thái buổi tối</label>
-        <textarea id="gp-m-evening" placeholder="Nhập nội dung buổi tối...">${esc(getSlotTextareaVal("evening"))}</textarea>
-      </div>
-
-      <div class="gp-modal-field">
-        <label for="gp-m-extra">📝 Ghi chú thêm</label>
-        <textarea id="gp-m-extra" style="min-height:48px" placeholder="Ghi chú bổ sung cho ngày...">${esc(rec.extraNote || "")}</textarea>
-      </div>
-
-      <div class="gp-modal-foot">
-        <button type="button" class="btn" style="color:#fca5a5;border-color:rgba(239,68,68,.4)" data-a="gpClearDayData">🗑️ Xóa dữ liệu ngày</button>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn" data-a="gpCloseDayModal" onclick="const m=document.getElementById('gp-day-modal');if(m)m.remove();">Hủy</button>
-          <button type="button" class="btn pri" data-a="gpSaveDayModal">💾 Lưu</button>
-        </div>
-      </div>
-    </div>
-  </div>`;
+/* ---------- lịch ---------- */
+function evChip(gp, e, k, full) {
+  const c = evCat(gp, e.catId), label = (full || k === e.start || weekdayIdx(k) === 0) ? e.title : "";
+  return `<span class="gp-chip ev" style="--c:${esc(c.color)}" draggable="true" data-drag="e:${esc(e.id)}:${k}" data-a="gpEditEvent" data-id="${esc(e.id)}" title="${esc(e.title)} (${fmtShort(e.start)}${e.end !== e.start ? "–" + fmtShort(e.end) : ""})">${esc(label)}</span>`;
+}
+function tkChip(gp, t, dl) {
+  const c = taskCat(gp, t.catId);
+  return `<span class="gp-chip ${t.done ? "done" : ""} ${dl ? "dl" : ""}" style="--c:${esc(c ? c.color : priInfo(t.priority).color)}" ${t.done ? "" : `draggable="true" data-drag="t:${esc(t.id)}"`} data-a="gpEditTask" data-id="${esc(t.id)}" title="${esc(t.title)}">${dl ? "⚑ " : ""}${esc(t.title)}</span>`;
+}
+function cell(gp, k, idx, today) {
+  if (!k) return `<div class="gp-cell blank"></div>`;
+  const evs = idx.ev[k] || [], tks = idx.tk[k] || [], dls = idx.dl[k] || [], top = evs.length ? evCat(gp, evs[evs.length - 1].catId) : null;
+  const chips = [...evs.map(e => evChip(gp, e, k)), ...tks.map(t => tkChip(gp, t, false)), ...dls.map(t => tkChip(gp, t, true))], max = 3;
+  const cls = ["gp-cell", top ? "has" : "", k === today ? "today" : "", k === gp.ui.selectedDate ? "sel" : "", k === gp.ui.rangeFrom ? "rng" : ""].filter(Boolean).join(" ");
+  const openN = tks.filter(t => !t.done).length;
+  return `<div class="${cls}" ${top ? `style="--tint:${esc(top.color)}"` : ""} data-a="gpPickDay" data-d="${k}" data-drop="${k}" role="button" tabindex="0" aria-label="${formatShortDate(k)}">
+    <div class="gp-cn"><span>${+k.slice(8)}</span>${openN ? `<span class="gp-mu" style="font-size:9.5px">${openN}</span>` : ""}</div>${chips.slice(0, max).join("")}${chips.length > max ? `<span class="gp-more1">+${chips.length - max}</span>` : ""}</div>`;
+}
+function monthCard(gp, y, m0, idx, today) {
+  const ms = monthTaskStats(gp, y, m0);
+  return `<div class="gp-mcard"><div class="gp-mh"><b>${monthLabel(y, m0)}</b><span class="gp-mu" style="font-size:11.5px">${ms.done}/${ms.total} việc</span></div>
+    <div class="gp-dow">${WD_SHORT.map(w => `<span>${w}</span>`).join("")}</div><div class="gp-grid" style="margin-top:3px">${buildMonthGrid(y, m0).flat().map(k => cell(gp, k, idx, today)).join("")}</div></div>`;
+}
+function weekView(gp, today) {
+  const start = gp.ui.calWeek || weekStart(today), idx = buildIndex(gp, start, addDays(start, 6));
+  return `<div class="gp-wv">${Array.from({ length: 7 }, (_, i) => {
+    const k = addDays(start, i), evs = idx.ev[k] || [], tks = idx.tk[k] || [], dls = idx.dl[k] || [];
+    return `<div class="gp-wvcol ${k === today ? "today" : ""}" data-drop="${k}"><div class="gp-wvh"><span><b>${WD_SHORT[i]}</b> ${fmtShort(k)}</span><button class="gp-ico" data-a="gpPickDay" data-d="${k}" title="Mở ngày">＋</button></div>
+      ${evs.map(e => evChip(gp, e, k, true)).join("")}
+      ${tks.map(t => `<span class="gp-chip ${t.done ? "done" : ""}" style="--c:${esc((taskCat(gp, t.catId) || priInfo(t.priority)).color)}" ${t.done ? "" : `draggable="true" data-drag="t:${esc(t.id)}"`}><input type="checkbox" class="gp-chk" style="width:13px;height:13px;vertical-align:-2px" ${t.done ? "checked" : ""} data-a="gpToggleDone" data-id="${esc(t.id)}"/> <span data-a="gpEditTask" data-id="${esc(t.id)}">${esc(t.title)}</span></span>`).join("")}
+      ${dls.map(t => tkChip(gp, t, true)).join("")}${!evs.length && !tks.length && !dls.length ? `<div class="gp-empty">—</div>` : ""}</div>`;
+  }).join("")}</div>`;
+}
+function listView(gp, from, to, today) {
+  const items = [];
+  gp.events.forEach(e => { if (isKey(e.start) && passesEvent(gp, e) && (e.end || e.start) >= from && e.start <= to) items.push({ k: e.start < from ? from : e.start, e }); });
+  gp.tasks.forEach(t => { if (!passes(gp, t)) return; if (t.date && t.date >= from && t.date <= to) items.push({ k: t.date, t }); else if (!t.date && t.deadline && t.deadline >= from && t.deadline <= to && !t.done) items.push({ k: t.deadline, t, dl: true }); });
+  const by = {}; items.forEach(i => (by[i.k] = by[i.k] || []).push(i));
+  const days = Object.keys(by).sort(); if (!days.length) return `<div class="gp-empty" style="padding:16px 4px">Không có công việc hay sự kiện trong khoảng này.</div>`;
+  return `<div class="gp-list">${days.map(k => `<div class="gp-lrow ${k === today ? "today" : ""}"><div class="d"><b style="color:var(--tx)">${WD_SHORT[weekdayIdx(k)]}</b> ${fmtShort(k)}${k === today ? " · Hôm nay" : ""}</div>
+    <div class="it">${by[k].map(i => i.e ? `<div class="gp-row"><span class="gp-tag" style="background:color-mix(in srgb,${esc(evCat(gp, i.e.catId).color)} 30%,transparent)">${esc(evCat(gp, i.e.catId).name)}</span><span data-a="gpEditEvent" data-id="${esc(i.e.id)}" style="cursor:pointer">${esc(i.e.title)}</span><span class="gp-mu">${fmtShort(i.e.start)}${i.e.end !== i.e.start ? " – " + fmtShort(i.e.end) : ""}</span></div>`
+      : `<div class="gp-row"><input type="checkbox" class="gp-chk" ${i.t.done ? "checked" : ""} data-a="gpToggleDone" data-id="${esc(i.t.id)}"/><span class="${i.t.done ? "gp-mu" : ""}" style="cursor:pointer;${i.t.done ? "text-decoration:line-through" : ""}" data-a="gpEditTask" data-id="${esc(i.t.id)}">${esc(i.t.title)}</span>${i.dl ? `<span class="gp-tag red">⚑ deadline</span>` : ""}<span class="gp-tag">${dot(priInfo(i.t.priority).color)}${priInfo(i.t.priority).label}</span></div>`).join("")}</div>
+    <div><button class="gp-ico" data-a="gpPickDay" data-d="${k}" title="Mở ngày">＋</button></div></div>`).join("")}</div>`;
+}
+function catPanel(gp) {
+  const list = (k, cats) => cats.map(c => `<div class="gp-cprow"><input type="color" value="${esc(c.color)}" data-gp-color="${esc(c.id)}" data-k="${k}"/><input class="gp-in" value="${esc(c.name)}" data-gp-name="${esc(c.id)}" data-k="${k}"/>${c.builtin ? `<span class="gp-mu" style="font-size:11px">mặc định</span>` : `<button class="gp-ico x" data-a="gpDelCat" data-k="${k}" data-id="${esc(c.id)}">✕</button>`}</div>`).join("");
+  return `<div class="gp-cp"><div><h3 style="margin-bottom:6px">Danh mục lịch (màu ngày)</h3>${list("event", gp.eventCats)}</div><div><h3 style="margin-bottom:6px">Danh mục công việc</h3>${list("task", gp.taskCats)}</div>
+    <div class="w gp-row" style="grid-column:1/-1"><input class="gp-in" id="gp-nc-name" data-gp-enter="gpAddCat" placeholder="Tên danh mục mới…" style="flex:1;min-width:160px"/><input type="color" id="gp-nc-color" value="#8b9cfb" style="width:34px;height:30px;border:0;background:none"/><select class="gp-in" id="gp-nc-kind"><option value="task">Công việc</option><option value="event">Lịch (màu ngày)</option></select><button class="gp-btn pri" data-a="gpAddCat">＋ Thêm</button></div></div>`;
+}
+function calendarCard(gp, today) {
+  const u = gp.ui, ms = [0, 1, 2].map(o => shiftMonth(u.anchorYear, u.anchorMonth, o));
+  const from = toDateKey(ms[0].year, ms[0].month, 1), to = toDateKey(ms[2].year, ms[2].month + 1, 0);
+  const wk = u.calWeek || weekStart(today), isW = u.calView === "week";
+  const nav = isW
+    ? `<button class="gp-btn sm" data-a="gpWeekNav" data-d="-1">‹ Tuần</button><button class="gp-btn sm" data-a="gpWeekNav" data-d="today">Hôm nay</button><button class="gp-btn sm" data-a="gpWeekNav" data-d="1">Tuần ›</button>`
+    : `<button class="gp-btn sm" data-a="gpCalNav" data-d="-3">« 3 tháng</button><button class="gp-btn sm" data-a="gpCalNav" data-d="-1">‹ Tháng</button><button class="gp-btn sm" data-a="gpCalNav" data-d="today">Hôm nay</button><button class="gp-btn sm" data-a="gpCalNav" data-d="1">Tháng ›</button><button class="gp-btn sm" data-a="gpCalNav" data-d="3">3 tháng »</button>`;
+  const rangeTxt = isW ? `Tuần ${isoWeek(wk).week} · ${fmtShort(wk)} – ${fmtShort(addDays(wk, 6))}/${addDays(wk, 6).slice(0, 4)}` : `${monthLabel(ms[0].year, ms[0].month)} — ${monthLabel(ms[2].year, ms[2].month)}`;
+  const idx = buildIndex(gp, from, to);
+  const body = u.calView === "week" ? weekView(gp, today) : u.calView === "list" ? listView(gp, from, to, today) : `<div class="gp-3m">${ms.map(m => monthCard(gp, m.year, m.month, idx, today)).join("")}</div>`;
+  return `<section class="gp-card" aria-label="Lịch kế hoạch 3 tháng">
+    <div class="gp-sec-h"><div><h3>Lịch kế hoạch</h3><div class="gp-mu">${rangeTxt} · Bấm ngày để thêm/sửa · Kéo thả công việc & sự kiện · Shift+bấm 2 ngày để chọn khoảng</div></div>
+      <div class="gp-seg">${[["month", "Tháng"], ["week", "Tuần"], ["list", "Danh sách"]].map(([v, l]) => `<button class="${u.calView === v ? "on" : ""}" data-a="gpCalView" data-v="${v}">${l}</button>`).join("")}</div></div>
+    <div class="gp-cal-bar"><div class="gp-row">${nav}</div><div class="gp-row"><button class="gp-btn sm" data-a="gpNewEvent" data-d="${esc(u.selectedDate || today)}">＋ Sự kiện / khoảng ngày</button><button class="gp-btn sm" data-a="gpCopyMonth" title="Sao chép công việc của tháng hiện tại sang tháng sau">⧉ Sao chép tháng</button></div></div>
+    <div class="gp-legend">${gp.eventCats.map(c => `<span class="gp-lg"><input type="color" value="${esc(c.color)}" data-gp-color="${esc(c.id)}" data-k="event" title="Đổi màu"/>${esc(c.name)}</span>`).join("")}<button class="gp-btn sm" data-a="gpToggle" data-s="catsOpen">⚙ Danh mục</button></div>
+    ${u.catsOpen ? catPanel(gp) : ""}${body}</section>`;
 }
 
-function renderGoalsLinker(gp, filterGoalId) {
-  const gMap = goalMap(gp.goals);
-  const allMonthUnion = [0, 1, 2].flatMap(off => {
-    const mInfo = shiftMonth(gp.ui.anchorYear, gp.ui.anchorMonth, off);
-    return getMonthTasks(gp, mInfo.year, mInfo.month, "all");
-  });
-  const overall = calcStats(allMonthUnion);
-
-  return `
-  <section class="gp-card" aria-label="Liên kết Goals lớn và theo dõi tiến độ">
-    <div class="gp-headbar">
-      <div>
-        <h3 style="margin:0">🎯 Liên kết Goal lớn &amp; Theo dõi tiến độ</h3>
-        <div class="mute" style="font-size:12.5px;margin-top:2px">Tổng tiến độ 3 tháng đang hiển thị: <b>${overall.done}/${overall.total} việc (${overall.pct}%)</b></div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-        <button class="btn ${filterGoalId === "all" ? "on" : ""}" data-a="gpFilterGoal" data-g="all">Tất cả Goal</button>
-        ${(gp.goals || []).map(g => `<button class="btn ${filterGoalId === g.id ? "on" : ""}" data-a="gpFilterGoal" data-g="${esc(g.id)}">${esc(g.title)}</button>`).join("")}
-      </div>
-    </div>
-
-    <div class="form" style="margin-top:12px">
-      <input id="gp-goal-title" class="in" placeholder="Tên Goal lớn (vd: Hoàn thành bản vẽ &amp; hồ sơ nghiệm thu)..." />
-      <input id="gp-goal-dl" class="in" type="date" style="max-width:165px" title="Hạn mục tiêu" />
-      <input id="gp-goal-color" type="color" value="#f59e0b" title="Màu nhận diện Goal" style="height:36px;width:44px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer" />
-      <button class="btn pri" data-a="gpAddGoal">+ Thêm Goal</button>
-    </div>
-
-    ${(gp.goals || []).length === 0
-      ? `<p class="mute" style="margin-top:10px;font-size:13px">Chưa có Goal lớn nào. Tạo Goal ở trên để gắn trực tiếp vào từng công việc Sáng / Chiều / Tối.</p>`
-      : `<div class="gp-goals-grid">
-          ${gp.goals.map(g => {
-            const p = getGoalProgress(gp, g.id);
-            const activeF = filterGoalId === g.id;
-            return `
-            <div class="gp-gitem ${activeF ? "active-f" : ""}">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:13.5px">
-                  <input type="checkbox" ${g.done ? "checked" : ""} data-a="gpToggleGoal" data-id="${esc(g.id)}" />
-                  <span style="width:9px;height:9px;border-radius:999px;background:${esc(g.color || "#f59e0b")};display:inline-block;flex-shrink:0"></span>
-                  <span class="${g.done ? "done" : ""}">${esc(g.title)}</span>
-                </label>
-                <span class="x" data-a="gpDelGoal" data-id="${esc(g.id)}">xóa</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;font-size:11.5px" class="mute">
-                <span>${g.deadline ? `Hạn: ${formatShortDate(g.deadline)}` : "Không đặt hạn"}</span>
-                <b>${p.done}/${p.total} (${p.pct}%)</b>
-              </div>
-              <div class="gp-pbar ${p.total > 0 && p.pct === 100 ? "ok" : ""}"><i style="width:${p.pct}%"></i></div>
-            </div>`;
-          }).join("")}
-        </div>`
-    }
-    ${filterGoalId !== "all" && gMap[filterGoalId]
-      ? `<div class="mute" style="font-size:12px;margin-top:10px">Đang lọc theo Goal: <b style="color:var(--gold2)">${esc(gMap[filterGoalId].title)}</b></div>`
-      : ""
-    }
-  </section>`;
+/* ---------- thống kê, lịch sử, Goal lớn ---------- */
+function statsCard(gp, today) {
+  const u = gp.ui, w = weeklySeries(gp, today, 8), m = monthlySeries(gp, today, 6), bars = s => { const mx = Math.max(1, ...s.map(x => x.n)); return `<div class="gp-bars">${s.map(x => `<div title="${esc(x.label)}: ${x.n}"><i style="height:${Math.round((x.n / mx) * 100)}%"></i>${x.n}<span>${esc(x.label)}</span></div>`).join("")}</div>`; };
+  return `<section class="gp-card"><div class="gp-sec-h"><button class="gp-tgl ${u.statsOpen ? "open" : ""}" data-a="gpToggle" data-s="statsOpen"><i>▸</i> Thống kê & lịch sử chỉnh sửa</button></div>
+    ${u.statsOpen ? `<div class="gp-cp"><div><div class="gp-mu" style="margin-bottom:6px">Hoàn thành theo tuần (8 tuần)</div>${bars(w)}</div><div><div class="gp-mu" style="margin-bottom:6px">Hoàn thành theo tháng (6 tháng)</div>${bars(m)}</div></div>
+    <div class="gp-mu" style="margin:14px 0 4px">Lịch sử gần đây (${gp.log.length})</div><div class="gp-hist">${gp.log.slice(0, 60).map(l => `<div><span style="min-width:84px">${fmtDT(l.at)}</span><span><b>${LOG_LABEL[l.ev] || l.ev}</b> ${esc(l.title || "")} ${l.extra ? `<span>· ${esc(l.extra)}</span>` : ""}</span></div>`).join("") || `<div>Chưa có thao tác nào.</div>`}</div>` : ""}</section>`;
+}
+function goalsCard(gp) {
+  const u = gp.ui;
+  return `<section class="gp-card"><div class="gp-sec-h"><button class="gp-tgl ${u.goalsOpen ? "open" : ""}" data-a="gpToggle" data-s="goalsOpen"><i>▸</i> Goal lớn <span class="gp-mu">· ${gp.goals.length}</span></button></div>
+    ${u.goalsOpen ? `<div class="gp-row" style="margin-top:10px"><input id="gp-goal-title" class="gp-in" style="flex:1;min-width:180px" data-gp-enter="gpAddGoal" placeholder="Tên Goal lớn…"/><input id="gp-goal-dl" class="gp-in" type="date"/><input id="gp-goal-color" type="color" value="#8b9cfb" style="width:34px;height:30px;border:0;background:none"/><button class="gp-btn pri" data-a="gpAddGoal">＋ Thêm Goal</button></div>
+    <div class="gp-goals">${gp.goals.map(g => { const p = goalProgress(gp, g.id); return `<div class="gp-g"><div class="gp-row"><input type="checkbox" class="gp-chk" ${g.done ? "checked" : ""} data-a="gpToggleGoal" data-id="${esc(g.id)}"/>${dot(g.color || "#8b9cfb")}<b style="font-size:13.5px;${g.done ? "text-decoration:line-through;opacity:.6" : ""}">${esc(g.title)}</b><span class="gp-sp"></span><button class="gp-ico x" data-a="gpDelGoal" data-id="${esc(g.id)}">✕</button></div>
+      <div class="gp-mu" style="display:flex;justify-content:space-between"><span>${g.deadline ? "Hạn " + formatShortDate(g.deadline) : "Không đặt hạn"}</span><b>${p.done}/${p.total} · ${p.pct}%</b></div><div class="gp-pbar ${p.total && p.pct === 100 ? "ok" : ""}"><i style="width:${p.pct}%"></i></div></div>`; }).join("") || `<div class="gp-empty">Chưa có Goal lớn. Gắn Goal vào công việc trong cửa sổ chỉnh sửa.</div>`}</div>` : ""}</section>`;
 }
 
+/* ---------- cửa sổ (popup) ---------- */
+const fl = (label, inner, w) => `<label class="gp-fl ${w ? "w" : ""}">${label}${inner}</label>`;
+function taskModal(gp, m) {
+  const t = m.id ? gp.tasks.find(x => x.id === m.id) : null; if (m.id && !t) return "";
+  const v = t || { title: "", date: m.date || "", deadline: "", priority: "medium", status: "todo", catId: "", goalId: "", progress: 0, minutes: 0, repeat: "none", note: "", result: "" };
+  const hist = t ? gp.log.filter(l => l.id === t.id).slice(0, 8) : [];
+  return `<div class="gp-modal" role="dialog" aria-modal="true"><div class="gp-row"><h3 style="font-size:17px">${t ? "Sửa công việc" : "Công việc mới"}</h3><span class="gp-sp"></span><button class="gp-ico" data-a="gpClose" aria-label="Đóng">✕</button></div>
+    ${t && t.done ? `<div class="gp-pill blu" style="cursor:default">✓ Đã hoàn thành ${formatShortDate(t.doneAt)}</div>` : ""}
+    <div class="gp-fgrid">${fl("Tên công việc", `<input class="gp-in" id="gp-f-title" data-gp-enter="gpSaveTask" value="${esc(v.title)}" autofocus placeholder="Bạn cần làm gì?"/>`, 1)}
+      ${fl("Ngày thực hiện", `<input class="gp-in" id="gp-f-date" type="date" value="${esc(v.date)}"/>`)}${fl("Deadline", `<input class="gp-in" id="gp-f-dl" type="date" value="${esc(v.deadline)}"/>`)}
+      ${fl("Ưu tiên", `<select class="gp-in" id="gp-f-pri">${PRIORITIES.map(p => opt(p.id, p.label, v.priority)).join("")}</select>`)}${fl("Trạng thái", `<select class="gp-in" id="gp-f-st">${STATUSES.map(s => opt(s.id, s.label, v.status)).join("")}</select>`)}
+      ${fl("Danh mục", `<select class="gp-in" id="gp-f-cat">${opt("", "Không phân loại", v.catId)}${gp.taskCats.map(c => opt(c.id, c.name, v.catId)).join("")}</select>`)}${fl("Goal lớn", `<select class="gp-in" id="gp-f-goal">${opt("", "Không gắn", v.goalId)}${gp.goals.map(g => opt(g.id, g.title, v.goalId)).join("")}</select>`)}
+      ${fl("Lặp lại", `<select class="gp-in" id="gp-f-rep">${REPEATS.map(r => opt(r.id, r.label, v.repeat)).join("")}</select>`)}${fl("Thời gian thực hiện (phút)", `<input class="gp-in" id="gp-f-min" type="number" min="0" step="5" value="${+v.minutes || ""}"/>`)}
+      ${fl(`Tiến độ: <b style="color:var(--tx)">${v.progress}%</b>`, `<input id="gp-f-prog" type="range" min="0" max="100" step="5" value="${v.progress}" oninput="this.parentNode.firstChild.nextSibling.textContent=this.value+'%'"/>`, 1)}
+      ${fl("Ghi chú", `<textarea class="gp-in" id="gp-f-note">${esc(v.note)}</textarea>`, 1)}${fl("Kết quả (khi hoàn thành)", `<textarea class="gp-in" id="gp-f-res" style="min-height:44px">${esc(v.result)}</textarea>`, 1)}</div>
+    ${hist.length ? `<div class="gp-hist" style="max-height:110px">${hist.map(l => `<div><span style="min-width:84px">${fmtDT(l.at)}</span><span><b>${LOG_LABEL[l.ev] || l.ev}</b> ${l.extra ? esc(l.extra) : ""}</span></div>`).join("")}</div>` : ""}
+    <div class="gp-mf"><div class="gp-row">${t ? `<button class="gp-btn dng" data-a="gpDelTask" data-id="${esc(t.id)}">Xóa</button>` : ""}${t && t.done ? `<button class="gp-btn" data-a="gpRestore" data-id="${esc(t.id)}">↺ Khôi phục</button>` : ""}</div><div class="gp-row"><button class="gp-btn" data-a="gpClose">Hủy</button><button class="gp-btn pri" data-a="gpSaveTask">Lưu</button></div></div></div>`;
+}
+function eventModal(gp, m) {
+  const e = m.id ? gp.events.find(x => x.id === m.id) : null; if (m.id && !e) return "";
+  const v = e || { title: "", catId: "other", start: m.date || todayKey(), end: m.end || m.date || todayKey(), note: "" };
+  return `<div class="gp-modal" role="dialog" aria-modal="true"><div class="gp-row"><h3 style="font-size:17px">${e ? "Sửa sự kiện" : "Sự kiện / tô màu khoảng ngày"}</h3><span class="gp-sp"></span><button class="gp-ico" data-a="gpClose" aria-label="Đóng">✕</button></div>
+    <div class="gp-fgrid">${fl("Tên sự kiện", `<input class="gp-in" id="gp-e-title" data-gp-enter="gpSaveEvent" value="${esc(v.title)}" autofocus placeholder="Để trống = dùng tên danh mục"/>`, 1)}
+      ${fl("Danh mục (màu)", `<select class="gp-in" id="gp-e-cat">${gp.eventCats.map(c => opt(c.id, c.name, v.catId)).join("")}</select>`, 1)}
+      ${fl("Ngày bắt đầu", `<input class="gp-in" id="gp-e-start" type="date" value="${esc(v.start)}"/>`)}${fl("Ngày kết thúc", `<input class="gp-in" id="gp-e-end" type="date" value="${esc(v.end)}"/>`)}
+      ${fl("Ghi chú", `<textarea class="gp-in" id="gp-e-note">${esc(v.note)}</textarea>`, 1)}</div>
+    <div class="gp-mu">Toàn bộ khoảng ngày được tô màu theo danh mục; sửa hoặc xóa sẽ cập nhật lịch ngay.</div>
+    <div class="gp-mf"><div>${e ? `<button class="gp-btn dng" data-a="gpDelEvent" data-id="${esc(e.id)}">Xóa</button>` : ""}</div><div class="gp-row"><button class="gp-btn" data-a="gpClose">Hủy</button><button class="gp-btn pri" data-a="gpSaveEvent">Lưu</button></div></div></div>`;
+}
+function dayModal(gp, m, today) {
+  const k = m.date, idx = buildIndex({ ...gp, ui: { ...gp.ui, q: "", fPri: "all", fCat: "all", filterGoalId: "all" } }, k, k), evs = idx.ev[k] || [], tks = idx.tk[k] || [], dls = idx.dl[k] || [];
+  return `<div class="gp-modal" role="dialog" aria-modal="true"><div class="gp-row"><div><h3 style="font-size:17px">${weekdayName(k)}, ${formatShortDate(k)}${k === today ? " · Hôm nay" : ""}</h3></div><span class="gp-sp"></span><button class="gp-ico" data-a="gpClose" aria-label="Đóng">✕</button></div>
+    <div><div class="gp-mu" style="margin-bottom:6px">Tô màu ngày (bấm lại để bỏ)</div><div class="gp-paint">${gp.eventCats.map(c => `<button class="${gp.events.some(e => e.auto && e.catId === c.id && e.start === k && e.end === k) ? "on" : ""}" style="--c:${esc(c.color)}" data-a="gpPaint" data-d="${k}" data-c="${esc(c.id)}">${dot(c.color)}${esc(c.name)}</button>`).join("")}</div></div>
+    <div><div class="gp-mu" style="margin-bottom:4px">Sự kiện (${evs.length})</div>${evs.map(e => `<div class="gp-row" style="padding:3px 0">${dot(evCat(gp, e.catId).color)}<span data-a="gpEditEvent" data-id="${esc(e.id)}" style="cursor:pointer;font-size:13px">${esc(e.title)}</span><span class="gp-mu">${fmtShort(e.start)}${e.end !== e.start ? " – " + fmtShort(e.end) : ""}</span><span class="gp-sp"></span><button class="gp-ico" data-a="gpEditEvent" data-id="${esc(e.id)}">✎</button><button class="gp-ico x" data-a="gpDelEvent" data-id="${esc(e.id)}">✕</button></div>`).join("") || `<div class="gp-empty">Chưa có sự kiện.</div>`}</div>
+    <div><div class="gp-mu" style="margin-bottom:4px">Công việc (${tks.length + dls.length})</div>${[...tks, ...dls].map(t => `<div class="gp-row" style="padding:3px 0"><input type="checkbox" class="gp-chk" ${t.done ? "checked" : ""} data-a="gpToggleDone" data-id="${esc(t.id)}"/><span data-a="gpEditTask" data-id="${esc(t.id)}" style="cursor:pointer;font-size:13px;${t.done ? "text-decoration:line-through;opacity:.6" : ""}">${esc(t.title)}</span>${t.date !== k ? `<span class="gp-tag red">⚑ deadline</span>` : ""}<span class="gp-sp"></span><button class="gp-ico" data-a="gpEditTask" data-id="${esc(t.id)}">✎</button></div>`).join("") || `<div class="gp-empty">Chưa có công việc.</div>`}</div>
+    <div class="gp-mf"><div class="gp-row"><button class="gp-btn pri" data-a="gpNewTask" data-d="${k}">＋ Công việc</button><button class="gp-btn" data-a="gpNewEvent" data-d="${k}">＋ Sự kiện nhiều ngày</button></div><button class="gp-btn" data-a="gpClose">Đóng</button></div></div>`;
+}
+function modalHtml(gp, today) {
+  const m = gp.ui.modal; if (!m) return "";
+  const inner = m.type === "task" ? taskModal(gp, m) : m.type === "event" ? eventModal(gp, m) : m.type === "day" ? dayModal(gp, m, today) : "";
+  return inner ? `<div class="gp-backdrop">${inner}</div>` : "";
+}
+
+/* ---------- trang chính ---------- */
 export function renderGoalsPlanner() {
   try {
-    bindEscapeGuard();
+    ensureGoalsStyle();
     const gp = ensurePlanner(state);
-    const filterGoalId = gp.ui?.filterGoalId || "all";
-    const isClassic = gp.ui?.viewMode === "classic";
+    if (consumeMigrated()) save();
+    const u = gp.ui, today = todayKey(), classic = u.viewMode === "classic";
+    const seg = `<div class="gp-seg"><button class="${!classic ? "on" : ""}" data-a="gpMode" data-mode="planner">Planner</button><button class="${classic ? "on" : ""}" data-a="gpMode" data-mode="classic">Quests / Notes / Links cũ</button></div>`;
+    if (classic) return `<div class="gp"><div class="gp-row">${seg}</div></div>`;
 
-    return `
-    ${gpStyles}
-    <div class="gp-wrap">
-      <div class="gp-headbar">
-        <div class="mute" style="font-size:12.5px">Chế độ làm việc của mục <b>Goals</b>:</div>
-        <div class="gp-seg">
-          <button type="button" class="${!isClassic ? "on" : ""}" data-a="gpMode" data-mode="planner">3-Month Planner</button>
-          <button type="button" class="${isClassic ? "on" : ""}" data-a="gpMode" data-mode="classic">Quests / Notes / Links cũ</button>
-        </div>
-      </div>
-
-      ${isClassic ? "" : `
-        ${renderThreeMonthOverview(gp, filterGoalId)}
-        ${renderGoalsLinker(gp, filterGoalId)}
-      `}
-      ${renderDayDetailModal(gp)}
-    </div>`;
+    const open = gp.tasks.filter(t => !t.done), ds = doneStats(gp, today), ws = weekStats(gp, weekStart(today), true), rem = reminders(gp, today);
+    const pill = (t, c) => `<span class="gp-pill ${c}" data-a="gpEditTask" data-id="${esc(t.id)}" title="${esc(t.title)}">${c === "red" ? "⚠" : c === "amb" ? "⏰" : "🔔"} ${esc(t.title)}${t.deadline ? " · " + fmtShort(t.deadline) : ""}</span>`;
+    const hasRem = rem.overdue.length + rem.today.length + rem.soon.length > 0, filtered = u.q || u.fPri !== "all" || u.fCat !== "all" || u.filterGoalId !== "all";
+    const cur = buildWeek(gp, weekStart(today), "this"), nxt = buildWeek(gp, addDays(weekStart(today), 7), "next");
+    return `<div class="gp" aria-label="Goals Planner">
+      <div class="gp-head"><div><div class="gp-eye">Goals Planner · v${GOALS_VERSION}</div><h2>Kế hoạch & công việc</h2><div class="gp-mu">${weekdayName(today)}, ${formatShortDate(today)} · Tuần ${isoWeek(today).week}</div></div>
+        <div class="gp-row"><button class="gp-btn pri" data-a="gpNewTask" data-d="${today}">＋ Công việc</button><button class="gp-btn" data-a="gpNewEvent" data-d="${today}">＋ Sự kiện</button>${seg}</div></div>
+      <div class="gp-stats">${[["Đang mở", open.length, ""], ["Tiến độ tuần", ws.pct + "%", ""], ["Quá hạn", rem.overdue.length, rem.overdue.length ? "warn" : ""], ["Xong tuần này", ds.week, ""], ["Xong tháng này", ds.month, ""], ["Tổng đã xong", ds.total, ""]].map(([l, n, c]) => `<div class="gp-stat ${c}"><small>${l}</small><b>${n}</b></div>`).join("")}</div>
+      ${hasRem ? `<div class="gp-card gp-rem"><span class="gp-mu">Nhắc việc:</span>${rem.overdue.slice(0, 4).map(t => pill(t, "red")).join("")}${rem.today.slice(0, 4).map(t => pill(t, "amb")).join("")}${rem.soon.slice(0, 4).map(t => pill(t, "blu")).join("")}</div>` : ""}
+      <div class="gp-filters"><input class="gp-in" id="gp-search" data-gp-q placeholder="🔍 Tìm công việc, ghi chú…" value="${esc(u.q)}" style="min-width:210px"/>
+        <select class="gp-in" data-gp-f="fPri" aria-label="Ưu tiên">${opt("all", "Mọi ưu tiên", u.fPri)}${PRIORITIES.map(p => opt(p.id, p.label, u.fPri)).join("")}</select>
+        <select class="gp-in" data-gp-f="fCat" aria-label="Danh mục">${opt("all", "Mọi danh mục", u.fCat)}${gp.taskCats.map(c => opt(c.id, c.name, u.fCat)).join("")}</select>
+        ${gp.goals.length ? `<select class="gp-in" data-gp-f="filterGoalId" aria-label="Goal">${opt("all", "Mọi Goal", u.filterGoalId)}${gp.goals.map(g => opt(g.id, g.title, u.filterGoalId)).join("")}</select>` : ""}
+        ${filtered ? `<button class="gp-btn sm" data-a="gpClearFilters">Xóa lọc</button>` : ""}</div>
+      <div class="gp-weeks">${weekCard(gp, cur, "this", today)}${weekCard(gp, nxt, "next", today)}</div>
+      ${doneCard(gp, today)}${calendarCard(gp, today)}${statsCard(gp, today)}${goalsCard(gp)}
+      ${modalHtml(gp, today)}</div>`;
   } catch (err) {
-    return `<div class="panel" style="margin-top:12px"><b>Không tải được 3-Month Planner:</b> <span class="mute">${esc(err?.message || String(err))}</span></div>`;
+    return `<div class="panel" style="margin-top:12px"><b>Không tải được Goals Planner:</b> <span class="mute">${esc(err?.message || String(err))}</span></div>`;
   }
 }

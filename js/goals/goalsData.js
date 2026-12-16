@@ -1,273 +1,253 @@
-export const SLOTS = [
-  { id: "morning", label: "Sáng", icon: "🌅" },
-  { id: "afternoon", label: "Chiều", icon: "☀️" },
-  { id: "evening", label: "Tối", icon: "🌙" }
-];
+// GOALS PLANNER v3 — dữ liệu & truy vấn. Một nguồn dữ liệu duy nhất: tasks[] (công việc) + events[] (lịch).
+// Bảng Tuần này / Tuần sau / Đã hoàn thành và Lịch 3 tháng chỉ là các "góc nhìn" lọc từ cùng tasks[]/events[].
+export const GOALS_VERSION = "3.0.0";
 
 export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
-
-export const DAY_STATUSES = [
-  { id: "work", label: "Đi làm", icon: "🔵", color: "#3b82f6" },
-  { id: "leave", label: "Nghỉ phép", icon: "🟠", color: "#f97316" },
-  { id: "holiday", label: "Nghỉ lễ", icon: "🔴", color: "#ef4444" }
+export const WD_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+export const PRIORITIES = [
+  { id: "high", label: "Cao", color: "#f87171", w: 0 },
+  { id: "medium", label: "Trung bình", color: "#fbbf24", w: 1 },
+  { id: "low", label: "Thấp", color: "#60a5fa", w: 2 }
+];
+export const STATUSES = [{ id: "todo", label: "Chưa làm" }, { id: "doing", label: "Đang làm" }];
+export const REPEATS = [{ id: "none", label: "Không lặp" }, { id: "day", label: "Hằng ngày" }, { id: "week", label: "Hằng tuần" }, { id: "month", label: "Hằng tháng" }];
+export const DEFAULT_EVENT_CATS = [
+  { id: "work", name: "Đi làm", color: "#9ca3af", builtin: true },
+  { id: "leave", name: "Nghỉ phép", color: "#f97316", builtin: true },
+  { id: "holiday", name: "Nghỉ lễ", color: "#ef4444", builtin: true },
+  { id: "other", name: "Sự kiện khác", color: "#22c55e", builtin: true }
+];
+export const DEFAULT_TASK_CATS = [
+  { id: "c_work", name: "Công việc", color: "#8b9cfb" },
+  { id: "c_personal", name: "Cá nhân", color: "#a78bfa" },
+  { id: "c_study", name: "Học tập", color: "#34d399" },
+  { id: "c_family", name: "Gia đình", color: "#fb923c" }
 ];
 
-export const DEFAULT_ANCHOR = { year: 2026, month: 11 }; // Tháng 12/2026 (0-indexed: 11)
-
-export function pad2(n) {
-  return String(n).padStart(2, "0");
+/* ---------- ngày tháng (giờ địa phương, neo 12:00 để tránh lệch múi giờ/DST) ---------- */
+export const pad2 = n => String(n).padStart(2, "0");
+export const isKey = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+export const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+export const keyOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+export const toDateKey = (y, m0, d) => keyOf(new Date(y, m0, d, 12));
+export const todayKey = () => keyOf(new Date());
+export const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+export const diffDays = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
+export const weekdayIdx = k => (parseKey(k).getDay() + 6) % 7; // 0 = T2 … 6 = CN
+export const weekStart = k => addDays(k, -weekdayIdx(k));
+export function addMonths(k, n) {
+  const d = parseKey(k), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return keyOf(d);
 }
-
-export function toDateKey(year, month0, day) {
-  return `${year}-${pad2(month0 + 1)}-${pad2(day)}`;
-}
-
-export function todayKey() {
-  const now = new Date();
-  return toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
-}
-
 export function shiftMonth(year, month0, delta) {
-  const total = year * 12 + month0 + delta;
-  const y = Math.floor(total / 12);
-  const m = ((total % 12) + 12) % 12;
-  return { year: y, month: m };
+  const t = year * 12 + month0 + delta; return { year: Math.floor(t / 12), month: ((t % 12) + 12) % 12 };
 }
-
-export function monthLabel(year, month0) {
-  return `Tháng ${pad2(month0 + 1)}/${year}`;
+export const monthLabel = (y, m0) => `Tháng ${pad2(m0 + 1)}/${y}`;
+export const fmtShort = k => (isKey(k) ? `${k.slice(8)}/${k.slice(5, 7)}` : "");
+export const formatShortDate = k => (isKey(k) ? `${k.slice(8)}/${k.slice(5, 7)}/${k.slice(0, 4)}` : k || "");
+export function isoWeek(k) {
+  const d = parseKey(k); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const w1 = new Date(d.getFullYear(), 0, 4, 12);
+  return { week: 1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7), year: d.getFullYear() };
 }
+export const weekdayName = k => WEEKDAYS[weekdayIdx(k)];
+export const uid = p => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
-export function formatShortDate(dateStr) {
-  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || "";
-  const [y, m, d] = dateStr.split("-");
-  return `${d}/${m}/${y}`;
-}
-
-function makeDayObj(year, month0, day, targetYear, targetMonth0, weekdayIndex) {
-  const dObj = new Date(year, month0, day);
-  const y = dObj.getFullYear();
-  const m = dObj.getMonth();
-  const d = dObj.getDate();
-  return {
-    key: toDateKey(y, m, d),
-    day: d,
-    month: m,
-    year: y,
-    inMonth: y === targetYear && m === targetMonth0,
-    weekdayIndex,
-    overflowDays: []
-  };
-}
-
-/**
- * Lịch tháng tối đa 5 hàng x 7 cột (Thứ 2 -> Chủ nhật),
- * đảm bảo không bỏ sót ngày nào của tháng (28, 29, 30, 31 ngày).
- * Nếu cần > 35 ô, các ngày dư cuối tháng được gộp gọn vào ô cuối hàng 5.
- */
-export function buildMonthWeeks(year, month0) {
-  const firstOfMonth = new Date(year, month0, 1);
-  const lastOfMonth = new Date(year, month0 + 1, 0);
-  const daysInMonth = lastOfMonth.getDate();
-
-  const startOffset = (firstOfMonth.getDay() + 6) % 7;
-  const totalCellsNeeded = startOffset + daysInMonth;
-
-  const gridStart = new Date(year, month0, 1 - startOffset);
-  const cur = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate());
-  const cells = [];
-
-  for (let idx = 0; idx < 35; idx++) {
-    cells.push(makeDayObj(cur.getFullYear(), cur.getMonth(), cur.getDate(), year, month0, idx % 7));
-    cur.setDate(cur.getDate() + 1);
-  }
-
-  if (totalCellsNeeded > 35) {
-    const lastCell = cells[34];
-    for (let extraIdx = 35; extraIdx < totalCellsNeeded; extraIdx++) {
-      const extraObj = makeDayObj(cur.getFullYear(), cur.getMonth(), cur.getDate(), year, month0, 6);
-      lastCell.overflowDays.push(extraObj);
-      cur.setDate(cur.getDate() + 1);
+/** Lưới 6 hàng × 7 cột (T2→CN); ô ngoài tháng = "" để không lặp ngày giữa các tháng. */
+export function buildMonthGrid(year, month0) {
+  const first = toDateKey(year, month0, 1), start = weekStart(first), last = new Date(year, month0 + 1, 0).getDate();
+  const rows = [];
+  for (let r = 0; r < 6; r++) {
+    const row = [];
+    for (let c = 0; c < 7; c++) {
+      const k = addDays(start, r * 7 + c), d = parseKey(k);
+      row.push(d.getMonth() === month0 && d.getFullYear() === year && d.getDate() <= last ? k : "");
     }
+    rows.push(row);
   }
-
-  const weeks = [];
-  for (let w = 0; w < 5; w++) {
-    const days = cells.slice(w * 7, (w + 1) * 7);
-    const firstD = days[0];
-    const lastD = days[6];
-    const lastOverflow = lastD.overflowDays?.length ? lastD.overflowDays[lastD.overflowDays.length - 1] : null;
-    const endDay = lastOverflow ? lastOverflow.day : lastD.day;
-    const endMonth = lastOverflow ? lastOverflow.month : lastD.month;
-    weeks.push({
-      index: w,
-      label: `Tuần ${w + 1}`,
-      rangeText: `${pad2(firstD.day)}/${pad2(firstD.month + 1)} – ${pad2(endDay)}/${pad2(endMonth + 1)}`,
-      days
-    });
-  }
-  return weeks;
+  return rows;
 }
 
+/* ---------- trạng thái mặc định & migration ---------- */
 export function defaultGoals() {
+  const t = new Date();
   return {
-    goals: [],
-    days: {},
+    goals: [], days: {}, tasks: [], events: [], log: [],
+    taskCats: DEFAULT_TASK_CATS.map(c => ({ ...c })),
+    eventCats: DEFAULT_EVENT_CATS.map(c => ({ ...c })),
     ui: {
-      anchorYear: DEFAULT_ANCHOR.year,
-      anchorMonth: DEFAULT_ANCHOR.month,
-      activeMonthOffset: 0,
-      selectedDate: "2026-12-15",
-      weekIndex: 0,
-      filterGoalId: "all",
-      viewMode: "planner",
-      editingTask: null,
-      dayModalOpen: false,
-      modalDate: "2026-12-15"
+      anchorYear: t.getFullYear(), anchorMonth: t.getMonth(), activeMonthOffset: 0, selectedDate: todayKey(), weekIndex: 0,
+      filterGoalId: "all", viewMode: "planner", calView: "month", calWeek: "", q: "", fPri: "all", fCat: "all",
+      doneRange: "all", doneOpen: true, statsOpen: false, goalsOpen: false, catsOpen: false, modal: null
     }
   };
 }
+
+let booted = false;
+export let justMigrated = false;
+export const consumeMigrated = () => { const v = justMigrated; justMigrated = false; return v; };
 
 export function ensurePlanner(stateObj) {
   const def = defaultGoals();
   if (!stateObj || typeof stateObj !== "object") return def;
-  if (!stateObj.goalsPlanner || typeof stateObj.goalsPlanner !== "object") {
-    stateObj.goalsPlanner = def;
-    return stateObj.goalsPlanner;
-  }
+  if (!stateObj.goalsPlanner || typeof stateObj.goalsPlanner !== "object") stateObj.goalsPlanner = def;
   const gp = stateObj.goalsPlanner;
-  if (!Array.isArray(gp.goals)) gp.goals = [];
+  ["goals", "tasks", "events", "log"].forEach(k => { if (!Array.isArray(gp[k])) gp[k] = []; });
   if (!gp.days || typeof gp.days !== "object") gp.days = {};
+  if (!Array.isArray(gp.taskCats) || !gp.taskCats.length) gp.taskCats = def.taskCats;
+  if (!Array.isArray(gp.eventCats) || !gp.eventCats.length) gp.eventCats = def.eventCats;
+  DEFAULT_EVENT_CATS.forEach(c => { if (!gp.eventCats.some(x => x.id === c.id)) gp.eventCats.push({ ...c }); });
   gp.ui = { ...def.ui, ...(gp.ui && typeof gp.ui === "object" ? gp.ui : {}) };
+  if (!booted) { booted = true; gp.ui.modal = null; }
+  if (!gp.ver || gp.ver < 3) migrateV3(gp);
   return gp;
 }
 
-export function ensureDayRecord(planner, dateKey) {
-  if (!planner.days[dateKey]) {
-    planner.days[dateKey] = {
-      status: "",
-      extraNote: "",
-      morning: { tasks: [], note: "" },
-      afternoon: { tasks: [], note: "" },
-      evening: { tasks: [], note: "" }
-    };
+/** Chuyển dữ liệu Planner cũ (days → Sáng/Chiều/Tối) sang tasks[]/events[]. Sao lưu trước, KHÔNG xóa `days` cũ. */
+function migrateV3(gp) {
+  const days = Object.keys(gp.days || {}).filter(isKey).sort();
+  if (days.length) {
+    try {
+      const K = "LIFE_GAME_GOALS_BACKUP_V1";
+      if (!localStorage.getItem(K)) localStorage.setItem(K, JSON.stringify({ savedAt: new Date().toISOString(), goals: gp.goals, days: gp.days }));
+    } catch { /* không có localStorage: bỏ qua */ }
   }
-  const rec = planner.days[dateKey];
-  if (typeof rec.status !== "string") rec.status = "";
-  if (typeof rec.extraNote !== "string") rec.extraNote = "";
-  SLOTS.forEach(s => {
-    if (!rec[s.id]) {
-      rec[s.id] = { tasks: [], note: "" };
-    } else {
-      if (!Array.isArray(rec[s.id].tasks)) rec[s.id].tasks = [];
-      if (typeof rec[s.id].note !== "string") rec[s.id].note = "";
+  const used = new Set(gp.tasks.map(t => t.id));
+  let nT = 0, nE = 0, cur = null;
+  days.forEach(dk => {
+    const rec = gp.days[dk] || {};
+    const st = rec.status;
+    if (["work", "leave", "holiday"].includes(st)) {
+      if (cur && cur.catId === st && addDays(cur.end, 1) === dk) cur.end = dk;
+      else { cur = { id: uid("e"), title: DEFAULT_EVENT_CATS.find(c => c.id === st).name, catId: st, start: dk, end: dk, note: "", createdAt: dk, auto: true }; gp.events.push(cur); nE++; }
+    } else cur = null;
+    const notes = [];
+    ["morning", "afternoon", "evening"].forEach(sl => {
+      const s = rec[sl] || {};
+      (Array.isArray(s.tasks) ? s.tasks : []).forEach(t => {
+        if (!t || !t.title) return;
+        let id = t.id && !used.has(t.id) ? t.id : uid("t"); used.add(id);
+        gp.tasks.push({ id, title: String(t.title), date: dk, deadline: "", priority: "medium", status: "todo", done: !!t.done, doneAt: t.done ? dk : "", createdAt: dk, note: "", result: "", progress: t.done ? 100 : 0, catId: "", goalId: t.goalId || "", repeat: "none", minutes: 0, slot: sl });
+        nT++;
+      });
+      if (typeof s.note === "string" && s.note.trim()) notes.push(s.note.trim());
+    });
+    if (typeof rec.extraNote === "string" && rec.extraNote.trim()) notes.push(rec.extraNote.trim());
+    if (notes.length) {
+      const txt = notes.join("\n");
+      if (cur && cur.end === dk) cur.note = (cur.note ? cur.note + "\n" : "") + `${dk.slice(8)}/${dk.slice(5, 7)}: ${txt}`; // gắn vào khoảng ngày để không đổi màu ngày
+      else { gp.events.push({ id: uid("e"), title: "Ghi chú", catId: "other", start: dk, end: dk, note: txt, createdAt: dk }); nE++; }
     }
   });
-  return rec;
+  gp.ver = 3; gp.migratedAt = new Date().toISOString();
+  if (nT || nE) gp.log.unshift({ at: gp.migratedAt, ev: "migrate", kind: "sys", id: "", title: `Nâng cấp Goals v3: chuyển ${nT} công việc, ${nE} mục lịch (bản sao lưu cũ giữ nguyên)` });
+  justMigrated = true;
 }
 
-export function getDayStatusInfo(statusId) {
-  return DAY_STATUSES.find(st => st.id === statusId) || null;
-}
+/* ---------- truy vấn ---------- */
+export const priInfo = id => PRIORITIES.find(p => p.id === id) || PRIORITIES[1];
+export const taskKey = t => t.date || t.deadline || "";
+export const evCat = (gp, id) => gp.eventCats.find(c => c.id === id) || gp.eventCats.find(c => c.id === "other");
+export const taskCat = (gp, id) => gp.taskCats.find(c => c.id === id) || null;
+export const isOverdue = (t, today) => !t.done && (t.deadline ? t.deadline < today : !!t.date && t.date < today);
 
-export function getDayTasks(planner, dateKey, filterGoalId = "all") {
-  const rec = planner.days?.[dateKey];
-  if (!rec) return [];
-  const all = [];
-  SLOTS.forEach(s => {
-    (rec[s.id]?.tasks || []).forEach(t => {
-      if (filterGoalId === "all" || t.goalId === filterGoalId) {
-        all.push({ ...t, slotId: s.id, dateKey });
-      }
-    });
-  });
-  return all;
+export function passes(gp, t) {
+  const u = gp.ui, q = (u.q || "").trim().toLowerCase();
+  if (q && !`${t.title} ${t.note || ""} ${t.result || ""}`.toLowerCase().includes(q)) return false;
+  if (u.fPri !== "all" && t.priority !== u.fPri) return false;
+  if (u.fCat !== "all" && t.catId !== u.fCat) return false;
+  if (u.filterGoalId !== "all" && t.goalId !== u.filterGoalId) return false;
+  return true;
 }
+export const passesEvent = (gp, e) => { const q = (gp.ui.q || "").trim().toLowerCase(); return !q || `${e.title} ${e.note || ""}`.toLowerCase().includes(q); };
 
-export function getSlotSummaryText(planner, dateKey, slotId, filterGoalId = "all") {
-  const slotRec = planner.days?.[dateKey]?.[slotId];
-  if (!slotRec) return "";
-  const filteredTasks = (slotRec.tasks || []).filter(t => filterGoalId === "all" || t.goalId === filterGoalId);
-  const taskTitles = filteredTasks.map(t => (t.done ? `✓ ${t.title}` : t.title));
-  if (slotRec.note && slotRec.note.trim()) {
-    taskTitles.push(slotRec.note.trim());
-  }
-  return taskTitles.join(" · ");
+export const sortTasks = list => [...list].sort((a, b) => (priInfo(a.priority).w - priInfo(b.priority).w) || ((a.deadline || "9999") < (b.deadline || "9999") ? -1 : 1) || a.title.localeCompare(b.title, "vi"));
+
+/** Một tuần (T2→CN): 7 nhóm ngày; với "tuần này" thêm nhóm Quá hạn + Chưa xếp ngày; "tuần sau" thêm nhóm xa hơn. */
+export function buildWeek(gp, start, kind) {
+  const open = gp.tasks.filter(t => !t.done && passes(gp, t)), end = addDays(start, 6);
+  const days = Array.from({ length: 7 }, (_, i) => { const k = addDays(start, i); return { key: k, idx: i, tasks: sortTasks(open.filter(t => taskKey(t) === k)) }; });
+  const w = { start, end, days, overdue: [], undated: [], later: [] };
+  if (kind === "this") {
+    w.overdue = sortTasks(open.filter(t => { const k = taskKey(t); return k && k < start; }));
+    w.undated = sortTasks(open.filter(t => !taskKey(t)));
+  } else w.later = sortTasks(open.filter(t => taskKey(t) > end));
+  w.count = days.reduce((n, d) => n + d.tasks.length, 0) + w.overdue.length + w.undated.length + w.later.length;
+  return w;
 }
-
-export function calcStats(tasks) {
-  const total = tasks.length;
-  const done = tasks.filter(t => t.done).length;
-  const pct = total ? Math.round((done / total) * 100) : 0;
-  return { total, done, pct };
+export function weekStats(gp, start, withBacklog) {
+  const end = addDays(start, 6), inW = gp.tasks.filter(t => { const k = t.done ? (t.date || t.doneAt) : taskKey(t); return k >= start && k <= end; });
+  const extra = withBacklog ? gp.tasks.filter(t => !t.done && taskKey(t) && taskKey(t) < start) : [];
+  const all = [...inW, ...extra], done = all.filter(t => t.done).length;
+  return { total: all.length, done, pct: all.length ? Math.round((done / all.length) * 100) : 0 };
 }
-
-export function getGoalProgress(planner, goalId) {
-  const tasks = [];
-  Object.entries(planner.days || {}).forEach(([dk, rec]) => {
-    SLOTS.forEach(s => {
-      (rec?.[s.id]?.tasks || []).forEach(t => {
-        if (t.goalId === goalId) tasks.push({ ...t, dateKey: dk });
-      });
-    });
-  });
-  return calcStats(tasks);
-}
-
-export function getMonthTasks(planner, year, month0, filterGoalId = "all") {
-  const prefix = `${year}-${pad2(month0 + 1)}-`;
-  const list = [];
-  Object.entries(planner.days || {}).forEach(([dk, rec]) => {
-    if (!dk.startsWith(prefix)) return;
-    SLOTS.forEach(s => {
-      (rec?.[s.id]?.tasks || []).forEach(t => {
-        if (filterGoalId === "all" || t.goalId === filterGoalId) {
-          list.push(t);
-        }
-      });
-    });
-  });
-  return list;
-}
-
-export function getMonthStatusCounts(planner, year, month0) {
-  const prefix = `${year}-${pad2(month0 + 1)}-`;
-  let work = 0, leave = 0, holiday = 0;
-  Object.entries(planner.days || {}).forEach(([dk, rec]) => {
-    if (!dk.startsWith(prefix)) return;
-    if (rec?.status === "work") work++;
-    else if (rec?.status === "leave") leave++;
-    else if (rec?.status === "holiday") holiday++;
-  });
-  return { work, leave, holiday };
-}
-
-export function getThreeMonthSummary(planner, anchorYear, anchorMonth, filterGoalId = "all") {
-  let work = 0, leave = 0, holiday = 0;
-  const allTasks = [];
-  for (let off = 0; off < 3; off++) {
-    const mInfo = shiftMonth(anchorYear, anchorMonth, off);
-    const sc = getMonthStatusCounts(planner, mInfo.year, mInfo.month);
-    work += sc.work;
-    leave += sc.leave;
-    holiday += sc.holiday;
-    allTasks.push(...getMonthTasks(planner, mInfo.year, mInfo.month, filterGoalId));
-  }
-  const taskStats = calcStats(allTasks);
+export function doneStats(gp, today) {
+  const ws = weekStart(today), we = addDays(ws, 6), mp = today.slice(0, 7), yp = today.slice(0, 4);
+  const d = gp.tasks.filter(t => t.done && isKey(t.doneAt));
   return {
-    work,
-    leave,
-    holiday,
-    totalTasks: taskStats.total,
-    doneTasks: taskStats.done,
-    completionRate: taskStats.pct
+    total: d.length, week: d.filter(t => t.doneAt >= ws && t.doneAt <= we).length,
+    month: d.filter(t => t.doneAt.startsWith(mp)).length, year: d.filter(t => t.doneAt.startsWith(yp)).length
   };
 }
-
-export function getWeekTasks(planner, weekDays, filterGoalId = "all") {
-  const list = [];
-  (weekDays || []).forEach(d => {
-    list.push(...getDayTasks(planner, d.key, filterGoalId));
+export function weeklySeries(gp, today, n = 8) {
+  const ws = weekStart(today);
+  return Array.from({ length: n }, (_, i) => {
+    const s = addDays(ws, (i - (n - 1)) * 7), e = addDays(s, 6);
+    return { start: s, label: fmtShort(s), n: gp.tasks.filter(t => t.done && t.doneAt >= s && t.doneAt <= e).length };
   });
-  return list;
+}
+export function monthlySeries(gp, today, n = 6) {
+  return Array.from({ length: n }, (_, i) => {
+    const m = addMonths(today, i - (n - 1)), p = m.slice(0, 7);
+    return { label: `${m.slice(5, 7)}/${m.slice(2, 4)}`, n: gp.tasks.filter(t => t.done && (t.doneAt || "").startsWith(p)).length };
+  });
+}
+export function inDoneRange(range, t, today) {
+  if (range === "all") return true;
+  const k = t.doneAt; if (!isKey(k)) return false;
+  if (range === "week") return k >= weekStart(today) && k <= addDays(weekStart(today), 6);
+  if (range === "month") return k.startsWith(today.slice(0, 7));
+  if (range === "3m") return k >= addMonths(today, -3);
+  if (range === "year") return k.startsWith(today.slice(0, 4));
+  return true;
+}
+export function planLabel(t) {
+  const k = t.date || t.deadline || t.doneAt; if (!isKey(k)) return "—";
+  const w = isoWeek(k); return `Tuần ${w.week} · ${k.slice(5, 7)}/${k.slice(0, 4)}`;
+}
+export function fmtMinutes(m) { m = Math.round(+m || 0); if (!m) return ""; return m >= 60 ? `${Math.floor(m / 60)}g${m % 60 ? pad2(m % 60) : ""}` : `${m} phút`; }
+
+/** Chỉ mục theo ngày cho khoảng [from, to]: sự kiện phủ ngày, công việc theo ngày thực hiện, mốc deadline. */
+export function buildIndex(gp, from, to) {
+  const ev = {}, tk = {}, dl = {};
+  gp.events.forEach(e => {
+    if (!isKey(e.start) || !passesEvent(gp, e)) return;
+    const end = isKey(e.end) && e.end >= e.start ? e.end : e.start;
+    if (end < from || e.start > to) return;
+    for (let k = e.start < from ? from : e.start, n = 0; k <= end && k <= to && n < 800; k = addDays(k, 1), n++) (ev[k] = ev[k] || []).push(e);
+  });
+  gp.tasks.forEach(t => {
+    if (!passes(gp, t)) return;
+    if (t.date && t.date >= from && t.date <= to) (tk[t.date] = tk[t.date] || []).push(t);
+    if (t.deadline && t.deadline !== t.date && t.deadline >= from && t.deadline <= to && !t.done) (dl[t.deadline] = dl[t.deadline] || []).push(t);
+  });
+  Object.keys(tk).forEach(k => { tk[k] = sortTasks(tk[k]).sort((a, b) => a.done - b.done); });
+  return { ev, tk, dl };
+}
+export function monthTaskStats(gp, year, month0) {
+  const p = `${year}-${pad2(month0 + 1)}-`, ts = gp.tasks.filter(t => (t.date || "").startsWith(p));
+  const done = ts.filter(t => t.done).length; return { total: ts.length, done, pct: ts.length ? Math.round((done / ts.length) * 100) : 0 };
+}
+export function goalProgress(gp, goalId) {
+  const ts = gp.tasks.filter(t => t.goalId === goalId), done = ts.filter(t => t.done).length;
+  return { total: ts.length, done, pct: ts.length ? Math.round((done / ts.length) * 100) : 0 };
+}
+export function reminders(gp, today) {
+  const open = gp.tasks.filter(t => !t.done), soon = addDays(today, 2);
+  const due = t => t.deadline || t.date;
+  return {
+    overdue: sortTasks(open.filter(t => isOverdue(t, today))),
+    today: sortTasks(open.filter(t => (t.deadline === today || (!t.deadline && t.date === today)) && !isOverdue(t, today))),
+    soon: sortTasks(open.filter(t => due(t) > today && due(t) <= soon))
+  };
 }

@@ -87,3 +87,10 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 - File chạy thật: `index.html` → `js/app.js` (+ `views.js`, `store.js`, `data.js`, `finance/`, `relationships/`, `version.js`, `css/style.css`).
 - File thừa KHÔNG được nạp ở đâu (tàn dư v1, chưa xóa, chờ chủ dự án quyết định chuyển vào `legacy/`): `js/life-game_js_app.js`, `js/life-game_js_views_sheet_embed.js`, `js/views/*`, `js/utils/dashboard.js`, `css/dashboard-overview.css`, `finance-module.js` (gốc), `img/character.jpg.png` (3 MB, trùng ảnh nhân vật). Thư mục `legacy/` chưa tồn tại dù tài liệu cũ nhắc tới.
 - Việc kế tiếp đề xuất: v3.0.0 giao diện theo mẫu Dribbble (giữ navy/đen/amber; Finance hiện dùng tông tím indigo, cần đồng bộ về amber); sau đó Vaults/Goals, Budgets, Analytics, Assets, Reports.
+
+
+## 6e. Goals Planner v3.0.0 (app v2.15.0)
+- `state.goalsPlanner = {tasks[], events[], eventCats[], taskCats[], log[], goals[], days (legacy, chỉ đọc), ui, ver:3}`. Bảng Tuần này/Tuần sau/Đã hoàn thành và Lịch chỉ là góc nhìn lọc từ `tasks`/`events` (không nhân đôi dữ liệu). Tuần phân loại theo ngày thực tế mỗi lần vẽ.
+- Task: id,title,date,deadline,priority,status(todo|doing),done,doneAt,createdAt,progress,minutes,catId,goalId,repeat,seriesId,note,result. Lặp lại: khi hoàn thành sinh đúng 1 bản kế tiếp; khôi phục sẽ xóa bản sinh chưa đụng tới.
+- Quy ước popup: hộp popup KHÔNG được `stopPropagation`/`data-a="noop"` (bộ xử lý click chung ở app.js và lệnh `commit()` cuối chuỗi sẽ vẽ lại). Đóng popup bằng backdrop/Escape trong `goalsActions.js`.
+- Migration `ensurePlanner` chạy 1 lần, sao lưu `LIFE_GAME_GOALS_BACKUP_V1`.
