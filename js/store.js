@@ -3,10 +3,11 @@ import { defaultRel } from "./relationships/relData.js";
 import { defaultFinance } from "./finance/finData.js";
 import { defaultDev, syncDev } from "./dev/devData.js";
 import { defaultGoals } from "./goals/goalsData.js";
+import { defaultExp } from "./experience/expData.js";
 import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
 const seededDev = () => { const x = defaultDev(); syncDev(x); return x; };
-const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel(), dev: seededDev(), goalsPlanner: defaultGoals() });
+const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel(), dev: seededDev(), goalsPlanner: defaultGoals(), experience: defaultExp() });
 
 const OLD = "LIFE_GAME_MINH_STATE_V1_2";
 const MAP = { wealth: "finance", strength: "health", career: "career", family: "family", entertainment: "experience", housing: "assets", knowledge: "knowledge", goals: "goals", journal: "journal", assets: "assets", experience: "experience" };
@@ -41,6 +42,7 @@ function merge(saved) {
     relationships: { ...d.relationships, ...(safeSaved.relationships || {}), ui: { ...d.relationships.ui, ...((safeSaved.relationships || {}).ui || {}) } },
     finance: { ...d.finance, ...(safeSaved.finance || {}), settings: { ...d.finance.settings, ...((safeSaved.finance || {}).settings || {}) } },
     dev: { ...d.dev, ...(safeSaved.dev || {}), meta: { ...d.dev.meta, ...((safeSaved.dev || {}).meta || {}) } },
+    experience: { ...d.experience, ...((safeSaved.experience && typeof safeSaved.experience === "object") ? safeSaved.experience : {}), ui: { ...d.experience.ui, ...(((safeSaved.experience || {}).ui) || {}) } },
     goalsPlanner: {
       ...d.goalsPlanner,
       ...gpSaved,

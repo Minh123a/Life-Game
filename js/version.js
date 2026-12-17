@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.16.1";
+export const VERSION = "2.17.0";
 export const RELEASE_DATE = "2026-12-15";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.17.0", date: "2026-12-17", title: "Experience v1.0.0 — Nhật ký cuộc đời", summary: "Module Experience có giao diện riêng: Album, Tin vui – Tin buồn, Dấu mốc, Bài học, Before & After, Tổng kết năm.",
+    added: ["Album khoảnh khắc: thẻ 16:9, mở album xem ảnh/video toàn màn hình, thêm/sửa/xóa, đặt ảnh bìa, chú thích, nhóm theo năm.", "Tin vui (xanh lá) – Tin buồn (đỏ) có trang chi tiết: nguyên nhân, diễn biến, kết quả, thiệt hại, may mắn, bài học, cảm xúc, thông tin thêm, ảnh/video.", "Dấu mốc dạng timeline, lọc năm/tháng/loại, tìm kiếm, thống kê theo năm, Ngày này năm xưa, Before & After, Bài học, Tổng kết cuối năm.", "Sao lưu/khôi phục Experience kèm ảnh/video (nút trong trang Experience)."],
+    improved: ["Ảnh/video lưu trong IndexedDB (không giới hạn 5MB của localStorage); localStorage chỉ giữ metadata.", "Dữ liệu cũ của module (Quests/Notes/Links) vẫn nguyên, truy cập ở chế độ \"Quests / Notes / Links cũ\"."], fixed: [], milestone: "Experience v1" },
   { v: "2.16.1", date: "2026-12-17", title: "Monthly Calendar: tiêu đề lớn, phân biệt quá khứ/hôm nay, lưới gọn", summary: "Chỉ đổi giao diện lịch tháng; dữ liệu và chức năng không đổi.",
     added: ["Ngày đầu tháng sau (vd 01–03/01/2027) hiện ở hàng cuối bảng tháng trước, ghi dạng 1/1; tháng sau bắt đầu từ thứ 2 kế tiếp."],
     improved: ["Tiêu đề tháng 20px đậm, giãn cách rộng hơn.", "Ngày đã qua mờ ~55% (nhãn việc/sự kiện vẫn rõ, vẫn bấm được); hôm nay nền xanh đậm, viền sáng, số trắng.", "Lưới 5/4/4 hàng cho 12/2026–02/2027 thay cho 6 hàng cố định."], fixed: [], milestone: "" },

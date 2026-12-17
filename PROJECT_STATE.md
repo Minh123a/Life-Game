@@ -94,3 +94,9 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 - Task: id,title,date,deadline,priority,status(todo|doing),done,doneAt,createdAt,progress,minutes,catId,goalId,repeat,seriesId,note,result. Lặp lại: khi hoàn thành sinh đúng 1 bản kế tiếp; khôi phục sẽ xóa bản sinh chưa đụng tới.
 - Quy ước popup: hộp popup KHÔNG được `stopPropagation`/`data-a="noop"` (bộ xử lý click chung ở app.js và lệnh `commit()` cuối chuỗi sẽ vẽ lại). Đóng popup bằng backdrop/Escape trong `goalsActions.js`.
 - Migration `ensurePlanner` chạy 1 lần, sao lưu `LIFE_GAME_GOALS_BACKUP_V1`.
+
+
+## 6f. Experience v1.0.0 (app v2.17.0)
+- `state.experience = {albums[], entries[], media[], ba[], ui}`; entries.type = positive|negative|milestone; facts[] = thông tin thêm (k,v). Blob ảnh/video ở IndexedDB `lifegame-experience-media` (store `media`, key = media id, có `blob` + `thumb`).
+- Nối vào app: `expAction` (tiền tố `xp*`), `renderExperience`, change/input/keydown riêng trong `expActions.js`. Popup/lightbox không có `data-a` trên backdrop (đóng bằng listener riêng).
+- Sao lưu: `buildBackup/restoreBackup` (JSON kèm ảnh base64, gộp theo id, không ghi đè).

@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.17.0] — 2026-12-17 · Experience v1.0.0
+**Added:** `js/experience/` (expData, expMedia, expActions, expView, expStyle): Album, Tin vui–Tin buồn, Dấu mốc (timeline), Bài học, Before & After, Tổng kết năm, Ngày này năm xưa, thống kê, tìm kiếm/lọc, sao lưu & khôi phục kèm ảnh.
+**Changed:** `store.js` (thêm `experience` vào state mặc định + merge), `app.js` (route/action cho Experience, reset popup khi đổi trang), `version.js`.
+**Data:** `state.experience = {albums[], entries[], media[], ba[], ui}`; file ảnh/video ở IndexedDB `lifegame-experience-media` (state chỉ giữ id + metadata). `modules.experience` (quests/notes/links/exp) giữ nguyên, xem ở chế độ "cũ".
+**Testing:** 71 test Experience (ảnh/video thật, lightbox, CRUD, lọc, timeline, sao lưu/khôi phục, mobile) + 150 test hồi quy Goals/lịch đạt (Chromium headless). Chưa kiểm thử Vercel/Safari/thiết bị thật.
+**Notes:** "Xuất JSON" của app KHÔNG chứa ảnh/video của Experience — dùng nút "Sao lưu" trong trang Experience. Nút Reset của app xóa dữ liệu localStorage nhưng không xóa ảnh trong IndexedDB.
+
 ## [2.16.1] — 2026-12-17 · Monthly Calendar UI (Goals Planner v3.1.1)
 **Changed:** `buildMonthGrid` thay bằng `buildTriMonthGrids` (lưới liên tục 3 tháng: tuần giáp ranh thuộc tháng trước, tháng sau bắt đầu thứ 2 kế tiếp, không trùng/không mất ngày); class `past`/`spill` cho ô ngày; CSS tiêu đề tháng, hôm nay, ngày đã qua. Không đổi dữ liệu/lưu trữ.
 **Testing:** 72 mốc tháng (2025–2030) kiểm tra phủ đủ ngày, đúng cột thứ; 25 test UI + 125 test hồi quy đạt. 12/2026 = 5 hàng, 01/2027 = 4 hàng (từ 04/01), 02/2027 = 4 hàng. Chưa kiểm thử Vercel/thiết bị thật.

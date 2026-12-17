@@ -6,6 +6,8 @@ import { importFinance } from "./finance/finPlanActions.js";
 import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
 import { goalsAction } from "./goals/goalsActions.js";
+import { expAction } from "./experience/expActions.js";
+import { renderExperience } from "./experience/expView.js";
 import { renderCharacter, renderModule, renderAchievement, esc } from "./views.js";
 import { renderHome } from "./ui/home.js";
 import { VERSION, RELEASE_DATE } from "./version.js";
@@ -42,7 +44,7 @@ function render() {
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
   $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
   mountSky();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
@@ -54,9 +56,10 @@ document.addEventListener("click", e => {
   const rr = relAction(a, t); if (rr) { if (rr === true) commit(); return; }
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
   const gr = goalsAction(a, t); if (gr) { if (gr === true) commit(); return; }
+  const xr = expAction(a, t); if (xr) { if (xr === true) commit(); return; }
   if (a === "openLog") logOpen = true;
   else if (a === "closeLog") logOpen = false;
-  else if (a === "nav") { logOpen = false; devUi.modal = null; state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; }
+  else if (a === "nav") { logOpen = false; devUi.modal = null; state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; if (state.experience?.ui) { state.experience.ui.modal = null; state.experience.ui.light = null; } }
   else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; }
   else if (a === "finTheme") state.finance.settings.theme = state.finance.settings.theme === "dark" ? "light" : "dark";
   else if (a === "tab") state.tab = t.dataset.t;
