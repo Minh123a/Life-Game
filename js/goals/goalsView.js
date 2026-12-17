@@ -1,7 +1,7 @@
 import { state, save } from "../store.js";
 import { esc } from "../views.js";
 import {
-  GOALS_VERSION, PRIORITIES, STATUSES, REPEATS, WD_SHORT, addDays, buildIndex, buildMonthGrid, buildWeek, consumeMigrated, doneStats, ensurePlanner,
+  GOALS_VERSION, PRIORITIES, fmtMoney, STATUSES, REPEATS, WD_SHORT, addDays, buildIndex, buildTriMonthGrids, buildWeek, consumeMigrated, doneStats, ensurePlanner,
   evCat, fmtMinutes, fmtShort, formatShortDate, goalProgress, inDoneRange, isKey, isOverdue, isoWeek, monthLabel, monthTaskStats, monthlySeries,
   parseKey, passes, passesEvent, planLabel, priInfo, reminders, shiftMonth, taskCat, todayKey, toDateKey, weekStart, weekStats, weekdayIdx, weekdayName, weeklySeries
 } from "./goalsData.js";
@@ -74,20 +74,21 @@ function tkChip(gp, t, dl) {
   const c = taskCat(gp, t.catId);
   return `<span class="gp-chip ${dl ? "dl" : "tk"} ${t.done ? "done" : ""}" style="--c:${esc(c ? c.color : priInfo(t.priority).color)}" ${t.done ? "" : `draggable="true" data-drag="t:${esc(t.id)}"`} data-a="gpEditTask" data-id="${esc(t.id)}" title="${dl ? "Deadline: " : ""}${esc(t.title)}">${dl ? "⚑ " : ""}${esc(t.title)}</span>`;
 }
-function cell(gp, k, idx, today) {
+function cell(gp, k, idx, today, own) {
   if (!k) return `<div class="gp-cell blank"></div>`;
   const evs = idx.ev[k] || [], tks = idx.tk[k] || [], dls = idx.dl[k] || [], top = evs.length ? evCat(gp, evs[evs.length - 1].catId) : null;
   const chips = [...evs.map(e => evChip(gp, e, k)), ...tks.map(t => tkChip(gp, t, false)), ...dls.map(t => tkChip(gp, t, true))], max = 3, rest = chips.length - max;
-  const cls = ["gp-cell", top ? "has" : "", k === today ? "today" : "", k === gp.ui.selectedDate ? "sel" : "", k === gp.ui.rangeFrom ? "rng" : ""].filter(Boolean).join(" ");
+  const spill = own && (+k.slice(5, 7) - 1 !== own.month || +k.slice(0, 4) !== own.year);
+  const cls = ["gp-cell", top ? "has" : "", k === today ? "today" : k < today ? "past" : "", spill ? "spill" : "", k === gp.ui.selectedDate ? "sel" : "", k === gp.ui.rangeFrom ? "rng" : ""].filter(Boolean).join(" ");
   const openN = tks.filter(t => !t.done).length, onlyEv = evs.length > max;
   return `<div class="${cls}" ${top ? `style="--tint:${esc(top.color)}"` : ""} data-a="gpPickDay" data-d="${k}" data-drop="${k}" role="button" tabindex="0" aria-label="${formatShortDate(k)}">
-    <div class="gp-cn"><span class="gp-num">${+k.slice(8)}</span><span class="gp-cr">${openN ? `<span class="gp-cnt" title="${openN} việc đang mở">${openN}</span>` : ""}<button type="button" class="gp-qab" data-a="gpNewTask" data-d="${k}" title="Thêm nhanh công việc" aria-label="Thêm nhanh công việc">＋</button></span></div>
+    <div class="gp-cn"><span class="gp-num">${+k.slice(8)}${spill ? `<small>/${+k.slice(5, 7)}</small>` : ""}</span><span class="gp-cr">${openN ? `<span class="gp-cnt" title="${openN} việc đang mở">${openN}</span>` : ""}<button type="button" class="gp-qab" data-a="gpNewTask" data-d="${k}" title="Thêm nhanh công việc" aria-label="Thêm nhanh công việc">＋</button></span></div>
     <div class="gp-chips">${chips.slice(0, max).join("")}</div>${rest > 0 ? `<span class="gp-more1" title="${rest} mục nữa"><span class="w">+${rest} ${onlyEv ? "sự kiện" : "mục"}</span><span class="n">+${rest}</span></span>` : ""}</div>`;
 }
-function monthCard(gp, y, m0, idx, today) {
-  const ms = monthTaskStats(gp, y, m0);
-  return `<div class="gp-mcard"><div class="gp-mh"><b>${monthLabel(y, m0)}</b><span class="gp-mu" style="font-size:11.5px">${ms.done}/${ms.total} việc</span></div>
-    <div class="gp-dow">${WD_SHORT.map(w => `<span>${w}</span>`).join("")}</div><div class="gp-grid" style="margin-top:3px">${buildMonthGrid(y, m0).flat().map(k => cell(gp, k, idx, today)).join("")}</div></div>`;
+function monthCard(gp, g, idx, today) {
+  const ms = monthTaskStats(gp, g.year, g.month);
+  return `<div class="gp-mcard"><div class="gp-mh"><b>${monthLabel(g.year, g.month)}</b><span class="gp-mu" style="font-size:12px">${ms.done}/${ms.total} việc</span></div>
+    <div class="gp-dow">${WD_SHORT.map(w => `<span>${w}</span>`).join("")}</div><div class="gp-grid">${g.rows.flat().map(k => cell(gp, k, idx, today, g)).join("")}</div></div>`;
 }
 function eventStrip(gp, from, to) {
   const list = gp.events.filter(e => isKey(e.start) && passesEvent(gp, e) && (e.end || e.start) >= from && e.start <= to).sort((a, b) => a.start.localeCompare(b.start)), max = 10;
@@ -95,14 +96,34 @@ function eventStrip(gp, from, to) {
   return `<div class="gp-ag"><div class="gp-ag-h">Sự kiện trong khoảng đang xem · ${list.length}</div><div class="gp-ag-l">${list.slice(0, max).map(e => `<span class="gp-agp" style="--c:${esc(evCat(gp, e.catId).color)}" data-a="gpEditEvent" data-id="${esc(e.id)}"><i></i>${esc(e.title)}<span>${fmtShort(e.start)}${e.end !== e.start ? " – " + fmtShort(e.end) : ""}</span></span>`).join("")}${list.length > max ? `<span class="gp-mu" style="align-self:center">+${list.length - max} sự kiện</span>` : ""}</div></div>`;
 }
 function weekView(gp, today) {
-  const start = gp.ui.calWeek || weekStart(today), idx = buildIndex(gp, start, addDays(start, 6));
-  return `<div class="gp-wv">${Array.from({ length: 7 }, (_, i) => {
-    const k = addDays(start, i), evs = idx.ev[k] || [], tks = idx.tk[k] || [], dls = idx.dl[k] || [];
-    return `<div class="gp-wvcol ${k === today ? "today" : ""}" data-drop="${k}"><div class="gp-wvh"><span><b>${WD_SHORT[i]}</b> ${fmtShort(k)}</span><button class="gp-ico" data-a="gpPickDay" data-d="${k}" title="Mở ngày">＋</button></div>
-      ${evs.map(e => evChip(gp, e, k, true)).join("")}
-      ${tks.map(t => `<span class="gp-chip ${t.done ? "done" : ""}" style="--c:${esc((taskCat(gp, t.catId) || priInfo(t.priority)).color)}" ${t.done ? "" : `draggable="true" data-drag="t:${esc(t.id)}"`}><input type="checkbox" class="gp-chk" style="width:13px;height:13px;vertical-align:-2px" ${t.done ? "checked" : ""} data-a="gpToggleDone" data-id="${esc(t.id)}"/> <span data-a="gpEditTask" data-id="${esc(t.id)}">${esc(t.title)}</span></span>`).join("")}
-      ${dls.map(t => tkChip(gp, t, true)).join("")}${!evs.length && !tks.length && !dls.length ? `<div class="gp-empty">—</div>` : ""}</div>`;
-  }).join("")}</div>`;
+  const u = gp.ui, start = u.calWeek || weekStart(today), end = addDays(start, 6), q = (u.q || "").trim().toLowerCase();
+  const day = u.wkDay >= start && u.wkDay <= end ? u.wkDay : "all", dir = u.wkSort === "desc" ? -1 : 1, pulse = u.wkPulse; u.wkPulse = "";
+  const rows = gp.tasks.map((t, i) => ({ t, i })).filter(({ t }) => t.date >= start && t.date <= end
+    && (day === "all" || t.date === day) && (u.wkPri === "all" || t.priority === u.wkPri) && (u.wkDone === "all" || (u.wkDone === "done") === !!t.done)
+    && (!q || `${t.title} ${t.note || ""}`.toLowerCase().includes(q)))
+    .sort((a, b) => (a.t.date < b.t.date ? -1 : a.t.date > b.t.date ? 1 : 0) * dir || a.i - b.i);
+  const cost = t => Math.max(0, +t.cost || 0), all = rows.reduce((n, r) => n + cost(r.t), 0), done = rows.filter(r => r.t.done).reduce((n, r) => n + cost(r.t), 0);
+  const addDate = isKey(u.wkAddDate) && u.wkAddDate >= start && u.wkAddDate <= end ? u.wkAddDate : (today >= start && today <= end ? today : start);
+  const row = ({ t }) => `<div class="gp-wr ${t.done ? "is-done" : ""}" role="row" draggable="true" data-drag="t:${esc(t.id)}" data-droprow="${esc(t.id)}" data-wk-row data-cost="${cost(t)}" data-done="${t.done ? 1 : 0}">
+    <div class="gp-wc d" role="cell"><span class="gp-grip" title="Kéo để sắp xếp">⠿</span><label class="gp-dcell"><span>${fmtShort(t.date)}<em>${WD_SHORT[weekdayIdx(t.date)]}</em></span><input type="date" value="${esc(t.date)}" data-gp-cell="date" data-id="${esc(t.id)}" aria-label="Ngày"/></label></div>
+    <div class="gp-wc n" role="cell"><input type="checkbox" class="gp-cb ${pulse === t.id ? "pop" : ""}" ${t.done ? "checked" : ""} data-a="gpToggleDone" data-id="${esc(t.id)}" aria-label="Hoàn thành"/><input class="gp-cin gp-tin" value="${esc(t.title)}" data-gp-cell="title" data-id="${esc(t.id)}" aria-label="Tên công việc"/></div>
+    <div class="gp-wc c" role="cell"><input class="gp-cin gp-cost" inputmode="numeric" value="${fmtMoney(cost(t))}" data-gp-cell="cost" data-id="${esc(t.id)}" aria-label="Chi phí"/></div>
+    <div class="gp-wc p" role="cell"><select class="gp-pri p-${esc(t.priority)}" data-gp-cell="priority" data-id="${esc(t.id)}" aria-label="Ưu tiên">${PRIORITIES.map(p => opt(p.id, p.label, t.priority)).join("")}</select><button class="gp-ico x gp-rowx" data-a="gpDelTask" data-id="${esc(t.id)}" title="Xóa" aria-label="Xóa">✕</button></div></div>`;
+  const seg = (k, val, lab) => `<button class="${u[k] === val ? "on" : ""}" data-a="gpSet" data-k="${k}" data-v="${val}">${lab}</button>`;
+  return `${eventStrip(gp, start, end)}
+  <div class="gp-wk-bar"><div class="gp-row"><select class="gp-in" data-gp-f="wkDay" aria-label="Lọc theo ngày">${opt("all", "Tất cả các ngày", day)}${Array.from({ length: 7 }, (_, i) => { const k = addDays(start, i); return opt(k, `${WD_SHORT[i]} · ${fmtShort(k)}`, day); }).join("")}</select>
+    <select class="gp-in" data-gp-f="wkPri" aria-label="Lọc theo ưu tiên">${opt("all", "Mọi ưu tiên", u.wkPri)}${PRIORITIES.map(p => opt(p.id, p.label, u.wkPri)).join("")}</select>
+    <div class="gp-seg">${seg("wkDone", "all", "Tất cả")}${seg("wkDone", "todo", "Chưa hoàn thành")}${seg("wkDone", "done", "Đã hoàn thành")}</div></div>
+    <button class="gp-btn pri sm" data-a="gpWkFocus">＋ Thêm nhanh</button></div>
+  <div class="gp-wk" role="table" aria-label="Công việc trong tuần"><div class="gp-wk-sc">
+    <div class="gp-wr h" role="row"><button class="gp-wc d gp-sorth" data-a="gpSet" data-k="wkSort" data-v="${u.wkSort === "desc" ? "asc" : "desc"}" title="Sắp xếp theo ngày">Ngày <i>${u.wkSort === "desc" ? "↓" : "↑"}</i></button><div class="gp-wc n">Tên công việc</div><div class="gp-wc c">Chi phí</div><div class="gp-wc p">Ưu tiên</div></div>
+    ${rows.length ? rows.map(row).join("") : `<div class="gp-wk-empty">Chưa có công việc ${day !== "all" || u.wkPri !== "all" || u.wkDone !== "all" || q ? "khớp bộ lọc" : "trong tuần này"}.</div>`}
+    <div class="gp-wr add" role="row"><div class="gp-wc d"><label class="gp-dcell"><span>${fmtShort(addDate)}<em>${WD_SHORT[weekdayIdx(addDate)]}</em></span><input type="date" id="gp-wk-date" value="${addDate}" aria-label="Ngày"/></label></div>
+      <div class="gp-wc n"><span class="gp-plus">＋</span><input class="gp-cin gp-tin" id="gp-wk-title" data-gp-enter="gpWkAdd" placeholder="Thêm công việc… (Enter)" aria-label="Tên công việc mới"/></div>
+      <div class="gp-wc c"><input class="gp-cin gp-cost" id="gp-wk-cost" data-gp-enter="gpWkAdd" inputmode="numeric" placeholder="0đ" aria-label="Chi phí"/></div>
+      <div class="gp-wc p"><select class="gp-pri p-medium" id="gp-wk-pri" onchange="this.className='gp-pri p-'+this.value" aria-label="Ưu tiên">${PRIORITIES.map(p => opt(p.id, p.label, "medium")).join("")}</select><button class="gp-ico gp-rowx" data-a="gpWkAdd" style="opacity:1" title="Thêm" aria-label="Thêm">↵</button></div></div>
+  </div></div>
+  <div class="gp-wk-sum"><span>${rows.length} công việc</span><span class="gp-sp"></span><span>Đã xong <b id="gp-wk-doneamt">${fmtMoney(done)}</b></span><span>Còn lại <b id="gp-wk-left">${fmtMoney(all - done)}</b></span><span class="tot">Tổng chi phí <b id="gp-wk-total">${fmtMoney(all)}</b></span></div>`;
 }
 function listView(gp, from, to, today) {
   const items = [];
@@ -121,15 +142,15 @@ function catPanel(gp) {
     <div class="w gp-row" style="grid-column:1/-1"><input class="gp-in" id="gp-nc-name" data-gp-enter="gpAddCat" placeholder="Tên danh mục mới…" style="flex:1;min-width:160px"/><input type="color" id="gp-nc-color" value="#8b9cfb" style="width:34px;height:30px;border:0;background:none"/><select class="gp-in" id="gp-nc-kind"><option value="task">Công việc</option><option value="event">Lịch (màu ngày)</option></select><button class="gp-btn pri" data-a="gpAddCat">＋ Thêm</button></div></div>`;
 }
 function calendarCard(gp, today) {
-  const u = gp.ui, ms = [0, 1, 2].map(o => shiftMonth(u.anchorYear, u.anchorMonth, o));
-  const from = toDateKey(ms[0].year, ms[0].month, 1), to = toDateKey(ms[2].year, ms[2].month + 1, 0);
+  const u = gp.ui, grids = buildTriMonthGrids(u.anchorYear, u.anchorMonth), ms = grids;
+  const from = grids[0].start, to = grids[2].end;
   const wk = u.calWeek || weekStart(today), isW = u.calView === "week";
   const nav = isW
     ? `<button class="gp-btn sm" data-a="gpWeekNav" data-d="-1">‹ Tuần</button><button class="gp-btn sm" data-a="gpWeekNav" data-d="today">Hôm nay</button><button class="gp-btn sm" data-a="gpWeekNav" data-d="1">Tuần ›</button>`
     : `<button class="gp-btn sm" data-a="gpCalNav" data-d="-3">« 3 tháng</button><button class="gp-btn sm" data-a="gpCalNav" data-d="-1">‹ Tháng</button><button class="gp-btn sm" data-a="gpCalNav" data-d="today">Hôm nay</button><button class="gp-btn sm" data-a="gpCalNav" data-d="1">Tháng ›</button><button class="gp-btn sm" data-a="gpCalNav" data-d="3">3 tháng »</button>`;
   const rangeTxt = isW ? `Tuần ${isoWeek(wk).week} · ${fmtShort(wk)} – ${fmtShort(addDays(wk, 6))}/${addDays(wk, 6).slice(0, 4)}` : `${monthLabel(ms[0].year, ms[0].month)} — ${monthLabel(ms[2].year, ms[2].month)}`;
   const idx = buildIndex(gp, from, to);
-  const body = u.calView === "week" ? weekView(gp, today) : u.calView === "list" ? listView(gp, from, to, today) : `<div class="gp-3m">${ms.map(m => monthCard(gp, m.year, m.month, idx, today)).join("")}</div>${eventStrip(gp, from, to)}`;
+  const body = u.calView === "week" ? weekView(gp, today) : u.calView === "list" ? listView(gp, from, to, today) : `<div class="gp-3m">${grids.map(g => monthCard(gp, g, idx, today)).join("")}</div>${eventStrip(gp, from, to)}`;
   return `<section class="gp-card gp-cal" aria-label="Lịch kế hoạch 3 tháng">
     <div class="gp-sec-h"><div><h3>Lịch kế hoạch</h3><div class="gp-mu">${rangeTxt} · Bấm ngày để thêm/sửa · Kéo thả công việc & sự kiện · Shift+bấm 2 ngày để chọn khoảng</div></div>
       <div class="gp-seg">${[["month", "Tháng"], ["week", "Tuần"], ["list", "Danh sách"]].map(([v, l]) => `<button class="${u.calView === v ? "on" : ""}" data-a="gpCalView" data-v="${v}">${l}</button>`).join("")}</div></div>
@@ -165,7 +186,7 @@ function taskModal(gp, m) {
       ${fl("Ngày thực hiện", `<input class="gp-in" id="gp-f-date" type="date" value="${esc(v.date)}"/>`)}${fl("Deadline", `<input class="gp-in" id="gp-f-dl" type="date" value="${esc(v.deadline)}"/>`)}
       ${fl("Ưu tiên", `<select class="gp-in" id="gp-f-pri">${PRIORITIES.map(p => opt(p.id, p.label, v.priority)).join("")}</select>`)}${fl("Trạng thái", `<select class="gp-in" id="gp-f-st">${STATUSES.map(s => opt(s.id, s.label, v.status)).join("")}</select>`)}
       ${fl("Danh mục", `<select class="gp-in" id="gp-f-cat">${opt("", "Không phân loại", v.catId)}${gp.taskCats.map(c => opt(c.id, c.name, v.catId)).join("")}</select>`)}${fl("Goal lớn", `<select class="gp-in" id="gp-f-goal">${opt("", "Không gắn", v.goalId)}${gp.goals.map(g => opt(g.id, g.title, v.goalId)).join("")}</select>`)}
-      ${fl("Lặp lại", `<select class="gp-in" id="gp-f-rep">${REPEATS.map(r => opt(r.id, r.label, v.repeat)).join("")}</select>`)}${fl("Thời gian thực hiện (phút)", `<input class="gp-in" id="gp-f-min" type="number" min="0" step="5" value="${+v.minutes || ""}"/>`)}
+      ${fl("Lặp lại", `<select class="gp-in" id="gp-f-rep">${REPEATS.map(r => opt(r.id, r.label, v.repeat)).join("")}</select>`)}${fl("Chi phí (VNĐ)", `<input class="gp-in gp-cost" id="gp-f-cost" inputmode="numeric" value="${(+v.cost || 0) ? fmtMoney(v.cost) : ""}" placeholder="0đ"/>`)}${fl("Thời gian thực hiện (phút)", `<input class="gp-in" id="gp-f-min" type="number" min="0" step="5" value="${+v.minutes || ""}"/>`)}
       ${fl(`Tiến độ: <b style="color:var(--tx)">${v.progress}%</b>`, `<input id="gp-f-prog" type="range" min="0" max="100" step="5" value="${v.progress}" oninput="this.parentNode.firstChild.nextSibling.textContent=this.value+'%'"/>`, 1)}
       ${fl("Ghi chú", `<textarea class="gp-in" id="gp-f-note">${esc(v.note)}</textarea>`, 1)}${fl("Kết quả (khi hoàn thành)", `<textarea class="gp-in" id="gp-f-res" style="min-height:44px">${esc(v.result)}</textarea>`, 1)}</div>
     ${hist.length ? `<div class="gp-hist" style="max-height:110px">${hist.map(l => `<div><span style="min-width:84px">${fmtDT(l.at)}</span><span><b>${LOG_LABEL[l.ev] || l.ev}</b> ${l.extra ? esc(l.extra) : ""}</span></div>`).join("")}</div>` : ""}

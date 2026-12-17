@@ -1,10 +1,16 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.15.1";
+export const VERSION = "2.16.1";
 export const RELEASE_DATE = "2026-12-15";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.16.1", date: "2026-12-17", title: "Monthly Calendar: tiêu đề lớn, phân biệt quá khứ/hôm nay, lưới gọn", summary: "Chỉ đổi giao diện lịch tháng; dữ liệu và chức năng không đổi.",
+    added: ["Ngày đầu tháng sau (vd 01–03/01/2027) hiện ở hàng cuối bảng tháng trước, ghi dạng 1/1; tháng sau bắt đầu từ thứ 2 kế tiếp."],
+    improved: ["Tiêu đề tháng 20px đậm, giãn cách rộng hơn.", "Ngày đã qua mờ ~55% (nhãn việc/sự kiện vẫn rõ, vẫn bấm được); hôm nay nền xanh đậm, viền sáng, số trắng.", "Lưới 5/4/4 hàng cho 12/2026–02/2027 thay cho 6 hàng cố định."], fixed: [], milestone: "" },
+  { v: "2.16.0", date: "2026-12-16", title: "Lịch kế hoạch: Weekly View dạng bảng công việc & chi phí", summary: "Weekly View được thay bằng một bảng Ngày / Tên công việc / Chi phí / Ưu tiên; Monthly View và các module khác không đổi.",
+    added: ["Bảng một khối: sửa trực tiếp từng ô, chọn ngày bằng date picker, chi phí tự định dạng VNĐ, ưu tiên Cao/Trung bình/Thấp (màu pastel).", "Checkbox hoàn thành (gạch mờ tên việc), lọc Tất cả/Chưa hoàn thành/Đã hoàn thành, lọc theo ngày và ưu tiên, sắp xếp theo ngày, kéo thả sắp xếp dòng.", "Tổng chi phí tự tính (đã xong / còn lại), dòng thêm nhanh, header cố định khi cuộn; trường chi phí cũng có trong cửa sổ sửa công việc."],
+    improved: ["Việc cũ không có chi phí hiển thị 0đ và không bị sửa dữ liệu."], fixed: [], milestone: "" },
   { v: "2.15.1", date: "2026-12-16", title: "Lịch kế hoạch: giao diện Apple Minimal × Linear", summary: "Làm lại giao diện lịch 3 tháng; không đổi dữ liệu hay chức năng.",
     added: ["Nút ＋ thêm nhanh khi di chuột vào ngày; dải \"Sự kiện trong khoảng đang xem\" liệt kê tên đầy đủ.", "Nhãn dạng pill (tối đa 3/ô, phần còn lại +N); ô hẹp tự thu gọn thành thanh/chấm."],
     improved: ["Nền xám than, ít viền, khoảng trắng rộng; chữ tháng 16px, thứ 12px, ngày 13.5px; ô bo 11px; hôm nay nền xanh nhạt.", "Bảng màu pastel: Slate, cam đất, đỏ hồng trầm, xanh ngọc (chỉ đổi màu mặc định cũ, màu người dùng tự chọn được giữ)."], fixed: [], milestone: "" },

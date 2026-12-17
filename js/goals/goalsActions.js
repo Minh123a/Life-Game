@@ -1,6 +1,6 @@
-import { state, gain, commit } from "../store.js";
+import { state, gain, commit, save } from "../store.js";
 import { toast } from "../ui/ambient.js";
-import { addDays, addMonths, diffDays, ensurePlanner, evCat, isKey, shiftMonth, todayKey, uid, weekStart, weekdayIdx, formatShortDate } from "./goalsData.js";
+import { addDays, addMonths, diffDays, ensurePlanner, evCat, fmtMoney, fmtShort, isKey, parseCost, PRIORITIES, shiftMonth, todayKey, uid, weekStart, weekdayIdx, WD_SHORT, formatShortDate } from "./goalsData.js";
 
 const $ = id => document.getElementById(id);
 const val = id => { const e = $(id); return e ? String(e.value || "").trim() : ""; };
@@ -15,7 +15,7 @@ function log(gp, ev, kind, item, extra = "") {
   if (gp.log.length > 400) gp.log.length = 400;
 }
 export function newTask(p = {}) {
-  return { id: uid("t"), title: "", date: "", deadline: "", priority: "medium", status: "todo", done: false, doneAt: "", createdAt: todayKey(), note: "", result: "", progress: 0, catId: "", goalId: "", repeat: "none", minutes: 0, ...p };
+  return { id: uid("t"), title: "", date: "", deadline: "", priority: "medium", status: "todo", done: false, doneAt: "", createdAt: todayKey(), note: "", result: "", progress: 0, catId: "", goalId: "", repeat: "none", minutes: 0, cost: 0, ...p };
 }
 
 /* ---------- hoàn thành / khôi phục (đồng bộ với bảng Đã hoàn thành) ---------- */
@@ -56,6 +56,32 @@ export function goalsDrop(kind, id, from, to) {
     log(gp, "move", "event", e, `${dlt > 0 ? "+" : ""}${dlt} ngày`); return true;
   }
   return false;
+}
+
+/** Kéo thả dòng trong bảng tuần: đặt trước/sau dòng đích và nhận ngày của dòng đích. */
+export function goalsReorder(id, targetId, after) {
+  const gp = ensurePlanner(state), t = getT(gp, id), g = getT(gp, targetId); if (!t || !g || t === g) return false;
+  const old = t.date; gp.tasks = gp.tasks.filter(x => x !== t); t.date = g.date;
+  gp.tasks.splice(gp.tasks.indexOf(g) + (after ? 1 : 0), 0, t);
+  if (t.deadline && t.deadline < t.date) t.deadline = t.date;
+  if (old !== t.date) log(gp, "move", "task", t, `${formatShortDate(old)} → ${formatShortDate(t.date)}`);
+  return true;
+}
+/** Sửa trực tiếp 1 ô của bảng tuần. Trả "save" (chỉ lưu, không vẽ lại để giữ con trỏ), "render" hoặc "none". */
+function wkCell(el) {
+  const gp = ensurePlanner(state), t = getT(gp, el.dataset.id); if (!t) return "none";
+  const f = el.dataset.gpCell, v = el.value, row = el.closest("[data-wk-row]");
+  if (f === "title") { const n = v.trim(); if (!n) { el.value = t.title; return "none"; } if (n !== t.title) { t.title = n; log(gp, "edit", "task", t, "Tên"); } return "save"; }
+  if (f === "cost") { const n = parseCost(v), o = Math.max(0, +t.cost || 0); if (n !== o) { t.cost = n; log(gp, "edit", "task", t, `Chi phí ${fmtMoney(o)} → ${fmtMoney(n)}`); } el.value = fmtMoney(n); if (row) row.dataset.cost = n; return "save"; }
+  if (f === "priority") { if (PRIORITIES.some(p => p.id === v) && v !== t.priority) { t.priority = v; log(gp, "edit", "task", t, "Ưu tiên"); } el.className = "gp-pri p-" + t.priority; return "save"; }
+  if (f === "date") { if (!isKey(v)) return "render"; const o = t.date; if (o !== v) { t.date = v; if (t.deadline && t.deadline < v) t.deadline = v; log(gp, "move", "task", t, `${formatShortDate(o) || "chưa xếp"} → ${formatShortDate(v)}`); } return "render"; }
+  return "none";
+}
+export function updateWkTotals() {
+  const rows = [...document.querySelectorAll("[data-wk-row]")]; let all = 0, done = 0;
+  rows.forEach(r => { const c = +r.dataset.cost || 0; all += c; if (r.dataset.done === "1") done += c; });
+  const set = (id, t) => { const n = document.getElementById(id); if (n) n.textContent = t; };
+  set("gp-wk-total", fmtMoney(all)); set("gp-wk-doneamt", fmtMoney(done)); set("gp-wk-left", fmtMoney(all - done));
 }
 
 /* ---------- sao chép kế hoạch ---------- */
@@ -114,7 +140,7 @@ export function goalsAction(a, el) {
     Object.assign(t, {
       title, date, deadline, priority: val("gp-f-pri") || "medium", status: val("gp-f-st") === "doing" ? "doing" : "todo",
       catId: val("gp-f-cat"), goalId: val("gp-f-goal"), progress: clamp(Math.round(+val("gp-f-prog") || 0), 0, 100),
-      minutes: Math.max(0, Math.round(+val("gp-f-min") || 0)), repeat: val("gp-f-rep") || "none", note: val("gp-f-note"), result: val("gp-f-res")
+      minutes: Math.max(0, Math.round(+val("gp-f-min") || 0)), cost: parseCost(val("gp-f-cost")), repeat: val("gp-f-rep") || "none", note: val("gp-f-note"), result: val("gp-f-res")
     });
     if (t.done) t.progress = 100;
     if (t.repeat !== "none" && !t.seriesId) t.seriesId = t.id;
@@ -160,7 +186,16 @@ export function goalsAction(a, el) {
   }
 
   /* --- thao tác nhanh trên dòng công việc --- */
-  if (a === "gpToggleDone") { const t = getT(gp, id); if (!t) return false; t.done ? restoreTask(gp, t) : completeTask(gp, t); return true; }
+  if (a === "gpToggleDone") { const t = getT(gp, id); if (!t) return false; t.done ? restoreTask(gp, t) : completeTask(gp, t); u.wkPulse = t.id; return true; }
+  if (a === "gpSet") { if (["wkDone", "wkSort"].includes(el.dataset.k)) { u[el.dataset.k] = el.dataset.v; return true; } return false; }
+  if (a === "gpWkFocus") { $("gp-wk-title")?.focus(); return "noop"; }
+  if (a === "gpWkAdd") {
+    const title = val("gp-wk-title"); if (!title) { $("gp-wk-title")?.focus(); return "noop"; }
+    const date = keyVal("gp-wk-date") || today, pri = val("gp-wk-pri");
+    const t = newTask({ title, date, cost: parseCost(val("gp-wk-cost")), priority: PRIORITIES.some(p => p.id === pri) ? pri : "medium" });
+    gp.tasks.push(t); log(gp, "create", "task", t); u.wkAddDate = date; u.calWeek = weekStart(date);
+    setTimeout(() => $("gp-wk-title")?.focus(), 30); return true;
+  }
   if (a === "gpRestore") { const t = getT(gp, id); if (!t || !t.done) return false; restoreTask(gp, t); u.modal = null; return true; }
   if (a === "gpCycleStatus") { const t = getT(gp, id); if (!t || t.done) return false; t.status = t.status === "doing" ? "todo" : "doing"; log(gp, "status", "task", t, t.status === "doing" ? "Đang làm" : "Chưa làm"); return true; }
   if (a === "gpQuickAdd") {
@@ -216,7 +251,7 @@ export function goalsAction(a, el) {
 /* ---------- sự kiện trình duyệt dùng chung cho Goals (gắn 1 lần; chỉ phản ứng với phần tử data-gp-*) ---------- */
 function bindGoalsEvents() {
   if (window.__gpBound) return; window.__gpBound = true;
-  const clearOver = () => document.querySelectorAll(".gp-over").forEach(n => n.classList.remove("gp-over"));
+  const clearOver = () => document.querySelectorAll(".gp-over,.gp-over-top,.gp-over-bot").forEach(n => n.classList.remove("gp-over", "gp-over-top", "gp-over-bot"));
   document.addEventListener("click", e => { shiftHeld = !!e.shiftKey; }, true);
   document.addEventListener("click", e => { if (e.target.classList?.contains("gp-backdrop")) { ensurePlanner(state).ui.modal = null; commit(); } });
   document.addEventListener("keydown", e => {
@@ -237,20 +272,29 @@ function bindGoalsEvents() {
   });
   document.addEventListener("change", e => {
     const el = e.target, gp = ensurePlanner(state);
+    if (el.dataset?.gpCell) { const r = wkCell(el); if (r === "render") commit(); else if (r === "save") { save(); updateWkTotals(); } return; }
+    if (el.id === "gp-wk-date") { gp.ui.wkAddDate = el.value; const sp = el.parentNode.querySelector("span"); if (sp && isKey(el.value)) sp.innerHTML = `${fmtShort(el.value)}<em>${WD_SHORT[weekdayIdx(el.value)]}</em>`; return; }
     if (el.dataset?.gpF) { gp.ui[el.dataset.gpF] = el.value; commit(); return; }
     if (el.dataset?.gpColor) { const c = (el.dataset.k === "event" ? gp.eventCats : gp.taskCats).find(x => x.id === el.dataset.gpColor); if (c) { c.color = el.value; commit(); } return; }
     if (el.dataset?.gpName) { const c = (el.dataset.k === "event" ? gp.eventCats : gp.taskCats).find(x => x.id === el.dataset.gpName); if (c && el.value.trim()) { c.name = el.value.trim(); commit(); } }
   });
+  document.addEventListener("click", e => { const i = e.target.closest?.(".gp-dcell input"); if (i?.showPicker) { try { i.showPicker(); } catch { /* bỏ qua */ } } });
+  document.addEventListener("focusin", e => { const el = e.target; if (el.classList?.contains("gp-cost")) { const n = parseCost(el.value); el.value = n ? String(n) : ""; el.select(); } });
+  document.addEventListener("focusout", e => { const el = e.target; if (el.classList?.contains("gp-cost") && el.value.trim() !== "") el.value = fmtMoney(parseCost(el.value)); });
   document.addEventListener("dragstart", e => {
     const el = e.target.closest?.("[data-drag]"); if (!el) return;
     e.dataTransfer.setData("text/plain", el.dataset.drag); e.dataTransfer.effectAllowed = "move"; el.classList.add("gp-dragging");
   });
   document.addEventListener("dragend", e => { e.target.classList?.remove("gp-dragging"); clearOver(); });
   document.addEventListener("dragover", e => {
+    const r = e.target.closest?.("[data-droprow]");
+    if (r) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; const bt = r.getBoundingClientRect(), after = e.clientY > bt.top + bt.height / 2, c = after ? "gp-over-bot" : "gp-over-top"; if (!r.classList.contains(c)) { clearOver(); r.classList.add(c); } return; }
     const z = e.target.closest?.("[data-drop]"); if (!z) return; e.preventDefault(); e.dataTransfer.dropEffect = "move";
     if (!z.classList.contains("gp-over")) { clearOver(); z.classList.add("gp-over"); }
   });
   document.addEventListener("drop", e => {
+    const r = e.target.closest?.("[data-droprow]");
+    if (r) { e.preventDefault(); const bt = r.getBoundingClientRect(), after = e.clientY > bt.top + bt.height / 2; clearOver(); const [k, id] = (e.dataTransfer.getData("text/plain") || "").split(":"); if (k === "t" && goalsReorder(id, r.dataset.droprow, after)) commit(); return; }
     const z = e.target.closest?.("[data-drop]"); if (!z) return; e.preventDefault(); clearOver();
     const [kind, id, from] = (e.dataTransfer.getData("text/plain") || "").split(":");
     if (goalsDrop(kind, id, from, z.dataset.drop)) commit();

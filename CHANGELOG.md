@@ -1,6 +1,16 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.16.1] — 2026-12-17 · Monthly Calendar UI (Goals Planner v3.1.1)
+**Changed:** `buildMonthGrid` thay bằng `buildTriMonthGrids` (lưới liên tục 3 tháng: tuần giáp ranh thuộc tháng trước, tháng sau bắt đầu thứ 2 kế tiếp, không trùng/không mất ngày); class `past`/`spill` cho ô ngày; CSS tiêu đề tháng, hôm nay, ngày đã qua. Không đổi dữ liệu/lưu trữ.
+**Testing:** 72 mốc tháng (2025–2030) kiểm tra phủ đủ ngày, đúng cột thứ; 25 test UI + 125 test hồi quy đạt. 12/2026 = 5 hàng, 01/2027 = 4 hàng (từ 04/01), 02/2027 = 4 hàng. Chưa kiểm thử Vercel/thiết bị thật.
+
+## [2.16.0] — 2026-12-16 · Weekly View dạng bảng (Goals Planner v3.1.0)
+**Added:** bảng tuần 4 cột (Ngày / Tên công việc / Chi phí / Ưu tiên) + checkbox hoàn thành; trường tùy chọn `task.cost` (số nguyên VNĐ, thiếu = 0); `ui.wkDay/wkPri/wkDone/wkSort/wkAddDate`.
+**Changed:** `weekView` trong `goalsView.js`; hành động/sự kiện bảng trong `goalsActions.js`; CSS trong `goalsStyle.js`; `goalsData.js` (parseCost, fmtMoney, mặc định ui). Monthly/List View không đổi.
+**Testing:** 34 test bảng tuần + 91 test hồi quy đạt (Chromium headless, desktop/mobile). Chưa kiểm thử Vercel/thiết bị thật.
+**Notes:** kéo thả dòng sang ngày khác sẽ đổi ngày của việc đó; thứ tự trong cùng ngày theo thứ tự mảng `tasks`.
+
 ## [2.15.1] — 2026-12-16 · Lịch kế hoạch UI (Goals Planner v3.0.1)
 **Changed:** giao diện lịch 3 tháng (Apple Minimal × Linear), bảng màu pastel, pill sự kiện, nút thêm nhanh khi hover, dải sự kiện trong khoảng xem. Chỉ sửa `goalsStyle.js`, `goalsView.js` (phần lịch), `goalsData.js` (màu mặc định + nâng màu cũ), `version.js`.
 **Testing:** 19 test giao diện + 72 test hồi quy đạt (Chromium headless, desktop 1440 / mobile 390). Dữ liệu sự kiện không bị thay đổi. Chưa kiểm thử Vercel/thiết bị thật. Dự án không có bước build; đã `node --check` mọi file JS đã sửa.

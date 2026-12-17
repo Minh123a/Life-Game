@@ -1,6 +1,6 @@
 // GOALS PLANNER v3 — dữ liệu & truy vấn. Một nguồn dữ liệu duy nhất: tasks[] (công việc) + events[] (lịch).
 // Bảng Tuần này / Tuần sau / Đã hoàn thành và Lịch 3 tháng chỉ là các "góc nhìn" lọc từ cùng tasks[]/events[].
-export const GOALS_VERSION = "3.0.1";
+export const GOALS_VERSION = "3.1.1";
 
 export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
 export const WD_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -51,21 +51,21 @@ export function isoWeek(k) {
   return { week: 1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7), year: d.getFullYear() };
 }
 export const weekdayName = k => WEEKDAYS[weekdayIdx(k)];
+export const parseCost = v => Math.max(0, Math.round(Number(String(v ?? "").replace(/\D/g, "")) || 0));
+export const fmtMoney = n => `${new Intl.NumberFormat("vi-VN").format(Math.max(0, Math.round(+n || 0)))}đ`;
 export const uid = p => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
-/** Lưới 6 hàng × 7 cột (T2→CN); ô ngoài tháng = "" để không lặp ngày giữa các tháng. */
-export function buildMonthGrid(year, month0) {
-  const first = toDateKey(year, month0, 1), start = weekStart(first), last = new Date(year, month0 + 1, 0).getDate();
-  const rows = [];
-  for (let r = 0; r < 6; r++) {
-    const row = [];
-    for (let c = 0; c < 7; c++) {
-      const k = addDays(start, r * 7 + c), d = parseKey(k);
-      row.push(d.getMonth() === month0 && d.getFullYear() === year && d.getDate() <= last ? k : "");
-    }
-    rows.push(row);
-  }
-  return rows;
+/** Lưới 3 tháng liền kề (tuần T2→CN). Tuần nằm giữa hai tháng thuộc về tháng TRƯỚC (hiện nốt các ngày đầu tháng sau ở hàng cuối);
+ *  tháng sau bắt đầu từ thứ 2 kế tiếp → không ngày nào bị trùng hay mất. Ô ngoài khoảng hiển thị = "". */
+export function buildTriMonthGrids(year, month0) {
+  let prevEnd = "";
+  return [0, 1, 2].map(i => {
+    const m = shiftMonth(year, month0, i), first = toDateKey(m.year, m.month, 1), last = toDateKey(m.year, m.month + 1, 0);
+    const start = i === 0 ? first : addDays(prevEnd, 1), end = i < 2 ? addDays(weekStart(last), 6) : last, rows = [];
+    prevEnd = end;
+    for (let w = weekStart(start); w <= end; w = addDays(w, 7)) rows.push(Array.from({ length: 7 }, (_, c) => { const k = addDays(w, c); return k >= start && k <= end ? k : ""; }));
+    return { year: m.year, month: m.month, start, end, rows };
+  });
 }
 
 /* ---------- trạng thái mặc định & migration ---------- */
@@ -78,7 +78,7 @@ export function defaultGoals() {
     ui: {
       anchorYear: t.getFullYear(), anchorMonth: t.getMonth(), activeMonthOffset: 0, selectedDate: todayKey(), weekIndex: 0,
       filterGoalId: "all", viewMode: "planner", calView: "month", calWeek: "", q: "", fPri: "all", fCat: "all",
-      doneRange: "all", doneOpen: true, statsOpen: false, goalsOpen: false, catsOpen: false, modal: null
+      doneRange: "all", wkDay: "all", wkPri: "all", wkDone: "all", wkSort: "asc", wkAddDate: "", wkPulse: "", doneOpen: true, statsOpen: false, goalsOpen: false, catsOpen: false, modal: null
     }
   };
 }
