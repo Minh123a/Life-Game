@@ -100,3 +100,8 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 - `state.experience = {albums[], entries[], media[], ba[], ui}`; entries.type = positive|negative|milestone; facts[] = thông tin thêm (k,v). Blob ảnh/video ở IndexedDB `lifegame-experience-media` (store `media`, key = media id, có `blob` + `thumb`).
 - Nối vào app: `expAction` (tiền tố `xp*`), `renderExperience`, change/input/keydown riêng trong `expActions.js`. Popup/lightbox không có `data-a` trên backdrop (đóng bằng listener riêng).
 - Sao lưu: `buildBackup/restoreBackup` (JSON kèm ảnh base64, gộp theo id, không ghi đè).
+
+## 6g. Google Drive cho Experience (app v2.18.0)
+- Kiến trúc LOCAL-FIRST: ghi IndexedDB trước, `expCloud.enqueue` sao chép lên Drive. `driveApi.js` không phụ thuộc app. Scope `drive.file`; Client ID lưu ở `LIFE_GAME_CLOUD_V1`; token ở sessionStorage (1 giờ, hết hạn → banner "Kết nối lại", hàng đợi giữ nguyên).
+- Thư mục: `Life Game/albums/<năm>/<ngày tên>/` và `Life Game/experiences/<năm>/<ngày tên>/`, thumbnail ở `_thumbs/`.
+- Chưa làm (giai đoạn sau): đồng bộ metadata (albums/entries) giữa thiết bị — nên lưu `Life Game/_sync/experience.json` hoặc dùng Drive appProperties, quy tắc updatedAt mới thắng + tombstone khi xóa; chia sẻ cho người khác.

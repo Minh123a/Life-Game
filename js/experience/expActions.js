@@ -3,6 +3,8 @@ import { toast } from "../ui/ambient.js";
 import { FIELDS, TYPES, ensureExp, entryItems, isDate, summaryText, todayStr, uid } from "./expData.js";
 import { buildBackup, delMany, hydrate, restoreBackup, storeFile } from "./expMedia.js";
 import { attHtml, factRow, lightHtml, lightIds } from "./expView.js";
+import { autoUpload, doConnect, doDisconnect, enqueue, refreshQuota, retryErrors, syncAllLocal, trashRemote, updateChip } from "./expCloud.js";
+import { getCfg, setCfg } from "../cloud/driveApi.js";
 
 const $ = id => document.getElementById(id);
 const val = id => String($(id)?.value ?? "").trim();
@@ -15,7 +17,7 @@ function closeModal() {
   if (m?.t === "entry-form" && m.draft?.added?.length) delMany(m.draft.added); // ảnh mới thêm vào form nhưng chưa lưu
   u.modal = null;
 }
-function dropMeta(x, ids) { x.media = x.media.filter(m => !ids.includes(m.id)); delMany(ids); }
+function dropMeta(x, ids) { trashRemote(x.media.filter(m => ids.includes(m.id))); x.media = x.media.filter(m => !ids.includes(m.id)); delMany(ids); }
 function refreshLight() { const n = $("xp-light"), h = lightHtml(X()); if (n) { if (h) n.outerHTML = h; else n.remove(); hydrate(); } }
 function download(name, text, type) { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 
@@ -30,6 +32,15 @@ export function expAction(a, t) {
     case "xpClear": u.q = ""; u.filter = "all"; u.year = "all"; u.month = "all"; return true;
     case "xpClose": closeModal(); return true;
     case "xpNoop": return "noop";
+
+    /* --- Google Drive --- */
+    case "xpCloud": u.modal = { t: "cloud" }; return true;
+    case "xpCloudSaveId": { const cid = val("xp-c-id"); if (cid && !/\.apps\.googleusercontent\.com$/.test(cid)) return bad("Client ID phải có dạng xxxx.apps.googleusercontent.com"); setCfg({ clientId: cid }); toast("Đã lưu Client ID"); return true; }
+    case "xpCloudConnect": doConnect().then(() => { if (U().modal?.t === "cloud") commit(); }, e => alert("Không kết nối được Google Drive:\n" + e.message)); return "noop";
+    case "xpCloudDisconnect": if (!confirm("Ngắt kết nối Google Drive? File đã tải lên vẫn nằm trên Drive và bản trên máy không bị xóa.")) return "noop"; doDisconnect(); return true;
+    case "xpCloudAuto": setCfg({ auto: !!t.checked }); return "noop";
+    case "xpCloudSyncAll": { const n = syncAllLocal(); toast(n ? `Đang đưa ${n} tệp lên Drive…` : "Không có tệp nào cần tải lên"); return true; }
+    case "xpCloudRetry": { const n = retryErrors(); toast(n ? `Đang thử lại ${n} tệp…` : "Không có lỗi để thử lại"); return true; }
 
     /* --- album --- */
     case "xpOpenAlbum": if (!album()) return "noop"; u.tab = "album"; u.albumId = id; u.modal = null; return true;
@@ -84,8 +95,8 @@ export function expAction(a, t) {
       FIELDS.forEach(([k]) => { o[k] = val("xp-e-" + k); });
       const e0 = m.id && x.entries.find(v => v.id === m.id), keep = new Set([...d.images, ...d.videos]);
       if (e0) { const gone = entryItems(e0).filter(v => !keep.has(v)); if (gone.length) dropMeta(x, gone); Object.assign(e0, o); } else x.entries.push({ id: uid("en"), createdAt: now(), ...o });
-      d.added.filter(v => keep.has(v) && d.meta[v]).forEach(v => x.media.push(d.meta[v]));
-      u.modal = null; return true;
+      const fresh = d.added.filter(v => keep.has(v) && d.meta[v]); fresh.forEach(v => x.media.push(d.meta[v]));
+      u.modal = null; setTimeout(() => autoUpload(fresh), 0); return true;
     }
     case "xpDelEntry": {
       const e = entry(); if (!e) return "noop"; const n = entryItems(e).length;
@@ -122,8 +133,9 @@ export function expAction(a, t) {
 async function addAlbumMedia(files) {
   const x = X(), a = x.albums.find(v => v.id === x.ui.albumId); if (!a || !files.length) return;
   toast(`Đang xử lý ${files.length} tệp…`); const errs = []; let ok = 0;
-  for (const f of files) { try { const m = await storeFile(f); x.media.push(m); a.items.push(m.id); if (!a.cover) a.cover = m.id; ok++; } catch (e) { errs.push(e.message); } }
-  a.updatedAt = now(); commit(); if (ok) toast(`Đã thêm ${ok} ảnh/video`); if (errs.length) alert("Một số tệp không thêm được:\n" + errs.join("\n"));
+  const ids = [];
+  for (const f of files) { try { const m = await storeFile(f); x.media.push(m); a.items.push(m.id); ids.push(m.id); if (!a.cover) a.cover = m.id; ok++; } catch (e) { errs.push(e.message); } }
+  a.updatedAt = now(); autoUpload(ids); commit(); if (ok) toast(`Đã thêm ${ok} ảnh/video`); if (errs.length) alert("Một số tệp không thêm được:\n" + errs.join("\n"));
 }
 async function addDraftMedia(files) {
   const m = X().ui.modal, d = m?.draft; if (!d || !files.length) return; const errs = [];

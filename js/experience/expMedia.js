@@ -8,11 +8,18 @@ export const getMedia = id => tx("readonly", s => s.get(id));
 export const delMedia = id => tx("readwrite", s => s.delete(id)).catch(() => {});
 export const delMany = ids => Promise.all(ids.map(delMedia));
 
+/* Nguồn dự phòng khi máy chưa có bản local (vd thiết bị khác): do expCloud đăng ký, tải từ Google Drive. */
+let remoteFetch = null;
+export const setRemoteFetcher = f => { remoteFetch = f; };
+export async function cacheBlob(id, v, blob) { const rec = (await getMedia(id)) || { id, type: blob.type || "" }; rec[v === "thumb" ? "thumb" : "blob"] = blob; if (v !== "thumb" && !rec.type) rec.type = blob.type; await putMedia(rec); }
+
 const urls = new Map();
 export const cachedUrl = (id, v) => urls.get(`${id}:${v}`) || "";
 export async function mediaUrl(id, v = "thumb") {
   const k = `${id}:${v}`; if (urls.has(k)) return urls.get(k);
-  const rec = await getMedia(id); const b = rec && (v === "thumb" ? (rec.thumb || null) : rec.blob); if (!b) return "";
+  const rec = await getMedia(id); let b = rec && (v === "thumb" ? (rec.thumb || null) : rec.blob);
+  if (!b && remoteFetch) { b = await remoteFetch(id, v); if (b) cacheBlob(id, v, b).catch(() => {}); } // lưu cache để lần sau/offline vẫn xem được
+  if (!b) return "";
   const u = URL.createObjectURL(b); urls.set(k, u); return u;
 }
 /** Gán src cho mọi <img|video data-mid data-v> chưa có nguồn. */
@@ -52,11 +59,20 @@ function processVideo(file) {
     v.src = u;
   });
 }
+/* Giới hạn & định dạng cho phép (áp dụng cho cả lưu local lẫn đẩy lên Drive). */
+export const LIMITS = { imageMax: 25e6, videoMax: 200e6, images: /^image\/(jpeg|png|webp|gif)$/, videos: /^video\/(mp4|webm|quicktime)$/ };
+const mb = n => `${Math.round(n / 1e6)}MB`;
+export function checkFile(file) {
+  const t = file.type || "";
+  if (/^image\/hei[cf]/.test(t) || /\.hei[cf]$/i.test(file.name)) return `"${file.name}": ảnh HEIC chưa được hỗ trợ — hãy xuất sang JPEG`;
+  if (LIMITS.images.test(t)) return file.size > LIMITS.imageMax ? `"${file.name}" quá lớn (tối đa ${mb(LIMITS.imageMax)} cho ảnh)` : "";
+  if (LIMITS.videos.test(t)) return file.size > LIMITS.videoMax ? `"${file.name}" quá lớn (tối đa ${mb(LIMITS.videoMax)} cho video)` : "";
+  return `"${file.name}": định dạng không được hỗ trợ (ảnh JPG/PNG/WebP/GIF, video MP4/WebM/MOV)`;
+}
 /** Xử lý 1 file → lưu IndexedDB → trả metadata để ghi vào state. Ném lỗi (đã dịch) nếu không hợp lệ. */
 export async function storeFile(file) {
-  const isV = /^video\//.test(file.type), isI = /^image\//.test(file.type);
-  if (!isV && !isI) throw new Error(`"${file.name}" không phải ảnh/video`);
-  if (isV && file.size > 600e6) throw new Error(`"${file.name}" quá lớn (>600MB)`);
+  const bad = checkFile(file); if (bad) throw new Error(bad);
+  const isV = /^video\//.test(file.type);
   const r = isV ? await processVideo(file) : await processImage(file), id = idOf();
   await putMedia({ id, blob: r.blob, thumb: r.thumb, type: r.blob.type || file.type });
   try { navigator.storage?.persist?.(); } catch { /* bỏ qua */ }

@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.18.0] — 2026-12-17 · Experience v1.1.0 — Google Drive
+**Added:** `js/cloud/driveApi.js` (OAuth token flow qua Google Identity Services, thư mục, upload resumable + XHR progress, tải về, thùng rác, hạn mức) và `js/experience/expCloud.js` (hàng đợi 3 luồng, panel tiến trình, huy hiệu, hàng đợi xóa); hộp thoại "☁ Drive"; `HUONG_DAN_GOOGLE_DRIVE.md`.
+**Changed:** `expMedia.js` (giới hạn/định dạng, đọc dự phòng từ Drive + cache IndexedDB), `expActions.js`, `expView.js`, `expStyle.js`, `expData.js` (thêm `pendingDeletes`, media có thể có `remote`/`sync`).
+**Data (cộng thêm, tương thích ngược):** `media[].remote{p,id,thumbId,path,size,at}`, `media[].sync`, `experience.pendingDeletes[]`; cấu hình ở localStorage `LIFE_GAME_CLOUD_V1` (Client ID, không có secret); token chỉ ở sessionStorage.
+**An toàn dữ liệu:** chỉ SAO CHÉP, không xóa bản local; xác minh dung lượng trên Drive trước khi đánh dấu `synced`; xóa = vào thùng rác Drive (30 ngày); không đụng GitHub assets.
+**Testing:** 48 test Drive (Drive/Identity giả lập vì sandbox không có internet) + 71 Experience + 150 hồi quy đạt. **Chưa kiểm thử với Google thật** — xem checklist trong HUONG_DAN_GOOGLE_DRIVE.md.
+
 ## [2.17.0] — 2026-12-17 · Experience v1.0.0
 **Added:** `js/experience/` (expData, expMedia, expActions, expView, expStyle): Album, Tin vui–Tin buồn, Dấu mốc (timeline), Bài học, Before & After, Tổng kết năm, Ngày này năm xưa, thống kê, tìm kiếm/lọc, sao lưu & khôi phục kèm ảnh.
 **Changed:** `store.js` (thêm `experience` vào state mặc định + merge), `app.js` (route/action cho Experience, reset popup khi đổi trang), `version.js`.

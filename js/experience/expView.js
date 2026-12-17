@@ -2,6 +2,8 @@ import { state } from "../store.js";
 import { esc, renderModule } from "../views.js";
 import { BA_ASPECTS, CATS, EXP_VERSION, FIELDS, FILTERS, TYPES, albumCounts, catName, ensureExp, entryItems, fmtD, isDate, listAlbums, listEntries, meta, onThisDay, stats, summaryOf, todayStr, typeInfo, yearList } from "./expData.js";
 import { cachedUrl, hydrate } from "./expMedia.js";
+import { badgeHtml, chipText, cloudInfo, quotaHtml, refreshQuota } from "./expCloud.js";
+import { LIMITS } from "./expMedia.js";
 import { ensureExpStyle } from "./expStyle.js";
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
@@ -54,7 +56,7 @@ function albumDetail(x, a) {
   return `<div class="xp-sec-h"><button class="xp-btn" data-a="xpBack">‹ Tất cả album</button><div class="xp-row"><label class="xp-btn pri" for="xp-file-album">＋ Thêm ảnh/video</label><input type="file" id="xp-file-album" data-xp-file="album" accept="image/*,video/*" multiple hidden/>
     <button class="xp-btn" data-a="xpEditAlbum" data-id="${esc(a.id)}">✎ Sửa</button><button class="xp-btn dng" data-a="xpDelAlbum" data-id="${esc(a.id)}">Xóa album</button></div></div>
     <div class="xp-ahead"><h2>${esc(a.title)}</h2><div class="xp-mu">${fmtD(a.date)}${a.category ? " · " + esc(catName(a.category)) : ""} · ${c.im} ảnh${c.vi ? ` · ${c.vi} video` : ""}</div>${a.description ? `<p>${nl(a.description)}</p>` : ""}</div>
-    ${a.items.length ? `<div class="xp-grid">${a.items.map((id, i) => { const m = meta(x, id) || {}; return `<div class="xp-tile" data-a="xpOpenMedia" data-ctx="album" data-o="${esc(a.id)}" data-i="${i}" tabindex="0" role="button">${mimg(id, "thumb")}${m.kind === "video" ? `<span class="xp-play">▶</span>` : ""}${a.cover === id ? `<span class="xp-covb">Bìa</span>` : ""}
+    ${a.items.length ? `<div class="xp-grid">${a.items.map((id, i) => { const m = meta(x, id) || {}; return `<div class="xp-tile" data-a="xpOpenMedia" data-ctx="album" data-o="${esc(a.id)}" data-i="${i}" tabindex="0" role="button">${mimg(id, "thumb")}${m.kind === "video" ? `<span class="xp-play">▶</span>` : ""}${a.cover === id ? `<span class="xp-covb">Bìa</span>` : ""}${badgeHtml({ id, ...m })}
       <div class="xp-tact"><button data-a="xpMediaCover" data-o="${esc(a.id)}" data-id="${esc(id)}" title="Đặt làm ảnh bìa">★</button><button data-a="xpMediaDel" data-ctx="album" data-o="${esc(a.id)}" data-id="${esc(id)}" title="Xóa">✕</button></div></div>`; }).join("")}</div>`
       : empty("🖼️", "Album còn trống", "Thêm ảnh hoặc video để bắt đầu.", `<label class="xp-btn pri" for="xp-file-album">＋ Thêm ảnh/video</label>`)}`;
 }
@@ -154,9 +156,24 @@ function baForm(x, m) {
       ${fld("Before (đầu năm)", `<textarea class="xp-in" id="xp-b-before" rows="2">${esc(v.before)}</textarea>`, 1)}${fld("After (cuối năm)", `<textarea class="xp-in" id="xp-b-after" rows="2">${esc(v.after)}</textarea>`, 1)}${fld("Ghi chú", `<textarea class="xp-in" id="xp-b-note" rows="2">${esc(v.note || "")}</textarea>`, 1)}</div>
     <div class="xp-mf"><span></span><div class="xp-row"><button class="xp-btn" data-a="xpClose">Hủy</button><button class="xp-btn pri" data-a="xpSaveBA">Lưu</button></div></div></div>`;
 }
+function cloudModal() {
+  const i = cloudInfo(), st = !i.flag ? ["off", "Chưa kết nối"] : i.token ? ["on", "Đã kết nối"] : ["warn", "Phiên đã hết hạn — bấm “Kết nối lại”"];
+  setTimeout(refreshQuota, 0);
+  return `<div class="xp-modal" role="dialog" aria-modal="true"><div class="xp-mh"><h3>Lưu trữ Google Drive</h3><button class="xp-ico" data-a="xpClose" aria-label="Đóng">✕</button></div>
+    <p class="xp-mu" style="margin:0;line-height:1.55">Ảnh/video luôn được lưu <b>trên máy trước</b> (dùng được khi offline), rồi sao chép lên Drive của bạn. App chỉ <b>sao chép</b>, không xóa bản trên máy.</p>
+    <div class="xp-cst"><i class="xp-sdot ${st[0]}"></i><b>${st[1]}</b></div>
+    <label class="xp-fl">Google OAuth Client ID <span class="xp-mu">(công khai, không phải mật khẩu — xem HUONG_DAN_GOOGLE_DRIVE.md)</span><div class="xp-row" style="flex-wrap:nowrap"><input class="xp-in" id="xp-c-id" style="flex:1" value="${esc(i.clientId)}" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"/><button class="xp-btn sm" data-a="xpCloudSaveId">Lưu</button></div></label>
+    <div class="xp-row">${i.configured ? `<button class="xp-btn pri" data-a="xpCloudConnect">${i.flag ? "Kết nối lại" : "Kết nối Google Drive"}</button>` : `<span class="xp-mu">Nhập và lưu Client ID để bắt đầu.</span>`}${i.flag ? `<button class="xp-btn" data-a="xpCloudDisconnect">Ngắt kết nối</button>` : ""}</div>
+    <div id="xp-quota">${quotaHtml()}</div>
+    <label class="xp-chk"><input type="checkbox" data-a="xpCloudAuto" ${i.auto ? "checked" : ""}/> Tự động tải lên Drive khi thêm ảnh/video</label>
+    <div class="xp-csum"><div><b>${i.synced}</b><small>đã trên Drive</small></div><div><b>${i.pending}</b><small>đang chờ</small></div><div><b style="color:${i.error ? "#f0b4bc" : "inherit"}">${i.error}</b><small>lỗi</small></div><div><b>${i.local}</b><small>chỉ trên máy</small></div></div>
+    <div class="xp-row">${i.local ? `<button class="xp-btn" data-a="xpCloudSyncAll" ${i.configured && i.flag ? "" : "disabled"}>⤒ Đẩy ${i.local} tệp trên máy lên Drive</button>` : ""}${i.error ? `<button class="xp-btn" data-a="xpCloudRetry">↻ Thử lại ${i.error} lỗi</button>` : ""}</div>
+    <div class="xp-mu" style="line-height:1.6">Thư mục trên Drive: <code>Life Game/experiences/2026/…</code> và <code>Life Game/albums/2026/…</code> (thumbnail trong <code>_thumbs</code>).<br>Giới hạn: ảnh ≤ ${LIMITS.imageMax / 1e6}MB (tự nén cạnh dài 2200px), video ≤ ${LIMITS.videoMax / 1e6}MB; JPG/PNG/WebP/GIF, MP4/WebM/MOV. Xóa trong app sẽ chuyển file vào thùng rác Drive (khôi phục được 30 ngày).</div>
+    <div class="xp-mf"><span></span><button class="xp-btn" data-a="xpClose">Đóng</button></div></div>`;
+}
 function modalHtml(x) {
   const m = x.ui.modal; if (!m) return "";
-  const inner = m.t === "entry-form" ? entryForm(x, m) : m.t === "entry" ? entryDetail(x, m) : m.t === "album" ? albumForm(x, m) : m.t === "ba" ? baForm(x, m) : "";
+  const inner = m.t === "entry-form" ? entryForm(x, m) : m.t === "entry" ? entryDetail(x, m) : m.t === "album" ? albumForm(x, m) : m.t === "ba" ? baForm(x, m) : m.t === "cloud" ? cloudModal() : "";
   return inner ? `<div class="xp-backdrop">${inner}</div>` : "";
 }
 export const lightIds = (x, L) => (L.ctx === "album" ? (x.albums.find(a => a.id === L.o)?.items || []) : entryItems(x.entries.find(e => e.id === L.o) || {}));
@@ -180,7 +197,7 @@ export function renderExperience() {
     const alb = u.tab === "album" && u.albumId ? x.albums.find(a => a.id === u.albumId) : null;
     const body = u.tab === "album" ? (alb ? albumDetail(x, alb) : albumsTab(x)) : u.tab === "news" ? newsTab(x) : u.tab === "timeline" ? timelineTab(x) : u.tab === "lessons" ? lessonsTab(x) : u.tab === "ba" ? baTab(x) : yearTab(x);
     return `<div class="xp" aria-label="Experience"><div class="xp-head"><div><div class="xp-eye">Experience · v${EXP_VERSION}</div><h2>Nhật ký cuộc đời</h2><div class="xp-mu">Lưu giữ khoảnh khắc, thành tựu, biến cố và những điều bạn đã học được.</div></div>
-      <div class="xp-row">${seg}<button class="xp-btn sm" data-a="xpBackup" title="Tải về bản sao lưu Experience (kèm ảnh/video)">⤓ Sao lưu</button><label class="xp-btn sm" for="xp-restore" title="Khôi phục từ bản sao lưu">⤒ Khôi phục</label><input type="file" id="xp-restore" data-xp-file="restore" accept=".json,application/json" hidden/></div></div>
+      <div class="xp-row">${seg}<button class="xp-btn sm" data-a="xpCloud" title="Lưu trữ ảnh/video trên Google Drive">${chipText()}</button><button class="xp-btn sm" data-a="xpBackup" title="Tải về bản sao lưu Experience (kèm ảnh/video)">⤓ Sao lưu</button><label class="xp-btn sm" for="xp-restore" title="Khôi phục từ bản sao lưu">⤒ Khôi phục</label><input type="file" id="xp-restore" data-xp-file="restore" accept=".json,application/json" hidden/></div></div>
       ${statsStrip(x)}${banner(x)}<div class="xp-tabs">${TABS.map(([k, l]) => `<button class="${u.tab === k ? "on" : ""}" data-a="xpTab" data-t="${k}">${l}</button>`).join("")}</div><div class="xp-body">${body}</div>${modalHtml(x)}${lightHtml(x)}</div>`;
   } catch (err) {
     return `<div class="panel" style="margin-top:12px"><b>Không tải được Experience:</b> <span class="mute">${esc(err?.message || String(err))}</span></div>`;

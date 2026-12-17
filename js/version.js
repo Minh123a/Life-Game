@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.17.0";
+export const VERSION = "2.18.0";
 export const RELEASE_DATE = "2026-12-15";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.18.0", date: "2026-12-17", title: "Experience: lưu ảnh/video lên Google Drive", summary: "Ảnh/video vẫn lưu trên máy trước (offline), rồi sao chép lên Google Drive của bạn.",
+    added: ["Kết nối Google Drive (OAuth, quyền drive.file — chỉ chạm vào file do app tạo), nút ☁ Drive trong Experience.", "Upload nhiều ảnh/video song song có tiến trình, thư mục Life Game/experiences/2026/…, Life Game/albums/2026/… (thumbnail trong _thumbs).", "Đẩy ảnh cũ trên máy lên Drive một chạm; xem ảnh trực tiếp từ Drive trên thiết bị khác; xóa trong app chuyển file vào thùng rác Drive.", "Giới hạn: ảnh ≤ 25MB, video ≤ 200MB; JPG/PNG/WebP/GIF, MP4/WebM/MOV."],
+    improved: ["Hàng đợi tự tiếp tục khi có mạng/kết nối lại; không mất dữ liệu khi hết phiên đăng nhập."], fixed: [], milestone: "" },
   { v: "2.17.0", date: "2026-12-17", title: "Experience v1.0.0 — Nhật ký cuộc đời", summary: "Module Experience có giao diện riêng: Album, Tin vui – Tin buồn, Dấu mốc, Bài học, Before & After, Tổng kết năm.",
     added: ["Album khoảnh khắc: thẻ 16:9, mở album xem ảnh/video toàn màn hình, thêm/sửa/xóa, đặt ảnh bìa, chú thích, nhóm theo năm.", "Tin vui (xanh lá) – Tin buồn (đỏ) có trang chi tiết: nguyên nhân, diễn biến, kết quả, thiệt hại, may mắn, bài học, cảm xúc, thông tin thêm, ảnh/video.", "Dấu mốc dạng timeline, lọc năm/tháng/loại, tìm kiếm, thống kê theo năm, Ngày này năm xưa, Before & After, Bài học, Tổng kết cuối năm.", "Sao lưu/khôi phục Experience kèm ảnh/video (nút trong trang Experience)."],
     improved: ["Ảnh/video lưu trong IndexedDB (không giới hạn 5MB của localStorage); localStorage chỉ giữ metadata.", "Dữ liệu cũ của module (Quests/Notes/Links) vẫn nguyên, truy cập ở chế độ \"Quests / Notes / Links cũ\"."], fixed: [], milestone: "Experience v1" },

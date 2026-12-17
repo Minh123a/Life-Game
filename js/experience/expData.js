@@ -3,9 +3,10 @@
 //  entries[] {id,title,date,category,type:positive|negative|milestone,description,cause,events,results,damage,lucky,lessons,emotions,
 //             facts:[{k,v}] (thông tin thêm: thu nhập, công việc…), images:[mediaId], videos:[mediaId], createdAt,updatedAt}
 //  albums[]  {id,title,date,category,description,cover:mediaId,items:[mediaId],createdAt,updatedAt}
-//  media[]   {id,kind:image|video,name,size,w,h,caption,addedAt}   — danh bạ metadata; blob ở IndexedDB
+//  media[]   {id,kind:image|video,name,size,w,h,caption,addedAt, remote?:{p:'gdrive',id,thumbId,path,size,at}, sync?:pending|synced|error}
+//            — metadata; blob ở IndexedDB (cache) và/hoặc Google Drive. pendingDeletes[]: id file Drive chờ chuyển vào thùng rác.
 //  ba[]      {id,year,aspect,before,after,note,createdAt,updatedAt} — Before & After theo năm
-export const EXP_VERSION = "1.0.0";
+export const EXP_VERSION = "1.1.0";
 export const TYPES = {
   positive: { label: "Tin vui", color: "#5ccf8e" },
   negative: { label: "Tin buồn", color: "#ef6b7b" },
@@ -30,7 +31,7 @@ export const entryItems = e => [...(e.images || []), ...(e.videos || [])];
 
 export function defaultExp() {
   return {
-    ver: 1, albums: [], media: [], entries: [], ba: [],
+    ver: 1, albums: [], media: [], entries: [], ba: [], pendingDeletes: [],
     ui: { tab: "album", mode: "diary", albumId: null, q: "", filter: "all", year: "all", month: "all", order: "desc", sumYear: "", modal: null, light: null }
   };
 }
@@ -39,7 +40,7 @@ export function ensureExp(st) {
   const def = defaultExp();
   if (!st.experience || typeof st.experience !== "object") st.experience = def;
   const x = st.experience;
-  ["albums", "media", "entries", "ba"].forEach(k => { if (!Array.isArray(x[k])) x[k] = []; });
+  ["albums", "media", "entries", "ba", "pendingDeletes"].forEach(k => { if (!Array.isArray(x[k])) x[k] = []; });
   x.albums.forEach(a => { if (!Array.isArray(a.items)) a.items = []; });
   x.entries.forEach(e => { if (!Array.isArray(e.images)) e.images = []; if (!Array.isArray(e.videos)) e.videos = []; if (!Array.isArray(e.facts)) e.facts = []; });
   x.ui = { ...def.ui, ...(x.ui && typeof x.ui === "object" ? x.ui : {}) };
