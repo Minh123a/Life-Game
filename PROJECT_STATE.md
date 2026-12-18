@@ -1,33 +1,54 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-15 · Phiên bản code: **v2.14.0** (Premium UI GĐ1–GĐ4: design system + nền động, sidebar/header/nav, HOME, áp dụng toàn bộ module; xem mục 6d) · trước đó **v2.10.0** · Giai đoạn: **Phase 1 hoàn thành (v2.10.0: Development Center; v2.9.0: Dashboard có nền động + đồng hồ + thời tiết thực; v2.8.0: Accounts + Transactions dùng được, hiển thị version + Lịch sử cập nhật; v2.7.0: module Mối quan hệ thay Gia đình; v2.6.0: Kế hoạch chi + Công nợ + dữ liệu bảng cũ; v2.5.0: nâng cấp Overview; v2.4.0: Income engine + Live Earnings + Recurring; v2.3.0: khung FINANCE + Overview; v2.2.0: Command Dashboard; v2.1.0: Hero Profile RPG, ảnh nhân vật `img/character.jpg`), sắp bắt đầu Phase 2 (Finance)**
+> Cập nhật: 2026-12-18 · Phiên bản code: **v2.18.0** (v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
 ## 1. Kiến trúc hiện tại
-Web tĩnh, JS ES modules, không dùng thư viện ngoài. Dữ liệu ở localStorage khóa `LIFE_GAME_V2`.
+Web tĩnh, JS ES modules, không dùng thư viện ngoài, không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
 ```
-index.html
-css/style.css
-js/data.js    cấu hình 11 module, ATTRS (attributes), BADGES (huy hiệu), hằng số EXP, defaultState()
-js/store.js   state, commit(), gain() (cộng/trừ EXP), tính level/attributes/badges, migrate v1, xuất/nhập JSON
-js/views.js   giao diện: Dashboard, Character, module chung, Achievement
-js/app.js     điều hướng + xử lý sự kiện (data-a)
-legacy/       toàn bộ code v1.x (khuyến nghị giữ nguyên để tham khảo, gồm finance-module.js)
+index.html         nạp css/style.css, css/ui-system.css, js/app.js
+css/style.css      style nền tảng + các module cũ
+css/ui-system.css  design tokens (--ds-*), components (.ds-*), khối GĐ4
+js/data.js         cấu hình 11 module, ATTRS, BADGES, hằng số EXP, defaultState()
+js/store.js        state, commit(), gain(), level/attributes/badges, migrate v1, JSON I/O
+js/views.js        Character, Achievement, khung module chung (Quests/Notes/Links)
+js/app.js          điều hướng, sidebar/header, sự kiện click/change/keydown
+js/version.js      VERSION, RELEASE_DATE, RELEASES
+js/ui/             home.js, ambient.js, components.js, nav.js, prefs.js, widgets.js
+js/finance/        engine.js, finData/Seed/Overview/Pages/AccTx/Plans/PlanActions/Actions/Charts/Insights/View
+js/goals/          goalsData.js, goalsActions.js, goalsView.js, goalsStyle.js
+js/experience/     expData.js, expMedia.js, expCloud.js, expActions.js, expView.js, expStyle.js
+js/relationships/  relData.js, relActions.js, relView.js
+js/dev/            devData.js, devSeed.js, devActions.js, devView.js
+js/weather/        clock.js, sky.js, skyHero.js, weatherService.js
+js/cloud/          driveApi.js (OAuth Google Drive độc lập app)
 ```
 Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷ 100 · Attribute = tổng Level các module liên quan (`ATTRS`).
+
+### Bản đồ Module → File chính → State key (tiết kiệm token)
+| Trang (`state.nav`) | File chính | State key / Ghi chú |
+|---|---|---|
+| `dashboard` | `js/ui/home.js`, `js/weather/skyHero.js` | Đọc `state` + `LIFE_GAME_UI_V1` + `LIFE_GAME_WEATHER_V1` |
+| `character`, `achievement` | `js/views.js`, `js/store.js` | `state.character`, `state.modules`, `state.history` |
+| `finance` | `js/finance/finView.js`, `finActions.js`, `finAccTx.js`, `finOverview.js` | `state.finance` (action: `finAction`) |
+| `goals` | `js/goals/goalsView.js`, `goalsActions.js`, `goalsData.js` | `state.goalsPlanner` (action: `goalsAction`) |
+| `family` (Relationships) | `js/relationships/relView.js`, `relActions.js` | `state.relationships` (action: `relAction`) |
+| `experience` | `js/experience/expView.js`, `expActions.js`, `expMedia.js`, `expCloud.js` | `state.experience` + IndexedDB + `LIFE_GAME_CLOUD_V1` (`expAction`) |
+| `development` | `js/dev/devView.js`, `devActions.js`, `devData.js` | `state.dev` (action: `devAction`) |
+| `health`, `career`, `knowledge`, `assets`, `journal` | `js/views.js` (`renderModule`) | `state.modules[id]` (Quests / Notes / Links chung) |
 
 ## 2. Trạng thái từng hạng mục
 | Hạng mục | Trạng thái |
 |---|---|
-| Khung 11 module + Dashboard + sidebar | Đã làm, đã kiểm tra bằng script |
-| Quests / Notes / Links dùng chung cho 9 module | Đã làm, đã kiểm tra bằng script |
-| Character (profile, level/EXP, 5 attributes, skills, equipment, achievements, lịch sử) | Đã làm, đã kiểm tra bằng script |
-| Achievement (6 huy hiệu tự mở khóa) | Đã làm, đã kiểm tra bằng script |
-| Migration dữ liệu v1.x → v2 | Đã làm, kiểm tra bằng dữ liệu giả lập |
-| Giao diện dark fantasy, Hero Profile, responsive | Đã làm, đã xem trên Chromium (desktop + mobile) |
-| Finance / Health chi tiết | **Chưa làm** (Phase 2) |
-| Career, Knowledge, Goals chi tiết | Chưa làm (Phase 3) |
-| Family, Experience, Assets, Journal chi tiết | Chưa làm (Phase 4) |
-| Huy hiệu theo từng lĩnh vực, liên kết liên module | Chưa làm (Phase 5) |
-| Ảnh nhân vật RPG | Chưa làm (đang dùng emoji) |
+| Khung 11 module + Dashboard (`renderHome`) + Sidebar/Mobile Nav | Đã làm (`v2.13.0`–`v2.14.0`), đã test Chromium |
+| Quests / Notes / Links dùng chung (Health, Career, Knowledge, Assets, Journal) | Đã làm, chạy ổn trên `views.js` |
+| Character + Achievement (6 huy hiệu) + Migration v1 → v2 | Đã làm, đã test script & Chromium |
+| Finance (`v2.19.0`: Tái cấu trúc 4 mục OVERVIEW / PLAN / TRANSACTIONS / HISTORY) | Đã hoàn thành 4 mục chính; giữ nguyên dữ liệu cũ `state.finance` |
+| Goals (`v2.16.1`: 3 bảng tuần/hoàn thành + lịch 3 tháng + bảng chi phí tuần) | Đã làm lõi v3.1.1, đã test Chromium |
+| Relationships (`v2.7.0`, id `family`) | Đã làm lõi (chưa có Relationship Score, nhắc sinh nhật, lọc, liên kết Finance) |
+| Experience + Google Drive (`v2.18.0`) | Đã làm v1.1.0 (chưa test Google thật, chưa đồng bộ metadata đa thiết bị) |
+| Development Center (`v2.10.0`) | Đã làm, đã test Chromium |
+| Premium UI Overhaul GĐ1–GĐ4 (`v2.14.0`) | Đã làm GĐ1–GĐ4; còn GĐ5 (keyboard nav, rà Light mode, FPS) |
+| Health, Career, Knowledge, Assets, Journal giao diện riêng | **Chưa làm** |
+| Ảnh nhân vật RPG (`./assets/characters/girl.*`) | Chủ dự án lưu ngoài gói ZIP để nhẹ file (máy/repo thật vẫn trỏ `./assets/characters/`) |
 
 ## 3. Kiểm thử
 - Đã chạy: kiểm tra cú pháp JS; script Node giả lập localStorage để thử migration, cộng/trừ EXP, lưu, và render các view.
@@ -83,10 +104,11 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 - Lộ trình còn lại: (GĐ3, GĐ4 đã xong) HOME → GĐ4 các module (Finance `.fin`, Development `.dv` đang nền đặc) → GĐ5 animation/responsive/performance. **Chờ chủ dự án chốt màu nhấn: tím-xanh theo đặc tả mới hay giữ vàng amber** (token đã có sẵn, chưa áp lên module).
 - Chưa kiểm thử: Vercel, điện thoại thật, Safari/Firefox, FPS trên laptop trung bình.
 
-## 7. Ghi chú kiểm tra ZIP (2026-12-14)
-- File chạy thật: `index.html` → `js/app.js` (+ `views.js`, `store.js`, `data.js`, `finance/`, `relationships/`, `version.js`, `css/style.css`).
-- File thừa KHÔNG được nạp ở đâu (tàn dư v1, chưa xóa, chờ chủ dự án quyết định chuyển vào `legacy/`): `js/life-game_js_app.js`, `js/life-game_js_views_sheet_embed.js`, `js/views/*`, `js/utils/dashboard.js`, `css/dashboard-overview.css`, `finance-module.js` (gốc), `img/character.jpg.png` (3 MB, trùng ảnh nhân vật). Thư mục `legacy/` chưa tồn tại dù tài liệu cũ nhắc tới.
-- Việc kế tiếp đề xuất: v3.0.0 giao diện theo mẫu Dribbble (giữ navy/đen/amber; Finance hiện dùng tông tím indigo, cần đồng bộ về amber); sau đó Vaults/Goals, Budgets, Analytics, Assets, Reports.
+## 7. Ghi chú dọn dẹp & lưu trữ (2026-12-18)
+- File chạy thật: `index.html` → `css/style.css`, `css/ui-system.css`, `js/app.js` (+ `data.js`, `store.js`, `views.js`, `version.js`, `ui/`, `finance/`, `goals/`, `experience/`, `relationships/`, `dev/`, `weather/`, `cloud/`).
+- Đã xóa sạch 16 file thừa/trùng lặp (`js/goals/*.js.js`, `finance-module.js`, `js/life-game_js_*.js`, `js/views/*`, `js/utils/dashboard.js`, `css/dashboard-overview.css`, `DEVELOPMENT_LOG.md`, `ROADMAP.md`) cùng 2 thư mục rỗng `js/views/`, `js/utils/`.
+- Thư mục ảnh `./assets/characters/` (`girl.png`, `girl.webm`, `girl.jpg`) được chủ dự án tách riêng bên ngoài gói ZIP để giảm dung lượng — giữ nguyên đường dẫn trong `js/data.js`, không sửa thành fallback trống.
+- Việc kế tiếp ưu tiên theo nhu cầu chủ dự án: hoàn thiện các tab Finance còn giữ chỗ (Vaults/Budgets/Analytics/Assets/Goals/Reports), GĐ5 UI (Apple Minimal & keyboard/responsive), hoặc phát triển Health / Knowledge Vault.
 
 
 ## 6e. Goals Planner v3.0.0 (app v2.15.0)

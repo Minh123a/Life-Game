@@ -4,20 +4,19 @@ import { state } from "../store.js";
 import { money } from "./engine.js";
 
 export const FIN_MODULES = [
-  { id: "overview", icon: "◧", name: "Overview", vn: "Tổng quan", desc: "Tổng quan tài chính, tài sản ròng, dòng tiền.", data: "tất cả" },
-  { id: "transactions", icon: "⇄", name: "Transactions", vn: "Giao dịch", desc: "Quản lý thu nhập, chi tiêu, chuyển tiền.", data: "finance.transactions" },
-  { id: "plans", icon: "▦", name: "Plans", vn: "Kế hoạch chi", desc: "Khoản phải chi: cưới hỏi, nhà cửa, kế hoạch theo giai đoạn.", data: "finance.plans" },
-  { id: "accounts", icon: "▣", name: "Accounts", vn: "Tài khoản", desc: "Tiền mặt, ngân hàng, ví điện tử.", data: "finance.accounts" },
-  { id: "vaults", icon: "◍", name: "Vaults", vn: "Quỹ tiết kiệm", desc: "Các quỹ tiết kiệm theo mục tiêu.", data: "finance.vaults" },
-  { id: "analytics", icon: "↗", name: "Analytics", vn: "Phân tích", desc: "Phân tích thu nhập, chi tiêu, tiết kiệm.", data: "finance.transactions" },
-  { id: "debts", icon: "⇅", name: "Debts", vn: "Vay & cho vay", desc: "Quản lý các khoản vay và cho vay.", data: "finance.debts" },
-  { id: "recurring", icon: "↻", name: "Recurring", vn: "Định kỳ", desc: "Thu nhập và chi phí định kỳ.", data: "finance.recurring" },
-  { id: "budgets", icon: "◫", name: "Budgets", vn: "Ngân sách", desc: "Ngân sách và hạn mức chi tiêu.", data: "finance.budgets" },
-  { id: "assets", icon: "◆", name: "Assets", vn: "Tài sản", desc: "Cổ phiếu, vàng, crypto, bất động sản.", data: "finance.assets" },
-  { id: "goals", icon: "◎", name: "Goals", vn: "Mục tiêu", desc: "Mục tiêu tài chính và tiến độ hoàn thành.", data: "finance.goals" },
-  { id: "reports", icon: "▤", name: "Reports", vn: "Báo cáo", desc: "Báo cáo tài chính tháng/năm.", data: "finance.transactions" },
-  { id: "settings", icon: "⚙", name: "Settings", vn: "Cài đặt", desc: "Cài đặt và quản lý dữ liệu.", data: "finance.settings" }
+  { id: "overview", icon: "◧", name: "OVERVIEW", vn: "Tổng quan", desc: "Tình hình tài chính hiện tại, tương lai và quá khứ.", data: "tất cả" },
+  { id: "plan", icon: "▦", name: "PLAN", vn: "Kế hoạch", desc: "Các khoản đang nợ, số tiền đang có và kế hoạch chi.", data: "finance.plans" },
+  { id: "transactions", icon: "⇄", name: "TRANSACTIONS", vn: "Nhập liệu", desc: "Nhập thu chi, ngân sách tháng và thu chi định kỳ.", data: "finance.transactions" },
+  { id: "history", icon: "▤", name: "HISTORY", vn: "Lịch sử", desc: "Thu chi theo tháng, kế hoạch đã xong và nợ đã trả.", data: "finance.transactions" }
 ];
+
+const TAB_MAP = {
+  overview: "overview", plan: "plan", transactions: "transactions", history: "history",
+  plans: "plan", accounts: "plan", debts: "plan",
+  budgets: "transactions", recurring: "transactions",
+  analytics: "overview", vaults: "overview", assets: "overview", goals: "overview", reports: "overview", legacy: "overview"
+};
+export const normalizeFinTab = t => (t === "settings" ? "settings" : TAB_MAP[t] || "overview");
 
 export const defaultFinance = () => ({
   tab: "overview", editId: null, range: 6, quick: { type: "expense" }, ui: { modal: null, filters: {}, collapsed: {}, hist: {} }, seeded: [], historicalSpent: null, legacySnapshot: null,

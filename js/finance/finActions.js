@@ -1,6 +1,8 @@
 import { state } from "../store.js";
 import { planAction } from "./finPlanActions.js";
 import { accTxAction } from "./finAccTx.js";
+import { budgetAction, vaultAction } from "./finBudgets.js";
+import { historyAction } from "./finHistory.js";
 const f = () => state.finance, v = id => (document.getElementById(id)?.value ?? "").trim();
 const uid = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -10,6 +12,9 @@ const bad = m => { alert(m); return "skip"; };
 export function finAction(a, t) {
   const pr = planAction(a, t); if (pr !== undefined) return pr;
   const xr = accTxAction(a, t); if (xr !== undefined) return xr;
+  const br = budgetAction(a, t); if (br !== undefined) return br;
+  const vr = vaultAction(a, t); if (vr !== undefined) return vr;
+  const hr = historyAction(a, t); if (hr !== undefined) return hr;
   const c = f().settings.counter, id = t.dataset.id, i = f().recurring.findIndex(r => r.id === id);
   if (a === "finRange") { f().range = +t.dataset.r === 12 ? 12 : 6; return true; }
   if (a === "qaType") { f().quick.type = t.dataset.t; return true; }
@@ -33,6 +38,14 @@ export function finAction(a, t) {
   if (a === "finPause" && i >= 0) { const r = f().recurring[i]; r.status = r.status === "active" ? "paused" : "active"; return true; }
   if (a === "finDup" && i >= 0) { f().recurring.push({ ...f().recurring[i], id: uid(), name: f().recurring[i].name + " (bản sao)" }); return true; }
   if (a === "finDel" && i >= 0) { if (!confirm("Xóa mục này? Không thể hoàn tác.")) return "skip"; f().recurring.splice(i, 1); if (f().editId === id) f().editId = null; return true; }
+  if (a === "recPost" && i >= 0) {
+    const r = f().recurring[i], period = t.dataset.period || today();
+    if (!f().accounts.length) return bad("Vui lòng tạo ít nhất 1 tài khoản (mục PLAN) trước khi ghi nhận giao dịch.");
+    const exists = r.lastPeriod === period || f().transactions.some(tx => tx.recurringId === r.id && tx.periodKey === period);
+    if (exists) return bad("Khoản định kỳ này đã được ghi nhận trong kỳ hiện tại.");
+    f().transactions.push({ id: "t" + uid(), date: today(), type: r.kind, amount: +r.amount || 0, accountId: f().accounts[0].id, category: r.category || r.name, note: r.name + " (định kỳ)", recurringId: r.id, periodKey: period });
+    r.lastPeriod = period; return true;
+  }
   if (a === "finSave") {
     const amount = parseFloat(v("r-a")), day = parseInt(v("r-d"), 10) || 1;
     if (!v("r-n")) return bad("Vui lòng nhập tên."); if (!(amount > 0)) return bad("Số tiền phải lớn hơn 0.");

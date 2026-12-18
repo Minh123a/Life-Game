@@ -43,14 +43,16 @@ export function planAction(a, t) {
     case "plClear": U.filters = {}; return true;
     case "plSave": {
       const amount = parseFloat(v("pf-a")); if (!v("pf-n")) return bad("Vui lòng nhập tên khoản chi."); if (!(amount > 0)) return bad("Số tiền phải lớn hơn 0.");
-      const o = { name: v("pf-n"), amount, date: v("pf-d"), dateText: v("pf-dx"), cat: CATS.includes(v("pf-c")) ? v("pf-c") : "Khác", grp: GRP[v("pf-g")] ? v("pf-g") : "b0", status: v("pf-s") || "unpaid", note: v("pf-note") };
+      const pri = v("pf-pri").replace(/^Ưu tiên:\s*/, "") || "Trung bình";
+      const o = { name: v("pf-n"), amount, date: v("pf-d"), dateText: v("pf-dx"), cat: CATS.includes(v("pf-c")) ? v("pf-c") : "Khác", priority: pri, grp: GRP[v("pf-g")] ? v("pf-g") : "b0", status: v("pf-s") || "unpaid", note: v("pf-note") };
       const p = id && plan(); if (p) Object.assign(p, o); else F.plans.push({ id: "p" + uid(), paidDate: "", accountId: "", ...o }); U.modal = null; return true;
     }
     case "plPayOk": {
       const p = plan(), acc = v("py-a"), date = v("py-d") || new Date().toISOString().slice(0, 10); if (!p) return "skip";
-      if (acc && !negOk(acc, p.amount)) return "skip";
-      if (acc) { const tx = { id: "t" + uid(), date, type: "expense", amount: p.amount, accountId: acc, category: p.cat, note: p.name, planId: p.id }; F.transactions.push(tx); p.txId = tx.id; }
-      Object.assign(p, { status: "paid", paidDate: date, accountId: acc }); U.modal = null; return true;
+      const actualAmt = parseFloat(v("py-amt")); if (!(actualAmt > 0)) return bad("Số tiền thực tế phải lớn hơn 0.");
+      if (acc && !negOk(acc, actualAmt)) return "skip";
+      if (acc) { const tx = { id: "t" + uid(), date, type: "expense", amount: actualAmt, accountId: acc, category: p.cat, note: p.name, planId: p.id }; F.transactions.push(tx); p.txId = tx.id; }
+      Object.assign(p, { status: "paid", paidDate: date, actualAmount: actualAmt, accountId: acc }); U.modal = null; return true;
     }
     case "plUnpay": { const p = plan(); if (!p || !confirm("Hoàn tác thanh toán? Giao dịch liên kết (nếu có) sẽ bị xóa.")) return "skip"; dropTx(p.txId); Object.assign(p, { status: "unpaid", paidDate: "", accountId: "", txId: "" }); return true; }
     case "plDel": { const p = plan(); if (!p || !confirm(`Xóa "${p.name}"? Không thể hoàn tác.`)) return "skip"; dropTx(p.txId); F.plans = F.plans.filter(x => x.id !== id); return true; }

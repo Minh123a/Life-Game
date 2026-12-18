@@ -21,7 +21,7 @@ const $ = id => document.getElementById(id);
 const v = id => ($(id)?.value || "").trim();
 const today = () => new Date().toISOString().slice(0, 10);
 
-const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}" title="${m.name} — ${m.vn}"><span><i class="ic">${m.icon}</i><em class="nm">${m.name}</em></span><small>${m.vn}</small></div>`;
+const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}" tabindex="0" role="button" title="${m.name} — ${m.vn}"><span><i class="ic">${m.icon}</i><em class="nm">${m.name}</em></span><small>${m.vn}</small></div>`;
 const pageTitle = n => n === "dashboard" ? ["🏠", "Dashboard", "Tổng quan"] : n === "development" ? ["🛠", "Development", "Phát triển"] : (m => m ? [m.icon, m.name, m.vn] : ["", n, ""])(MODULES.find(x => x.id === n));
 const HERO = ["character", "achievement"];
 let logOpen = false;
@@ -35,10 +35,10 @@ function changelogHtml() {
 function render() {
   $("side").innerHTML = `<div class="brand"><i class="ic">🎮</i><em class="nm">LIFE GAME</em></div><div class="tag">Life is a game. Build your character.</div>
     <button class="ver" data-a="openLog" title="Xem lịch sử cập nhật">LIFE GAME v${VERSION} · ${RELEASE_DATE}</button>
-    <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard" title="Dashboard"><span><i class="ic">🏠</i><em class="nm">Dashboard</em></span></div>
+    <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard" tabindex="0" role="button" title="Dashboard"><span><i class="ic">🏠</i><em class="nm">Dashboard</em></span></div>
     <div class="sp">HERO</div>${MODULES.filter(m => HERO.includes(m.id)).map(navItem).join("")}
     <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id)).map(navItem).join("")}
-    <div class="sp">SYSTEM</div><div class="nav ${state.nav === "development" ? "on" : ""}" data-a="nav" data-n="development" title="Development — Phát triển"><span><i class="ic">🛠</i><em class="nm">Development</em></span><small>Phát triển</small></div>
+    <div class="sp">SYSTEM</div><div class="nav ${state.nav === "development" ? "on" : ""}" data-a="nav" data-n="development" tabindex="0" role="button" title="Development — Phát triển"><span><i class="ic">🛠</i><em class="nm">Development</em></span><small>Phát triển</small></div>
     <div class="side-foot" style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:12px">
       <button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;

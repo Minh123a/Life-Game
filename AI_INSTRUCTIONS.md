@@ -4,7 +4,7 @@ Quy tắc làm việc cho AI. **Cốt lõi: Hiểu trước. Giữ nguyên cái 
 ## 1. Đầu mỗi phiên
 1. Đọc theo thứ tự: `PROJECT_MASTER.md` → `PROJECT_STATE.md` → `CHANGELOG.md` → file này. Thiếu file nào thì báo, không tự bịa nội dung.
 2. Xác nhận người dùng đã gửi **ZIP mới nhất của repo**. AI không truy cập GitHub ổn định; không giả vờ đã xem repo.
-3. Kiểm tra ZIP có đúng bản đang chạy không: tìm file thừa/trùng (vd `*_js_app.js`), thư mục lạ, hoặc nội dung lẫn giữa bản cũ và bản mới. Nếu thấy, báo trước khi sửa. Không đoán.
+3. Kiểm tra gói dự án sạch sẽ: nếu thấy file trùng/thừa (vd `*.js.js`) hoặc thư mục lạ không được `import`, báo trước khi sửa. Không đoán.
 4. Không phân tích lại cả dự án nếu `PROJECT_STATE.md` đã mô tả; chỉ đọc file liên quan tới task.
 
 ## 2. Bảo vệ code và dữ liệu (bắt buộc)
@@ -15,7 +15,7 @@ Quy tắc làm việc cho AI. **Cốt lõi: Hiểu trước. Giữ nguyên cái 
 
 ## 3. Kiến trúc cần giữ
 - 11 module theo `PROJECT_MASTER.md`; Character là trung tâm tổng hợp từ dữ liệu thật.
-- Cấu hình dùng chung ở `js/data.js`, trạng thái và logic ở `js/store.js`, giao diện ở `js/views.js`, sự kiện ở `js/app.js`. Module mới nên thêm qua cấu hình/khối riêng, không nhân bản logic.
+- Cấu hình dùng chung ở `js/data.js`, trạng thái và logic lõi ở `js/store.js`, giao diện chung ở `js/views.js`, điều phối ở `js/app.js`. Các module chuyên sâu tách thư mục riêng (`js/ui/`, `js/finance/`, `js/goals/`, `js/experience/`, `js/relationships/`, `js/dev/`, `js/weather/`, `js/cloud/`), không nhân bản logic.
 - Một nguồn dữ liệu cho mỗi thông tin, không lưu trùng giữa module.
 - Không thêm thư viện ngoài nếu không thật cần.
 - Không triển khai nhiều module cùng lúc; theo thứ tự phase trong `PROJECT_STATE.md`.
@@ -41,8 +41,8 @@ Luôn tách rõ 4 nhóm: **Đã làm · Đã kiểm thử · Chưa kiểm thử 
 - Sau mỗi phiên cập nhật `PROJECT_STATE.md` và `CHANGELOG.md` (theo mẫu: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes). Tài liệu phải khớp với code thật.
 - Khi người dùng báo lỗi: nhận lỗi nếu do mình, chỉ cách khôi phục (Revert / file cũ) trước, rồi mới sửa.
 
-## 7. Giao diện (v2.11+: dùng token trong css/design-system.css, không hardcode màu; Sáng/Tối qua data-ui)
-Dark fantasy, navy/đen + vàng amber, bố cục rõ, sidebar nhất quán, responsive. Tránh hiệu ứng thừa và dashboard rối. Dễ dùng hơn hiệu ứng.
+## 7. Giao diện (Apple Minimal UI — dùng token trong css/ui-system.css)
+Apple Minimal, gọn gàng, hiện đại, khoảng cách hợp lý, typography rõ ràng, bo góc tinh tế, responsive desktop + mobile. Tránh lạm dụng gradient, shadow, màu sắc hoặc hiệu ứng thừa; ưu tiên tái sử dụng component/CSS hiện có (`.ds-*` và token `--ds-*` trong `css/ui-system.css`), dễ dùng hơn hiệu ứng.
 
 ## 8. Quản lý phiên làm việc
 - Làm xong một hạng mục dùng được rồi mới sang hạng mục khác.

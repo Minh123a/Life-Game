@@ -1,6 +1,11 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.19.0] — 2026-12-18 · Finance Module Redesign (4 mục tối giản)
+**Added:** `js/finance/finBudgets.js` (ngân sách tháng theo danh mục), `js/finance/finHistory.js` (thu chi theo tháng/năm mở chi tiết, kế hoạch đã hoàn thành kèm danh sách từng món đã mua, nợ đã thanh toán).
+**Changed:** `finData.js` & `finView.js` (thu gọn menu còn 4 mục `OVERVIEW`, `PLAN`, `TRANSACTIONS`, `HISTORY` + nút Cài đặt/Theme trên header, ánh xạ an toàn tab cũ); `finOverview.js` (3 khu vực Hiện tại / Tương lai / Quá khứ, tách rõ thực tế vs dự kiến); `finPlans.js` & `finPlanActions.js` (3 bảng Nợ / Tài khoản / Đồ cần mua + nhập số tiền thực tế khi hoàn thành); `finAccTx.js`, `finPages.js`, `finActions.js` (bảng nhập thu chi, nhắc định kỳ chống trùng 2 lớp).
+**Testing:** Đã kiểm tra toàn bộ import/export giữa các file JS (0 lỗi thiếu import). Chưa kiểm thử tự động trên trình duyệt — chờ người dùng nghiệm thu trên `http://localhost:4173/`.
+
 ## [2.18.0] — 2026-12-17 · Experience v1.1.0 — Google Drive
 **Added:** `js/cloud/driveApi.js` (OAuth token flow qua Google Identity Services, thư mục, upload resumable + XHR progress, tải về, thùng rác, hạn mức) và `js/experience/expCloud.js` (hàng đợi 3 luồng, panel tiến trình, huy hiệu, hàng đợi xóa); hộp thoại "☁ Drive"; `HUONG_DAN_GOOGLE_DRIVE.md`.
 **Changed:** `expMedia.js` (giới hạn/định dạng, đọc dự phòng từ Drive + cache IndexedDB), `expActions.js`, `expView.js`, `expStyle.js`, `expData.js` (thêm `pendingDeletes`, media có thể có `remote`/`sync`).

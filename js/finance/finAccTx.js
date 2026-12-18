@@ -57,10 +57,16 @@ function txRow(t) {
   const plus = t.type === "income" || t.type === "borrow", minus = t.type === "expense" || t.type === "debt_pay";
   const where = t.type === "transfer" ? `${accName(t.accountId)} → ${accName(t.toAccountId)}` : accName(t.accountId);
   const act = isLinked(t)
-    ? `<span class="f-tag">${t.planId ? "Từ Kế hoạch chi" : t.debtId ? "Từ Công nợ" : "Hệ thống"}</span>`
+    ? `<span class="f-tag">${t.planId ? "Kế hoạch" : t.debtId ? "Công nợ" : "Hệ thống"}</span>`
     : `<span data-a="txEdit" data-id="${t.id}">Sửa</span><span class="x" data-a="txRemove" data-id="${t.id}">Xóa</span>`;
-  return `<div class="tx-row"><div class="tx-d">${esc(t.date)}</div><div class="tx-m"><b>${esc(t.category || TX_TYPES[t.type] || "")}</b><small class="mute">${TX_TYPES[t.type] || ""}${t.note ? " · " + esc(t.note) : ""}</small></div>
-    <div class="tx-a mute">${where}</div><b class="tx-v ${plus ? "pos" : minus ? "neg" : ""}">${plus ? "+" : minus ? "−" : ""}${money(t.amount)}</b><div class="f-act">${act}</div></div>`;
+  return `<tr>
+    <td style="white-space:nowrap">${esc(t.date)}</td>
+    <td><span class="chip ${plus ? "ok" : minus ? "bad" : "gray"}">${TX_TYPES[t.type] || esc(t.type)}</span></td>
+    <td><b>${esc(t.note || t.category || TX_TYPES[t.type] || "—")}</b><div class="mute" style="font-size:11px">${where}</div></td>
+    <td>${esc(t.category || "—")}</td>
+    <td class="${plus ? "pos" : minus ? "neg" : ""}" style="white-space:nowrap"><b>${plus ? "+" : minus ? "−" : ""}${money(t.amount)}</b></td>
+    <td style="white-space:nowrap"><div class="f-act">${act}</div></td>
+  </tr>`;
 }
 
 export function transactionsView() {
@@ -69,15 +75,16 @@ export function transactionsView() {
   const inc = sumMinor(all.filter(t => t.type === "income"), t => t.amount), out = sumMinor(all.filter(t => t.type === "expense"), t => t.amount);
   const hasF = ["tq", "tt", "ta", "tm"].some(k => q[k]);
   const bar = `<div class="tx-bar"><button class="btn pri" data-a="txAdd">＋ Thêm giao dịch</button>
-    <input class="in" data-f="tq" placeholder="Tìm danh mục, ghi chú..." value="${esc(q.tq || "")}"/>
+    <input class="in" data-f="tq" placeholder="Tìm nội dung, danh mục..." value="${esc(q.tq || "")}"/>
     <select class="in" data-f="tt"><option value="">Mọi loại</option>${opt(TX_TYPES, q.tt)}</select>
     <select class="in" data-f="ta"><option value="">Mọi tài khoản</option>${f.accounts.map(a => `<option value="${a.id}" ${q.ta === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select>
     <input class="in" type="month" data-f="tm" value="${esc(q.tm || "")}"/>${hasF ? `<button class="btn" data-a="txClearF">Xóa lọc</button>` : ""}</div>`;
   const kp = `<div class="f-grid f-three">${fp("Thu tháng này", `<div class="fp-n pos">${money(mf.income)}</div>`)}${fp("Chi tháng này", `<div class="fp-n neg">${money(mf.expense)}</div>`)}${fp("Chênh lệch tháng này", `<div class="fp-n ${mf.income - mf.expense < 0 ? "neg" : "pos"}">${money(mf.income - mf.expense)}</div>`)}</div>`;
-  if (!f.transactions.length) return bar + kp + fp("Chưa có giao dịch", `<p class="mute" style="margin:6px 0">${f.accounts.length ? "Bấm “＋ Thêm giao dịch” để ghi khoản thu, chi hoặc chuyển tiền đầu tiên." : "Bạn cần tạo ít nhất một tài khoản (mục Accounts) trước khi ghi giao dịch."}</p>`);
-  const sub = `<div class="mute" style="margin:2px 0 8px">${all.length} giao dịch${hasF ? " (theo bộ lọc)" : ""} · Thu <b class="pos">${money(inc)}</b> · Chi <b class="neg">${money(out)}</b></div>`;
+  if (!f.transactions.length) return bar + kp + fp("Chưa có giao dịch", `<p class="mute" style="margin:6px 0">${f.accounts.length ? "Bấm “＋ Thêm giao dịch” để ghi khoản thu, chi hoặc chuyển tiền đầu tiên." : "Bạn cần tạo ít nhất một tài khoản (tab PLAN) trước khi ghi giao dịch."}</p>`);
+  const sub = `<div class="mute" style="margin:2px 0 8px">${all.length} giao dịch${hasF ? " (theo bộ lọc)" : ""} · Thu <b class="pos">${money(inc)}</b> · Chi <b class="neg">${money(out)}</b> · Chênh lệch <b>${money(inc - out)}</b></div>`;
+  const table = shown.length ? `<table class="f-tbl"><thead><tr><th>Ngày</th><th>Loại</th><th>Nội dung</th><th>Danh mục</th><th>Số tiền</th><th></th></tr></thead><tbody>${shown.map(txRow).join("")}</tbody></table>` : `<p class="mute">Không có giao dịch nào khớp bộ lọc.</p>`;
   const more = all.length > lim ? `<div style="text-align:center;margin-top:10px"><button class="btn" data-a="txMore">Xem thêm (${all.length - lim})</button></div>` : "";
-  return bar + kp + fp("Danh sách giao dịch", sub + (shown.length ? shown.map(txRow).join("") : `<p class="mute">Không có giao dịch nào khớp bộ lọc.</p>`) + more);
+  return bar + kp + fp("Danh sách giao dịch", sub + table + more);
 }
 
 // ───────────────────────── HỘP THOẠI ─────────────────────────

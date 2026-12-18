@@ -32,7 +32,13 @@ export function initNav() {
     if (e.target.closest("#ds-scrim")) { setDrawer(false); return; }
     if (app.classList.contains("ds-drawer") && e.target.closest("#side .nav, #ds-bnav [data-a=nav]")) setDrawer(false);
   }, true); // pha capture: chạy TRƯỚC bộ xử lý của app (app vẽ lại #side ngay khi click nên e.target sẽ bị tách khỏi DOM)
-  document.addEventListener("keydown", e => { if (e.key === "Escape") setDrawer(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { setDrawer(false); return; }
+    if (e.key === "Enter" || e.key === " ") {
+      const nav = e.target.closest("#side .nav");
+      if (nav) { e.preventDefault(); nav.click(); }
+    }
+  });
   if (window.matchMedia) { const mq = matchMedia("(max-width: 760px)"), f = () => setDrawer(false); mq.addEventListener ? mq.addEventListener("change", f) : mq.addListener && mq.addListener(f); }
 }
 
