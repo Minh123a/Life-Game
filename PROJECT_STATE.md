@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-18 · Phiên bản code: **v2.18.0** (v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+> Cập nhật: 2026-12-18 · Phiên bản code: **v2.20.0** (v2.20.0: Finance nhập dạng bảng · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài, không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
@@ -41,7 +41,7 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 | Khung 11 module + Dashboard (`renderHome`) + Sidebar/Mobile Nav | Đã làm (`v2.13.0`–`v2.14.0`), đã test Chromium |
 | Quests / Notes / Links dùng chung (Health, Career, Knowledge, Assets, Journal) | Đã làm, chạy ổn trên `views.js` |
 | Character + Achievement (6 huy hiệu) + Migration v1 → v2 | Đã làm, đã test script & Chromium |
-| Finance (`v2.19.0`: Tái cấu trúc 4 mục OVERVIEW / PLAN / TRANSACTIONS / HISTORY) | Đã hoàn thành 4 mục chính; giữ nguyên dữ liệu cũ `state.finance` |
+| Finance (`v2.20.0`: thêm Nhập dạng bảng `finGrid.js` + dán từ Google Sheet; `v2.19.0`: 4 mục OVERVIEW / PLAN / TRANSACTIONS / HISTORY) | Đã hoàn thành 4 mục chính; giữ nguyên dữ liệu cũ `state.finance` |
 | Goals (`v2.16.1`: 3 bảng tuần/hoàn thành + lịch 3 tháng + bảng chi phí tuần) | Đã làm lõi v3.1.1, đã test Chromium |
 | Relationships (`v2.7.0`, id `family`) | Đã làm lõi (chưa có Relationship Score, nhắc sinh nhật, lọc, liên kết Finance) |
 | Experience + Google Drive (`v2.18.0`) | Đã làm v1.1.0 (chưa test Google thật, chưa đồng bộ metadata đa thiết bị) |

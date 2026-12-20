@@ -1,6 +1,7 @@
 import { state } from "../store.js";
 import { planAction } from "./finPlanActions.js";
 import { accTxAction } from "./finAccTx.js";
+import { gridAction } from "./finGrid.js";
 import { budgetAction, vaultAction } from "./finBudgets.js";
 import { historyAction } from "./finHistory.js";
 const f = () => state.finance, v = id => (document.getElementById(id)?.value ?? "").trim();
@@ -10,6 +11,7 @@ const bal = a => { const x = a.id; return (+a.balance || 0) + f().transactions.r
 const bad = m => { alert(m); return "skip"; };
 // Trả về: false = không phải việc của Finance · true = đã xử lý (cần vẽ lại) · "skip" = đã xử lý, không vẽ lại
 export function finAction(a, t) {
+  const gd = gridAction(a); if (gd !== undefined) return gd;
   const pr = planAction(a, t); if (pr !== undefined) return pr;
   const xr = accTxAction(a, t); if (xr !== undefined) return xr;
   const br = budgetAction(a, t); if (br !== undefined) return br;

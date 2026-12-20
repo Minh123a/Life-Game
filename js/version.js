@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.18.0";
-export const RELEASE_DATE = "2026-12-15";
+export const VERSION = "2.20.0";
+export const RELEASE_DATE = "2026-12-20";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.20.0", date: "2026-12-20", title: "Finance: Nhập thu chi dạng bảng", summary: "Nhập nhiều giao dịch cùng lúc như Google Sheet; dán trực tiếp từ Sheet.",
+    added: ["Nút ▦ Nhập dạng bảng (TRANSACTIONS): lưới Ngày / Nội dung / Danh mục / Số tiền / Tài khoản / Loại, Enter xuống dòng, Tab sang ô, ngày và tài khoản kế thừa dòng trên.", "Dán nhiều dòng từ Google Sheet (Ctrl+V): tự nhận cột theo nội dung ô, bỏ dòng tiêu đề; số tiền hiểu 50k, 1tr2, 1.200.000, 45.000 đ, +500k (thu).", "Kiểm tra từng dòng (tô đỏ + lý do), chỉ lưu khi mọi dòng hợp lệ; cảnh báo một lần cho số dư âm và cho dòng trùng giao dịch đã có."],
+    improved: ["Gợi ý danh mục chi theo bảng thu chi cá nhân: Sinh hoạt, Di chuyển, Mua sắm, Giải trí, Sức khỏe, Phát sinh, Quỹ chung, Nhà ở (dữ liệu cũ không đổi)."], fixed: [], milestone: "" },
   { v: "2.18.0", date: "2026-12-17", title: "Experience: lưu ảnh/video lên Google Drive", summary: "Ảnh/video vẫn lưu trên máy trước (offline), rồi sao chép lên Google Drive của bạn.",
     added: ["Kết nối Google Drive (OAuth, quyền drive.file — chỉ chạm vào file do app tạo), nút ☁ Drive trong Experience.", "Upload nhiều ảnh/video song song có tiến trình, thư mục Life Game/experiences/2026/…, Life Game/albums/2026/… (thumbnail trong _thumbs).", "Đẩy ảnh cũ trên máy lên Drive một chạm; xem ảnh trực tiếp từ Drive trên thiết bị khác; xóa trong app chuyển file vào thùng rác Drive.", "Giới hạn: ảnh ≤ 25MB, video ≤ 200MB; JPG/PNG/WebP/GIF, MP4/WebM/MOV."],
     improved: ["Hàng đợi tự tiếp tục khi có mạng/kết nối lại; không mất dữ liệu khi hết phiên đăng nhập."], fixed: [], milestone: "" },

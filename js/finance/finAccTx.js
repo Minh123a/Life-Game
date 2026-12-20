@@ -16,8 +16,8 @@ const ACC_TYPES = { cash: "Tiền mặt", bank: "Ngân hàng", ewallet: "Ví đi
 const ACC_ICON = { cash: "💵", bank: "🏦", ewallet: "📱" };
 const TX_TYPES = { income: "Thu nhập", expense: "Chi tiêu", transfer: "Chuyển tiền", borrow: "Vay tiền", debt_pay: "Trả nợ" };
 const EDITABLE = ["income", "expense", "transfer"];
-const CAT_IN = ["Lương", "Thưởng", "Làm thêm", "Được cho/tặng", "Hoàn tiền", "Khác"];
-const CAT_OUT = ["Ăn uống", "Đi lại", "Nhà cửa", "Hóa đơn", "Mua sắm", "Sức khỏe", "Giáo dục", "Giải trí", "Cưới hỏi", "Khác"];
+export const CAT_IN = ["Lương", "Thưởng", "Làm thêm", "Được cho/tặng", "Hoàn tiền", "Khác"];
+export const CAT_OUT = ["Sinh hoạt", "Di chuyển", "Mua sắm", "Giải trí", "Sức khỏe", "Phát sinh", "Quỹ chung", "Nhà ở", "Cưới hỏi", "Khác"];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const isLinked = t => !!(t.planId || t.debtId) || !EDITABLE.includes(t.type);
@@ -74,7 +74,7 @@ export function transactionsView() {
   const all = filtered(), lim = f.ui.txLimit || 100, shown = all.slice(0, lim);
   const inc = sumMinor(all.filter(t => t.type === "income"), t => t.amount), out = sumMinor(all.filter(t => t.type === "expense"), t => t.amount);
   const hasF = ["tq", "tt", "ta", "tm"].some(k => q[k]);
-  const bar = `<div class="tx-bar"><button class="btn pri" data-a="txAdd">＋ Thêm giao dịch</button>
+  const bar = `<div class="tx-bar"><button class="btn pri" data-a="txAdd">＋ Thêm giao dịch</button><button class="btn" data-a="gridOpen">▦ Nhập dạng bảng</button>
     <input class="in" data-f="tq" placeholder="Tìm nội dung, danh mục..." value="${esc(q.tq || "")}"/>
     <select class="in" data-f="tt"><option value="">Mọi loại</option>${opt(TX_TYPES, q.tt)}</select>
     <select class="in" data-f="ta"><option value="">Mọi tài khoản</option>${f.accounts.map(a => `<option value="${a.id}" ${q.ta === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select>
