@@ -29,6 +29,10 @@
   text-transform: none !important;
 }
 #main.ds-sub { font-size: inherit !important; letter-spacing: normal !important; text-transform: none !important; animation: none !important; }
+#main.ds-enter > .fhv,
+#main.ds-enter > .fhv *,
+#main.ds-sub > .fhv,
+#main.ds-sub > .fhv * { animation: none !important; transition: none !important; transform: none !important; opacity: 1 !important; }
 .fhv.collapsed { grid-template-columns: 72px minmax(0, 1fr); }
 
 .fhv-side {

@@ -139,8 +139,49 @@ export function renderFunds() {
   const incV = Number(f.config.incomeVi) || 0;
   const totalInc = incH + incV;
   const ratioSum = f.funds.reduce((s, fd) => s + (Number(fd.ratio) || 0), 0);
+  const flMonth = f.filters.month || new Date().toISOString().slice(0, 7);
+  const today = new Date().toISOString().slice(0, 10);
+  const logs = (f.fundLogs || []).filter(l => (l.month || String(l.date || "").slice(0, 7)) === flMonth);
+  const paidBy = (fundId, person) => logs.filter(l => l.fundId === fundId && l.person === person).reduce((s, l) => s + (Number(l.amount) || 0), 0);
+  const fundName = id => (f.funds.find(x => x.id === id)?.name || id);
+  const targetFor = (fundId, person) => {
+    const fd = f.funds.find(x => x.id === fundId);
+    if (!fd) return 0;
+    const base = person === "Vi" ? incV : incH;
+    return Math.round(base * ((Number(fd.ratio) || 0) / 100));
+  };
 
   return `<div class="fhv-card" style="margin-bottom:16px">
+    <h3 class="fhv-card-title">Ghi nhận đóng tiền vào quỹ (theo tháng) <input class="fhv-in" type="month" data-hf="month" value="${esc(flMonth)}" style="width:155px"/></h3>
+    <div class="fhv-form-grid">
+      <label class="fhv-field">Ngày đóng<input id="fl-date" class="fhv-in" type="date" value="${today}"/></label>
+      <label class="fhv-field">Người đóng<select id="fl-person" class="fhv-in">${USERS.map(u => `<option ${u === getActiveUser() ? "selected" : ""}>${u}</option>`).join("")}</select></label>
+      <label class="fhv-field">Chọn quỹ<select id="fl-fund" class="fhv-in">${f.funds.map(fd => `<option value="${esc(fd.id)}">${esc(fd.name)}</option>`).join("")}</select></label>
+      <label class="fhv-field">Số tiền đóng (VND)<input id="fl-amt" class="fhv-in" type="number" min="1" step="100000" placeholder="VD: 5000000"/></label>
+      <label class="fhv-field">Ghi chú<input id="fl-note" class="fhv-in" placeholder="Không bắt buộc"/></label>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="fhv-btn ok" data-a="hvAddFundLog">+ Đóng tiền vào quỹ</button>
+      <span style="font-size:11px;color:var(--fhv-muted)">Ghi nhận đóng quỹ <b>không</b> bị tính thành chi tiêu thực tế.</span>
+    </div>
+    ${logs.length ? `<div class="fhv-tbl-wrap" style="margin-top:14px"><table class="fhv-tbl">
+      <thead><tr><th>Ngày</th><th>Người đóng</th><th>Quỹ</th><th class="num">Số tiền / Định mức tháng</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+      <tbody>${logs.map(l => {
+        const tgt = targetFor(l.fundId, l.person);
+        const totPaid = paidBy(l.fundId, l.person);
+        return `<tr>
+          <td style="white-space:nowrap">${fmtDateVN(l.date)}</td>
+          <td><b>${esc(l.person)}</b></td>
+          <td>${esc(fundName(l.fundId))}</td>
+          <td class="num fhv-blue"><b>${vnd(l.amount)}</b>${tgt > 0 ? `<div style="font-size:11px;color:var(--fhv-muted)">Tổng tháng: ${vnd(totPaid)} / ${vnd(tgt)}</div>` : ""}</td>
+          <td>${esc(l.note || "—")}</td>
+          <td><button class="fhv-btn sm bad" data-a="hvDelFundLog" data-id="${esc(l.id)}">Xóa</button></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>` : `<div class="fhv-empty" style="margin-top:14px">Chưa có lượt đóng quỹ nào trong tháng ${flMonth.slice(5)}/${flMonth.slice(0, 4)}.</div>`}
+  </div>
+
+  <div class="fhv-card" style="margin-bottom:16px">
     <h3 class="fhv-card-title">Thu nhập tham chiếu & Công nợ đầu kỳ</h3>
     <div class="fhv-form-grid">
       <label class="fhv-field">Thu nhập Hiếu / tháng (VND)<input id="cfg-inc-h" class="fhv-in" type="number" step="100000" value="${incH}"/></label>
@@ -214,7 +255,7 @@ export function renderWishlist() {
   <div class="fhv-card">
     <h3 class="fhv-card-title">Danh sách mua sắm (${f.wishlist.length})</h3>
     ${f.wishlist.length ? `<div class="fhv-tbl-wrap"><table class="fhv-tbl">
-      <thead><tr><th>Tên khoản mua</th><th>Nhóm</th><th class="num">Giá dự kiến</th><th>Ưu tiên</th><th>Thời hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <thead><tr><th>Tên khoản mua</th><th>Nhóm</th><th class="num">Giá dự kiến</th><th style="text-align:center">Ưu tiên</th><th>Thời hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
       <tbody>${f.wishlist.map(w => {
         const pc = w.priority === "Cao" ? "bad" : w.priority === "Thấp" ? "gray" : "warn";
         const sc = w.status === "Đã mua" ? "ok" : w.status === "Hủy" ? "gray" : "info";
@@ -222,7 +263,7 @@ export function renderWishlist() {
           <td><b>${esc(w.name)}</b>${w.historyId ? `<div style="font-size:11px;color:var(--fhv-green)">Đã ghi HISTORY: ${esc(w.historyId)}</div>` : ""}</td>
           <td>${esc(w.group)}</td>
           <td class="num"><b>${vnd(w.estimatedPrice)}</b></td>
-          <td><span class="fhv-badge ${pc}">${esc(w.priority)}</span></td>
+          <td style="text-align:center"><span class="fhv-badge ${pc}">${esc(w.priority)}</span></td>
           <td>${fmtDateVN(w.deadline)}</td>
           <td><span class="fhv-badge ${sc}">${esc(w.status)}</span></td>
           <td style="white-space:nowrap">

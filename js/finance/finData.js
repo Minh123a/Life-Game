@@ -146,6 +146,7 @@ export function ensureFinanceSchema(f) {
   if (!Array.isArray(f.historyTx)) f.historyTx = [];
   if (!Array.isArray(f.forecasts)) f.forecasts = [];
   if (!Array.isArray(f.funds) || !f.funds.length) f.funds = DEFAULT_FUNDS();
+  if (!Array.isArray(f.fundLogs)) f.fundLogs = [];
   if (!Array.isArray(f.wishlist)) f.wishlist = [];
   if (!f.plan || !Array.isArray(f.plan.checklist)) f.plan = DEFAULT_PLAN();
   if (!f.settings) f.settings = d.settings;

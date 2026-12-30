@@ -174,6 +174,42 @@ export function finAction(a, t) {
   }
 
   // --- MODULE 06: FUNDS & CONFIG ---
+  if (a === "hvAddFundLog") {
+    const date = val("fl-date") || new Date().toISOString().slice(0, 10);
+    const month = date.slice(0, 7);
+    const person = val("fl-person") || getActiveUser();
+    const fundId = val("fl-fund");
+    const amount = Math.abs(num("fl-amt"));
+    const note = val("fl-note");
+    if (!fundId) { alert("Vui lòng chọn quỹ."); return "handled"; }
+    if (!amount || amount <= 0) { alert("Số tiền đóng quỹ phải lớn hơn 0."); return "handled"; }
+    f.fundLogs = f.fundLogs || [];
+    const log = { id: uid("FL"), date, month, person, fundId, amount, note };
+    f.fundLogs.unshift(log);
+    const fd = f.funds.find(x => x.id === fundId);
+    if (fd) {
+      fd.saved = (Number(fd.saved) || 0) + amount;
+      const r = (Number(fd.ratio) || 0) / 100;
+      pushUpsert("FUNDS", {
+        id: fd.id, name: fd.name, ratio: fd.ratio, target: fd.target, saved: fd.saved,
+        hieuAlloc: f.config.incomeHieu * r, viAlloc: f.config.incomeVi * r,
+        details: Array.isArray(fd.details) ? fd.details.join(" | ") : fd.details
+      });
+    }
+    return true;
+  }
+
+  if (a === "hvDelFundLog") {
+    const id = t.dataset.id;
+    const log = (f.fundLogs || []).find(x => x.id === id);
+    if (!log) return false;
+    if (!confirm("Xác nhận xóa lượt đóng quỹ này?")) return "handled";
+    f.fundLogs = f.fundLogs.filter(x => x.id !== id);
+    const fd = f.funds.find(x => x.id === log.fundId);
+    if (fd) fd.saved = Math.max(0, (Number(fd.saved) || 0) - (Number(log.amount) || 0));
+    return true;
+  }
+
   if (a === "hvSaveConfig") {
     f.config.incomeHieu = Math.max(0, num("cfg-inc-h"));
     f.config.incomeVi = Math.max(0, num("cfg-inc-v"));
