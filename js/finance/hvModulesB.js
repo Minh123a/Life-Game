@@ -138,6 +138,8 @@ export function renderFunds() {
   const incV = Number(f.config.incomeVi) || 0;
   const totalInc = incH + incV;
   const ratioSum = f.funds.reduce((s, fd) => s + (Number(fd.ratio) || 0), 0);
+  const sumH = f.funds.reduce((s, fd) => s + (Number(fd.ratioHieu ?? fd.ratio) || 0), 0);
+  const sumV = f.funds.reduce((s, fd) => s + (Number(fd.ratioVi ?? fd.ratio) || 0), 0);
   const flMonth = f.filters.month || new Date().toISOString().slice(0, 7);
   const today = new Date().toISOString().slice(0, 10);
   const logs = (f.fundLogs || []).filter(l => (l.month || String(l.date || "").slice(0, 7)) === flMonth);
@@ -147,7 +149,8 @@ export function renderFunds() {
     const fd = f.funds.find(x => x.id === fundId);
     if (!fd) return 0;
     const base = person === "Vi" ? incV : incH;
-    return Math.round(base * ((Number(fd.ratio) || 0) / 100));
+    const r = person === "Vi" ? (fd.ratioVi ?? fd.ratio ?? 0) : (fd.ratioHieu ?? fd.ratio ?? 0);
+    return Math.round(base * (Number(r) / 100));
   };
 
   return `<div class="fhv-card" style="margin-bottom:16px">
@@ -181,24 +184,6 @@ export function renderFunds() {
   </div>
 
   <div class="fhv-card" style="margin-bottom:16px">
-    <h3 class="fhv-card-title">Thu nhập tham chiếu & Công nợ đầu kỳ</h3>
-    <div class="fhv-form-grid">
-      <label class="fhv-field">Thu nhập Hiếu / tháng (VND)<input id="cfg-inc-h" class="fhv-in" type="number" step="100000" value="${incH}"/></label>
-      <label class="fhv-field">Thu nhập Vi / tháng (VND)<input id="cfg-inc-v" class="fhv-in" type="number" step="100000" value="${incV}"/></label>
-      <label class="fhv-field">Tài sản đầu kỳ (VND)<input id="cfg-assets" class="fhv-in" type="number" step="100000" value="${Number(f.config.openingAssets) || 0}"/></label>
-      <label class="fhv-field">Nợ riêng Hiếu (VND)<input id="cfg-debt-h" class="fhv-in" type="number" step="100000" value="${Number(f.config.debtHieu) || 0}"/></label>
-      <label class="fhv-field">Nợ riêng Vi (VND)<input id="cfg-debt-v" class="fhv-in" type="number" step="100000" value="${Number(f.config.debtVi) || 0}"/></label>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
-      <button class="fhv-btn pri" data-a="hvSaveConfig">Lưu thu nhập & công nợ</button>
-      <span style="font-size:13px">Tổng thu nhập tham chiếu: <b class="fhv-pos">${vnd(totalInc)}/tháng</b></span>
-    </div>
-  </div>
-
-  const sumH = f.funds.reduce((s, fd) => s + (Number(fd.ratioHieu ?? fd.ratio) || 0), 0);
-  const sumV = f.funds.reduce((s, fd) => s + (Number(fd.ratioVi ?? fd.ratio) || 0), 0);
-
-  return `<div class="fhv-card" style="margin-bottom:16px">
     <h3 class="fhv-card-title">Thu nhập tham chiếu & Công nợ đầu kỳ</h3>
     <div class="fhv-form-grid">
       <label class="fhv-field">Thu nhập Hiếu / tháng (VND)<input id="cfg-inc-h" class="fhv-in" type="number" step="100000" value="${incH}"/></label>
