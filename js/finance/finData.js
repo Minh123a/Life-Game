@@ -71,24 +71,24 @@ export const DEFAULT_PLAN = () => ({
 
 export const DEFAULT_FUNDS = () => ([
   {
-    id: "fund_chung", name: "Quỹ 1 – Chi tiêu chung", ratio: 20, target: 0, saved: 0,
-    details: ["Tiền nhà", "Điện nước", "Đi chợ", "Mạng", "Chi phí sinh hoạt"]
+    id: "fund_chung", name: "Quỹ 1 – Chi tiêu chung", ratio: 20, ratioHieu: 20, ratioVi: 20, target: 0, saved: 0,
+    details: ["Tiền nhà", "Điện nước", "Đi chợ", "Mạng, rác"]
   },
   {
-    id: "fund_tietkiem", name: "Quỹ 2 – Tiết kiệm", ratio: 40, target: 1420000000, saved: 0,
-    details: ["Dự phòng ốm đau: 20 triệu", "Sinh con: 100 triệu", "Mua đồ gia đình: 100 triệu", "Mua xe: 200 triệu", "Mua nhà: 1 tỷ"]
+    id: "fund_tietkiem", name: "Quỹ 2 – Tiết kiệm", ratio: 40, ratioHieu: 50, ratioVi: 30, target: 1420000000, saved: 0,
+    details: ["Đám cưới", "Dự phòng ốm đau: 20tr", "Sinh con: 100tr", "Mua đồ gia đình: 100tr", "Mua xe: 200tr", "Mua nhà: 1 tỷ"]
   },
   {
-    id: "fund_rieng", name: "Quỹ 3 – Tài khoản riêng", ratio: 15, target: 0, saved: 0,
-    details: ["Hiếu", "Vi", "Không cần báo cáo chi tiêu cá nhân"]
+    id: "fund_rieng", name: "Quỹ 3 – Tài khoản riêng", ratio: 15, ratioHieu: 15, ratioVi: 10, target: 0, saved: 0,
+    details: ["Hiếu", "Vi", "Không xin phép / Không báo cáo"]
   },
   {
-    id: "fund_dautu", name: "Quỹ 4 – Đầu tư và phát triển", ratio: 10, target: 0, saved: 0,
+    id: "fund_dautu", name: "Quỹ 4 – Đầu tư và phát triển", ratio: 10, ratioHieu: 15, ratioVi: 10, target: 0, saved: 0,
     details: ["Đầu tư", "Học tập", "Công cụ làm việc", "Phát triển kỹ năng"]
   },
   {
-    id: "fund_trano", name: "Quỹ 5 – Trả nợ riêng", ratio: 15, target: 150000000, saved: 0,
-    details: ["Nợ Hiếu: 50 triệu", "Nợ Vi: 100 triệu"]
+    id: "fund_trano", name: "Quỹ 5 – Trả nợ riêng", ratio: 15, ratioHieu: 0, ratioVi: 30, target: 200000000, saved: 0,
+    details: ["Nợ Vi: 200 triệu"]
   }
 ]);
 

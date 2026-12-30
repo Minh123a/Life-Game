@@ -97,9 +97,11 @@ export function finAction(a, t) {
       f.editId = null;
     } else {
       f.historyTx.unshift(tx);
+      if (f.filters.periodMode === "month") f.filters.month = date.slice(0, 7);
     }
+    safeCommit();
     pushUpsert("HISTORY", tx).finally(() => { busy = false; safeCommit(); });
-    return true;
+    return "handled";
   }
 
   if (a === "hvEditTx") {
@@ -123,7 +125,7 @@ export function finAction(a, t) {
   // --- MODULE 05: FORECAST ---
   if (a === "hvAddForecast") {
     const expectedDate = val("fc-date");
-    const month = val("fc-month") || expectedDate.slice(0, 7);
+    const month = expectedDate ? expectedDate.slice(0, 7) : val("fc-month");
     const kind = val("fc-kind") || "Chi cố định";
     const category = val("fc-cat") || "Khác";
     const content = val("fc-content");
@@ -229,18 +231,19 @@ export function finAction(a, t) {
   if (a === "hvSaveFund") {
     const fd = f.funds.find(x => x.id === t.dataset.id);
     if (!fd) return false;
-    fd.ratio = Math.max(0, num(`fr-${fd.id}`));
+    fd.ratioHieu = Math.max(0, num(`frh-${fd.id}`));
+    fd.ratioVi = Math.max(0, num(`frv-${fd.id}`));
+    fd.ratio = Math.round((fd.ratioHieu + fd.ratioVi) / 2);
     fd.saved = Math.max(0, num(`fs-${fd.id}`));
     fd.target = Math.max(0, num(`ft-${fd.id}`));
-    const r = fd.ratio / 100;
     pushUpsert("FUNDS", {
       id: fd.id,
       name: fd.name,
       ratio: fd.ratio,
       target: fd.target,
       saved: fd.saved,
-      hieuAlloc: f.config.incomeHieu * r,
-      viAlloc: f.config.incomeVi * r,
+      hieuAlloc: Math.round(f.config.incomeHieu * (fd.ratioHieu / 100)),
+      viAlloc: Math.round(f.config.incomeVi * (fd.ratioVi / 100)),
       details: Array.isArray(fd.details) ? fd.details.join(" | ") : fd.details
     }).then(() => safeCommit());
     return true;

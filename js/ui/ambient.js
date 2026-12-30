@@ -97,7 +97,10 @@ export function animateNumbers(root) {
 /** Gọi cuối mỗi lần render() của app. */
 export function uiAfterRender(nav, sub = "") {
   const main = document.getElementById("main"); if (!main) return;
-  if (nav !== lastNav) {
+  if (nav === "finance") {
+    lastNav = nav; lastSub = sub;
+    main.classList.remove("ds-enter", "ds-sub");
+  } else if (nav !== lastNav) {
     lastNav = nav; main.classList.remove("ds-enter"); void main.offsetWidth; main.classList.add("ds-enter");
     clearTimeout(enterTimer); enterTimer = setTimeout(() => main.classList.remove("ds-enter"), 1300); lastSub = sub;
   } else if (sub !== lastSub) { // đổi tab con (vd. Finance): chỉ làm mờ + trượt phần nội dung

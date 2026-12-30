@@ -210,8 +210,27 @@ export function renderPresent() {
     </tr>`;
   }).join("");
 
+  const activeYm = f.filters.month || new Date().toISOString().slice(0, 7);
+  const incH = Number(f.config.incomeHieu) || 0;
+  const incV = Number(f.config.incomeVi) || 0;
+  const monthLogs = (f.fundLogs || []).filter(l => (l.month || String(l.date || "").slice(0, 7)) === activeYm);
+  const fundsSummaryHtml = f.funds.map(fd => {
+    const rH = (fd.ratioHieu ?? fd.ratio ?? 0) / 100;
+    const rV = (fd.ratioVi ?? fd.ratio ?? 0) / 100;
+    const targetH = Math.round(incH * rH);
+    const targetV = Math.round(incV * rV);
+    const paidH = monthLogs.filter(l => l.fundId === fd.id && l.person === "Hiếu").reduce((s, l) => s + (Number(l.amount) || 0), 0);
+    const paidV = monthLogs.filter(l => l.fundId === fd.id && l.person === "Vi").reduce((s, l) => s + (Number(l.amount) || 0), 0);
+    return `<tr>
+      <td><b>${esc(fd.name)}</b></td>
+      <td class="num">${vnd(paidH)} / ${vnd(targetH)}</td>
+      <td class="num">${vnd(paidV)} / ${vnd(targetV)}</td>
+      <td class="num fhv-blue"><b>${vnd(paidH + paidV)} / ${vnd(targetH + targetV)}</b></td>
+    </tr>`;
+  }).join("");
+
   return `${filterBar(false)}
-  <div class="fhv-card">
+  <div class="fhv-card" style="margin-bottom:16px">
     <h3 class="fhv-card-title">Tổng hợp tài chính theo danh mục <span class="fhv-badge info">Tự động từ HISTORY & FORECAST</span></h3>
     <div class="fhv-tbl-wrap">
       <table class="fhv-tbl">
@@ -227,5 +246,14 @@ export function renderPresent() {
     <p style="font-size:11px;color:var(--fhv-muted);margin:10px 0 0">
       Công thức: Chênh lệch = Thực tế − Dự kiến. Đối với khoản chi, số âm nghĩa là vượt ngân sách.
     </p>
+  </div>
+  <div class="fhv-card">
+    <h3 class="fhv-card-title">Liên kết FUNDS tháng ${activeYm.slice(5)}/${activeYm.slice(0, 4)} (Đã đóng / Định mức) <span class="fhv-badge ok">Tự động từ FUNDS</span></h3>
+    <div class="fhv-tbl-wrap">
+      <table class="fhv-tbl">
+        <thead><tr><th>Quỹ</th><th class="num">Hiếu (Đã đóng / Định mức)</th><th class="num">Vi (Đã đóng / Định mức)</th><th class="num">Tổng</th></tr></thead>
+        <tbody>${fundsSummaryHtml}</tbody>
+      </table>
+    </div>
   </div>`;
 }

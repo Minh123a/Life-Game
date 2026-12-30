@@ -81,7 +81,7 @@ export function renderForecast() {
   const f = F();
   const months = nextThreeMonths();
   const cards = months.map(ym => {
-    const items = f.forecasts.filter(x => (x.month || String(x.expectedDate || "").slice(0, 7)) === ym && x.status !== "Hủy");
+    const items = f.forecasts.filter(x => String(x.expectedDate || x.month || "").slice(0, 7) === ym && x.status !== "Hủy");
     const inc = items.filter(x => x.kind === "Thu nhập dự kiến").reduce((s, x) => s + Math.abs(Number(x.amount) || 0), 0);
     const exp = items.filter(x => x.kind !== "Thu nhập dự kiến").reduce((s, x) => s + Math.abs(Number(x.amount) || 0), 0);
     const rem = inc - exp;
@@ -112,12 +112,11 @@ export function renderForecast() {
   <div class="fhv-card">
     <h3 class="fhv-card-title">Danh sách dòng tiền dự kiến (${f.forecasts.length})</h3>
     ${f.forecasts.length ? `<div class="fhv-tbl-wrap"><table class="fhv-tbl">
-      <thead><tr><th>Ngày dự kiến</th><th>Tháng</th><th>Nội dung</th><th>Phân loại</th><th>Danh mục</th><th class="num">Số tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <thead><tr><th>Ngày dự kiến</th><th>Nội dung</th><th>Phân loại</th><th>Danh mục</th><th class="num">Số tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
       <tbody>${f.forecasts.map(fc => {
         const badge = fc.status === "Đã thanh toán" ? "ok" : fc.status === "Hủy" ? "gray" : fc.status === "Hoãn" ? "warn" : "info";
         return `<tr>
-          <td>${fmtDateVN(fc.expectedDate)}</td>
-          <td>${esc(fc.month)}</td>
+          <td style="white-space:nowrap">${fmtDateVN(fc.expectedDate)}</td>
           <td><b>${esc(fc.content)}</b>${fc.historyId ? `<div style="font-size:11px;color:var(--fhv-green)">Đã đồng bộ: ${esc(fc.historyId)}</div>` : ""}</td>
           <td>${esc(fc.kind)}</td>
           <td>${esc(fc.category)}</td>
@@ -196,29 +195,47 @@ export function renderFunds() {
     </div>
   </div>
 
-  ${Math.abs(ratioSum - 100) > 0.01 ? `<div class="fhv-alert warn">⚠ Tổng tỷ lệ phân bổ các quỹ hiện là <b>${ratioSum}%</b> (nên bằng 100%).</div>` : ""}
+  const sumH = f.funds.reduce((s, fd) => s + (Number(fd.ratioHieu ?? fd.ratio) || 0), 0);
+  const sumV = f.funds.reduce((s, fd) => s + (Number(fd.ratioVi ?? fd.ratio) || 0), 0);
+
+  return `<div class="fhv-card" style="margin-bottom:16px">
+    <h3 class="fhv-card-title">Thu nhập tham chiếu & Công nợ đầu kỳ</h3>
+    <div class="fhv-form-grid">
+      <label class="fhv-field">Thu nhập Hiếu / tháng (VND)<input id="cfg-inc-h" class="fhv-in" type="number" step="100000" value="${incH}"/></label>
+      <label class="fhv-field">Thu nhập Vi / tháng (VND)<input id="cfg-inc-v" class="fhv-in" type="number" step="100000" value="${incV}"/></label>
+      <label class="fhv-field">Tài sản đầu kỳ (VND)<input id="cfg-assets" class="fhv-in" type="number" step="100000" value="${Number(f.config.openingAssets) || 0}"/></label>
+      <label class="fhv-field">Nợ riêng Hiếu (VND)<input id="cfg-debt-h" class="fhv-in" type="number" step="100000" value="${Number(f.config.debtHieu) || 0}"/></label>
+      <label class="fhv-field">Nợ riêng Vi (VND)<input id="cfg-debt-v" class="fhv-in" type="number" step="100000" value="${Number(f.config.debtVi) || 0}"/></label>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
+      <button class="fhv-btn pri" data-a="hvSaveConfig">Lưu thu nhập & công nợ</button>
+      <span style="font-size:13px">Tổng thu nhập tham chiếu: <b class="fhv-pos">${vnd(totalInc)}/tháng</b></span>
+    </div>
+  </div>
+
+  ${(Math.abs(sumH - 100) > 0.01 || Math.abs(sumV - 100) > 0.01) ? `<div class="fhv-alert warn">⚠ Tổng tỷ lệ: Hiếu <b>${sumH}%</b> · Vi <b>${sumV}%</b> (mỗi người nên bằng 100%).</div>` : ""}
 
   <div class="fhv-card" style="margin-bottom:16px">
-    <h3 class="fhv-card-title">Phân bổ đóng góp hàng tháng (Tổng: ${ratioSum}%)</h3>
+    <h3 class="fhv-card-title">Phân bổ đóng góp hàng tháng (Hiếu: ${sumH}% · Vi: ${sumV}%)</h3>
     <div class="fhv-tbl-wrap"><table class="fhv-tbl">
-      <thead><tr><th>Quỹ</th><th class="num">Tỷ lệ %</th><th class="num">Hiếu / tháng</th><th class="num">Vi / tháng</th><th class="num">Tổng / tháng</th><th class="num">Đã tích lũy</th><th class="num">Mục tiêu</th><th class="num">Tiến độ</th><th>Lưu</th></tr></thead>
+      <thead><tr><th>Quỹ</th><th class="num">% Hiếu</th><th class="num">Hiếu / tháng</th><th class="num">% Vi</th><th class="num">Vi / tháng</th><th class="num">Tổng / tháng</th><th class="num">Đã tích lũy</th><th class="num">Mục tiêu</th><th>Lưu</th></tr></thead>
       <tbody>${f.funds.map(fd => {
-        const r = (Number(fd.ratio) || 0) / 100;
-        const hA = incH * r, vA = incV * r, totA = hA + vA;
+        const rH = Number(fd.ratioHieu ?? fd.ratio) || 0;
+        const rV = Number(fd.ratioVi ?? fd.ratio) || 0;
+        const hA = Math.round(incH * (rH / 100));
+        const vA = Math.round(incV * (rV / 100));
+        const totA = hA + vA;
         const target = Number(fd.target) || 0;
         const saved = Number(fd.saved) || 0;
-        const remain = Math.max(0, target - saved);
-        const monthsLeft = (target > 0 && totA > 0) ? Math.ceil(remain / totA) : 0;
-        const pct = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
         return `<tr>
           <td><b>${esc(fd.name)}</b><div style="font-size:11px;color:var(--fhv-muted)">${(Array.isArray(fd.details) ? fd.details.join(" · ") : esc(fd.details || ""))}</div></td>
-          <td class="num"><input id="fr-${fd.id}" class="fhv-in" style="width:68px;text-align:right" type="number" step="1" value="${fd.ratio}"/></td>
+          <td class="num"><input id="frh-${fd.id}" class="fhv-in" style="width:62px;text-align:right" type="number" step="1" value="${rH}"/></td>
           <td class="num">${vnd(hA)}</td>
+          <td class="num"><input id="frv-${fd.id}" class="fhv-in" style="width:62px;text-align:right" type="number" step="1" value="${rV}"/></td>
           <td class="num">${vnd(vA)}</td>
           <td class="num fhv-blue"><b>${vnd(totA)}</b></td>
-          <td class="num"><input id="fs-${fd.id}" class="fhv-in" style="width:118px;text-align:right" type="number" step="100000" value="${saved}"/></td>
-          <td class="num"><input id="ft-${fd.id}" class="fhv-in" style="width:118px;text-align:right" type="number" step="1000000" value="${target}"/></td>
-          <td class="num">${target > 0 ? `<b>${pct}%</b><div style="font-size:10px;color:var(--fhv-muted)">${monthsLeft ? `~${monthsLeft} tháng` : "Đạt mục tiêu"}</div>` : "—"}</td>
+          <td class="num"><input id="fs-${fd.id}" class="fhv-in" style="width:112px;text-align:right" type="number" step="100000" value="${saved}"/></td>
+          <td class="num"><input id="ft-${fd.id}" class="fhv-in" style="width:112px;text-align:right" type="number" step="1000000" value="${target}"/></td>
           <td><button class="fhv-btn sm pri" data-a="hvSaveFund" data-id="${esc(fd.id)}">Lưu</button></td>
         </tr>`;
       }).join("")}</tbody>
