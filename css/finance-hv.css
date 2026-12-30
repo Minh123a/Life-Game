@@ -74,16 +74,12 @@
   display: flex; flex-direction: column; gap: 6px;
 }
 
-.fhv-main { padding: 20px 24px; min-width: 0; overflow-x: hidden; color: #0f172a; }
+.fhv-main { padding: 20px 24px; min-width: 0; overflow-x: hidden; color: #0f172a; text-transform: none !important; letter-spacing: normal !important; }
+.fhv-main *,
+.fhv-side * { text-transform: none !important; }
 .fhv-main h2,
 .fhv-main h3,
 .fhv-main .fhv-card-title { color: #0f172a !important; text-transform: none !important; letter-spacing: normal !important; }
-.fhv-main p,
-.fhv-main li,
-.fhv-main td,
-.fhv-main label,
-.fhv-main button,
-.fhv-main span { text-transform: none; }
 .fhv-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 12px; margin-bottom: 18px;
