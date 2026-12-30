@@ -60,7 +60,7 @@ document.addEventListener("click", e => {
   if (a === "openLog") logOpen = true;
   else if (a === "closeLog") logOpen = false;
   else if (a === "nav") { logOpen = false; devUi.modal = null; state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; if (state.experience?.ui) { state.experience.ui.modal = null; state.experience.ui.light = null; } }
-  else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; }
+  else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; state.finance.editId = null; try { location.hash = `finance/${t.dataset.t}`; } catch {} }
   else if (a === "finTheme") state.finance.settings.theme = state.finance.settings.theme === "dark" ? "light" : "dark";
   else if (a === "tab") state.tab = t.dataset.t;
   else if (a === "toggle") { const q = d.quests[+t.dataset.i]; q.done = !q.done; gain(m, q.done ? q.exp : -q.exp, "Hoàn thành: " + q.title); }
@@ -84,6 +84,7 @@ document.addEventListener("change", e => {
   else if (el.id === "rp-img") readAvatar(el.files[0]);
   else if (el.id === "fin-imp") { importFinance(el.files[0]); el.value = ""; }
   else if (devChange(el)) commit();
+  else if (el.dataset.hf) { state.finance.filters[el.dataset.hf] = el.value; commit(); }
   else if (el.dataset.f) { state.finance.ui.filters[el.dataset.f] = el.value; commit(); }
 });
 document.addEventListener("fin-changed", () => commit());

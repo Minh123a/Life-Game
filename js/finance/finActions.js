@@ -1,66 +1,312 @@
-import { state } from "../store.js";
-import { planAction } from "./finPlanActions.js";
-import { accTxAction } from "./finAccTx.js";
-import { gridAction } from "./finGrid.js";
-import { budgetAction, vaultAction } from "./finBudgets.js";
-import { historyAction } from "./finHistory.js";
-const f = () => state.finance, v = id => (document.getElementById(id)?.value ?? "").trim();
-const uid = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const bal = a => { const x = a.id; return (+a.balance || 0) + f().transactions.reduce((s, t) => (t.accountId === x ? s + (t.type === "income" || t.type === "borrow" ? +t.amount : -t.amount) : s) + (t.type === "transfer" && t.toAccountId === x ? +t.amount : 0), 0); };
-const bad = m => { alert(m); return "skip"; };
-// Trả về: false = không phải việc của Finance · true = đã xử lý (cần vẽ lại) · "skip" = đã xử lý, không vẽ lại
+// FINANCE ACTIONS — Full CRUD, validation, duplicate protection, Forecast/Wishlist sync & Google Sheets sync
+import { state, commit } from "../store.js";
+import {
+  uid, currentMonth, ensureFinanceSchema, detectPossibleDuplicate
+} from "./finData.js";
+import {
+  saveSyncCfg, testConnection, pullAllFromSheets, pushUpsert, pushDelete,
+  loginLocal, logoutLocal, getActiveUser
+} from "./finSheets.js";
+
+const $ = id => document.getElementById(id);
+const val = id => ($(id)?.value || "").trim();
+const num = id => Number($(id)?.value || 0);
+let busy = false; // prevent double-submit
+
+function safeCommit() { commit(); }
+
 export function finAction(a, t) {
-  const gd = gridAction(a); if (gd !== undefined) return gd;
-  const pr = planAction(a, t); if (pr !== undefined) return pr;
-  const xr = accTxAction(a, t); if (xr !== undefined) return xr;
-  const br = budgetAction(a, t); if (br !== undefined) return br;
-  const vr = vaultAction(a, t); if (vr !== undefined) return vr;
-  const hr = historyAction(a, t); if (hr !== undefined) return hr;
-  const c = f().settings.counter, id = t.dataset.id, i = f().recurring.findIndex(r => r.id === id);
-  if (a === "finRange") { f().range = +t.dataset.r === 12 ? 12 : 6; return true; }
-  if (a === "qaType") { f().quick.type = t.dataset.t; return true; }
-  if (a === "qaAcc") {
-    if (!v("ac-n")) return bad("Vui lòng nhập tên tài khoản."); const b = parseFloat(v("ac-b") || "0"); if (isNaN(b)) return bad("Số dư không hợp lệ.");
-    f().accounts.push({ id: "a" + uid(), name: v("ac-n"), type: v("ac-t"), balance: b }); return true;
+  if (!a || !a.startsWith("hv")) return false;
+  ensureFinanceSchema(state.finance);
+  const f = state.finance;
+
+  if (a === "hvToggleSide") {
+    f.sidebarCollapsed = !f.sidebarCollapsed;
+    return true;
   }
-  if (a === "qaSave") {
-    const type = f().quick.type, amt = parseFloat(v("qa-a")), from = f().accounts.find(x => x.id === v("qa-ac")), to = type === "transfer" ? v("qa-to") : "", date = v("qa-d") || today();
-    if (!(amt > 0)) return bad("Số tiền phải lớn hơn 0."); if (!from) return bad("Hãy chọn tài khoản.");
-    if (type === "transfer" && (!to || to === from.id)) return bad("Chuyển tiền cần hai tài khoản khác nhau.");
-    if (type !== "income" && bal(from) - amt < 0 && !confirm("Số dư tài khoản sẽ âm. Vẫn ghi giao dịch này?")) return "skip";
-    f().transactions.push({ id: "t" + uid(), date, type, amount: amt, accountId: from.id, toAccountId: to, category: v("qa-c"), note: v("qa-n") }); return true;
+
+  if (a === "hvResetFilter") {
+    f.filters = {
+      month: currentMonth(),
+      year: String(new Date().getFullYear()),
+      periodMode: "month",
+      person: "all",
+      category: "",
+      search: "",
+      dateFrom: "",
+      dateTo: "",
+      sortBy: "date_desc"
+    };
+    return true;
   }
-  if (a === "txDel") { if (!confirm("Xóa giao dịch này?")) return "skip"; f().transactions = f().transactions.filter(x => x.id !== id); return true; }
-  if (a === "liveToggle") { c.running = !c.running; return true; }
-  if (a === "liveReset") { c.seconds = 0; return true; }
-  if (a === "liveMode") { c.mode = t.dataset.m; return true; }
-  if (a === "finEdit") { f().editId = id; return true; }
-  if (a === "finCancel") { f().editId = null; return true; }
-  if (a === "finPause" && i >= 0) { const r = f().recurring[i]; r.status = r.status === "active" ? "paused" : "active"; return true; }
-  if (a === "finDup" && i >= 0) { f().recurring.push({ ...f().recurring[i], id: uid(), name: f().recurring[i].name + " (bản sao)" }); return true; }
-  if (a === "finDel" && i >= 0) { if (!confirm("Xóa mục này? Không thể hoàn tác.")) return "skip"; f().recurring.splice(i, 1); if (f().editId === id) f().editId = null; return true; }
-  if (a === "recPost" && i >= 0) {
-    const r = f().recurring[i], period = t.dataset.period || today();
-    if (!f().accounts.length) return bad("Vui lòng tạo ít nhất 1 tài khoản (mục PLAN) trước khi ghi nhận giao dịch.");
-    const exists = r.lastPeriod === period || f().transactions.some(tx => tx.recurringId === r.id && tx.periodKey === period);
-    if (exists) return bad("Khoản định kỳ này đã được ghi nhận trong kỳ hiện tại.");
-    f().transactions.push({ id: "t" + uid(), date: today(), type: r.kind, amount: +r.amount || 0, accountId: f().accounts[0].id, category: r.category || r.name, note: r.name + " (định kỳ)", recurringId: r.id, periodKey: period });
-    r.lastPeriod = period; return true;
+
+  // --- MODULE 02: PLAN CHECKLIST ---
+  if (a === "hvCheckToggle") {
+    const id = t.dataset.id;
+    const item = f.plan.checklist.find(x => x.id === id);
+    if (!item) return false;
+    item.done = !item.done;
+    item.completedDate = item.done ? new Date().toISOString().slice(0, 10) : "";
+    pushUpsert("PLAN", {
+      section: "checklist",
+      id: item.id,
+      level: item.level,
+      title: item.title,
+      targetOrRule: item.stage,
+      done: item.done ? "TRUE" : "FALSE",
+      completedDate: item.completedDate
+    }).then(() => safeCommit());
+    return true;
   }
-  if (a === "finSave") {
-    const amount = parseFloat(v("r-a")), day = parseInt(v("r-d"), 10) || 1;
-    if (!v("r-n")) return bad("Vui lòng nhập tên."); if (!(amount > 0)) return bad("Số tiền phải lớn hơn 0.");
-    if (day < 1 || day > 31) return bad("Ngày thanh toán phải từ 1 đến 31.");
-    if (v("r-s") && v("r-e") && v("r-e") < v("r-s")) return bad("Ngày kết thúc phải sau ngày bắt đầu.");
-    const o = { kind: v("r-k"), name: v("r-n"), category: v("r-c"), amount, frequency: v("r-f"), day, startDate: v("r-s"), endDate: v("r-e"), status: v("r-st"), method: v("r-m"), notes: v("r-note") };
-    if (f().editId) Object.assign(f().recurring.find(r => r.id === f().editId) || {}, o); else f().recurring.push({ id: uid(), ...o });
-    f().editId = null; return true;
+
+  // --- MODULE 04: HISTORY CRUD ---
+  if (a === "hvSaveTx") {
+    if (busy) return "handled";
+    const date = val("tx-date");
+    const actor = val("tx-actor") || getActiveUser();
+    const payer = val("tx-payer") || actor;
+    const scope = val("tx-scope") || "Cá nhân";
+    const type = val("tx-type") === "Thu" ? "Thu" : "Chi";
+    const category = val("tx-cat") || "Khác";
+    const rawAmt = Math.abs(num("tx-amt"));
+    const content = val("tx-content");
+    const note = val("tx-note");
+
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { alert("Vui lòng chọn ngày giao dịch hợp lệ."); return "handled"; }
+    if (!content) { alert("Vui lòng nhập nội dung giao dịch."); return "handled"; }
+    if (!rawAmt || rawAmt <= 0) { alert("Số tiền phải lớn hơn 0."); return "handled"; }
+
+    const signedAmount = type === "Thu" ? rawAmt : -rawAmt;
+    const isEdit = !!f.editId;
+    const tx = {
+      id: isEdit ? f.editId : uid("TX"),
+      date, actor, payer, scope, category, content,
+      amount: signedAmount, type, note,
+      updatedAt: new Date().toISOString()
+    };
+
+    const dup = detectPossibleDuplicate(tx);
+    if (dup && !confirm(`Phát hiện giao dịch có thể trùng (${dup.id}: ${dup.content} - ${dup.date}). Bạn vẫn muốn lưu?`)) {
+      return "handled";
+    }
+
+    busy = true;
+    if (isEdit) {
+      const idx = f.historyTx.findIndex(x => x.id === f.editId);
+      if (idx >= 0) f.historyTx[idx] = tx;
+      f.editId = null;
+    } else {
+      f.historyTx.unshift(tx);
+    }
+    pushUpsert("HISTORY", tx).finally(() => { busy = false; safeCommit(); });
+    return true;
   }
-  if (a === "finSettings") {
-    const h = parseFloat(v("sc-h")), d = parseInt(v("sc-d"), 10), w = parseInt(v("sc-w"), 10);
-    if (!(h > 0 && h <= 24)) return bad("Giờ làm mỗi ngày phải trong khoảng 1–24."); if (!(d >= 1 && d <= 7)) return bad("Số ngày làm mỗi tuần phải từ 1 đến 7."); if (!(w >= 1 && w <= 53)) return bad("Số tuần làm mỗi năm phải từ 1 đến 53.");
-    Object.assign(f().settings.schedule, { hoursPerDay: h, daysPerWeek: d, weeksPerYear: w, startTime: v("sc-t") || "08:00" }); f().settings.currency = v("sc-cur"); return true;
+
+  if (a === "hvEditTx") {
+    f.editId = t.dataset.id;
+    return true;
   }
+  if (a === "hvCancelEdit") {
+    f.editId = null;
+    return true;
+  }
+  if (a === "hvDelTx") {
+    const id = t.dataset.id;
+    const tx = f.historyTx.find(x => x.id === id);
+    if (!tx) return false;
+    if (!confirm(`Xác nhận xóa giao dịch "${tx.content}" (${tx.id})?`)) return "handled";
+    f.historyTx = f.historyTx.filter(x => x.id !== id);
+    pushDelete("HISTORY", id).then(() => safeCommit());
+    return true;
+  }
+
+  // --- MODULE 05: FORECAST ---
+  if (a === "hvAddForecast") {
+    const expectedDate = val("fc-date");
+    const month = val("fc-month") || expectedDate.slice(0, 7);
+    const kind = val("fc-kind") || "Chi cố định";
+    const category = val("fc-cat") || "Khác";
+    const content = val("fc-content");
+    const amount = Math.abs(num("fc-amt"));
+    const status = val("fc-status") || "Chưa thanh toán";
+
+    if (!content) { alert("Vui lòng nhập nội dung dự kiến."); return "handled"; }
+    if (!amount || amount <= 0) { alert("Số tiền dự kiến phải lớn hơn 0."); return "handled"; }
+
+    const fc = { id: uid("FC"), expectedDate, month, content, category, kind, amount, status, historyId: "", note: "" };
+    f.forecasts.push(fc);
+    pushUpsert("FORECAST", fc).then(() => safeCommit());
+    return true;
+  }
+
+  if (a === "hvConfirmForecast") {
+    const fc = f.forecasts.find(x => x.id === t.dataset.id);
+    if (!fc) return false;
+    if (fc.historyId) { alert(`Khoản này đã được đồng bộ sang HISTORY (${fc.historyId}).`); return "handled"; }
+    if (!confirm(`Xác nhận thanh toán "${fc.content}" và tạo giao dịch thực tế trong HISTORY?`)) return "handled";
+    const isInc = fc.kind === "Thu nhập dự kiến";
+    const tx = {
+      id: uid("TX"),
+      date: new Date().toISOString().slice(0, 10),
+      actor: getActiveUser(),
+      payer: getActiveUser(),
+      scope: "Chung",
+      category: fc.category || "Khác",
+      content: `[Dự kiến] ${fc.content}`,
+      amount: isInc ? Math.abs(fc.amount) : -Math.abs(fc.amount),
+      type: isInc ? "Thu" : "Chi",
+      note: `Đồng bộ từ FORECAST ${fc.id}`,
+      updatedAt: new Date().toISOString()
+    };
+    f.historyTx.unshift(tx);
+    fc.status = "Đã thanh toán";
+    fc.historyId = tx.id;
+    Promise.all([pushUpsert("HISTORY", tx), pushUpsert("FORECAST", fc)]).then(() => safeCommit());
+    return true;
+  }
+
+  if (a === "hvDelForecast") {
+    const id = t.dataset.id;
+    if (!confirm("Xác nhận xóa khoản dự kiến này?")) return "handled";
+    f.forecasts = f.forecasts.filter(x => x.id !== id);
+    pushDelete("FORECAST", id).then(() => safeCommit());
+    return true;
+  }
+
+  // --- MODULE 06: FUNDS & CONFIG ---
+  if (a === "hvSaveConfig") {
+    f.config.incomeHieu = Math.max(0, num("cfg-inc-h"));
+    f.config.incomeVi = Math.max(0, num("cfg-inc-v"));
+    f.config.openingAssets = Math.max(0, num("cfg-assets"));
+    f.config.debtHieu = Math.max(0, num("cfg-debt-h"));
+    f.config.debtVi = Math.max(0, num("cfg-debt-v"));
+    Promise.all([
+      pushUpsert("CONFIG", { key: "income_hieu", value: f.config.incomeHieu, note: "Thu nhập tham chiếu - Hiếu" }),
+      pushUpsert("CONFIG", { key: "income_vi", value: f.config.incomeVi, note: "Thu nhập tham chiếu - Vi" }),
+      pushUpsert("CONFIG", { key: "opening_assets", value: f.config.openingAssets, note: "Tài sản đầu kỳ" }),
+      pushUpsert("CONFIG", { key: "debt_hieu_initial", value: f.config.debtHieu, note: "Nợ riêng - Hiếu" }),
+      pushUpsert("CONFIG", { key: "debt_vi_initial", value: f.config.debtVi, note: "Nợ riêng - Vi" })
+    ]).then(() => safeCommit());
+    return true;
+  }
+
+  if (a === "hvSaveFund") {
+    const fd = f.funds.find(x => x.id === t.dataset.id);
+    if (!fd) return false;
+    fd.ratio = Math.max(0, num(`fr-${fd.id}`));
+    fd.saved = Math.max(0, num(`fs-${fd.id}`));
+    fd.target = Math.max(0, num(`ft-${fd.id}`));
+    const r = fd.ratio / 100;
+    pushUpsert("FUNDS", {
+      id: fd.id,
+      name: fd.name,
+      ratio: fd.ratio,
+      target: fd.target,
+      saved: fd.saved,
+      hieuAlloc: f.config.incomeHieu * r,
+      viAlloc: f.config.incomeVi * r,
+      details: Array.isArray(fd.details) ? fd.details.join(" | ") : fd.details
+    }).then(() => safeCommit());
+    return true;
+  }
+
+  // --- MODULE 07: WISHLIST ---
+  if (a === "hvAddWish") {
+    const name = val("wl-name");
+    const estimatedPrice = Math.max(0, num("wl-price"));
+    if (!name) { alert("Vui lòng nhập tên khoản mua."); return "handled"; }
+    const w = {
+      id: uid("WL"),
+      name,
+      group: val("wl-group") || "Cần thiết",
+      estimatedPrice,
+      priority: val("wl-pri") || "Trung bình",
+      deadline: val("wl-deadline"),
+      status: val("wl-status") || "Chưa mua",
+      historyId: "",
+      note: ""
+    };
+    f.wishlist.push(w);
+    pushUpsert("WISHLIST", w).then(() => safeCommit());
+    return true;
+  }
+
+  if (a === "hvBuyWish") {
+    const w = f.wishlist.find(x => x.id === t.dataset.id);
+    if (!w) return false;
+    if (w.historyId) { alert(`Khoản này đã được ghi nhận (${w.historyId}).`); return "handled"; }
+    if (!confirm(`Xác nhận đã mua "${w.name}" (${w.estimatedPrice}đ) và ghi vào HISTORY?`)) return "handled";
+    const tx = {
+      id: uid("TX"),
+      date: new Date().toISOString().slice(0, 10),
+      actor: getActiveUser(),
+      payer: getActiveUser(),
+      scope: "Chung",
+      category: "Mua sắm",
+      content: `[Wishlist] ${w.name}`,
+      amount: -Math.abs(w.estimatedPrice),
+      type: "Chi",
+      note: `Đồng bộ từ WISHLIST ${w.id}`,
+      updatedAt: new Date().toISOString()
+    };
+    f.historyTx.unshift(tx);
+    w.status = "Đã mua";
+    w.historyId = tx.id;
+    Promise.all([pushUpsert("HISTORY", tx), pushUpsert("WISHLIST", w)]).then(() => safeCommit());
+    return true;
+  }
+
+  if (a === "hvDelWish") {
+    const id = t.dataset.id;
+    if (!confirm("Xác nhận xóa mục này khỏi Wishlist?")) return "handled";
+    f.wishlist = f.wishlist.filter(x => x.id !== id);
+    pushDelete("WISHLIST", id).then(() => safeCommit());
+    return true;
+  }
+
+  // --- SYNC & AUTH ---
+  if (a === "hvSaveSyncUrl") {
+    const url = val("sync-url");
+    saveSyncCfg({ scriptUrl: url });
+    f.sync.message = url ? "Đã lưu URL Google Apps Script. Bấm Kiểm tra kết nối." : "Đã xóa URL đồng bộ.";
+    return true;
+  }
+  if (a === "hvTestSync") {
+    f.sync.status = "loading"; f.sync.message = "Đang kiểm tra kết nối...";
+    testConnection()
+      .then(r => { f.sync.status = "ok"; f.sync.message = `Kết nối thành công tới Google Sheet (${(r.tabs || []).length} tab).`; })
+      .catch(err => { f.sync.status = "error"; f.sync.message = `Không kết nối được: ${err.message}`; })
+      .finally(() => safeCommit());
+    return true;
+  }
+  if (a === "hvPullSheets") {
+    pullAllFromSheets()
+      .catch(() => {})
+      .finally(() => safeCommit());
+    return true;
+  }
+  if (a === "hvLogin") {
+    const user = val("auth-user") || "Hiếu";
+    const pass = val("auth-pass");
+    loginLocal(user, pass).then(() => {
+      f.sync.message = `Đã đăng nhập phiên làm việc: ${user}.`;
+      safeCommit();
+    });
+    return "handled";
+  }
+  if (a === "hvLogout") {
+    logoutLocal();
+    f.sync.message = "Đã đăng xuất phiên.";
+    return true;
+  }
+  if (a === "hvExportJson") {
+    const blob = new Blob([JSON.stringify(f, null, 2)], { type: "application/json" });
+    const aEl = document.createElement("a");
+    aEl.href = URL.createObjectURL(blob);
+    aEl.download = `finance-hieu-vi-${new Date().toISOString().slice(0, 10)}.json`;
+    aEl.click();
+    return "handled";
+  }
+
   return false;
 }

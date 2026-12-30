@@ -1,62 +1,73 @@
+// FINANCE MANAGEMENT SYSTEM – HIẾU & VI
+// Dark Sidebar + 7 independent module views (single source of truth).
 import { state } from "../store.js";
 import { esc } from "../views.js";
-import { recurringView, settingsView } from "./finPages.js";
-import { plansView, debtsView, modalHtml } from "./finPlans.js";
-import { overview } from "./finOverview.js";
-import { accountsView, transactionsView, accTxModal } from "./finAccTx.js";
-import { budgetsView } from "./finBudgets.js";
-import { historyView } from "./finHistory.js";
-import { FIN_MODULES, normalizeFinTab, vnd } from "./finData.js";
-
-function planSection() {
-  return `<div style="display:flex;flex-direction:column;gap:20px">
-    <div><h3 style="margin:0 0 10px;font-size:14px;letter-spacing:.4px">A. HIỆN TẠI</h3>
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <section><div class="mute" style="font-size:12px;margin-bottom:6px;font-weight:600">BẢNG 1 – CÁC KHOẢN ĐANG NỢ</div>${debtsView()}</section>
-        <section><div class="mute" style="font-size:12px;margin-bottom:6px;font-weight:600">BẢNG 2 – SỐ TIỀN ĐANG CÓ</div>${accountsView()}</section>
-      </div>
-    </div>
-    <div><h3 style="margin:0 0 10px;font-size:14px;letter-spacing:.4px">B. TƯƠNG LAI</h3>
-      <section><div class="mute" style="font-size:12px;margin-bottom:6px;font-weight:600">BẢNG 3 – ĐỒ CẦN MUA / KẾ HOẠCH CHI</div>${plansView()}</section>
-    </div>
-  </div>`;
-}
-
-function transactionsSection() {
-  return `<div style="display:flex;flex-direction:column;gap:18px">
-    <section><h3 style="margin:0 0 8px;font-size:14px;opacity:.85">A. NHẬP THU CHI</h3>${transactionsView()}</section>
-    <section><h3 style="margin:0 0 8px;font-size:14px;opacity:.85">B. NGÂN SÁCH THÁNG – BUDGET</h3>${budgetsView()}</section>
-    <section><h3 style="margin:0 0 8px;font-size:14px;opacity:.85">C. THU CHI ĐỊNH KỲ</h3>${recurringView()}</section>
-  </div>`;
-}
-
-function historyPreview() {
-  const f = state.finance;
-  const paidPlans = (f.plans || []).filter(p => p.status === "paid");
-  const paidDebts = (f.debts || []).filter(d => (+d.principal || 0) > 0 && (+d.paid || 0) >= (+d.principal || 0));
-  return `<div class="fp"><div class="fp-t">HISTORY — Lịch sử (khung sơ bộ)</div>
-    <p class="mute" style="margin:6px 0 12px">Dữ liệu hiện có: <b>${(f.transactions || []).length}</b> giao dịch · <b>${paidPlans.length}</b> kế hoạch đã hoàn thành · <b>${paidDebts.length}</b> khoản nợ đã thanh toán.</p>
-    <p class="mute">Chi tiết bảng Thu/Chi theo tháng và chi tiết từng món trong Kế hoạch đã hoàn thành sẽ được triển khai ở Nhiệm vụ 6.</p>
-  </div>`;
-}
+import { FIN_MODULES, normalizeFinTab, ensureFinanceSchema } from "./finData.js";
+import { icon } from "./finIcons.js";
+import { renderOverview, renderPlan, renderPresent } from "./hvModulesA.js";
+import { renderHistory, renderForecast, renderFunds, renderWishlist, renderFinSettings } from "./hvModulesB.js";
+import { getActiveUser } from "./finSheets.js";
 
 export function renderFinance() {
-  const f = state.finance, tab = normalizeFinTab(f.tab), theme = f.settings.theme, cur = FIN_MODULES.find(m => m.id === tab);
-  const body = tab === "overview" ? overview()
-    : tab === "plan" ? planSection()
-    : tab === "transactions" ? transactionsSection()
-    : tab === "history" ? historyView()
-    : `<div style="margin-bottom:10px"><button class="fbtn" data-a="finTab" data-t="overview">← Quay lại Tổng quan</button></div>${settingsView()}`;
-  return `<div class="fin" data-theme="${theme}">
-    <aside class="fnav"><div class="fnav-h">FINANCE<small>VND · Quản lý tài chính</small></div>
-      ${FIN_MODULES.map(m => `<div class="fn ${tab === m.id ? "on" : ""}" data-a="finTab" data-t="${m.id}"><span class="ic">${m.icon}</span><span>${m.name}</span></div>`).join("")}
+  ensureFinanceSchema(state.finance);
+  const f = state.finance;
+  const tab = normalizeFinTab(f.tab);
+  const cur = FIN_MODULES.find(m => m.id === tab);
+  const collapsed = !!f.sidebarCollapsed;
+  const syncStatus = f.sync?.status || "idle";
+
+  const body = tab === "overview" ? renderOverview()
+    : tab === "plan" ? renderPlan()
+    : tab === "present" ? renderPresent()
+    : tab === "history" ? renderHistory()
+    : tab === "forecast" ? renderForecast()
+    : tab === "funds" ? renderFunds()
+    : tab === "wishlist" ? renderWishlist()
+    : renderFinSettings();
+
+  const headerTitle = cur ? `${cur.name}` : "CÀI ĐẶT & ĐỒNG BỘ";
+  const headerSub = cur ? `${cur.vn} · ${cur.desc}` : "Cấu hình kết nối Google Sheets, đăng nhập & sao lưu dữ liệu.";
+
+  return `<div class="fhv ${collapsed ? "collapsed" : ""}">
+    <aside class="fhv-side" aria-label="Finance Navigation">
+      <div class="fhv-brand">
+        <div class="fhv-brand-text">
+          <div class="fhv-brand-title">FINANCE</div>
+          <div class="fhv-brand-sub">VND – Quản lý tài chính</div>
+        </div>
+        <button type="button" class="fhv-collapse-btn" data-a="hvToggleSide" title="${collapsed ? "Mở rộng Sidebar" : "Thu gọn Sidebar"}">
+          ${icon(collapsed ? "panel-left-open" : "panel-left-close", 16)}
+        </button>
+      </div>
+      ${FIN_MODULES.map(m => `
+        <div class="fhv-nav ${tab === m.id ? "on" : ""}" data-a="finTab" data-t="${m.id}" role="button" tabindex="0" title="${esc(m.name)} – ${esc(m.vn)}">
+          ${icon(m.icon, 18)}
+          <span class="fhv-nav-label">${esc(m.name)}<span class="fhv-nav-sub">${esc(m.vn)}</span></span>
+        </div>`).join("")}
+      <div class="fhv-side-foot">
+        <div class="fhv-nav ${tab === "settings" ? "on" : ""}" data-a="finTab" data-t="settings" role="button" tabindex="0" title="Cài đặt & Google Sheets">
+          ${icon("settings", 18)}
+          <span class="fhv-nav-label">CÀI ĐẶT<span class="fhv-nav-sub">Sheets · ${esc(getActiveUser())}</span></span>
+        </div>
+        <div class="fhv-side-foot-text" style="font-size:11px;color:var(--fhv-side-muted);padding:4px 10px;display:flex;align-items:center;gap:6px">
+          <span class="fhv-sync-dot ${syncStatus}"></span>
+          <span>${syncStatus === "ok" ? "Đã đồng bộ" : syncStatus === "loading" ? "Đang đồng bộ..." : syncStatus === "error" ? "Lỗi đồng bộ" : "Chế độ cục bộ"}</span>
+        </div>
+      </div>
     </aside>
-    <section class="fmain">
-      <header class="fhead"><div><h1>${cur ? cur.name : "Cài đặt"}</h1><div class="mute">${cur ? cur.vn + " · " + cur.desc : "Cài đặt tiền tệ, lịch làm việc & sao lưu JSON/CSV."}</div></div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="fbtn" data-a="finTab" data-t="settings">⚙ Cài đặt</button>
-          <button class="fbtn" data-a="finTheme">${theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
-        </div></header>
+    <section class="fhv-main">
+      <header class="fhv-head">
+        <div>
+          <h2>${esc(headerTitle)}</h2>
+          <p>${esc(headerSub)}</p>
+        </div>
+        <div class="fhv-actions">
+          <span class="fhv-badge info">Người dùng: ${esc(getActiveUser())}</span>
+          <button type="button" class="fhv-btn sm" data-a="hvPullSheets" title="Đồng bộ từ Google Sheets">${icon("refresh", 14)} Đồng bộ</button>
+          <button type="button" class="fhv-btn sm" data-a="finTab" data-t="settings">${icon("settings", 14)} Cài đặt</button>
+        </div>
+      </header>
       ${body}
-    </section>${modalHtml()}${accTxModal()}</div>`;
+    </section>
+  </div>`;
 }

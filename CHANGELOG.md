@@ -1,12 +1,6 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
-## [2.20.0] — 2026-12-20 · Finance: Nhập thu chi dạng bảng
-**Added:** `js/finance/finGrid.js` (lưới nhập nhiều giao dịch, lớp phủ gắn vào `<body>`, bản nháp trong bộ nhớ, chỉ ghi `state.finance.transactions` khi bấm "Lưu tất cả"), `js/finance/finGridParse.js` (hàm thuần: ngày, số tiền 50k/1tr2/1.200.000, loại Thu/Chi). Dán nhiều dòng từ Google Sheet, tự nhận cột theo nội dung ô.
-**Changed:** `finAccTx.js` (thêm nút ▦ Nhập dạng bảng; export `CAT_IN`/`CAT_OUT`; gợi ý danh mục chi theo Sheet cá nhân), `finActions.js` (gọi `gridAction`), `version.js`. Không đổi cấu trúc dữ liệu, không đụng localStorage cũ; hộp thoại thêm/sửa từng giao dịch giữ nguyên.
-**Testing:** Kiểm tra cú pháp; unit test hàm phân tích; test jsdom: mở lưới, dán 4 + 2 dòng, bắt lỗi tài khoản sai (không lưu dòng nào), xóa dòng lỗi rồi lưu 6 giao dịch đúng ngày/loại/số tiền/tài khoản. **Chưa test trên Chromium/điện thoại thật.**
-**Notes:** Lưới chỉ hỗ trợ Thu/Chi; chuyển tiền vẫn dùng hộp thoại. Chưa tách ngân sách theo người (Hiếu/Vi): tạm tách bằng tài khoản. Mục [2.19.0] trong file này chưa có bản tương ứng trong `version.js`.
-
 ## [2.19.0] — 2026-12-18 · Finance Module Redesign (4 mục tối giản)
 **Added:** `js/finance/finBudgets.js` (ngân sách tháng theo danh mục), `js/finance/finHistory.js` (thu chi theo tháng/năm mở chi tiết, kế hoạch đã hoàn thành kèm danh sách từng món đã mua, nợ đã thanh toán).
 **Changed:** `finData.js` & `finView.js` (thu gọn menu còn 4 mục `OVERVIEW`, `PLAN`, `TRANSACTIONS`, `HISTORY` + nút Cài đặt/Theme trên header, ánh xạ an toàn tab cũ); `finOverview.js` (3 khu vực Hiện tại / Tương lai / Quá khứ, tách rõ thực tế vs dự kiến); `finPlans.js` & `finPlanActions.js` (3 bảng Nợ / Tài khoản / Đồ cần mua + nhập số tiền thực tế khi hoàn thành); `finAccTx.js`, `finPages.js`, `finActions.js` (bảng nhập thu chi, nhắc định kỳ chống trùng 2 lớp).

@@ -1,6 +1,5 @@
-import { seedFinance } from "./finance/finSeed.js";
+import { defaultFinance, ensureFinanceSchema } from "./finance/finData.js";
 import { defaultRel } from "./relationships/relData.js";
-import { defaultFinance } from "./finance/finData.js";
 import { defaultDev, syncDev } from "./dev/devData.js";
 import { defaultGoals } from "./goals/goalsData.js";
 import { defaultExp } from "./experience/expData.js";
@@ -62,7 +61,7 @@ function load() {
 }
 
 export const state = load();
-if (seedFinance(state.finance)) save();
+ensureFinanceSchema(state.finance);
 if (syncDev(state.dev)) save();
 let listener = () => {};
 export const onChange = fn => (listener = fn);
