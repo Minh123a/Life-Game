@@ -24,7 +24,11 @@
   overflow: hidden;
   border: 1px solid var(--fhv-border);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
 }
+#main.ds-sub { font-size: inherit !important; letter-spacing: normal !important; text-transform: none !important; animation: none !important; }
 .fhv.collapsed { grid-template-columns: 72px minmax(0, 1fr); }
 
 .fhv-side {
