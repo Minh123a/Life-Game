@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [Chưa đánh số] — 2026-12-31 · Career: roadmap công việc
+**Added:** roadmap ở trang Career: việc chính Shopdrawing (bộ ISO chuẩn, DCE, Lisp, Base) và ba việc thêm; ấn trạng thái để đổi Chưa làm → Đang làm → Xong; ấn tên việc để sửa, thêm bước, ghi chú (`js/career/`, `css/career.css`).
+**Changed:** Quest, Ghi chú, Link của Career nằm trong phần thu gọn (dữ liệu giữ nguyên).
+**Data:** trường mới `modules.career.roadmap`.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px. Chưa thử điện thoại thật.
+**Notes:** roadmap chưa đồng bộ giữa hai máy, chưa cộng EXP. Hai việc AI mới là mục tiêu trên roadmap. Bước tiếp: điền các bước thật.
+
 ## [3.2.0] — 2026-12-31 · Dashboard: khu phố sống
 **Added:** khu phố 3D ở đầu Dashboard (`js/street/`): trời, nắng, trăng, đèn, mây, mưa theo giờ và thời tiết thật; Vàng, Bạc, Tiết kiệm là nhân vật đang làm việc; Hiếu và Vi làm việc ban ngày, đi dạo buổi tối, ngồi nghỉ khi khuya. Nhãn chỉ có tên và một con số, ấn vào mới hiện chi tiết. Nút "Dùng vị trí của tôi" cho thời tiết.
 **Changed:** đồng hồ và thời tiết gọn thành một nút (`skyHero.js`); phần nhân vật và 4 chỉ số nằm dưới khu phố.

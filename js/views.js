@@ -100,7 +100,7 @@ export function renderCharacter() {
   </details>`;
 }
 
-export function renderModule(id) {
+export function renderModule(id, bare) {
   const m = MODULES.find(x => x.id === id), d = state.modules[id], lv = modLevel(id), ex = d.exp % EXP_PER_MOD_LEVEL;
   const tabs = ["Quests", "Notes", "Links"];
   let body = "";
@@ -110,6 +110,7 @@ export function renderModule(id) {
   if (state.tab === "Notes") body += form(`<input id="n-t" class="in" placeholder="Ghi chú / bài học..."/>`, "addNote", id);
   if (state.tab === "Links") body = d.links.map((l, i) => `<div class="li"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.title)} ↗</a>${del("links", i, id)}</div>`).join("") || `<p class="mute">Chưa có link (Sheet, Drive, tài liệu...).</p>`;
   if (state.tab === "Links") body += form(`<input id="l-t" class="in" placeholder="Tên"/><input id="l-u" class="in" placeholder="https://..."/>`, "addLink", id);
+  if (bare) return `<div class="tabs">${tabs.map(t => `<button class="btn ${state.tab === t ? "on" : ""}" data-a="tab" data-t="${t}">${t}</button>`).join("")}</div><div class="panel">${body}</div>`;
   const isGoalsPlanner = id === "goals" && state.goalsPlanner?.ui?.viewMode !== "classic";
   const extraGoals = id === "goals" ? renderGoalsPlanner() : "";
   const health = id === "health" ? renderHealth() : "";

@@ -54,6 +54,8 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 | Health, Career, Knowledge, Assets, Journal giao diện riêng | **Chưa làm** |
 | Ảnh nhân vật RPG (`./assets/characters/girl.*`) | Chủ dự án lưu ngoài gói ZIP để nhẹ file (máy/repo thật vẫn trỏ `./assets/characters/`) |
 
+Career (roadmap): đã làm, file `js/career/careerView.js`, dữ liệu `modules.career.roadmap`; chưa đồng bộ giữa hai máy. Bước tiếp: điền các bước thật.
+
 ## 3. Kiểm thử
 - Đã chạy: kiểm tra cú pháp JS; script Node giả lập localStorage để thử migration, cộng/trừ EXP, lưu, và render các view.
 - Đã chạy thêm (v2.1.0): Chromium headless (Playwright) cho trang Character, điều hướng, lưu/tải lại, mobile 390px, console.
