@@ -83,6 +83,8 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 - **Chưa giải quyết:** tài khoản, tài sản, nợ, ngân sách và định mức quỹ cố định chưa đồng bộ giữa hai máy (`Code.gs` chưa có bảng); tài khoản và khoản nợ gắn với giao dịch cũng vậy. Mã quỹ của HISTORY được gửi kèm trong ghi chú `[Quỹ: …]`. Lãi tiết kiệm chỉ là dự kiến, khi nhận phải ghi Thu. Chưa thử Google Sheet thật.
 - **Đồng bộ (v2.21.1):** quỹ ở tab `APP_FUNDS`; tab `FUNDS` là bảng tự kẻ, không dùng. `Code.gs` version 2 phải được dán lại vào Apps Script. Còn thiếu: tài khoản, tài sản, nợ, ngân sách chưa có tab.
 - **v2.22.0:** FUNDS gộp WISHLIST, mục tiêu là một phần tử của `funds[]`; `wishlist[]` chỉ còn là dữ liệu cũ (`migrateWishlist`). Tiền mừng cưới nhận ra bằng danh mục (`isGift`, `isGiftBack` trong `finCalc.js`), luôn thuộc quỹ `fund_muncuoi`. Cột `note` của tab HISTORY phải có thì khoản chi từ quỹ mới khớp giữa hai máy.
+- **v2.23.0, 10 quỹ:** thứ tự ở `FUND_ORDER` (`finCalc.js`); mã quỹ không theo số (`fund_tietkiem` là Quỹ 5, `fund_trano` là Quỹ 3). `setupFunds` xếp lại mỗi quỹ một lần. Món nằm trong Quỹ 6 đến 9 theo `parentOf` (đã chọn, hoặc đoán theo tên) và dùng tiền của quỹ đó. Khoản gửi tiết kiệm là dòng `fundLogs` có `[Gửi TK {…}]`, được cộng vào tài sản; đừng khai báo lại cùng khoản đó trong Tài sản. Quỹ mặc định theo danh mục: `CAT_FUND`.
+- **Chưa giải quyết (v2.23.0):** khoản chi cũ chưa trừ quỹ (FUNDS, nút Xem trước); một số khoản tháng 1 trên Sheet có thể ghi trùng.
 - **Bước tiếp theo:** giai đoạn 2 HISTORY + OVERVIEW (phố 3D và phân tích 3/6/12 tháng) → FORECAST → ASSETS. Nên mở rộng `Code.gs` cho các bảng còn thiếu ở giai đoạn 2.
 
 ## 5. Việc tiếp theo (Phase 2 — Finance, bản cũ)

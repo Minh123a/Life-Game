@@ -13,7 +13,7 @@ import {
 
 import { fundsUi } from "./finFunds.js";
 import { moneyAction, moneyUi, syncFund, afterTxRemoved } from "./finMoney.js";
-import { TX_TYPES, fundBalance, fundIdOf, isGift, isGiftBack, gifts, GIFT_FUND } from "./finCalc.js";
+import { TX_TYPES, fundBalance, fundFor, fundIdOf, isGift, isGiftBack, gifts, GIFT_FUND } from "./finCalc.js";
 
 const $ = id => document.getElementById(id);
 const val = id => ($(id)?.value || "").trim();
@@ -157,8 +157,8 @@ export function finAction(a, t) {
     const fc = f.forecasts.find(x => x.id === t.dataset.id);
     if (!fc) return false;
     if (fc.historyId) { alert(`Khoản này đã được đồng bộ sang HISTORY (${fc.historyId}).`); return "handled"; }
-    if (!confirm(`Xác nhận ${person(t)} ${fc.kind === "Thu nhập dự kiến" ? "đã nhận" : "đã trả"} "${fc.content}" và tạo giao dịch thực tế trong HISTORY?`)) return "handled";
-    const isInc = fc.kind === "Thu nhập dự kiến";
+    const isInc = fc.kind === "Thu nhập dự kiến", fundId = isInc ? "" : fundFor(f, fc.category), fund = f.funds.find(x => x.id === fundId);
+    if (!confirm(`Xác nhận ${person(t)} ${fc.kind === "Thu nhập dự kiến" ? "đã nhận" : "đã trả"} "${fc.content}" và tạo giao dịch thực tế trong HISTORY?${fund ? `\n${fund.name} sẽ giảm ${Math.abs(fc.amount).toLocaleString("vi-VN")}đ.` : ""}`)) return "handled";
     const tx = {
       id: uid("TX"),
       date: todayStr(),
@@ -170,12 +170,14 @@ export function finAction(a, t) {
       amount: isInc ? Math.abs(fc.amount) : -Math.abs(fc.amount),
       type: isInc ? "Thu" : "Chi",
       note: `Đồng bộ từ FORECAST ${fc.id}`,
+      fundId,
       updatedAt: new Date().toISOString()
     };
     f.historyTx.unshift(tx);
     fc.status = "Đã thanh toán";
     fc.historyId = tx.id;
     pushUpsert("HISTORY", tx.id);
+    syncFund(fundId);
     pushUpsert("FORECAST", fc.id);
     return true;
   }

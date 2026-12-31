@@ -1,6 +1,15 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.23.0] — 2026-12-31 · Finance: xếp lại 10 quỹ
+**Added:** Quỹ 6 đến 9 (`fund_sinhcon`, `fund_nhacua`, `fund_giadinh`, `fund_nangcap`) gom các món cùng loại; danh sách khoản gửi tiết kiệm cho Quỹ 3, 5, 10; cửa sổ đóng tiền cả tháng; xem trước khoản chi cũ chưa trừ quỹ; 5 kiểm thử mới.
+**Changed:** đổi tên Quỹ 2, 3, 5, 10 (mã quỹ giữ nguyên, tên đã tự sửa thì không đổi). Khoản chi mới tự chọn quỹ theo danh mục, đổi được trong ô nhập. Quỹ hằng tháng không ghi hạn riêng thì hạn đóng là ngày 5 (trước là cuối tháng). Quỹ 5 chưa tính mức góp khi Quỹ 3 chưa đủ.
+**Fixed:** món WISHLIST bị bỏ sót khi mã WL trên Sheet được xếp lại: nhận ra món bằng tên gốc.
+**Removed:** không có.
+**Data:** không đổi `Code.gs`. Trường quỹ mới `afterId`, `parent`, `src`, `v` nằm trong `#app {…}` của APP_FUNDS. Khoản gửi là một dòng FUND_LOGS, thông tin gửi ở đầu ghi chú `[Gửi TK {…}]`; `amount` = 0 nếu gửi tiền đã có trong quỹ.
+**Testing:** 25 kiểm thử công thức; Chromium 1360px và 390px, nâng cấp dữ liệu 2.22, đồng bộ hai máy với Google Sheets giả lập. **Chưa thử với Google Sheet thật, Safari, điện thoại thật.**
+**Notes:** khoản chi đã ghi từ trước chưa bị trừ quỹ, chờ người dùng xác nhận. Quay lại bản trước: commit `62c71d0`.
+
 ## [2.22.0] — 2026-12-31 · Finance: gộp FUNDS và WISHLIST, sổ Mừng cưới
 **Added:** mục tiêu nằm chung trong `funds[]` (`kind`, `deadline`, `priority`, `hold`, `done`, `historyId`, `note`); sổ mừng cưới (nhận, mừng lại, khép khoản); rút và chuyển tiền giữa các quỹ; tách quỹ gom chung thành từng mục tiêu; 5 kiểm thử mới.
 **Changed:** `finFunds.js`: hai nhóm Mục tiêu và Quỹ hằng tháng, mỗi việc một dòng, chi tiết thu gọn. Link `#finance/wishlist` mở FUNDS. PRESENT chỉ hiện quỹ có mức góp.
