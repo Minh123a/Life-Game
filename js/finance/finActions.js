@@ -1,4 +1,4 @@
-// FINANCE ACTIONS — Full CRUD, validation, duplicate protection, Forecast/Wishlist sync & Google Sheets sync
+// FINANCE ACTIONS — Full CRUD, validation, duplicate protection, Forecast sync & Google Sheets sync
 import { state, save, commit, refresh } from "../store.js";
 import { download } from "../backup.js";
 import { todayStr } from "./engine.js";
@@ -12,8 +12,8 @@ import {
 } from "./finSheets.js";
 
 import { fundsUi } from "./finFunds.js";
-import { moneyAction, syncFund, afterTxRemoved } from "./finMoney.js";
-import { TX_TYPES, fundBalance } from "./finCalc.js";
+import { moneyAction, moneyUi, syncFund, afterTxRemoved } from "./finMoney.js";
+import { TX_TYPES, fundBalance, fundIdOf, isGift, isGiftBack, gifts, GIFT_FUND } from "./finCalc.js";
 
 const $ = id => document.getElementById(id);
 const val = id => ($(id)?.value || "").trim();
@@ -77,6 +77,7 @@ export function finAction(a, t) {
       const room = fundBalance(f, fund) + (wasFund === fundId ? Math.abs(old.amount) : 0);
       if (rawAmt > room && !confirm(`${fund.name} chỉ còn ${room.toLocaleString("vi-VN")}đ. Vẫn lưu và để quỹ bị âm?`)) return "handled";
     }
+    const wasGift = !!old && isGift(old);
     const plain = type === "Chi" || type === "Thu";
 
     const tx = {
@@ -103,11 +104,14 @@ export function finAction(a, t) {
     }
     clearDraft(box.key);
     pushUpsert("HISTORY", tx.id);
-    syncFund(wasFund, fundId);
+    syncFund(wasFund, fundIdOf(tx), wasGift ? GIFT_FUND : "");
     return true;
   }
 
   if (a === "hvEditTx") {
+    const g = f.historyTx.find(x => x.id === t.dataset.id);
+    if (g && isGift(g)) { moneyUi.modal = { k: "gift", id: g.id }; return true; }
+    if (g && isGiftBack(g)) { alert("Lần mừng lại không sửa trực tiếp. Hãy xóa rồi ghi lại trong FUNDS, mục Mừng cưới."); return "handled"; }
     f.editId = t.dataset.id;
     const who = ownerOf(f.historyTx.find(x => x.id === f.editId));
     setTimeout(() => document.querySelector(`[data-person="${who}"]`)?.scrollIntoView({ block: "center" }), 0);
@@ -122,6 +126,7 @@ export function finAction(a, t) {
     const id = t.dataset.id;
     const tx = f.historyTx.find(x => x.id === id);
     if (!tx) return false;
+    if (isGift(tx) && gifts(f).find(g => g.t === tx)?.mine.length) { alert("Khoản này đã có lần mừng lại. Hãy xóa lần mừng lại trước."); return "handled"; }
     if (!confirm(`Xác nhận xóa giao dịch "${tx.content}" (${tx.id})?`)) return "handled";
     f.historyTx = f.historyTx.filter(x => x.id !== id);
     pushDelete("HISTORY", id);
@@ -186,64 +191,13 @@ export function finAction(a, t) {
   // --- MODULE 06: FUNDS & CONFIG ---
   if (a === "hvFundMonth") { fundsUi.month = fundsUi.month === t.dataset.m ? "" : t.dataset.m; return true; }
 
-  // --- MODULE 07: WISHLIST ---
-  if (a === "hvAddWish") {
-    const name = val("wl-name");
-    const estimatedPrice = Math.max(0, num("wl-price"));
-    if (!name) { alert("Vui lòng nhập tên khoản mua."); return "handled"; }
-    const w = {
-      id: uid("WL"),
-      name,
-      group: val("wl-group") || "Cần thiết",
-      estimatedPrice,
-      priority: val("wl-pri") || "Trung bình",
-      deadline: val("wl-deadline"),
-      status: val("wl-status") || "Chưa mua",
-      historyId: "",
-      note: ""
-    };
-    f.wishlist.push(w);
-    pushUpsert("WISHLIST", w.id);
-    return true;
-  }
-
-  if (a === "hvBuyWish") {
-    const w = f.wishlist.find(x => x.id === t.dataset.id);
-    if (!w) return false;
-    if (w.historyId) { alert(`Khoản này đã được ghi nhận (${w.historyId}).`); return "handled"; }
-    if (!confirm(`Xác nhận ${person(t)} đã mua "${w.name}" (${w.estimatedPrice}đ) và ghi vào HISTORY?`)) return "handled";
-    const tx = {
-      id: uid("TX"),
-      date: todayStr(),
-      actor: person(t),
-      payer: person(t),
-      scope: "Chung",
-      category: "Mua sắm",
-      content: `[Wishlist] ${w.name}`,
-      amount: -Math.abs(w.estimatedPrice),
-      type: "Chi",
-      note: `Đồng bộ từ WISHLIST ${w.id}`,
-      updatedAt: new Date().toISOString()
-    };
-    f.historyTx.unshift(tx);
-    w.status = "Đã mua";
-    w.historyId = tx.id;
-    pushUpsert("HISTORY", tx.id);
-    pushUpsert("WISHLIST", w.id);
-    return true;
-  }
-
-  if (a === "hvDelWish") {
-    const id = t.dataset.id;
-    if (!confirm("Xác nhận xóa mục này khỏi Wishlist?")) return "handled";
-    f.wishlist = f.wishlist.filter(x => x.id !== id);
-    pushDelete("WISHLIST", id);
-    return true;
-  }
-
   // --- ĐỒNG BỘ & SAO LƯU ---
   if (a === "hvSaveSyncUrl") {
     const url = val("sync-url");
+    if (url && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+      alert(/docs\.google\.com/.test(url) ? "Đây là link của Google Sheet. App cần địa chỉ Web App của Apps Script, dạng https://script.google.com/macros/s/.../exec" : "Địa chỉ Web App phải có dạng https://script.google.com/macros/s/.../exec");
+      return "handled";
+    }
     setScriptUrl(url);
     f.sync.message = url ? "Đã lưu URL Google Apps Script. Bấm Kiểm tra kết nối." : "Đã xóa URL đồng bộ.";
     return true;
@@ -251,7 +205,7 @@ export function finAction(a, t) {
   if (a === "hvTestSync") {
     f.sync.status = "loading"; f.sync.message = "Đang kiểm tra kết nối...";
     testConnection()
-      .then(r => { f.sync.status = "ok"; f.sync.message = `Kết nối thành công tới Google Sheet (${(r.tabs || []).length} tab).`; })
+      .then(r => { f.sync.status = "ok"; f.sync.message = `Kết nối thành công tới Google Sheet.${r.version >= 2 ? "" : " Apps Script là bản cũ: hãy dán lại Code.gs mới để đồng bộ quỹ."}`; })
       .catch(err => { f.sync.status = "error"; f.sync.message = `Không kết nối được: ${err.message}`; })
       .finally(() => { save(); refresh(); });
     return true;

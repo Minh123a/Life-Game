@@ -86,3 +86,27 @@ test("nhóm 3 không làm tăng tổng chi", () => {
   const f = base(); log(f, { fundId: "no", amount: 4.5e6, person: "Vi" }); const g = C.groupSummary(f, "2026-01", now)[2];
   assert.equal(g.actual, 4.5e6); assert.equal(g.plan, 4.5e6); assert.equal(C.monthSummary(f, "2026-01").expense, 0);
 });
+
+/* ---------- Mừng cưới và mục tiêu (v2.22.0) ---------- */
+const giftTx = (id, content, amount, type, extra = {}) => ({ id, date: "2026-12-26", actor: "Hiếu", payer: "Hiếu", scope: "Chung", category: "Mừng cưới", content, amount, type, ...extra });
+const giftState = rows => ({ config: {}, accounts: [], assets: [], debts: [], budgets: [], fundLogs: [], funds: [{ id: C.GIFT_FUND, name: "Mừng cưới", opening: 0 }], historyTx: rows });
+test("Tiền mừng gõ kiểu Thu trên Sheet: là nợ và nằm trong quỹ, không phải thu nhập", () => {
+  const f = giftState([giftTx("1", "Anh A", 2e6, "Thu"), giftTx("2", "Chị B", 5e5, "Vay")]), w = C.wealth(f);
+  assert.equal(C.monthSummary(f, "2026-12").income, 0); assert.equal(w.debt, 25e5); assert.equal(w.fundTotal, 25e5);
+});
+test("Mừng lại nhiều hơn: nợ và quỹ cùng giảm, chỉ phần thêm là chi", () => {
+  const f = giftState([giftTx("1", "Anh A", 1e6, "Thu"), giftTx("2", "Anh A", -1e6, "Trả nợ", { giftId: "1" }), giftTx("3", "Anh A (mừng thêm)", -5e5, "Chi")]), w = C.wealth(f);
+  assert.equal(w.debt, 0); assert.equal(w.fundTotal, 0); assert.equal(C.monthSummary(f, "2026-12").expense, 5e5);
+});
+test("Mất mã liên kết thì khớp theo tên, không trừ cho hai người trùng tên", () => {
+  const f = giftState([giftTx("1", "Anh A", 1e6, "Thu"), giftTx("2", "anh a", 1e6, "Thu"), giftTx("3", "Anh A ", -1e6, "Trả nợ")]);
+  assert.deepEqual(C.gifts(f).map(g => g.left), [0, 1e6]);
+});
+test("Khép khoản mừng: hết nợ, tiền trong quỹ vẫn còn", () => {
+  const w = C.wealth(giftState([giftTx("1", "Anh A", 1e6, "Vay", { giftClosed: true })])); assert.equal(w.debt, 0); assert.equal(w.fundTotal, 1e6);
+});
+test("Chuyển giữa hai quỹ không tính là đóng mới", () => {
+  const f = { ...giftState([]), funds: [{ id: "a", opening: 0 }, { id: "b", opening: 0, target: 1e7, deadline: "2027-02-28" }], fundLogs: [{ id: "1", date: "2026-12-01", fundId: "a", person: "Hiếu", amount: 4e6 }, { id: "2", date: "2026-12-02", fundId: "a", person: "Hiếu", amount: -1e6, note: "[Chuyển quỹ] sang b" }, { id: "3", date: "2026-12-02", fundId: "b", person: "Hiếu", amount: 1e6, note: "[Chuyển quỹ] từ a" }] };
+  assert.equal(C.paidIn(f, "a", "2026-12") + C.paidIn(f, "b", "2026-12"), 4e6);
+  const g = C.goalPlan(f, f.funds[1], "2026-12-31"); assert.equal(g.pct, 10); assert.equal(g.perMonth, 3e6);
+});

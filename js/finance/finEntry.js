@@ -2,7 +2,7 @@
 import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, calcPeriodSummary, currentMonth, ENTRY_CATEGORIES, USERS, SCOPES } from "./finData.js";
-import { TX_TYPES, ready, debtLeft } from "./finCalc.js";
+import { TX_TYPES, ready, debtLeft, isOpen, GIFT_FUND } from "./finCalc.js";
 import { places } from "./finMoney.js";
 import { todayStr } from "./engine.js";
 
@@ -48,7 +48,7 @@ function entryBox(person, ed) {
       <label class="fhv-field"><span data-acc>${ACC_LABEL[type]}</span>${pair("accountId", [["", "Không ghi"], ...places(type === "Chuyển" || !!ed)], g("accountId", ""))}</label>
       <label class="fhv-field" ${only("Chuyển")}>Chuyển sang${pair("toAccountId", [["", "Chọn nơi nhận"], ...places()], g("toAccountId", ""))}</label>
       <label class="fhv-field" ${only("Trả nợ,Vay")}>Khoản nợ${pair("debtId", [["", f.debts.some(ready) ? "Chọn khoản nợ" : "Chưa có, thêm ở PRESENT"], ...f.debts.filter(ready).map(x => [x.id, `${x.party} (${x.owner}, còn ${vnd(debtLeft(f, x))})`])], g("debtId", ""))}</label>
-      <label class="fhv-field" ${only("Chi,Trả nợ")}>Lấy từ quỹ${pair("fundId", [["", "Không lấy từ quỹ"], ...f.funds.filter(x => !x.archived || x.id === ed?.fundId).map(x => [x.id, x.name])], g("fundId", ""))}</label>
+      <label class="fhv-field" ${only("Chi,Trả nợ")}>Lấy từ quỹ${pair("fundId", [["", "Không lấy từ quỹ"], ...f.funds.filter(x => (isOpen(x) && x.id !== GIFT_FUND) || x.id === ed?.fundId).map(x => [x.id, x.name])], g("fundId", ""))}</label>
       <label class="fhv-field" ${only("Chi,Thu")}>Cho ai${sel("scope", SCOPES, g("scope", "Cá nhân"))}</label>
       ${ed ? `<label class="fhv-field">Giao dịch của${sel("actor", USERS, g("actor", person))}</label>` : ""}
     </div>

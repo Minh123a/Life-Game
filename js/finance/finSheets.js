@@ -3,6 +3,7 @@
 // Không ghi mật khẩu dạng văn bản hoặc API secret vào frontend.
 import { state, save, refresh } from "../store.js";
 import { TX_TYPES, ensureOpening, fundBalance } from "./finCalc.js";
+import { DEFAULT_FUNDS, migrateWishlist } from "./finData.js";
 
 const SYNC_CFG_KEY = "FIN_HV_SYNC_CFG";
 export const SNAPSHOT_KEY = "LIFE_GAME_FIN_BEFORE_SYNC"; // bản Finance ngay trước lần đồng bộ gần nhất
@@ -60,13 +61,40 @@ const say = (status, message) => { const s = S(); s.status = status; s.message =
 
 // Sheet chưa có cột quỹ cho HISTORY: gắn mã quỹ vào cuối ghi chú khi gửi, tách ra khi nhận, để hai máy tính cùng một số dư quỹ.
 const FUND_TAG = /\s*\[Quỹ: ([^\]]+)\]\s*$/;
-const untag = v => { const note = String(v ?? ""), m = note.match(FUND_TAG); return { note: note.replace(FUND_TAG, ""), fundId: m ? m[1] : "" }; };
+const GIFT_TAG = /\s*\[Mừng: ([^\]]+)\]\s*$/, CLOSED_TAG = /\s*\[Đã khép\]\s*$/; // sổ mừng cưới: lần mừng lại thuộc khoản nào, khoản đã khép
+const untag = v => {
+  let note = String(v ?? "");
+  const take = re => { const m = note.match(re); note = note.replace(re, ""); return m; };
+  const fund = take(FUND_TAG), gift = take(GIFT_TAG), closed = take(CLOSED_TAG);
+  return { note, fundId: fund ? fund[1] : "", giftId: gift ? gift[1] : "", giftClosed: !!closed };
+};
+const tagged = x => !!(x.note || x.fundId || x.giftId || x.giftClosed);
+const withTags = x => [x.note, x.giftClosed && "[Đã khép]", x.giftId && `[Mừng: ${x.giftId}]`, x.fundId && `[Quỹ: ${x.fundId}]`].filter(Boolean).join(" ");
+
+// APP_FUNDS cũng chưa có cột cho mục tiêu: gói các trường này thành phần cuối của "details", nên không phải sửa Code.gs.
+const GOAL_KEYS = ["kind", "deadline", "priority", "hold", "done", "historyId", "note"], META = "#app ";
+const packDetails = x => {
+  const meta = Object.fromEntries(GOAL_KEYS.filter(k => x[k]).map(k => [k, x[k]]));
+  return [...[].concat(x.details || []), ...(Object.keys(meta).length ? [META + JSON.stringify(meta).replace(/\|/g, "/")] : [])].join(" | ");
+};
+function unpackDetails(v, o) {
+  const parts = v ? String(v).split(" | ") : [], tag = parts.find(p => p.startsWith(META)), rest = parts.filter(p => !p.startsWith(META));
+  let meta = null; try { meta = tag ? JSON.parse(tag.slice(META.length)) : null; } catch { /* phần gói bị sửa tay: giữ bản trên máy */ }
+  return { details: v ? rest : o.details || [], ...(meta ? Object.fromEntries(GOAL_KEYS.map(k => [k, meta[k] || ""])) : {}) };
+}
+
+/** Ghi chú + mã quỹ của một dòng HISTORY. Sheet chưa có cột "note", hoặc cột vừa được thêm nên còn trống: giữ bản trên máy. */
+const noteOf = (x, o) => {
+  const r = untag(x.note);
+  return o && (!("note" in x) || (!S().noteOk && !tagged(r))) ? { note: o.note || "", fundId: o.fundId || "", giftId: o.giftId || "", giftClosed: !!o.giftClosed } : r;
+};
+const optNum = v => (v === undefined || v === null || v === "" ? undefined : Number(v));
 
 /* ---------- ánh xạ sheet ↔ danh sách trong state.finance ---------- */
 const TABLES = {
   HISTORY: { list: "historyTx", from: (x, o) => ({ ...keep(x, o, ["accountId", "toAccountId", "debtId", "createdAt"]),
     id: String(x.id), date: String(x.date || ""), actor: x.actor || "Hiếu", payer: x.payer || x.actor || "Hiếu", scope: x.scope || "Cá nhân",
-    category: x.category || "Khác", content: String(x.content ?? ""), amount: n(x.amount), type: TX_TYPES.includes(x.type) ? x.type : "Chi", ...untag(x.note), updatedAt: x.updatedAt || "" }) },
+    category: x.category || "Khác", content: String(x.content ?? ""), amount: n(x.amount), type: TX_TYPES.includes(x.type) ? x.type : "Chi", ...noteOf(x, o), updatedAt: x.updatedAt || "" }) },
   FORECAST: { list: "forecasts", from: x => ({
     id: String(x.id), expectedDate: String(x.expectedDate || ""), month: String(x.month || "").slice(0, 7), content: String(x.content ?? ""), category: x.category || "Khác",
     kind: x.kind || "Chi cố định", amount: n(x.amount), status: x.status || "Chưa thanh toán", historyId: x.historyId || "", note: String(x.note ?? "") }) },
@@ -77,11 +105,12 @@ const TABLES = {
     id: String(x.id), date: String(x.date || ""), month: String(x.date || x.month || "").slice(0, 7), person: x.person, fundId: x.fundId, amount: n(x.amount), note: String(x.note ?? ""), synced: true }) },
   FUNDS: { list: "funds", from: (x, o = {}) => ({
     ...o,
-    opening: S().openingOk ? o.opening : undefined, // lần kéo đầu tiên: tính lại từ "saved" trên Sheet, sau đó giữ nguyên
+    opening: optNum(x.opening) ?? o.opening,
+    fixHieu: optNum(x.fixHieu), fixVi: optNum(x.fixVi), dueDay: optNum(x.dueDay), archived: String(x.archived).toUpperCase() === "TRUE",
     ratioHieu: x.ratioHieu === undefined || x.ratioHieu === "" ? o.ratioHieu : Number(x.ratioHieu),
     ratioVi: x.ratioVi === undefined || x.ratioVi === "" ? o.ratioVi : Number(x.ratioVi),
     id: String(x.id), name: x.name || "", ratio: n(x.ratio), target: n(x.target), saved: n(x.saved), hieuAlloc: n(x.hieuAlloc), viAlloc: n(x.viAlloc),
-    details: x.details ? String(x.details).split(" | ") : o.details || [] }) }
+    ...unpackDetails(x.details, o) }) }
 };
 const CONFIG = { income_hieu: "incomeHieu", income_vi: "incomeVi", debt_hieu_initial: "debtHieu", debt_vi_initial: "debtVi", opening_assets: "openingAssets" };
 const CONFIG_NOTE = { income_hieu: "Thu nhập tham chiếu - Hiếu", income_vi: "Thu nhập tham chiếu - Vi", debt_hieu_initial: "Nợ riêng - Hiếu", debt_vi_initial: "Nợ riêng - Vi", opening_assets: "Tài sản đầu kỳ" };
@@ -100,11 +129,12 @@ function rowFor(sheet, id) {
   if (!x) return null;
   if (sheet === "FUNDS") {
     const rh = x.ratioHieu ?? x.ratio, rv = x.ratioVi ?? x.ratio;
-    return { id, name: x.name, ratio: x.ratio, ratioHieu: rh, ratioVi: rv, target: x.target, saved: x.saved,
-      hieuAlloc: Math.round(n(f.config.incomeHieu) * n(rh) / 100), viAlloc: Math.round(n(f.config.incomeVi) * n(rv) / 100), details: [].concat(x.details || []).join(" | ") };
+    return { id, name: x.name, ratio: x.ratio, ratioHieu: rh, ratioVi: rv, target: x.target, saved: x.saved, opening: x.opening ?? "",
+      fixHieu: x.fixHieu ?? "", fixVi: x.fixVi ?? "", dueDay: x.dueDay ?? "", archived: x.archived ? "TRUE" : "",
+      hieuAlloc: Math.round(n(f.config.incomeHieu) * n(rh) / 100), viAlloc: Math.round(n(f.config.incomeVi) * n(rv) / 100), details: packDetails(x) };
   }
   const { synced, ...row } = x;
-  if (sheet === "HISTORY" && x.fundId) row.note = `${x.note || ""} [Quỹ: ${x.fundId}]`.trim();
+  if (sheet === "HISTORY") row.note = withTags(x);
   return row;
 }
 
@@ -127,8 +157,11 @@ async function callScript(payload) {
   if (json.ok) return json;
   const msg = json.error || "Google Sheets từ chối yêu cầu.";
   if (/mật khẩu/i.test(msg)) { needPass = true; throw fail("Google Sheet này có mật khẩu: nhập ở mục Cài đặt.", { stop: true }); }
-  throw fail(msg, { missing: /Không tìm thấy dòng/i.test(msg) });
+  throw fail(msg, { missing: /Không tìm thấy dòng/i.test(msg), oldScript: /Sheet không hợp lệ/i.test(msg) });
 }
+const OLD_SCRIPT = "Thu chi đã đồng bộ. Quỹ chưa đồng bộ được vì Apps Script là bản cũ: hãy dán lại Code.gs mới.";
+/** Quỹ của app nằm ở tab riêng APP_FUNDS; tab FUNDS là bảng tự kẻ của người dùng nên không đọc, không ghi. */
+const wire = sheet => (sheet === "FUNDS" ? "APP_FUNDS" : sheet);
 export async function testConnection() {
   const cfg = getSyncCfg();
   if (!cfg.scriptUrl) throw new Error("Chưa nhập URL Apps Script.");
@@ -153,7 +186,7 @@ function serial(fn) {
   return p;
 }
 async function sendPending() {
-  const tried = new Set(); let lastErr = null;
+  const tried = new Set(); let lastErr = null, old = false;
   for (;;) {
     const q = S().pending.find(x => !tried.has(keyOf(x)));
     if (!q) break;
@@ -161,9 +194,10 @@ async function sendPending() {
     const row = q.op === "delete" ? null : rowFor(q.sheet, q.id);
     if (q.op === "delete" || row) {
       try {
-        await callScript(q.op === "delete" ? { action: "delete_row", sheet: q.sheet, id: q.id } : { action: "upsert_row", sheet: q.sheet, row, preventDuplicate: true });
+        await callScript(q.op === "delete" ? { action: "delete_row", sheet: wire(q.sheet), id: q.id } : { action: "upsert_row", sheet: wire(q.sheet), row, preventDuplicate: true });
       } catch (err) {
         if (err.stop) throw err;
+        if (err.oldScript) { old = true; continue; } // vẫn nằm trong hàng chờ, gửi được sau khi cập nhật script
         if (!(q.op === "delete" && err.missing)) { lastErr = err; continue; } // dòng đã không còn trên Sheet: coi như xóa xong
       }
     }
@@ -177,6 +211,7 @@ async function sendPending() {
     save();
   }
   if (lastErr) throw lastErr;
+  return old;
 }
 export function flushPending() {
   if (!S().pending.length) return Promise.resolve();
@@ -185,9 +220,9 @@ export function flushPending() {
     if (!S().pending.length) return;
     try {
       say("loading", "Đang gửi lên Google Sheets...");
-      await sendPending();
+      const old = await sendPending();
       S().lastSyncAt = new Date().toISOString();
-      say("ok", "Đã lưu & đồng bộ Google Sheets.");
+      say("ok", old ? OLD_SCRIPT : "Đã lưu & đồng bộ Google Sheets.");
     } catch (err) { say("error", `${err.message} Dữ liệu vẫn an toàn trên máy này và sẽ được gửi lại.`); }
   });
 }
@@ -199,7 +234,11 @@ export function pushDelete(sheet, id) { enqueue("delete", sheet, id); setTimeout
  *  từng có trên Sheet mà nay mất → máy kia đã xóa: gỡ khỏi danh sách nhưng cất vào "Đã gỡ" để khôi phục được. */
 function mergeTable(sheet, rows) {
   const s = S(), t = TABLES[sheet], local = listOf(sheet), res = { removed: 0, kept: 0 };
-  if (!Array.isArray(rows) || (sheet === "FUNDS" && !rows.length)) return res;
+  if (!Array.isArray(rows)) return res;
+  if (sheet === "FUNDS" && !rows.some(x => String(x.id ?? "").trim())) { // tab còn trống: máy nào đã thiết lập quỹ thì đưa lên, máy còn mặc định thì không
+    if (fundsCustom()) local.forEach(l => { if (!s.pending.some(q => q.sheet === sheet && q.id === String(l.id))) enqueue("upsert", sheet, l.id); });
+    return res;
+  }
   const remote = new Map(rows.map(x => [String(x.id ?? "").trim(), x]).filter(([id]) => id));
   const pend = new Map(s.pending.filter(q => q.sheet === sheet).map(q => [q.id, q.op]));
   const known = s.known[sheet] || {};
@@ -215,13 +254,18 @@ function mergeTable(sheet, rows) {
     else if (wasThere(l)) {
       if (suspicious) { out.push(l); next[id] = 1; res.kept++; }
       else { s.removed.unshift({ sheet, row: l, at: new Date().toISOString() }); res.removed++; }
-    } else if (sheet !== "FUNDS" || n(l.saved) > 0 || state.finance.fundLogs.some(x => x.fundId === id)) { out.push(l); enqueue("upsert", sheet, id); } // quỹ mặc định chưa dùng thì theo Sheet
+    } else if (sheet !== "FUNDS" || !DEFAULT_IDS.has(id) || n(l.saved) > 0 || state.finance.fundLogs.some(x => x.fundId === id)) { out.push(l); enqueue("upsert", sheet, id); } // quỹ mặc định chưa dùng thì theo Sheet
   });
   remote.forEach((x, id) => { if (!ids.has(id) && pend.get(id) !== "delete") out.push(t.from(x)); });
   state.finance[t.list] = out;
   s.known[sheet] = next;
   s.removed.length = Math.min(s.removed.length, REMOVED_MAX);
   return res;
+}
+const DEFAULT_IDS = new Set(DEFAULT_FUNDS().map(x => x.id));
+function fundsCustom() {
+  const f = state.finance, def = new Map(DEFAULT_FUNDS().map(x => [x.id, x]));
+  return f.fundLogs.length > 0 || f.funds.some(x => { const d = def.get(x.id); return !d || n(x.saved) || n(x.opening) || x.archived || ["fixHieu", "fixVi", "dueDay"].some(k => x[k] !== undefined && x[k] !== "") || ["name", "ratioHieu", "ratioVi", "target"].some(k => x[k] !== d[k]); });
 }
 function snapshot() {
   try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ at: new Date().toISOString(), finance: state.finance })); } catch { /* đầy bộ nhớ: phép gộp vẫn không xóa dữ liệu */ }
@@ -230,15 +274,24 @@ export function pullAllFromSheets() {
   return serial(async () => {
     try {
       say("loading", "Đang đồng bộ với Google Sheets...");
-      let sendErr = null;
+      let sendErr = null, old = false;
       try { await sendPending(); } catch (err) { if (err.stop) throw err; sendErr = err; }
       const r = await callScript({ action: "pull" }), d = r.data || {};
       snapshot();
       const tot = { removed: 0, kept: 0 };
       ["FUND_LOGS", "FUNDS", "HISTORY", "FORECAST", "WISHLIST"].forEach(sheet => {
-        const x = mergeTable(sheet, { HISTORY: d.history, FORECAST: d.forecast, WISHLIST: d.wishlist, FUNDS: d.funds, FUND_LOGS: d.fundLogs }[sheet]);
+        const x = mergeTable(sheet, { HISTORY: d.history, FORECAST: d.forecast, WISHLIST: d.wishlist, FUNDS: d.appFunds, FUND_LOGS: d.fundLogs }[sheet]);
         tot.removed += x.removed; tot.kept += x.kept;
       });
+      // Cột "note" vừa có trên Sheet: đưa ghi chú và mã quỹ đang có trên máy này lên.
+      if (Array.isArray(d.history) && d.history.some(x => "note" in x)) {
+        if (!S().noteOk) {
+          const there = new Map(d.history.map(x => [String(x.id ?? ""), x]));
+          state.finance.historyTx.forEach(t => { const x = there.get(String(t.id)); if (x && !x.note && tagged(t)) enqueue("upsert", "HISTORY", t.id); });
+        }
+        S().noteOk = true;
+      }
+      migrateWishlist(state.finance).forEach(id => enqueue("upsert", "FUNDS", id)); // món mới thêm trên tab WISHLIST
       ensureOpening(state.finance); S().openingOk = true;
       state.finance.funds.forEach(x => { const b = Math.round(fundBalance(state.finance, x)); if (b !== n(x.saved)) { x.saved = b; enqueue("upsert", "FUNDS", x.id); } });
       const f = state.finance, waiting = (sheet, id) => S().pending.some(q => q.sheet === sheet && q.id === id);
@@ -248,11 +301,13 @@ export function pullAllFromSheets() {
         if (item && !waiting("PLAN", item.id)) { item.done = String(p.done).toUpperCase() === "TRUE"; item.completedDate = p.completedDate || ""; }
       });
       save();
-      try { await sendPending(); } catch (err) { sendErr = err; }
+      sendErr = null;
+      try { old = await sendPending(); } catch (err) { sendErr = err; }
       if (sendErr) throw sendErr;
       S().lastSyncAt = r.syncedAt || new Date().toISOString();
       saveSyncCfg({ lastSyncAt: S().lastSyncAt });
-      say("ok", "Đã đồng bộ với Google Sheets." + (tot.removed ? ` ${tot.removed} mục đã bị xóa ở máy khác, xem "Đã gỡ khi đồng bộ" trong Cài đặt.` : "")
+      const noId = (Array.isArray(d.history) ? d.history : []).filter(x => !String(x.id ?? "").trim() && n(x.amount)).length;
+      say("ok", (old || !d.appFunds ? OLD_SCRIPT : "Đã đồng bộ với Google Sheets.") + (noId ? ` ${noId} dòng trong tab HISTORY chưa có mã ở cột id nên app chưa đọc được.` : "") + (tot.removed ? ` ${tot.removed} mục đã bị xóa ở máy khác, xem "Đã gỡ khi đồng bộ" trong Cài đặt.` : "")
         + (tot.kept ? ` Cảnh báo: Google Sheet thiếu ${tot.kept} mục đang có trên máy này. Các mục đó được giữ nguyên, hãy kiểm tra lại Sheet.` : ""));
     } catch (err) { say("error", `${err.message} Không có dữ liệu nào trên máy bị xóa.`); }
   });

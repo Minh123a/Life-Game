@@ -1,15 +1,14 @@
 // FINANCE MANAGEMENT SYSTEM – HIẾU & VI
 // Single Source of Truth schema & shared calculation helpers (7 modules).
 import { state } from "../store.js";
-import { ensureOpening, wealth, ymOf, accountBalance } from "./finCalc.js";
+import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG } from "./finCalc.js";
 
 export const FIN_MODULES = [
   { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tiền đang có, thu chi, đóng quỹ và ngân sách trong tháng." },
   { id: "history", icon: "receipt", name: "HISTORY", vn: "Lịch sử giao dịch", desc: "Sổ giao dịch thực tế – nguồn dữ liệu trung tâm." },
   { id: "overview", icon: "layout-dashboard", name: "OVERVIEW", vn: "Tổng quan", desc: "Toàn bộ tình hình tài chính & so sánh Hiếu – Vi." },
   { id: "forecast", icon: "trending-up", name: "FORECAST", vn: "Dự kiến 3 tháng", desc: "Dòng tiền dự kiến và cảnh báo dòng tiền âm." },
-  { id: "funds", icon: "piggy-bank", name: "FUNDS", vn: "Quỹ", desc: "Tiền được phân bổ vào đâu, ai đóng, đã dùng bao nhiêu." },
-  { id: "wishlist", icon: "shopping-bag", name: "WISHLIST", vn: "Danh sách mua sắm", desc: "Mục tiêu mua sắm & kế hoạch theo mức ưu tiên." },
+  { id: "funds", icon: "piggy-bank", name: "FUNDS", vn: "Quỹ & Mục tiêu", desc: "Tiền để dành cho việc gì, đã được bao nhiêu." },
   { id: "plan", icon: "compass", name: "PLAN", vn: "Quy tắc & Roadmap", desc: "Nguyên tắc tài chính, Roadmap 5 Level & Checklist." }
 ];
 
@@ -20,9 +19,9 @@ const TAB_MAP = {
   history: "history",
   forecast: "forecast",
   funds: "funds",
-  wishlist: "wishlist",
+  wishlist: "funds",
   transactions: "history",
-  plans: "wishlist",
+  plans: "funds",
   budgets: "present",
   debts: "funds",
   accounts: "funds",
@@ -42,9 +41,7 @@ export const USERS = ["Hiếu", "Vi"];
 export const SCOPES = ["Cá nhân", "Chung"];
 export const FORECAST_KINDS = ["Thu nhập dự kiến", "Chi cố định", "Chi phát sinh"];
 export const FORECAST_STATUSES = ["Chưa thanh toán", "Đã thanh toán", "Hoãn", "Hủy"];
-export const WISHLIST_GROUPS = ["Cần thiết", "Cải thiện cuộc sống", "Mong muốn", "Mục tiêu dài hạn"];
-export const WISHLIST_PRIORITIES = ["Cao", "Trung bình", "Thấp"];
-export const WISHLIST_STATUSES = ["Chưa mua", "Đang chuẩn bị", "Đã mua", "Hoãn", "Hủy"];
+export const PRIORITIES = ["Cao", "Trung bình", "Thấp"];
 
 export const DEFAULT_PLAN = () => ({
   principles: [
@@ -92,8 +89,23 @@ export const DEFAULT_FUNDS = () => ([
   {
     id: "fund_trano", name: "Quỹ 5 – Trả nợ riêng", ratio: 15, ratioHieu: 0, ratioVi: 30, target: 200000000, saved: 0,
     details: ["Nợ Vi: 200 triệu"]
-  }
+  },
+  { id: GIFT_FUND, name: "Mừng cưới", kind: "gift", ratio: 0, ratioHieu: 0, ratioVi: 0, target: 0, saved: 0, details: [] }
 ]);
+/** WISHLIST cũ → mục tiêu trong funds[]. Mỗi món chuyển đúng một lần, mã cố định nên hai máy không tạo trùng. wishlist[] được giữ nguyên. */
+export function migrateWishlist(f) {
+  const have = new Set(f.funds.map(x => x.id)), added = [];
+  f.wishlist.forEach(w => {
+    const id = `GOAL_${w.id}`; if (!w.id || have.has(id)) return;
+    const done = w.status === "Đã mua";
+    f.funds.push({
+      id, name: w.name || "Chưa đặt tên", kind: "goal", ratio: 0, ratioHieu: 0, ratioVi: 0, target: Math.round(n(w.estimatedPrice)), saved: 0, opening: 0, details: [],
+      deadline: w.deadline || "", priority: w.priority || "Trung bình", hold: w.status === "Hoãn", done: done ? "x" : "", historyId: w.historyId || "", note: w.note || "", archived: w.status === "Hủy"
+    });
+    added.push(id);
+  });
+  return added;
+}
 
 export const defaultFinance = () => ({
   tab: "present",
@@ -132,7 +144,7 @@ export const defaultFinance = () => ({
   historyTx: [],   // {id, date:YYYY-MM-DD, actor, payer, scope, category, content, amount(+thu/-chi), type:Thu|Chi, note, updatedAt}
   forecasts: [],   // {id, expectedDate, month:YYYY-MM, content, category, kind, amount, status, historyId, note}
   funds: DEFAULT_FUNDS(),
-  wishlist: [],    // {id, name, group, estimatedPrice, priority, deadline, status, historyId, note}
+  wishlist: [],    // chỉ giữ dữ liệu cũ, đã chuyển sang funds[] (migrateWishlist): {id, name, group, estimatedPrice, priority, deadline, status, historyId, note}
   plan: DEFAULT_PLAN(),
   // Legacy keys kept empty for Life-Game backward compatibility
   seeded: ["clean-hv-v2"],
@@ -155,6 +167,8 @@ export function ensureFinanceSchema(f) {
   if (!f.settings) f.settings = d.settings;
   if (!f.ui) f.ui = d.ui;
   ["accounts", "assets", "debts", "budgets"].forEach(k => { if (!Array.isArray(f[k])) f[k] = []; });
+  if (!f.funds.some(x => x.id === GIFT_FUND)) f.funds.push(DEFAULT_FUNDS().find(x => x.id === GIFT_FUND));
+  migrateWishlist(f);
   ensureOpening(f);
 }
 
@@ -236,7 +250,7 @@ export function calcPeriodSummary(flt = F().filters) {
   PRESENT_CATEGORIES.forEach(c => { byCategory[c] = { income: 0, expense: 0 }; });
   rows.forEach(t => {
     const amt = Math.abs(n(t.amount)), cat = byCategory[PRESENT_CATEGORIES.includes(t.category) ? t.category : "Khác"];
-    if (t.type === "Thu") { income += amt; cat.income += amt; }
+    if (typeOf(t) === "Thu") { income += amt; cat.income += amt; }
     else if (t.type === "Chi") { expense += amt; cat.expense += amt; }
   });
   const remaining = income - expense, w = wealth(f);
@@ -253,12 +267,12 @@ export function calcComparison(flt = F().filters) {
   const res = { hieu: one(), vi: one(), sharedTotal: 0 }, key = p => (p === "Vi" ? "vi" : "hieu");
   rows.forEach(t => {
     const amt = Math.abs(n(t.amount));
-    if (t.type === "Thu") res[key(t.actor)].income += amt;
+    if (typeOf(t) === "Thu") res[key(t.actor)].income += amt;
     else if (t.type !== "Chi") return;
     else if (t.scope === "Chung") { res[key(t.payer || t.actor)].sharedPaid += amt; res.sharedTotal += amt; }
     else res[key(t.actor)].personalExpense += amt;
   });
-  (f.fundLogs || []).filter(l => n(l.amount) > 0 && (flt.periodMode === "month" ? ymOf(l) === flt.month : flt.periodMode === "year" ? ymOf(l).slice(0, 4) === String(flt.year) : true))
+  (f.fundLogs || []).filter(l => n(l.amount) > 0 && !String(l.note || "").startsWith(MOVE_TAG) && (flt.periodMode === "month" ? ymOf(l) === flt.month : flt.periodMode === "year" ? ymOf(l).slice(0, 4) === String(flt.year) : true))
     .forEach(l => { res[key(l.person)].fundPaid += n(l.amount); });
   [res.hieu, res.vi].forEach(x => { x.saving = x.income - x.personalExpense - x.sharedPaid; });
   return res;

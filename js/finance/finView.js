@@ -7,7 +7,7 @@ import { icon } from "./finIcons.js";
 import { renderOverview, renderPlan } from "./hvModulesA.js";
 import { renderPresent } from "./finPresent.js";
 import { renderMoneyModal } from "./finMoney.js";
-import { renderHistory, renderForecast, renderWishlist, renderFinSettings } from "./hvModulesB.js";
+import { renderHistory, renderForecast, renderFinSettings } from "./hvModulesB.js";
 import { renderFunds } from "./finFunds.js";
 
 export function renderFinance() {
@@ -24,7 +24,6 @@ export function renderFinance() {
     : tab === "history" ? renderHistory()
     : tab === "forecast" ? renderForecast()
     : tab === "funds" ? renderFunds()
-    : tab === "wishlist" ? renderWishlist()
     : renderFinSettings();
 
   const headerTitle = cur ? `${cur.name}` : "CÀI ĐẶT & ĐỒNG BỘ";
