@@ -1,5 +1,5 @@
 import { MODULES } from "./data.js";
-import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
+import { state, commit, onChange, gain, charLevel, modLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { initSync } from "./finance/finSheets.js";
@@ -17,6 +17,7 @@ import { renderHome } from "./ui/home.js";
 import { VERSION, RELEASE_DATE } from "./version.js";
 import { devAction, devChange } from "./dev/devActions.js";
 import { renderDev } from "./dev/devView.js";
+import { renderCareer, careerAction } from "./career/careerView.js";
 import { ui as devUi, sortedVersions } from "./dev/devData.js";
 import { mountSky } from "./weather/skyHero.js";
 import { initAmbient, uiAfterRender } from "./ui/ambient.js";
@@ -61,7 +62,7 @@ function render() {
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
   $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "");
   mountSky();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
@@ -73,6 +74,7 @@ document.addEventListener("click", e => {
   const rr = relAction(a, t); if (rr) { if (rr === true) commit(); return; }
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
   const gr = goalsAction(a, t); if (gr) { if (gr === true) commit(); return; }
+  const cr = careerAction(a, t); if (cr) { if (cr === true) commit(); return; }
   const xr = expAction(a, t); if (xr) { if (xr === true) commit(); return; }
   if (a === "openLog") logOpen = true;
   else if (a === "closeLog") logOpen = false;
