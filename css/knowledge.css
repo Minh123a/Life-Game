@@ -46,3 +46,15 @@
 #kn-modal .kn-acts button.on{background:#15803d;border-color:#15803d;color:#fff}
 #kn-modal .kn-acts .bad{margin-left:auto;color:#cf1741;border-color:#f0b9c5}
 @media(max-width:760px){.kn{padding:14px}.kn-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kn-add{flex-wrap:wrap}.kn-add textarea{flex-basis:100%}.kn-add .pri{flex:1}.kn .kn-bar input{width:100%}.kn input,.kn textarea,#kn-modal input,#kn-modal textarea{font-size:16px}}
+/* Theo Finance 3.1: nền xám nhạt, thẻ trắng bo lớn, nút viên thuốc */
+.kn,#kn-modal{--ink:#17171c;--ink-2:#66666f;--rule:#ececf0;--wash:#f5f5f7;--paper:#f3f3f5}
+.kn{border-radius:32px}
+.kn input,.kn textarea,#kn-modal input,#kn-modal textarea{border-color:var(--rule);border-radius:18px}
+.kn button,#kn-modal button,#kn-modal .kn-acts a,.kn .kn-photo{border-color:transparent;border-radius:999px}
+.kn .kn-tabs{background:#fff;border-radius:999px;padding:5px}
+.kn .kn-bar{border:0}
+.kn .kn-tabs button,.kn .kn-tabs button.on{border:0;border-radius:999px;font-weight:500}
+.kn .kn-tabs button.on{background:var(--ink);color:#fff}
+.kn .kn-card{border-radius:22px;border:2px solid transparent}
+.kn-box{border-radius:26px}
+@media(max-width:760px){.kn{border-radius:24px}.kn .kn-tabs{width:100%;justify-content:space-between}}
