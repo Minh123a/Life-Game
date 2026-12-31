@@ -22,8 +22,8 @@ function sideKeys() {
 export async function exportFull() {
   toast("Đang tạo bản sao lưu đầy đủ…");
   try {
-    const x = state.experience, exp = JSON.parse(await buildBackup(x));
-    const missing = x.media.filter(m => !exp.files[m.id]?.blob).length;
+    const x = state.experience, photos = (state.modules.knowledge.items || []).map(i => i.mediaId).filter(Boolean), exp = JSON.parse(await buildBackup(x, photos));
+    const missing = [...x.media.map(m => m.id), ...photos].filter(id => !exp.files[id]?.blob).length;
     download(`life-game-full-${new Date().toLocaleDateString("sv-SE")}.json`, JSON.stringify({ format: FORMAT, version: 1, exportedAt: new Date().toISOString(), state, keys: sideKeys(), experience: exp }));
     if (missing) alert(`Đã tải bản sao lưu, nhưng ${missing} ảnh/video không có bản gốc trên máy này (chỉ có trên Drive hoặc máy khác) nên không nằm trong file.`);
     else toast("Đã tải bản sao lưu đầy đủ");

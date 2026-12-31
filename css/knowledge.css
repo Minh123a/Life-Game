@@ -1,0 +1,48 @@
+/* KHO KNOWLEDGE: cùng kiểu sổ tay và phông chữ với Finance 3.0 */
+.kn,#kn-modal{--ink:#17234f;--ink-2:#4a557a;--rule:#d9e0ef;--wash:#f1f4fb;--paper:#fcfdff}
+.kn{margin-top:14px;padding:22px;background:var(--paper);color:var(--ink);border-radius:10px;font-size:15px;line-height:1.5}
+.kn,.kn *,#kn-modal *{font-family:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+.kn input,.kn textarea,#kn-modal input,#kn-modal textarea{background:#fff;border:1px solid #c5cfe4;border-radius:6px;padding:10px 12px;font-size:15px;color:var(--ink);min-width:0}
+.kn button,#kn-modal button,#kn-modal .kn-acts a,.kn-photo{background:#fff;border:1px solid #c5cfe4;border-radius:6px;padding:9px 14px;font-size:14px;color:var(--ink);cursor:pointer;text-decoration:none}
+.kn .pri,#kn-modal .kn-acts .pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.kn :focus-visible,#kn-modal :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.kn-add{display:flex;gap:8px;align-items:stretch}
+.kn-add textarea{flex:1;resize:vertical;min-height:44px}
+.kn .kn-photo{display:flex;align-items:center;font-size:18px}
+.kn-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-bottom:1px solid var(--rule)}
+.kn-tabs{display:flex;flex-wrap:wrap}
+.kn .kn-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--ink-2);font-weight:600;padding:8px 11px}
+.kn .kn-tabs button.on{color:var(--ink);border-color:var(--ink)}
+.kn .kn-bar input{width:160px;margin-bottom:6px;padding:6px 10px;font-size:14px}
+.kn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:16px;align-items:start}
+.kn .kn-card{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border-color:var(--rule);border-radius:8px}
+.kn .kn-card[hidden]{display:none}
+.kn .kn-card:hover{border-color:var(--ink)}
+.kn-thumb{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:var(--wash);overflow:hidden}
+.kn-thumb img{width:100%;height:100%;object-fit:cover}
+.kn-ph{font-size:34px;font-weight:700;color:#9aa8cc}.kn-ph.fb{color:#1877f2}
+.kn-play{position:absolute;width:42px;height:42px;border-radius:50%;background:rgba(23,35,79,.8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;padding-left:3px}
+.kn-name{padding:9px 11px;font-weight:600;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.kn-card blockquote{margin:0;padding:14px 14px 6px;border-left:3px solid #db2777;font-size:15px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
+.kn-ph~.kn-play{position:static;margin-left:10px;width:34px;height:34px}
+.kn-card.quote .kn-name{font-weight:400;font-size:13px;color:var(--ink-2)}
+.kn-card.seen{opacity:.6}
+.kn-seen{position:absolute;top:6px;right:6px;background:#15803d;color:#fff;border-radius:99px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+.kn-empty{color:var(--ink-2);padding:34px 0;text-align:center}
+.kn-more{margin-top:24px;border-top:1px solid var(--rule);padding-top:12px}
+.kn-more summary{cursor:pointer;font-weight:600}
+.kn small{font-size:13px;color:var(--ink-2);font-weight:400}
+.kn h3{font-size:15px;color:var(--ink);margin:16px 0 4px}
+.kn-li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.kn .kn-x{border:0;background:none;color:var(--ink-2);padding:4px 8px}
+.kn-row{display:flex;gap:8px;margin-top:8px}.kn-row input{flex:1}.kn-row input[type=number]{flex:0 0 76px}
+#kn-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,6,12,.7)}
+.kn-box{width:min(720px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px;background:var(--paper);color:var(--ink);border-radius:10px;padding:16px}
+#kn-modal .kn-close{align-self:flex-end;border:0;padding:2px 8px;background:none;font-size:18px}
+.kn-frame{aspect-ratio:16/9;flex:none;background:#000}.kn-frame iframe{width:100%;height:100%;border:0}
+.kn-full{max-width:100%;max-height:60vh;object-fit:contain;align-self:center}
+.kn-box textarea{resize:vertical}
+.kn-acts{display:flex;gap:8px;flex-wrap:wrap}
+#kn-modal .kn-acts button.on{background:#15803d;border-color:#15803d;color:#fff}
+#kn-modal .kn-acts .bad{margin-left:auto;color:#cf1741;border-color:#f0b9c5}
+@media(max-width:760px){.kn{padding:14px}.kn-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kn-add{flex-wrap:wrap}.kn-add textarea{flex-basis:100%}.kn-add .pri{flex:1}.kn .kn-bar input{width:100%}.kn input,.kn textarea,#kn-modal input,#kn-modal textarea{font-size:16px}}

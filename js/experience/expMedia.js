@@ -82,9 +82,9 @@ export async function storeFile(file) {
 /* ---- sao lưu / khôi phục Experience (kèm ảnh) ---- */
 const toDataUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); });
 const fromDataUrl = async u => (await fetch(u)).blob();
-export async function buildBackup(x) {
+export async function buildBackup(x, extraIds = []) {
   const files = {};
-  for (const m of x.media) { const rec = await getMedia(m.id); if (rec) files[m.id] = { blob: rec.blob ? await toDataUrl(rec.blob) : "", thumb: rec.thumb ? await toDataUrl(rec.thumb) : "" }; }
+  for (const m of [...x.media, ...extraIds.map(id => ({ id }))]) { const rec = await getMedia(m.id); if (rec) files[m.id] = { blob: rec.blob ? await toDataUrl(rec.blob) : "", thumb: rec.thumb ? await toDataUrl(rec.thumb) : "" }; }
   const { ui, ...data } = x; return JSON.stringify({ format: "lifegame-experience-backup", version: 1, exportedAt: new Date().toISOString(), data, files });
 }
 export async function restoreBackup(text, x) {

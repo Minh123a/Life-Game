@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [Chưa đánh số] — 2026-12-31 · Knowledge: kho lưu để xem sau
+**Added:** lưu link, ảnh, quote, video YouTube/Facebook ở trang Knowledge; lọc theo loại, tìm, ghi chú, đánh dấu đã xem (`js/knowledge/`, `css/knowledge.css`).
+**Changed:** quest và ghi chú Knowledge nằm trong phần thu gọn; link cũ hiện chung trong kho (dữ liệu giữ nguyên chỗ); "Sao lưu đầy đủ" gồm cả ảnh Knowledge.
+**Data:** mục mới ở `modules.knowledge.items`, ảnh ở IndexedDB.
+**Testing:** `node --test tests/*.mjs`; Chromium máy tính và iPhone giả lập. Chưa thử phát video thật (môi trường thử chặn YouTube/Facebook).
+**Notes:** chưa đồng bộ giữa hai máy. Bước tiếp: thử trên điện thoại thật.
+
 ## [3.0.0] — 2026-12-31 · Finance: các mục nối với nhau
 **Added:** nút "Ghi thu chi" ở mọi mục với dòng xem trước (`effects`); cửa sổ "từ đâu ra" cho mọi con số (`finDrill.js`); Việc cần làm ở PRESENT; OVERVIEW 3/6/12 tháng (`overview`); FORECAST theo tháng và so với thực tế (`forecast`); mục ASSETS (`finAssets.js`), bán vàng, rút tiết kiệm, hồ sơ dự án đã xong; đồng bộ tài khoản, tài sản, nợ, ngân sách (tự chọn bật); 4 kiểm thử mới.
 **Changed:** 6 mục nằm ngang, PLAN thành phần thu gọn cuối OVERVIEW; bảng mức đóng gộp vào danh sách quỹ; mọi mục dùng chung một tháng; giao diện mới ở `css/finance-app.css`, phông Be Vietnam Pro (giấy phép OFL) nằm trong `css/fonts/`; tự đồng bộ khi mở trang, khi quay lại và mỗi 5 phút.

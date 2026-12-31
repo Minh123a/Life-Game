@@ -18,6 +18,7 @@ import { VERSION, RELEASE_DATE } from "./version.js";
 import { devAction, devChange } from "./dev/devActions.js";
 import { renderDev } from "./dev/devView.js";
 import { ui as devUi, sortedVersions } from "./dev/devData.js";
+import { renderKnowledge } from "./knowledge/knView.js";
 import { mountSky } from "./weather/skyHero.js";
 import { initAmbient, uiAfterRender } from "./ui/ambient.js";
 
@@ -61,7 +62,7 @@ function render() {
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
   $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : renderModule(n)) + (logOpen ? changelogHtml() : "");
   mountSky();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
