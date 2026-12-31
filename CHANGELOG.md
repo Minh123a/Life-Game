@@ -17,6 +17,13 @@ Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Adde
 **Testing:** 32 kiểm thử công thức; Chromium 1360px và 390px: ghi, sửa, tìm, dự kiến, bán vàng, mở mọi thẻ và bấm mọi con số ở 5 mục. **Chưa thử Safari, điện thoại thật.**
 **Notes:** quay lại bản trước: commit `e30eb85`.
 
+## [Health: chỗ đau] — 2026-12-31
+**Added:** bản đồ cơ thể (trước, sau) trong Health để Hiếu và Vi ghi chỗ đau, mức độ, ngày, ghi chú; đánh dấu đã khỏi, vẫn hiện "đã từng đau"; khung Bài tập và Ăn uống (chưa có nội dung).
+**Data:** thêm `modules.health.pains`; không đổi dữ liệu cũ. Chưa đồng bộ giữa hai máy.
+**Files Changed:** `js/health/`, `css/health.css`, `tests/health.test.mjs`, `js/views.js`, `js/app.js`, `index.html`.
+**Testing:** `node --test`; Chromium 1360px và 390px. Chưa thử điện thoại thật, Safari.
+**Notes:** bước tiếp theo là điền nội dung bài tập, ăn uống và đồng bộ chỗ đau giữa hai máy.
+
 ## [3.0.0] — 2026-12-31 · Finance: các mục nối với nhau
 **Added:** nút "Ghi thu chi" ở mọi mục với dòng xem trước (`effects`); cửa sổ "từ đâu ra" cho mọi con số (`finDrill.js`); Việc cần làm ở PRESENT; OVERVIEW 3/6/12 tháng (`overview`); FORECAST theo tháng và so với thực tế (`forecast`); mục ASSETS (`finAssets.js`), bán vàng, rút tiết kiệm, hồ sơ dự án đã xong; đồng bộ tài khoản, tài sản, nợ, ngân sách (tự chọn bật); 4 kiểm thử mới.
 **Changed:** 6 mục nằm ngang, PLAN thành phần thu gọn cuối OVERVIEW; bảng mức đóng gộp vào danh sách quỹ; mọi mục dùng chung một tháng; giao diện mới ở `css/finance-app.css`, phông Be Vietnam Pro (giấy phép OFL) nằm trong `css/fonts/`; tự đồng bộ khi mở trang, khi quay lại và mỗi 5 phút.
