@@ -1,6 +1,15 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.2.0] — 2026-12-31 · Dashboard: khu phố sống
+**Added:** khu phố 3D ở đầu Dashboard (`js/street/`): trời, nắng, trăng, đèn, mây, mưa theo giờ và thời tiết thật; Vàng, Bạc, Tiết kiệm là nhân vật đang làm việc; Hiếu và Vi làm việc ban ngày, đi dạo buổi tối, ngồi nghỉ khi khuya. Nhãn chỉ có tên và một con số, ấn vào mới hiện chi tiết. Nút "Dùng vị trí của tôi" cho thời tiết.
+**Changed:** đồng hồ và thời tiết gọn thành một nút (`skyHero.js`); phần nhân vật và 4 chỉ số nằm dưới khu phố.
+**Cách tính:** tiền công = Lương và Thưởng đã ghi của tháng gần nhất có lương (trong 3 tháng), chia đều số ngày của tháng; chưa ghi thì dùng thu nhập tham chiếu. Lãi tiết kiệm là dự kiến, bỏ khoản đã đáo hạn. Lời lỗ vàng bạc là tạm tính, không cộng vào tiền kiếm được. Mọi số lấy từ `finCalc.js`.
+**Data:** chỉ đọc Finance, không thêm khóa lưu.
+**Thư viện:** Three.js r170 (giấy phép MIT) nằm trong `js/vendor/`, chỉ tải khi mở Dashboard. Máy không có WebGL dùng nền trời cũ.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px: ngày, chiều, tối, khuya, mưa dông, chưa có dữ liệu, giảm hiệu ứng, không có WebGL, mất WebGL giữa chừng. **Chưa thử Safari, điện thoại thật.**
+**Notes:** quay lại bản trước: commit `4cfcb80`.
+
 ## [Chưa đánh số] — 2026-12-31 · Knowledge: kho lưu để xem sau
 **Added:** lưu link, ảnh, quote, video YouTube/Facebook ở trang Knowledge; lọc theo loại, tìm, ghi chú, đánh dấu đã xem (`js/knowledge/`, `css/knowledge.css`).
 **Changed:** quest và ghi chú Knowledge nằm trong phần thu gọn; link cũ hiện chung trong kho (dữ liệu giữ nguyên chỗ); "Sao lưu đầy đủ" gồm cả ảnh Knowledge.

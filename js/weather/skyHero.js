@@ -1,13 +1,14 @@
-// SKY HERO — nền động + đồng hồ + thời tiết cho Hero của Dashboard.
-// Nền và khối thông tin là DOM node bền vững: app vẽ lại bằng innerHTML sau mỗi thao tác, mountSky() chỉ "gắn lại" chúng
+// SKY HERO — đồng hồ + thời tiết cho Hero của Dashboard; nền là khu phố 3D (js/street/) chạy theo giờ và thời tiết này.
+// Khối thông tin và khu phố là DOM node bền vững: app vẽ lại bằng innerHTML sau mỗi thao tác, mountSky() chỉ "gắn lại" chúng
 // vào ô giữ chỗ nên animation không bị giật/khởi động lại.
 import { vnNow, startClock } from "./clock.js";
 import { createWeather, getLocation, searchPlaces, DEFAULT_LOC } from "./weatherService.js";
-import { bgHtml, scene, PHASE_LABEL } from "./sky.js";
+import { scene, PHASE_LABEL } from "./sky.js";
+import { mountStreet, setStreetSky } from "../street/streetHero.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hm = ts => vnNow(new Date(ts)).time.slice(0, 5);
-let bgEl, infoEl, timeEl, dateEl, tagEl, wxEl, svc, stopClock = null, wx = { status: "loading", data: null }, lastMin = -1, lastNow = null;
+let infoEl, timeEl, dateEl, tagEl, wxEl, chipEl, svc, stopClock = null, wx = { status: "loading", data: null }, lastMin = -1, lastNow = null;
 
 export function weatherHtml(m) { // thuần: nhận model → HTML thẻ thời tiết
   const loc = esc(m.loc?.name || ""), head = `<div class="sk-loc"><span>📍 ${loc}</span><button type="button" data-sk="loc" title="Đổi địa điểm" aria-label="Đổi địa điểm">⚙</button></div>`;
@@ -20,36 +21,31 @@ export function weatherHtml(m) { // thuần: nhận model → HTML thẻ thời 
 }
 
 function applyScene() {
-  if (!bgEl || !lastNow) return;
-  const s = scene(lastNow.minutes, wx.data);
-  bgEl.className = `sk-bg ph-${s.phase} wx-${s.kind}`; if (tagEl) tagEl.textContent = PHASE_LABEL[s.phase];
+  if (!lastNow) return;
+  setStreetSky(lastNow.minutes, wx.data); if (tagEl) tagEl.textContent = PHASE_LABEL[scene(lastNow.minutes, wx.data).phase];
 }
-const paintWeather = () => { if (wxEl) wxEl.innerHTML = weatherHtml(wx); };
-function syncAnim(root) { // giữ animation liền mạch khi gắn lại node: lệch pha theo đồng hồ thật
-  root.querySelectorAll("[data-dur]").forEach(e => { const d = +e.dataset.dur; if (d > 0) e.style.animationDelay = `-${((Date.now() / 1000) % d).toFixed(2)}s`; });
-}
+const paintWeather = () => { if (wxEl) { wxEl.innerHTML = weatherHtml(wx); chipEl.textContent = wx.data ? `${wx.data.icon} ${Math.round(wx.data.temp)}°` : ""; } };
 function build() {
-  bgEl = document.createElement("div"); bgEl.className = "sk-bg ph-morning wx-clear"; bgEl.innerHTML = bgHtml();
   infoEl = document.createElement("div"); infoEl.className = "sk-info";
-  infoEl.innerHTML = `<div class="sk-clock"><div class="sk-tag"></div><div class="sk-time" aria-live="off">--:--:--</div><div class="sk-date"></div></div><div class="sk-wx"></div>`;
-  [timeEl, dateEl, tagEl, wxEl] = [".sk-time", ".sk-date", ".sk-tag", ".sk-wx"].map(q => infoEl.querySelector(q));
+  infoEl.innerHTML = `<details><summary aria-label="Giờ và thời tiết, bấm để xem chi tiết"><b class="sk-time">--:--</b><span class="sk-chip"></span></summary><div class="sk-pop"><div class="sk-tag"></div><div class="sk-date"></div><div class="sk-wx"></div></div></details>`;
+  [timeEl, dateEl, tagEl, wxEl, chipEl] = [".sk-time", ".sk-date", ".sk-tag", ".sk-wx", ".sk-chip"].map(q => infoEl.querySelector(q));
   infoEl.addEventListener("click", e => { const b = e.target.closest("[data-sk]"); if (!b) return; if (b.dataset.sk === "retry") svc.retry(); else openLocationModal(); });
   svc = createWeather(m => { wx = m; paintWeather(); applyScene(); }, { isActive: () => !!infoEl?.isConnected && !document.hidden });
   svc.start();
 }
 function tick(n) {
   if (!infoEl.isConnected) { stopClock = null; return false; } // không ở Dashboard → dừng đồng hồ, tiết kiệm
-  lastNow = n; timeEl.textContent = n.time; if (dateEl.textContent !== n.date) dateEl.textContent = n.date;
+  lastNow = n; timeEl.textContent = n.time.slice(0, 5); if (dateEl.textContent !== n.date) dateEl.textContent = n.date;
   if (n.minutes !== lastMin) { lastMin = n.minutes; applyScene(); }
 }
 
 // Gọi sau mỗi lần app vẽ lại. Chỉ làm việc khi Dashboard có ô giữ chỗ.
 export function mountSky() {
   const a = document.getElementById("sky-bg-slot"), b = document.getElementById("sky-info-slot"); if (!a || !b) return;
-  if (!bgEl) build();
-  a.appendChild(bgEl); b.appendChild(infoEl); syncAnim(bgEl);
+  if (!infoEl) build();
+  mountStreet(a); b.appendChild(infoEl);
   if (!stopClock) { lastMin = -1; stopClock = startClock(tick); }
-  else if (lastNow) { timeEl.textContent = lastNow.time; dateEl.textContent = lastNow.date; }
+  else if (lastNow) { timeEl.textContent = lastNow.time.slice(0, 5); dateEl.textContent = lastNow.date; }
   paintWeather(); applyScene(); svc.wake(); // chỉ gọi mạng nếu dữ liệu đã quá 15 phút
 }
 
@@ -58,7 +54,7 @@ function openLocationModal() {
   const el = document.createElement("div"); el.className = "sk-modal";
   el.innerHTML = `<div class="sk-mbox" role="dialog" aria-label="Địa điểm thời tiết"><h3>📍 Địa điểm thời tiết</h3><div class="mute">Đang dùng: <b>${esc(getLocation().name)}</b></div>
     <div class="sk-row"><input class="in" id="sk-q" placeholder="Nhập tên thành phố, vd Đà Nẵng" autocomplete="off"/><button class="btn pri" type="button" data-k="s">Tìm</button></div>
-    <div class="sk-res" id="sk-res"></div><div class="sk-row"><button class="btn" type="button" data-k="d">Dùng ${esc(DEFAULT_LOC.name)} (mặc định)</button><button class="btn" type="button" data-k="x">Đóng</button></div></div>`;
+    <div class="sk-res" id="sk-res"></div><div class="sk-row">${navigator.geolocation ? `<button class="btn" type="button" data-k="me">Dùng vị trí của tôi</button>` : ""}<button class="btn" type="button" data-k="d">Dùng ${esc(DEFAULT_LOC.name)} (mặc định)</button><button class="btn" type="button" data-k="x">Đóng</button></div></div>`;
   const close = () => { el.remove(); document.removeEventListener("keydown", key); }, key = e => { if (e.key === "Escape") close(); };
   const res = el.querySelector("#sk-res"), q = el.querySelector("#sk-q"); let found = [];
   const pick = loc => { svc.changeLocation(loc); close(); };
@@ -67,7 +63,9 @@ function openLocationModal() {
     try { found = await searchPlaces(q.value); res.innerHTML = found.length ? found.map((p, i) => `<button type="button" class="sk-pick" data-i="${i}">${esc(p.name)}</button>`).join("") : "Không tìm thấy địa điểm phù hợp."; }
     catch { res.textContent = "Không tìm được lúc này (lỗi mạng). Thử lại sau."; }
   }
-  el.addEventListener("click", e => { const t = e.target; if (t === el) return close(); const k = t.dataset?.k; if (k === "x") close(); else if (k === "s") search(); else if (k === "d") pick(DEFAULT_LOC); else if (t.dataset?.i !== undefined && found[+t.dataset.i]) pick(found[+t.dataset.i]); });
+  // Chỉ hỏi quyền vị trí khi bấm nút này. Làm tròn khoảng 1 km trước khi gửi cho dịch vụ thời tiết.
+  const locate = () => { res.textContent = "Đang lấy vị trí…"; navigator.geolocation.getCurrentPosition(p => pick({ name: "Vị trí của tôi", lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }), () => { res.textContent = "Không lấy được vị trí. Bạn có thể tìm theo tên thành phố."; }, { timeout: 10000, maximumAge: 6e5 }); };
+  el.addEventListener("click", e => { const t = e.target; if (t === el) return close(); const k = t.dataset?.k; if (k === "x") close(); else if (k === "me") locate(); else if (k === "s") search(); else if (k === "d") pick(DEFAULT_LOC); else if (t.dataset?.i !== undefined && found[+t.dataset.i]) pick(found[+t.dataset.i]); });
   q.addEventListener("keydown", e => { if (e.key === "Enter") search(); });
   document.addEventListener("keydown", key); document.body.appendChild(el); q.focus();
 }

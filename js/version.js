@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.1.0";
+export const VERSION = "3.2.0";
 export const RELEASE_DATE = "2026-12-31";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.2.0", date: "2026-12-31", title: "Dashboard: khu phố sống", summary: "Nền Dashboard là khu phố 3D chạy theo giờ và thời tiết thật, có Vàng, Bạc, Tiết kiệm đang làm việc cùng Hiếu và Vi.",
+    added: ["Tiền Hiếu và Vi kiếm mỗi ngày, mỗi tháng.", "Lãi tiết kiệm dự kiến và lời lỗ tạm tính của vàng, bạc, ấn vào mới hiện chi tiết.", "Lấy thời tiết theo vị trí của máy, chỉ hỏi khi bấm."],
+    improved: ["Giờ và thời tiết gọn thành một nút, ấn vào mới mở."], fixed: [], milestone: "" },
   { v: "3.1.0", date: "2026-12-31", title: "Finance: giao diện tối giản", summary: "Sáu mục và Cài đặt chỉ hiện các con số chính, ấn vào mới mở chi tiết. Vượt ngân sách, quỹ âm, quá hạn luôn hiện.", added: ["Báo quỹ đã chi quá số đang có"], improved: ["Giao diện 6 mục và Cài đặt", "Ô nhập gọn hơn"], fixed: [], milestone: "" },
   { v: "3.0.0", date: "2026-12-31", title: "Finance: các mục nối với nhau", summary: "Sáu mục dùng chung một bộ số: ghi một lần thì mọi nơi đổi theo, bấm vào số nào cũng thấy nó từ đâu ra.",
     added: ["Nút Ghi thu chi ở mọi mục, xem trước số dư, quỹ, ngân sách còn bao nhiêu.", "Bấm vào một con số để xem và sửa các khoản tạo ra nó.", "PRESENT có danh sách Việc cần làm.", "OVERVIEW xem 3, 6, 12 tháng và so sánh Hiếu với Vi.", "FORECAST tính cả lương, ngân sách, đóng quỹ; so dự kiến với thực tế.", "Mục ASSETS riêng: tài khoản, tiết kiệm, vàng bạc, nợ, dự án đã xong; bán vàng, rút tiết kiệm.", "Đồng bộ tài khoản, tài sản, nợ, ngân sách giữa hai máy, bật ở ASSETS."],
