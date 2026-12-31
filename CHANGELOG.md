@@ -8,6 +8,15 @@ Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Adde
 **Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px. Chưa thử điện thoại thật.
 **Notes:** roadmap chưa đồng bộ giữa hai máy, chưa cộng EXP. Hai việc AI mới là mục tiêu trên roadmap. Bước tiếp: điền các bước thật.
 
+## [3.2.0] — 2026-12-31 · Dashboard: khu phố sống
+**Added:** khu phố 3D ở đầu Dashboard (`js/street/`): trời, nắng, trăng, đèn, mây, mưa theo giờ và thời tiết thật; Vàng, Bạc, Tiết kiệm là nhân vật đang làm việc; Hiếu và Vi làm việc ban ngày, đi dạo buổi tối, ngồi nghỉ khi khuya. Nhãn chỉ có tên và một con số, ấn vào mới hiện chi tiết. Nút "Dùng vị trí của tôi" cho thời tiết.
+**Changed:** đồng hồ và thời tiết gọn thành một nút (`skyHero.js`); phần nhân vật và 4 chỉ số nằm dưới khu phố.
+**Cách tính:** tiền công = Lương và Thưởng đã ghi của tháng gần nhất có lương (trong 3 tháng), chia đều số ngày của tháng; chưa ghi thì dùng thu nhập tham chiếu. Lãi tiết kiệm là dự kiến, bỏ khoản đã đáo hạn. Lời lỗ vàng bạc là tạm tính, không cộng vào tiền kiếm được. Mọi số lấy từ `finCalc.js`.
+**Data:** chỉ đọc Finance, không thêm khóa lưu.
+**Thư viện:** Three.js r170 (giấy phép MIT) nằm trong `js/vendor/`, chỉ tải khi mở Dashboard. Máy không có WebGL dùng nền trời cũ.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px: ngày, chiều, tối, khuya, mưa dông, chưa có dữ liệu, giảm hiệu ứng, không có WebGL, mất WebGL giữa chừng. **Chưa thử Safari, điện thoại thật.**
+**Notes:** quay lại bản trước: commit `4cfcb80`.
+
 ## [Chưa đánh số] — 2026-12-31 · Knowledge: kho lưu để xem sau
 **Added:** lưu link, ảnh, quote, video YouTube/Facebook ở trang Knowledge; lọc theo loại, tìm, ghi chú, đánh dấu đã xem (`js/knowledge/`, `css/knowledge.css`).
 **Changed:** quest và ghi chú Knowledge nằm trong phần thu gọn; link cũ hiện chung trong kho (dữ liệu giữ nguyên chỗ); "Sao lưu đầy đủ" gồm cả ảnh Knowledge.
@@ -23,6 +32,13 @@ Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Adde
 **Files Changed:** `css/finance-soft.css` (mới), `index.html`, `js/finance/` finPresent, finView, finUi, finEntry, finAssets, finFunds, hvModulesA, hvModulesB.
 **Testing:** 32 kiểm thử công thức; Chromium 1360px và 390px: ghi, sửa, tìm, dự kiến, bán vàng, mở mọi thẻ và bấm mọi con số ở 5 mục. **Chưa thử Safari, điện thoại thật.**
 **Notes:** quay lại bản trước: commit `e30eb85`.
+
+## [Health: chỗ đau] — 2026-12-31
+**Added:** bản đồ cơ thể (trước, sau) trong Health để Hiếu và Vi ghi chỗ đau, mức độ, ngày, ghi chú; đánh dấu đã khỏi, vẫn hiện "đã từng đau"; khung Bài tập và Ăn uống (chưa có nội dung).
+**Data:** thêm `modules.health.pains`; không đổi dữ liệu cũ. Chưa đồng bộ giữa hai máy.
+**Files Changed:** `js/health/`, `css/health.css`, `tests/health.test.mjs`, `js/views.js`, `js/app.js`, `index.html`.
+**Testing:** `node --test`; Chromium 1360px và 390px. Chưa thử điện thoại thật, Safari.
+**Notes:** bước tiếp theo là điền nội dung bài tập, ăn uống và đồng bộ chỗ đau giữa hai máy.
 
 ## [3.0.0] — 2026-12-31 · Finance: các mục nối với nhau
 **Added:** nút "Ghi thu chi" ở mọi mục với dòng xem trước (`effects`); cửa sổ "từ đâu ra" cho mọi con số (`finDrill.js`); Việc cần làm ở PRESENT; OVERVIEW 3/6/12 tháng (`overview`); FORECAST theo tháng và so với thực tế (`forecast`); mục ASSETS (`finAssets.js`), bán vàng, rút tiết kiệm, hồ sơ dự án đã xong; đồng bộ tài khoản, tài sản, nợ, ngân sách (tự chọn bật); 4 kiểm thử mới.

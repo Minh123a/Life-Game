@@ -1,10 +1,10 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-31 · Phiên bản code: **v3.1.0** (v3.1.0: Finance tối giản, ấn vào mới hiện chi tiết · v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+> Cập nhật: 2026-12-31 · Phiên bản code: **v3.2.0** (v3.2.0: khu phố 3D trên Dashboard · v3.1.0: Finance tối giản, ấn vào mới hiện chi tiết · v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
 **Knowledge (2026-12-31):** `js/knowledge/` + `css/knowledge.css`; dữ liệu `modules.knowledge.items` (link cũ vẫn ở `links`), ảnh trong IndexedDB `lifegame-experience-media`. Chưa giải quyết: chưa đồng bộ hai máy, chưa thử phát video thật. Bước tiếp: thử trên điện thoại.
 
 ## 1. Kiến trúc hiện tại
-Web tĩnh, JS ES modules, không dùng thư viện ngoài, không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
+Web tĩnh, JS ES modules, thư viện ngoài duy nhất là Three.js (`js/vendor/`, chỉ Dashboard dùng), không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
 ```
 index.html         nạp css/style.css, css/ui-system.css, js/app.js
 css/style.css      style nền tảng + các module cũ
@@ -21,6 +21,7 @@ js/goals/          goalsData.js, goalsActions.js, goalsView.js, goalsStyle.js
 js/experience/     expData.js, expMedia.js, expCloud.js, expActions.js, expView.js, expStyle.js
 js/relationships/  relData.js, relActions.js, relView.js
 js/dev/            devData.js, devSeed.js, devActions.js, devView.js
+js/street/         streetData.js (số liệu), skyLight.js (ánh sáng), street3d.js (cảnh), streetHero.js (nhãn, thẻ)
 js/weather/        clock.js, sky.js, skyHero.js, weatherService.js
 js/cloud/          driveApi.js (OAuth Google Drive độc lập app)
 ```
@@ -29,7 +30,7 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 ### Bản đồ Module → File chính → State key (tiết kiệm token)
 | Trang (`state.nav`) | File chính | State key / Ghi chú |
 |---|---|---|
-| `dashboard` | `js/ui/home.js`, `js/weather/skyHero.js` | Đọc `state` + `LIFE_GAME_UI_V1` + `LIFE_GAME_WEATHER_V1` |
+| `dashboard` | `js/ui/home.js`, `js/weather/skyHero.js`, `js/street/` | Đọc `state` + `LIFE_GAME_UI_V1` + `LIFE_GAME_WEATHER_V1` |
 | `character`, `achievement` | `js/views.js`, `js/store.js` | `state.character`, `state.modules`, `state.history` |
 | `finance` | `js/finance/finView.js`, `finActions.js`, `finEntry.js` (hai ô nhập), `finSheets.js` (đồng bộ gộp), `finCalc.js` (mọi công thức), `finPresent.js`, `finFunds.js`, `finMoney.js` (cửa sổ + hành động `hvm*`), `hvModulesA/B.js` | `state.finance` (action: `finAction`) |
 | `goals` | `js/goals/goalsView.js`, `goalsActions.js`, `goalsData.js` | `state.goalsPlanner` (action: `goalsAction`) |
@@ -111,6 +112,11 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 - Mỗi nâng cấp: (1) đổi VERSION/RELEASE_DATE, (2) thêm bản mới vào `RELEASES` trong `js/version.js`, (3) nếu có hạng mục roadmap/nhiệm vụ mẫu mới thì thêm vào `devSeed.js` với key MỚI, (4) cập nhật CHANGELOG.md và file này. Người dùng sửa trong app không bị ghi đè.
 - Hạng mục Completed chỉ được đặt khi đã triển khai thật (xác nhận thủ công). Chưa kiểm thử trên Vercel/điện thoại thật.
 
+## 6b0. Dashboard — khu phố 3D (v3.2.0, thay nền ở mục 6b)
+- Nền cũ (`sky.js`) chỉ còn dùng khi máy không có WebGL. Chỉnh nhân vật, nhà cửa ở `street3d.js`; không tính tiền ở đó.
+- Chưa giải quyết: chưa thử Safari và điện thoại thật; chưa có lịch sử giá nên vàng bạc không có số lời lỗ theo ngày.
+- Bước tiếp theo: Minh dùng thử, góp ý hình dáng nhân vật và độ mượt trên điện thoại.
+
 ## 6b. Dashboard Hero — nền động (v2.9.0)
 - `renderDashboard` (views.js) có 2 ô giữ chỗ `#sky-bg-slot`, `#sky-info-slot`; `app.js` gọi `mountSky()` sau mỗi lần vẽ. Nền/đồng hồ/thời tiết là node bền vững (không tạo lại khi vẽ lại). Thêm cảnh mới: sửa `scene()` trong `sky.js` + CSS cuối `style.css`. Đổi địa điểm mặc định: `DEFAULT_LOC` trong `weatherService.js`.
 - Chưa có trang Settings chung; địa điểm đổi bằng nút ⚙ trên thẻ thời tiết.
@@ -153,3 +159,8 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 ## 2.19.0 (2026-12-31)
 - FUNDS: dashboard mới, bảng đóng tiền theo tháng, thêm/sửa/xóa giao dịch, đồng bộ giao dịch qua tab FUND_LOGS; kéo dữ liệu không còn mất tỷ lệ riêng Hiếu/Vi.
 - Cần dán lại Code.gs và deploy phiên bản mới. Còn tồn tại: hàng chờ đồng bộ của mục khác chưa tự gửi lại; xóa ở máy này chưa xóa ở máy khác.
+
+## 7. HEALTH: chỗ đau (2026-12-31)
+- Đã có: bản đồ cơ thể trong Health (`js/health/`, `css/health.css`), dữ liệu ở `modules.health.pains` (`id, who, zone, side, level, date, note, end`).
+- Chưa giải quyết: chỗ đau chỉ lưu trên từng máy (chưa đồng bộ); Bài tập và Ăn uống mới là khung; chưa thử điện thoại thật, Safari.
+- Bước tiếp theo: Minh quyết định nội dung bài tập, ăn uống và có đồng bộ giữa hai máy không.

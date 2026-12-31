@@ -1,0 +1,49 @@
+/* Health: cùng kiểu cuốn sổ với Finance (phông khai báo trong finance-app.css). Hiếu mực xanh, Vi mực hồng. */
+.hl{--ink:#17234f;--ink-2:#4a557a;--rule:#d9e0ef;--hieu:#2563eb;--vi:#db2777;background:#fcfdff;color:var(--ink);border-radius:10px;font-size:15px;line-height:1.5}
+.hl,.hl *{font-family:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+.hl h2,.hl h3{color:var(--ink);margin:0}.hl h2{font-size:24px}.hl h3{font-size:17px}
+.hl small{font-size:13px;color:var(--ink-2)}
+.hl-card{padding:20px;margin-top:14px}
+.hl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hl button{cursor:pointer}
+.hl-btn{padding:7px 12px;border:1px solid #c5cfe4;border-radius:6px;background:#fff;color:var(--ink);font-size:14px}
+.hl-btn.pri{background:var(--ink);border-color:var(--ink);color:#fff;padding:11px;font-weight:600}
+.hl-btn.ghost{border-color:transparent;background:none;color:var(--ink-2)}
+.hl :focus-visible{outline:2px solid var(--hieu);outline-offset:2px}
+.hl-seg{display:flex;border:1px solid #c5cfe4;border-radius:6px;overflow:hidden;background:#fff}
+.hl-seg>*{flex:1;display:flex}
+.hl-seg button,.hl-seg span{border:0;background:none;padding:8px 14px;font-size:14px;color:var(--ink-2);width:100%;justify-content:center;display:flex;white-space:nowrap}
+.hl-seg button.on,.hl-seg input:checked+span{background:var(--ink);color:#fff;font-weight:600}
+.hl-seg button.on.hieu{background:var(--hieu)}.hl-seg button.on.vi{background:var(--vi)}
+.hl-seg label{cursor:pointer;position:relative}.hl-seg input{position:absolute;opacity:0}
+.hl-seg input:focus-visible+span{outline:2px solid var(--hieu);outline-offset:-2px}
+.hl-body{display:flex;justify-content:center;gap:6%;margin:16px 0 10px;border:1px solid #c9d4ec;border-radius:4px;padding:14px 8px 8px;background:#fff linear-gradient(#eef2fa 1px,transparent 1px) 0 0/16px 16px;
+  background-image:linear-gradient(#eef2fa 1px,transparent 1px),linear-gradient(90deg,#eef2fa 1px,transparent 1px)}
+.hl-body figure{margin:0;flex:0 1 200px;text-align:center}.hl-body svg{display:block;width:100%;height:auto}
+.hl-body figcaption{font-size:13px;color:var(--ink-2)}
+.hl-skin{fill:#dfe5f5}
+.hl-line{fill:none;stroke:#b4c0df;stroke-width:1.2;stroke-linecap:round}
+.hl-zone{cursor:pointer;outline:none}.hl-zone circle{fill:transparent;stroke:transparent;stroke-width:1.2}
+.hl-zone:hover circle,.hl-zone:focus-visible circle{stroke:var(--ink);stroke-dasharray:3 2}
+.hl-dot{stroke-width:2}.hl-dot.hieu{fill:var(--hieu);stroke:var(--hieu)}.hl-dot.vi{fill:var(--vi);stroke:var(--vi)}
+.hl-dot.on{stroke-opacity:.3;stroke-width:5}.hl-dot.past{fill:#fff}
+.hl-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:24px}
+.hl-chip{display:flex;align-items:center;gap:6px;border:1px solid #c5cfe4;border-radius:99px;background:#fff;color:var(--ink);padding:6px 12px;font-size:14px}
+.hl-pip{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink-2);flex:none}
+.hl-pip.on{background:var(--ink-2)}.hl-pip.hieu{border-color:var(--hieu)}.hl-pip.vi{border-color:var(--vi)}.hl-pip.hieu.on{background:var(--hieu)}.hl-pip.vi.on{background:var(--vi)}
+.hl-key{display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:12.5px;color:var(--ink-2)}.hl-key span{display:flex;align-items:center;gap:5px}
+.hl-plans{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px}
+.hl-plan{border-top:2px solid var(--ink);padding-top:10px}
+.hl-plan details{border-bottom:1px solid var(--rule);padding:9px 0}.hl-plan summary{cursor:pointer}.hl-plan p{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+.hl-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,6,12,.6)}
+.hl-box{width:min(420px,100%);max-height:90vh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.hl-box>*{flex:none}
+.hl-list{list-style:none;margin:0;padding:0}
+.hl-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.hl-list li div{min-width:0;overflow-wrap:anywhere}.hl-list b{display:block;font-weight:600}.hl-list li>span{display:flex;flex:none;gap:2px}
+.hl-who{font-style:normal;font-weight:700}.hl-who.hieu{color:var(--hieu)}.hl-who.vi{color:var(--vi)}
+.hl-fields{display:flex;gap:8px;flex-wrap:wrap}
+.hl-fields input{padding:9px 11px;font-size:16px;border:1px solid #c5cfe4;border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+#hl-note{flex:1 1 160px}
+.hl-err{margin:-4px 0;font-size:13px;color:#cf1741}.hl-err:empty{display:none}
+@media(max-width:600px){.hl-card{padding:14px 10px}.hl-plans{grid-template-columns:1fr}.hl-body{gap:2%}}

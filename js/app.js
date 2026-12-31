@@ -13,6 +13,7 @@ import { goalsAction } from "./goals/goalsActions.js";
 import { expAction } from "./experience/expActions.js";
 import { renderExperience } from "./experience/expView.js";
 import { renderCharacter, renderModule, renderAchievement, esc } from "./views.js";
+import { healthAction } from "./health/healthActions.js";
 import { renderHome } from "./ui/home.js";
 import { VERSION, RELEASE_DATE } from "./version.js";
 import { devAction, devChange } from "./dev/devActions.js";
@@ -77,6 +78,7 @@ document.addEventListener("click", e => {
   const gr = goalsAction(a, t); if (gr) { if (gr === true) commit(); return; }
   const cr = careerAction(a, t); if (cr) { if (cr === true) commit(); return; }
   const xr = expAction(a, t); if (xr) { if (xr === true) commit(); return; }
+  const hr = healthAction(a, t); if (hr) { if (hr === true) commit(); return; }
   if (a === "openLog") logOpen = true;
   else if (a === "closeLog") logOpen = false;
   else if (a === "nav") { logOpen = false; devUi.modal = null; state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; if (state.experience?.ui) { state.experience.ui.modal = null; state.experience.ui.light = null; } }

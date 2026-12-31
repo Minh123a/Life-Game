@@ -1,0 +1,39 @@
+/* KHU PHỐ 3D TRÊN DASHBOARD (js/street/). Chỉ áp dụng trong .st-hero. */
+.hero2.sky-hero.st-hero{padding:0;gap:0;min-height:0;text-shadow:none;background:#0e1428!important;display:block}
+.st-stage{position:relative;height:clamp(430px,58vh,600px);overflow:hidden}
+#sky-bg-slot,.st-root,.st-flat,.st-canvas,.st-shade{position:absolute;inset:0}
+.st-stage>#sky-bg-slot{z-index:0;pointer-events:auto;border-radius:0}
+.st-root{overflow:hidden;transition:background 1.5s}
+.st-canvas{width:100%;height:100%;opacity:0;transition:opacity .9s;touch-action:pan-y;display:block}.on>.st-canvas{opacity:1}
+.st-shade{pointer-events:none;background:linear-gradient(180deg,rgba(8,12,30,.42),transparent 32%)}
+.st-sum{position:absolute;left:20px;top:16px;color:#fff;text-shadow:0 1px 10px rgba(6,10,28,.55);display:grid;gap:1px;justify-items:start;pointer-events:none}
+.st-sum small{font-size:13px;opacity:.92}.st-sum b{font-size:clamp(26px,3.2vw,40px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}.st-sum b.none{font-size:22px}
+.st-sum i{font-style:normal;font-size:.45em;font-weight:600;opacity:.9;margin-left:3px;letter-spacing:0}.st-sum span{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.st-sum button{pointer-events:auto;margin-top:6px}
+.st-tag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:0;padding:5px 11px 6px;min-height:40px;border:1px solid rgba(255,255,255,.22);border-radius:13px;background:rgba(14,19,42,.78);color:#fff;font:inherit;line-height:1.25;white-space:nowrap;cursor:pointer;will-change:transform;opacity:0;transition:opacity .5s,background .15s,border-color .15s}
+.on>.st-tag,.st-plain>.st-tag{opacity:1}
+.st-tag:hover,.st-tag[aria-expanded=true]{background:rgba(14,19,42,.94);border-color:rgba(255,255,255,.6)}
+.st-tag b{font-size:11px;font-weight:600;opacity:.82}.st-tag em{font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.st-tag i{font-style:normal;font-size:11px;font-weight:500;opacity:.8}
+.st-hero .up{color:#7ff0b8}.st-hero .down{color:#ffa9a4}.st-tag .st-add{color:#cdd6ff;text-decoration:underline;text-underline-offset:3px}
+.st-hero :is(button,summary):focus-visible{outline:2px solid #fff;outline-offset:2px}
+.st-card{position:absolute;right:16px;bottom:16px;z-index:3;width:min(300px,calc(100% - 32px));padding:14px 16px 16px;border-radius:18px;background:rgba(14,19,42,.95);border:1px solid rgba(255,255,255,.2);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:st-in .22s ease both}
+.st-card[hidden]{display:none}
+.st-card-h{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:4px}.st-card-h button{width:36px;height:36px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;font-size:15px}.st-card-h button:hover{background:rgba(255,255,255,.12)}
+.st-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;border-top:1px solid rgba(255,255,255,.1)}.st-row span{opacity:.8}.st-row b{font-variant-numeric:tabular-nums}
+.st-card p{margin:8px 0 12px;font-size:13px;line-height:1.45;opacity:.82}
+.st-go{border:0;border-radius:11px;background:#fff;color:#141a38;font:inherit;font-size:14px;font-weight:700;padding:9px 14px;min-height:38px;cursor:pointer}.st-go:hover{background:#e4e9ff}
+@keyframes st-in{from{opacity:0;transform:translateY(10px)}}
+/* giờ và thời tiết: một viên nhỏ, bấm mới mở */
+.st-hero .sk-info{position:absolute;right:16px;top:16px;width:auto;z-index:4;display:block}
+.st-hero .sk-info summary{list-style:none;display:flex;gap:10px;align-items:center;width:max-content;margin-left:auto;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(14,19,42,.72);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;font-size:15px}
+.st-hero .sk-info summary::-webkit-details-marker{display:none}.st-hero .sk-time{font-size:15px;font-weight:700;letter-spacing:0;line-height:1;min-height:0;font-family:inherit}.sk-chip:empty{display:none}
+.sk-pop{margin-top:8px;width:min(290px,calc(100vw - 64px));padding:14px 16px;border-radius:18px;background:rgba(14,19,42,.95);border:1px solid rgba(255,255,255,.2);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.st-hero .sk-pop .sk-wx{min-width:0;width:auto;padding:10px 0 0;margin-top:10px;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* phần nhân vật ở dưới */
+.st-me{display:flex;gap:22px;align-items:center;flex-wrap:wrap;padding:20px}
+.st-me .av{width:76px;height:76px;font-size:36px}.st-me .kpis{grid-template-columns:repeat(4,auto);min-width:0}
+/* không có WebGL: nhãn xếp hàng trên nền trời cũ */
+.st-plain{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-end;justify-content:center;padding:16px}.st-plain>.st-tag{position:relative;z-index:2}.st-plain>.st-shade{display:none}.st-plain>.st-sum{z-index:2}
+@media(max-width:900px){.st-me .kpis{grid-template-columns:repeat(2,1fr);width:100%}}
+@media(max-width:700px){.st-stage{height:480px}.st-sum{left:14px;top:14px}.st-hero .sk-info{right:12px;top:12px}.st-hero .sk-info summary{padding:0 12px;gap:8px}.st-tag{padding:4px 8px 5px;border-radius:11px}.st-tag em{font-size:12.5px}.st-tag i{font-size:10px}.st-card{left:12px;right:12px;bottom:12px;width:auto}.st-me{padding:16px;gap:16px}}
+html[data-fx=reduced] :is(.st-canvas,.st-root,.st-tag){transition:none}html[data-fx=reduced] .st-card{animation:none}
+@media(prefers-reduced-motion:reduce){.st-canvas,.st-root,.st-tag{transition:none}.st-card{animation:none}}
