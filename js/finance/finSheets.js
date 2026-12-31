@@ -99,16 +99,31 @@ export async function pullAllFromSheets() {
       })).filter(x => x.id);
     }
     if (Array.isArray(d.funds) && d.funds.length) {
-      f.funds = d.funds.map(x => ({
+      const prev = new Map(f.funds.map(y => [y.id, y]));
+      f.funds = d.funds.map(x => { const o = prev.get(String(x.id)) || {}; return {
+        ...o,
+        ratioHieu: x.ratioHieu === undefined || x.ratioHieu === "" ? o.ratioHieu : Number(x.ratioHieu),
+        ratioVi: x.ratioVi === undefined || x.ratioVi === "" ? o.ratioVi : Number(x.ratioVi),
         id: String(x.id || ""),
         name: x.name || "",
         ratio: Number(x.ratio) || 0,
         target: Number(x.target) || 0,
-        saved: Number(x.saved) || 0,
+        saved: (f.sync.pending || []).some(q => q.sheet === "FUNDS" && q.row?.id === x.id) ? o.saved : Number(x.saved) || 0,
         hieuAlloc: Number(x.hieuAlloc) || 0,
         viAlloc: Number(x.viAlloc) || 0,
-        details: x.details || ""
-      })).filter(x => x.id);
+        details: x.details ? String(x.details).split(" | ") : o.details || []
+      }; }).filter(x => x.id);
+    }
+    if (Array.isArray(d.fundLogs)) { // gộp theo id, không xóa giao dịch trên máy
+      const gone = new Set((f.sync.pending || []).filter(q => q.op === "delete" && q.sheet === "FUND_LOGS").map(q => q.id));
+      const map = new Map((f.fundLogs || []).map(l => [l.id, l]));
+      d.fundLogs.forEach(x => {
+        const id = String(x.id || ""), local = map.get(id);
+        if (!id || gone.has(id) || local?.synced === false) return;
+        map.set(id, { id, date: String(x.date), month: String(x.date).slice(0, 7), person: x.person, fundId: x.fundId, amount: Number(x.amount) || 0, note: x.note || "", synced: true });
+      });
+      f.fundLogs = [...map.values()];
+      for (const l of f.fundLogs) if (!l.synced) await pushFundLog(l);
     }
     if (Array.isArray(d.wishlist)) {
       f.wishlist = d.wishlist.map(x => ({
@@ -203,4 +218,17 @@ export async function pushDelete(sheet, id) {
     f.sync.message = `Lỗi xóa trên Sheets: ${err.message}`;
     return { ok: false, error: err.message };
   }
+}
+
+export function pushFund(fd) {
+  const c = state.finance.config, rh = fd.ratioHieu ?? fd.ratio, rv = fd.ratioVi ?? fd.ratio;
+  return pushUpsert("FUNDS", { id: fd.id, name: fd.name, ratio: fd.ratio, ratioHieu: rh, ratioVi: rv, target: fd.target, saved: fd.saved,
+    hieuAlloc: Math.round(c.incomeHieu * rh / 100), viAlloc: Math.round(c.incomeVi * rv / 100), details: [].concat(fd.details || []).join(" | ") });
+}
+
+export async function pushFundLog(log) {
+  const { synced, ...row } = log;
+  const r = await pushUpsert("FUND_LOGS", row);
+  if (r.ok && !r.offline) log.synced = true;
+  return r;
 }

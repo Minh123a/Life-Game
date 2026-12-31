@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.18.0";
-export const RELEASE_DATE = "2026-12-15";
+export const VERSION = "2.19.0";
+export const RELEASE_DATE = "2026-12-31";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.19.0", date: "2026-12-31", title: "Funds: dashboard mới", summary: "FUNDS: dashboard mới, bảng đóng tiền theo tháng, thêm/sửa/xóa giao dịch, đồng bộ giao dịch qua tab FUND_LOGS; kéo dữ liệu không còn mất tỷ lệ riêng Hiếu/Vi.",
+    added: [], improved: [], fixed: [], milestone: "" },
   { v: "2.18.0", date: "2026-12-17", title: "Experience: lưu ảnh/video lên Google Drive", summary: "Ảnh/video vẫn lưu trên máy trước (offline), rồi sao chép lên Google Drive của bạn.",
     added: ["Kết nối Google Drive (OAuth, quyền drive.file — chỉ chạm vào file do app tạo), nút ☁ Drive trong Experience.", "Upload nhiều ảnh/video song song có tiến trình, thư mục Life Game/experiences/2026/…, Life Game/albums/2026/… (thumbnail trong _thumbs).", "Đẩy ảnh cũ trên máy lên Drive một chạm; xem ảnh trực tiếp từ Drive trên thiết bị khác; xóa trong app chuyển file vào thùng rác Drive.", "Giới hạn: ảnh ≤ 25MB, video ≤ 200MB; JPG/PNG/WebP/GIF, MP4/WebM/MOV."],
     improved: ["Hàng đợi tự tiếp tục khi có mạng/kết nối lại; không mất dữ liệu khi hết phiên đăng nhập."], fixed: [], milestone: "" },

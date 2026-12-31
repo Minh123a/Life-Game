@@ -22,6 +22,7 @@ const SHEETS = {
   HISTORY: "HISTORY",
   FORECAST: "FORECAST",
   FUNDS: "FUNDS",
+  FUND_LOGS: "FUND_LOGS",
   WISHLIST: "WISHLIST",
   OVERVIEW: "OVERVIEW"
 };
@@ -33,7 +34,11 @@ function jsonResponse(obj) {
 
 function getSheet(name) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sh = ss.getSheetByName(name);
+  let sh = ss.getSheetByName(name);
+  if (!sh && name === "FUND_LOGS") {
+    sh = ss.insertSheet(name);
+    sh.appendRow(["id", "date", "month", "person", "fundId", "amount", "note", "updatedAt"]);
+  }
   if (!sh) throw new Error("Không tìm thấy sheet: " + name);
   return sh;
 }
@@ -106,6 +111,7 @@ function doPost(e) {
           history: sheetToObjects(SHEETS.HISTORY),
           forecast: sheetToObjects(SHEETS.FORECAST),
           funds: sheetToObjects(SHEETS.FUNDS),
+          fundLogs: sheetToObjects(SHEETS.FUND_LOGS),
           wishlist: sheetToObjects(SHEETS.WISHLIST)
         }
       });

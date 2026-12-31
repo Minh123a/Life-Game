@@ -127,3 +127,8 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 - Kiến trúc LOCAL-FIRST: ghi IndexedDB trước, `expCloud.enqueue` sao chép lên Drive. `driveApi.js` không phụ thuộc app. Scope `drive.file`; Client ID lưu ở `LIFE_GAME_CLOUD_V1`; token ở sessionStorage (1 giờ, hết hạn → banner "Kết nối lại", hàng đợi giữ nguyên).
 - Thư mục: `Life Game/albums/<năm>/<ngày tên>/` và `Life Game/experiences/<năm>/<ngày tên>/`, thumbnail ở `_thumbs/`.
 - Chưa làm (giai đoạn sau): đồng bộ metadata (albums/entries) giữa thiết bị — nên lưu `Life Game/_sync/experience.json` hoặc dùng Drive appProperties, quy tắc updatedAt mới thắng + tombstone khi xóa; chia sẻ cho người khác.
+
+
+## 2.19.0 (2026-12-31)
+- FUNDS: dashboard mới, bảng đóng tiền theo tháng, thêm/sửa/xóa giao dịch, đồng bộ giao dịch qua tab FUND_LOGS; kéo dữ liệu không còn mất tỷ lệ riêng Hiếu/Vi.
+- Cần dán lại Code.gs và deploy phiên bản mới. Còn tồn tại: hàng chờ đồng bộ của mục khác chưa tự gửi lại; xóa ở máy này chưa xóa ở máy khác.

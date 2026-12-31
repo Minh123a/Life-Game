@@ -262,3 +262,8 @@ Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Adde
 
 ## [0.1.0] – Khởi tạo bộ tài liệu
 - Xác định tầm nhìn, 11 module, Character System, lộ trình.
+
+
+## 2.19.0 (2026-12-31)
+- FUNDS: dashboard mới, bảng đóng tiền theo tháng, thêm/sửa/xóa giao dịch, đồng bộ giao dịch qua tab FUND_LOGS; kéo dữ liệu không còn mất tỷ lệ riêng Hiếu/Vi.
+- Cần dán lại Code.gs và deploy phiên bản mới. Còn tồn tại: hàng chờ đồng bộ của mục khác chưa tự gửi lại; xóa ở máy này chưa xóa ở máy khác.

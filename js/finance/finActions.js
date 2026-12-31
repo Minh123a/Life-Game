@@ -5,8 +5,10 @@ import {
 } from "./finData.js";
 import {
   saveSyncCfg, testConnection, pullAllFromSheets, pushUpsert, pushDelete,
-  loginLocal, logoutLocal, getActiveUser
+  loginLocal, logoutLocal, getActiveUser, pushFund, pushFundLog
 } from "./finSheets.js";
+
+import { fundsUi } from "./finFunds.js";
 
 const $ = id => document.getElementById(id);
 const val = id => ($(id)?.value || "").trim();
@@ -176,39 +178,37 @@ export function finAction(a, t) {
   }
 
   // --- MODULE 06: FUNDS & CONFIG ---
-  if (a === "hvAddFundLog") {
-    const date = val("fl-date") || new Date().toISOString().slice(0, 10);
-    const month = date.slice(0, 7);
-    const person = val("fl-person") || getActiveUser();
-    const fundId = val("fl-fund");
-    const amount = Math.abs(num("fl-amt"));
-    const note = val("fl-note");
-    if (!fundId) { alert("Vui lòng chọn quỹ."); return "handled"; }
-    if (!amount || amount <= 0) { alert("Số tiền đóng quỹ phải lớn hơn 0."); return "handled"; }
-    f.fundLogs = f.fundLogs || [];
-    const log = { id: uid("FL"), date, month, person, fundId, amount, note };
-    f.fundLogs.unshift(log);
-    const fd = f.funds.find(x => x.id === fundId);
-    if (fd) {
-      fd.saved = (Number(fd.saved) || 0) + amount;
-      const r = (Number(fd.ratio) || 0) / 100;
-      pushUpsert("FUNDS", {
-        id: fd.id, name: fd.name, ratio: fd.ratio, target: fd.target, saved: fd.saved,
-        hieuAlloc: f.config.incomeHieu * r, viAlloc: f.config.incomeVi * r,
-        details: Array.isArray(fd.details) ? fd.details.join(" | ") : fd.details
-      });
-    }
+  if (a === "hvFundMonth") { fundsUi.month = fundsUi.month === t.dataset.m ? "" : t.dataset.m; return true; }
+  if (a === "hvFundAdd") { fundsUi.form = { person: getActiveUser() }; return true; }
+  if (a === "hvFundClose") { fundsUi.form = null; return true; }
+  if (a === "hvFundEdit") { fundsUi.form = (f.fundLogs || []).find(x => x.id === t.dataset.id) || null; return true; }
+  const addSaved = (id, x) => {
+    const fd = f.funds.find(y => y.id === id);
+    if (!fd) return;
+    fd.saved = Math.max(0, (Number(fd.saved) || 0) + x);
+    pushFund(fd).then(() => safeCommit());
+  };
+  if (a === "hvFundSave") {
+    const date = val("fl-date"), amount = Math.round(num("fl-amt"));
+    if (!date || !(amount > 0)) { alert("Nhập ngày đóng và số tiền lớn hơn 0."); return "handled"; }
+    const old = fundsUi.form?.id ? f.fundLogs.find(x => x.id === fundsUi.form.id) : null;
+    const log = old || { id: uid("FL") };
+    if (old) addSaved(old.fundId, -old.amount);
+    Object.assign(log, { date, month: date.slice(0, 7), person: val("fl-person"), fundId: val("fl-fund"), amount, note: val("fl-note"), synced: false });
+    if (!old) f.fundLogs.unshift(log);
+    addSaved(log.fundId, amount);
+    pushFundLog(log).then(() => safeCommit());
+    f.filters.fundYear = date.slice(0, 4);
+    fundsUi.month = log.month;
+    fundsUi.form = null;
     return true;
   }
-
   if (a === "hvDelFundLog") {
-    const id = t.dataset.id;
-    const log = (f.fundLogs || []).find(x => x.id === id);
-    if (!log) return false;
-    if (!confirm("Xác nhận xóa lượt đóng quỹ này?")) return "handled";
-    f.fundLogs = f.fundLogs.filter(x => x.id !== id);
-    const fd = f.funds.find(x => x.id === log.fundId);
-    if (fd) fd.saved = Math.max(0, (Number(fd.saved) || 0) - (Number(log.amount) || 0));
+    const log = (f.fundLogs || []).find(x => x.id === t.dataset.id);
+    if (!log || !confirm("Xác nhận xóa giao dịch này?")) return "handled";
+    f.fundLogs = f.fundLogs.filter(x => x !== log);
+    addSaved(log.fundId, -log.amount);
+    pushDelete("FUND_LOGS", log.id).then(() => safeCommit());
     return true;
   }
 
@@ -236,16 +236,7 @@ export function finAction(a, t) {
     fd.ratio = Math.round((fd.ratioHieu + fd.ratioVi) / 2);
     fd.saved = Math.max(0, num(`fs-${fd.id}`));
     fd.target = Math.max(0, num(`ft-${fd.id}`));
-    pushUpsert("FUNDS", {
-      id: fd.id,
-      name: fd.name,
-      ratio: fd.ratio,
-      target: fd.target,
-      saved: fd.saved,
-      hieuAlloc: Math.round(f.config.incomeHieu * (fd.ratioHieu / 100)),
-      viAlloc: Math.round(f.config.incomeVi * (fd.ratioVi / 100)),
-      details: Array.isArray(fd.details) ? fd.details.join(" | ") : fd.details
-    }).then(() => safeCommit());
+    pushFund(fd).then(() => safeCommit());
     return true;
   }
 

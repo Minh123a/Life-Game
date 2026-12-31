@@ -5,7 +5,8 @@ import { esc } from "../views.js";
 import { FIN_MODULES, normalizeFinTab, ensureFinanceSchema } from "./finData.js";
 import { icon } from "./finIcons.js";
 import { renderOverview, renderPlan, renderPresent } from "./hvModulesA.js";
-import { renderHistory, renderForecast, renderFunds, renderWishlist, renderFinSettings } from "./hvModulesB.js";
+import { renderHistory, renderForecast, renderWishlist, renderFinSettings } from "./hvModulesB.js";
+import { renderFunds } from "./finFunds.js";
 import { getActiveUser } from "./finSheets.js";
 
 export function renderFinance() {
