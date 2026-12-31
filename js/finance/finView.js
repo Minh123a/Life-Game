@@ -33,7 +33,7 @@ export function renderFinance() {
         ${linked ? `<button type="button" class="fhv-btn fx-sync" data-a="hvPullSheets" title="${esc(f.sync.message || "Đồng bộ với Google Sheet")}"><i class="fhv-sync-dot ${st}"></i><span>${SYNC[st] || "Đồng bộ"}</span></button>` : ""}
         <button type="button" class="fhv-btn ${tab === "settings" ? "on" : ""}" data-a="finTab" data-t="settings" aria-label="Cài đặt" title="Cài đặt, sao lưu, Google Sheet">${icon("settings", 16)}</button></div></header>
     <div class="fhv-main">
-      <div class="fx-title"><h2>${cur ? esc(cur.name) : "CÀI ĐẶT"}</h2><p>${cur ? esc(cur.desc) : "Google Sheet, sao lưu và khôi phục"}</p></div>
+      <div class="fx-title"><h2>${cur ? esc(cur.name) : "CÀI ĐẶT"}</h2></div>
       ${st === "error" ? `<div class="fhv-alert bad"><span>${esc(f.sync.message)}</span></div>` : ""}
       ${VIEW[tab]()}
       ${renderMoneyModal()}
