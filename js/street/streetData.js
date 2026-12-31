@@ -1,0 +1,32 @@
+// SỐ LIỆU CỦA KHU PHỐ — hàm thuần, chỉ đọc Finance qua finCalc.js, không lưu gì và không có công thức tiền riêng.
+// Ba loại tiền được tách hẳn: tiền công (thu nhập đã ghi), lãi tiết kiệm (dự kiến), lời lỗ vàng bạc (tạm tính, chưa bán).
+import { monthSummary, shiftMonth, deposits, interest, unrealised, assetValue, ready, isSaving, amt } from "../finance/finCalc.js";
+
+const n = x => Number(x) || 0, sum = (a, fn) => a.reduce((s, x) => s + n(fn(x)), 0);
+const WORK = ["Lương", "Thưởng"];
+const daysIn = ym => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate();
+
+/** Tiền công của một người: tháng gần nhất có ghi Lương (trong 3 tháng), chưa ghi thì dùng mức tham chiếu ở Finance.
+ *  Chia đều số ngày trong tháng. src: "tx" đã ghi · "ref" mức tham chiếu · "" chưa có gì. */
+export function workOf(f, person, today) {
+  const months = [0, -1, -2].map(k => shiftMonth(today.slice(0, 7), k)).map(ym => ({ ym, rows: monthSummary(f, ym).inc.filter(t => WORK.includes(t.category) && (t.actor === "Vi" ? "Vi" : "Hiếu") === person) }));
+  const hit = months.find(m => m.rows.some(t => t.category === "Lương")) || months.find(m => m.rows.length);
+  if (hit) { const month = sum(hit.rows, amt); return { person, src: "tx", ym: hit.ym, days: daysIn(hit.ym), month, day: Math.round(month / daysIn(hit.ym)), salary: sum(hit.rows.filter(t => t.category === "Lương"), amt) }; }
+  const month = n(person === "Vi" ? f.config?.incomeVi : f.config?.incomeHieu), ym = today.slice(0, 7);
+  return { person, src: month > 0 ? "ref" : "", ym, days: daysIn(ym), month, day: Math.round(month / daysIn(ym)), salary: 0 };
+}
+/** Khoản gửi đang sinh lãi hôm nay: đã gửi, chưa rút, chưa đáo hạn. */
+export function savingOf(f, today) {
+  const open = deposits(f).filter(o => !o.c && n(o.p) > 0 && String(o.date || "") <= today), due = o => !!o.e && o.e <= today;
+  const live = open.filter(o => !due(o)), its = live.map(o => interest(o.p, o.r, o.date, o.e, o.m));
+  return { has: open.length > 0, count: live.length, due: open.filter(due).length, noRate: live.filter(o => !n(o.r)).length, principal: sum(open, o => o.p), day: sum(its, i => i.day), month: sum(its, i => i.month) };
+}
+/** Vàng hoặc bạc đang giữ. diff chỉ tính trên món có ghi giá mua; chưa món nào có thì diff = null. */
+export function metalOf(f, type) {
+  const own = (f.assets || []).filter(a => ready(a) && !isSaving(a) && a.type === type), items = unrealised(f).items.filter(i => i.a.type === type);
+  return { type, has: own.length > 0, count: own.length, value: sum(own, a => assetValue(f, a)), cost: sum(items, i => i.cost), diff: items.length ? sum(items, i => i.diff) : null, noCost: own.length - items.length };
+}
+export function streetData(f, today) {
+  const hieu = workOf(f, "Hiếu", today), vi = workOf(f, "Vi", today);
+  return { hieu, vi, gold: metalOf(f, "Vàng"), silver: metalOf(f, "Bạc"), saving: savingOf(f, today), work: { has: !!(hieu.src || vi.src), day: hieu.day + vi.day, month: hieu.month + vi.month } };
+}
