@@ -1,6 +1,23 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.21.0] — 2026-12-31 · Finance giai đoạn 1: PRESENT và FUNDS mới
+**Added:** `js/finance/finCalc.js` (bộ tính toán dùng chung, hàm thuần), `finPresent.js` (PRESENT mới), `finMoney.js` (cửa sổ khai báo tài khoản, tài sản, nợ, ngân sách, quỹ; xử lý vượt ngân sách), `tests/finCalc.test.mjs`. Giao dịch loại Chuyển, Trả nợ, Vay; chọn tài khoản và quỹ khi nhập. Bản sao dữ liệu trước nâng cấp: khóa `LIFE_GAME_V2_BEFORE_2.21.0`, tải về ở Cài đặt của Finance.
+**Changed:** `finFunds.js` viết lại; thứ tự tab: PRESENT đứng đầu; `#finance/<tab>` mở đúng tab; Finance mở ở tháng hiện tại; cài mới không còn thu nhập và nợ ghi sẵn.
+**Fixed:** Chuyển tiền bị tính là chi; khoản chung không theo người thanh toán; số dư quỹ có hai nguồn; danh mục Khác trừ thu với chi; xóa giao dịch không mở lại khoản dự kiến, món mua đã gắn.
+**Data (cộng thêm, không xóa trường cũ):** `historyTx[].{accountId,toAccountId,fundId,debtId,createdAt}`; `accounts/assets/debts[].{owner,openingDate,openingTs,archived}`; `funds[].{opening,fixHieu,fixVi,dueDay,archived}`; `budgets[].{person,month,kind,toMonth,fundLogId}`; `debtNone`; `sync.openingOk`. Lần rút bù từ quỹ là `fundLogs` có số tiền âm. Mục cũ chưa có `owner` chỉ được cộng sau khi xác nhận.
+**Testing:** 15 kiểm thử công thức (`node --test tests/*.mjs`); Chromium: dữ liệu kiểu v2.19, luồng nhập đầy đủ, 1360px và 390px; Google Sheets giả lập với ba máy; trình duyệt gần đầy bộ nhớ. **Chưa thử với Google Sheet thật, Safari, điện thoại thật.**
+**Notes:** `Code.gs` không đổi. Quay lại bản trước: commit `5af1389` (v2.19.0).
+
+## [2.20.0] — 2026-12-31 · Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi
+**Added:** `js/finance/finEntry.js` (hai ô nhập thu chi, giữ nội dung đang gõ dở); `js/backup.js` (sao lưu đầy đủ gồm ảnh/video Experience, nhập file có kiểm tra và hỏi lại); cảnh báo an toàn dữ liệu trong `app.js`.
+**Changed:** `finSheets.js` viết lại: thay đổi vào hàng chờ trước rồi mới gửi, tự gửi lại khi mở app / có mạng / mỗi 60 giây; kéo về thì gộp theo id. Forecast, Wishlist, Funds chọn thẳng Hiếu hoặc Vi trên nút bấm. `store.js`: `save()` báo lỗi thay vì ném lỗi, `refresh()` cho việc chạy nền, nhận thay đổi từ tab khác.
+**Fixed:** kéo dữ liệu ghi đè History/Forecast/Wishlist; hàng chờ không bao giờ được gửi lại; dữ liệu hỏng bị ghi đè; ngày mặc định trong Finance theo UTC.
+**Removed:** phần "Đăng nhập tài khoản". Mật khẩu Google Sheet vẫn còn (Cài đặt), vì `Code.gs` dùng nó để chặn người lạ.
+**Data (cộng thêm, tương thích ngược):** `finance.sync.{v,known,removed}`; `sync.pending[]` chỉ còn `{op,sheet,id,at}`, hàng chờ cũ được chuyển đổi một lần. Khóa mới: `LIFE_GAME_V2_CORRUPT_<thời điểm>`, `LIFE_GAME_FIN_BEFORE_SYNC`. Không xóa khóa hay mảng cũ nào.
+**Testing:** Chromium headless với Google Sheets giả lập (hai máy, mất mạng, xóa ở máy kia, Sheet bị xóa trắng, có mật khẩu). **Chưa kiểm thử với Google Sheet thật**, Vercel, Safari.
+**Notes:** `Code.gs` không đổi, không cần deploy lại.
+
 ## [2.19.0] — 2026-12-18 · Finance Module Redesign (4 mục tối giản)
 **Added:** `js/finance/finBudgets.js` (ngân sách tháng theo danh mục), `js/finance/finHistory.js` (thu chi theo tháng/năm mở chi tiết, kế hoạch đã hoàn thành kèm danh sách từng món đã mua, nợ đã thanh toán).
 **Changed:** `finData.js` & `finView.js` (thu gọn menu còn 4 mục `OVERVIEW`, `PLAN`, `TRANSACTIONS`, `HISTORY` + nút Cài đặt/Theme trên header, ánh xạ an toàn tab cũ); `finOverview.js` (3 khu vực Hiện tại / Tương lai / Quá khứ, tách rõ thực tế vs dự kiến); `finPlans.js` & `finPlanActions.js` (3 bảng Nợ / Tài khoản / Đồ cần mua + nhập số tiền thực tế khi hoàn thành); `finAccTx.js`, `finPages.js`, `finActions.js` (bảng nhập thu chi, nhắc định kỳ chống trùng 2 lớp).

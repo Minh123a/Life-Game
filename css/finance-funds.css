@@ -17,3 +17,45 @@
 .fd-modal .fhv-card{width:min(380px,100%);max-height:90vh;overflow:auto;display:grid;gap:8px}
 @media(max-width:1100px){.fd-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.fd-kpis{grid-template-columns:1fr 1fr}.fd-tx{grid-template-columns:1fr auto}.fd .fhv-tbl{font-size:12px}}
+
+/* PRESENT + FUNDS (v2.21.0) */
+.pm{display:grid;gap:12px}.pm>*{min-width:0;margin:0}
+.pm .fhv-filters,.pm .fhv-alert{margin:0}
+.pm-note{font-size:12px;color:var(--fhv-muted);margin:6px 0 0;font-weight:400}
+.pm-month .pm-note{margin:0 0 0 auto}
+.pm-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.pm-kpis.pm-k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pm .pm-mini{padding:12px 14px}.pm-mini .fhv-kpi-val{font-size:18px;white-space:nowrap}
+.pm-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.pm-tbl{min-width:0}.pm .pm-tbl td,.pm .pm-tbl th{padding:7px 8px}.pm .pm-groups{min-width:0;font-size:12px}.pm .pm-groups td,.pm .pm-groups th{padding:7px 5px}.pm .pm-list{min-width:760px}
+.pm-strong td{font-weight:700;background:#f8fafc}.pm-sub td{font-size:12px;color:#334155}.pm-sub td:first-child{padding-left:26px!important}
+.pm-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pm-btns{display:inline-flex;gap:6px;flex-wrap:wrap}.pm .pm-btns select{width:auto;max-width:170px}
+.fhv .pm-h{color:#1d4ed8}.fhv .pm-v{color:#be185d}
+.pm-seg4{display:flex;gap:2px;height:16px;border-radius:6px;overflow:hidden}.pm-seg4 i{display:block;min-width:2px}
+.pm-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0;font-size:12px}
+.pm-legend span{display:grid;grid-template-columns:10px 1fr;gap:0 6px;align-items:center}.pm-legend span i{width:10px;height:10px;border-radius:3px}.pm-legend b{grid-column:2}
+.pm i.free{background:#16a34a}.pm i.fund{background:#4f46e5}.pm i.sav{background:#0d9488}.pm i.inv{background:#64748b}
+.pm-funds{display:grid;gap:10px}.pm-fund,.pm-budget{display:grid;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--fhv-border)}
+.pm-fund:last-child,.pm-budget:last-of-type{border-bottom:0}.pm small{font-size:12px;color:#475569}.pm .fhv-bar{margin:2px 0}
+.pm-budget{margin-bottom:10px}.pm-sum{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;margin-bottom:12px}
+.pm-over{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fef2f2;border-radius:8px;padding:8px 10px;font-size:13px;color:#991b1b}
+.pm-done{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#475569}
+.pm-saving{margin-bottom:14px}.pm-line{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--fhv-border);font-size:13px}
+.pm-line>span:first-child{flex:1;min-width:0}.pm-line small{display:block;font-size:12px;color:#475569}.pm-total{font-weight:700;border:0}
+.fd-modal.pm-modal .fhv-card{width:min(460px,100%)}.fd-modal.pm-modal .pm-wide{width:min(640px,100%)}
+.pm-modal h4{margin:10px 0 0;font-size:13px;color:#0f172a}.pm-modal p{margin:0;font-size:13px}.pm-modal .fhv-in{width:100%;box-sizing:border-box;min-width:0}.pm-modal .fhv-btn{width:max-content}
+.pm-modal .fd-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.pm-modal .fhv-field{min-width:0;justify-content:end}
+.pm-act,.pm-seg{display:flex;gap:8px;flex-wrap:wrap}.pm-act .bad{margin-left:auto}
+.fe-grid [hidden]{display:none}.fd-month:focus-visible{outline:2px solid var(--fhv-accent);outline-offset:-2px}
+@media(max-width:1100px){.pm-kpis,.pm-kpis.pm-k4{grid-template-columns:repeat(3,minmax(0,1fr))}.pm-two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pm-kpis,.pm-kpis.pm-k4{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-mini .fhv-kpi-val{font-size:16px}.pm .pm-mini{padding:10px}.pm-month .pm-note{margin:0;width:100%}.pm .fhv-btn.sm,.pm-modal .fhv-btn.sm{min-height:40px}.pm .pm-tbl:not(.pm-groups){font-size:12px}}
+/* Điện thoại: mỗi dòng bảng thành một khối, không phải kéo ngang */
+@media(max-width:640px){
+.pm .pm-groups tr:not(.fd-detail),.pm .pm-list tr:not(.fd-detail){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--fhv-border)}
+.pm .pm-groups td,.pm .pm-list tr:not(.fd-detail)>td{border:0;padding:5px 4px;text-align:left}.pm .pm-groups td:first-child,.pm .pm-list tr:not(.fd-detail)>td:first-child{grid-column:1/-1}
+.pm .pm-groups thead,.pm .pm-list thead{display:none}.pm .pm-list{min-width:0;font-size:12px}
+.pm-groups td.num::before,.pm-list tr:not(.fd-detail)>td:not(:first-child)::before{display:block;font-size:11px;font-weight:400;color:#475569}
+.pm-groups td:nth-child(2)::before{content:"Dự kiến"}.pm-groups td:nth-child(3)::before{content:"Thực tế"}.pm-groups td:nth-child(4)::before{content:"Còn lại"}
+.pm-list td:nth-child(2)::before{content:"Mục tiêu"}.pm-list td:nth-child(3)::before{content:"Đã đóng"}.pm-list td:nth-child(4)::before{content:"Đã dùng"}.pm-list td:nth-child(5)::before{content:"Hiện có"}.pm-list td:nth-child(6)::before{content:"Còn thiếu"}.pm-list td:nth-child(7)::before{content:"Tháng này"}
+.pm .pm-tbl:not(.pm-groups) td,.pm .pm-tbl:not(.pm-groups) th{padding:7px 4px}
+}

@@ -84,13 +84,13 @@ const toDataUrl = b => new Promise((res, rej) => { const f = new FileReader(); f
 const fromDataUrl = async u => (await fetch(u)).blob();
 export async function buildBackup(x) {
   const files = {};
-  for (const m of x.media) { const rec = await getMedia(m.id); if (rec) files[m.id] = { blob: await toDataUrl(rec.blob), thumb: rec.thumb ? await toDataUrl(rec.thumb) : "" }; }
+  for (const m of x.media) { const rec = await getMedia(m.id); if (rec) files[m.id] = { blob: rec.blob ? await toDataUrl(rec.blob) : "", thumb: rec.thumb ? await toDataUrl(rec.thumb) : "" }; }
   const { ui, ...data } = x; return JSON.stringify({ format: "lifegame-experience-backup", version: 1, exportedAt: new Date().toISOString(), data, files });
 }
 export async function restoreBackup(text, x) {
   const j = JSON.parse(text); if (j.format !== "lifegame-experience-backup" || !j.data) throw new Error("File không phải bản sao lưu Experience");
   let added = 0; const has = (arr, id) => arr.some(i => i.id === id);
   for (const k of ["albums", "entries", "ba", "media"]) for (const it of j.data[k] || []) if (it && it.id && !has(x[k], it.id)) { x[k].push(it); if (k !== "media") added++; }
-  for (const [id, f] of Object.entries(j.files || {})) { if (await getMedia(id)) continue; await putMedia({ id, blob: await fromDataUrl(f.blob), thumb: f.thumb ? await fromDataUrl(f.thumb) : null, type: "" }); }
+  for (const [id, f] of Object.entries(j.files || {})) { if (await getMedia(id)) continue; await putMedia({ id, ...(f.blob ? { blob: await fromDataUrl(f.blob) } : {}), thumb: f.thumb ? await fromDataUrl(f.thumb) : null, type: "" }); }
   return added;
 }

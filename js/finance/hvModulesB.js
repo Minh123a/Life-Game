@@ -1,19 +1,20 @@
 // Modules 04 HISTORY, 05 FORECAST, 06 FUNDS, 07 WISHLIST & Settings
-import { state } from "../store.js";
+import { state, PRE_KEY, PRE_VERSION } from "../store.js";
 import { esc } from "../views.js";
 import {
-  vnd, fmtDateVN, PRESENT_CATEGORIES, USERS, SCOPES,
+  vnd, fmtDateVN, PRESENT_CATEGORIES, USERS,
   FORECAST_KINDS, FORECAST_STATUSES, WISHLIST_GROUPS, WISHLIST_PRIORITIES, WISHLIST_STATUSES,
   nextThreeMonths, filterTransactions, ensureFinanceSchema
 } from "./finData.js";
 import { filterBar } from "./hvModulesA.js";
-import { getSyncCfg, SPREADSHEET_ID, SPREADSHEET_URL, getActiveUser, isLoggedIn } from "./finSheets.js";
+import { getSyncCfg, SPREADSHEET_ID, SPREADSHEET_URL, SNAPSHOT_KEY, hasSheetPass, sheetPassUser } from "./finSheets.js";
+import { renderEntryBoxes } from "./finEntry.js";
+import { placeName } from "./finMoney.js";
 
 const F = () => { ensureFinanceSchema(state.finance); return state.finance; };
 
 export function renderHistory() {
   const f = F();
-  const ed = f.editId ? f.historyTx.find(t => t.id === f.editId) : null;
   const flt = f.filters;
   let rows = filterTransactions(f.historyTx, flt);
   rows = [...rows].sort((a, b) => {
@@ -23,27 +24,7 @@ export function renderHistory() {
     return String(b.date).localeCompare(String(a.date));
   });
 
-  const today = new Date().toISOString().slice(0, 10);
-
-  return `<div class="fhv-card" style="margin-bottom:16px">
-    <h3 class="fhv-card-title">${ed ? `Chỉnh sửa giao dịch (${esc(ed.id)})` : "Thêm giao dịch thực tế mới"} <span class="fhv-badge ok">Nguồn dữ liệu gốc HISTORY</span></h3>
-    <div class="fhv-form-grid">
-      <label class="fhv-field">Ngày<input id="tx-date" class="fhv-in" type="date" value="${esc(ed?.date || today)}"/></label>
-      <label class="fhv-field">Người thực hiện<select id="tx-actor" class="fhv-in">${USERS.map(u => `<option ${u === (ed?.actor || getActiveUser()) ? "selected" : ""}>${u}</option>`).join("")}</select></label>
-      <label class="fhv-field">Người thanh toán<select id="tx-payer" class="fhv-in">${USERS.map(u => `<option ${u === (ed?.payer || ed?.actor || getActiveUser()) ? "selected" : ""}>${u}</option>`).join("")}</select></label>
-      <label class="fhv-field">Phạm vi<select id="tx-scope" class="fhv-in">${SCOPES.map(s => `<option ${s === (ed?.scope || "Cá nhân") ? "selected" : ""}>${s}</option>`).join("")}</select></label>
-      <label class="fhv-field">Loại<select id="tx-type" class="fhv-in"><option value="Chi" ${ed?.type !== "Thu" ? "selected" : ""}>Chi (ghi âm)</option><option value="Thu" ${ed?.type === "Thu" ? "selected" : ""}>Thu (ghi dương)</option></select></label>
-      <label class="fhv-field">Danh mục<select id="tx-cat" class="fhv-in">${PRESENT_CATEGORIES.map(c => `<option ${c === (ed?.category || "Sinh hoạt") ? "selected" : ""}>${c}</option>`).join("")}</select></label>
-      <label class="fhv-field">Số tiền (VND)<input id="tx-amt" class="fhv-in" type="number" min="1" step="1000" placeholder="VD: 2000000" value="${ed ? Math.abs(ed.amount) : ""}"/></label>
-      <label class="fhv-field">Nội dung<input id="tx-content" class="fhv-in" placeholder="VD: Tiền nhà tháng 12" value="${esc(ed?.content || "")}"/></label>
-      <label class="fhv-field">Ghi chú<input id="tx-note" class="fhv-in" placeholder="Không bắt buộc" value="${esc(ed?.note || "")}"/></label>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
-      <button class="fhv-btn pri" data-a="hvSaveTx">${ed ? "Lưu cập nhật" : "+ Thêm giao dịch"}</button>
-      ${ed ? `<button class="fhv-btn" data-a="hvCancelEdit">Hủy sửa</button>` : ""}
-      <span style="font-size:11px;color:var(--fhv-muted)">Không tính chuyển khoản nội bộ, phân bổ quỹ hoặc khoản dự kiến vào HISTORY.</span>
-    </div>
-  </div>
+  return `${renderEntryBoxes()}
 
   ${filterBar(true)}
   <div class="fhv-filters" style="margin-top:-8px">
@@ -65,15 +46,15 @@ export function renderHistory() {
         <td style="white-space:nowrap">${fmtDateVN(t.date)}</td>
         <td><b>${esc(t.actor)}</b>${t.payer && t.payer !== t.actor ? `<div style="font-size:11px;color:var(--fhv-muted)">TT: ${esc(t.payer)}</div>` : ""}</td>
         <td><span class="fhv-badge ${t.scope === "Chung" ? "warn" : "gray"}">${esc(t.scope)}</span></td>
-        <td>${esc(t.category)}</td>
-        <td>${esc(t.content)}${t.note ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(t.note)}</div>` : ""}</td>
-        <td class="num ${t.type === "Thu" ? "fhv-pos" : "fhv-neg"}"><b>${vnd(t.amount)}</b></td>
+        <td>${esc(t.category)}${t.fundId ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(f.funds.find(x => x.id === t.fundId)?.name || "")}</div>` : ""}</td>
+        <td>${esc(t.content)}${t.accountId ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(placeName(t.accountId))}${t.toAccountId ? ` → ${esc(placeName(t.toAccountId))}` : ""}</div>` : ""}${t.note ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(t.note)}</div>` : ""}</td>
+        <td class="num ${t.type === "Thu" ? "fhv-pos" : t.type === "Chi" ? "fhv-neg" : ""}"><b>${vnd(t.amount)}</b></td>
         <td style="white-space:nowrap">
           <button class="fhv-btn sm" data-a="hvEditTx" data-id="${esc(t.id)}">Sửa</button>
           <button class="fhv-btn sm bad" data-a="hvDelTx" data-id="${esc(t.id)}">Xóa</button>
         </td>
       </tr>`).join("")}</tbody>
-    </table></div>` : `<div class="fhv-empty">Chưa có giao dịch phù hợp bộ lọc. Hãy thêm giao dịch đầu tiên của Hiếu hoặc Vi ở biểu mẫu phía trên.</div>`}
+    </table></div>` : `<div class="fhv-empty">Chưa có giao dịch phù hợp bộ lọc. Hãy thêm giao dịch đầu tiên của Hiếu hoặc Vi ở hai ô phía trên.</div>`}
   </div>`;
 }
 
@@ -123,7 +104,7 @@ export function renderForecast() {
           <td class="num"><b>${vnd(fc.amount)}</b></td>
           <td><span class="fhv-badge ${badge}">${esc(fc.status)}</span></td>
           <td style="white-space:nowrap">
-            ${fc.status !== "Đã thanh toán" && fc.status !== "Hủy" ? `<button class="fhv-btn sm ok" data-a="hvConfirmForecast" data-id="${esc(fc.id)}">✓ Xác nhận TT</button>` : ""}
+            ${fc.status !== "Đã thanh toán" && fc.status !== "Hủy" ? `${USERS.map(u => `<button class="fhv-btn sm ok" data-a="hvConfirmForecast" data-p="${u}" data-id="${esc(fc.id)}">✓ ${u} ${fc.kind === "Thu nhập dự kiến" ? "nhận" : "trả"}</button>`).join(" ")}` : ""}
             <button class="fhv-btn sm bad" data-a="hvDelForecast" data-id="${esc(fc.id)}">Xóa</button>
           </td>
         </tr>`;
@@ -170,22 +151,23 @@ export function renderWishlist() {
           <td>${fmtDateVN(w.deadline)}</td>
           <td><span class="fhv-badge ${sc}">${esc(w.status)}</span></td>
           <td style="white-space:nowrap">
-            ${w.status !== "Đã mua" && w.status !== "Hủy" ? `<button class="fhv-btn sm ok" data-a="hvBuyWish" data-id="${esc(w.id)}">✓ Ghi nhận đã mua</button>` : ""}
+            ${w.status !== "Đã mua" && w.status !== "Hủy" ? `${USERS.map(u => `<button class="fhv-btn sm ok" data-a="hvBuyWish" data-p="${u}" data-id="${esc(w.id)}">✓ ${u} mua</button>`).join(" ")}` : ""}
             <button class="fhv-btn sm bad" data-a="hvDelWish" data-id="${esc(w.id)}">Xóa</button>
           </td>
         </tr>`;
       }).join("")}</tbody>
-    </table></div>` : `<div class="fhv-empty">Wishlist đang trống. Khi mua xong, bấm "Ghi nhận đã mua" để xác nhận thêm vào HISTORY.</div>`}
+    </table></div>` : `<div class="fhv-empty">Wishlist đang trống. Khi mua xong, bấm "Hiếu mua" hoặc "Vi mua" để ghi thêm vào HISTORY.</div>`}
   </div>`;
 }
 
 export function renderFinSettings() {
   const f = F();
   const cfg = getSyncCfg();
-  const pendingCount = (f.sync?.pending || []).length;
+  const pendingCount = (f.sync?.pending || []).length, removed = f.sync?.removed || [];
   return `<div class="fhv-grid-2">
     <div class="fhv-card">
-      <h3 class="fhv-card-title">Kết nối Google Sheets (Single Source of Truth)</h3>
+      <h3 class="fhv-card-title">Kết nối Google Sheets</h3>
+      <p style="font-size:13px;margin:0 0 10px">Cần khi Hiếu và Vi nhập trên hai máy khác nhau. Dùng chung một máy thì không cần.</p>
       <p style="font-size:12px;color:var(--fhv-muted);margin:0 0 10px">
         Spreadsheet ID: <code>${SPREADSHEET_ID}</code> ·
         <a href="${SPREADSHEET_URL}" target="_blank" rel="noopener">Mở Google Sheet ↗</a>
@@ -196,10 +178,10 @@ export function renderFinSettings() {
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="fhv-btn pri" data-a="hvSaveSyncUrl">Lưu URL</button>
         <button class="fhv-btn" data-a="hvTestSync">Kiểm tra kết nối</button>
-        <button class="fhv-btn ok" data-a="hvPullSheets">↻ Kéo dữ liệu từ Sheets</button>
+        <button class="fhv-btn ok" data-a="hvPullSheets">↻ Đồng bộ ngay</button>
       </div>
       <div class="fhv-alert ${f.sync?.status === "error" ? "bad" : f.sync?.status === "ok" ? "ok" : "info"}" style="margin-top:12px;margin-bottom:0">
-        <span>${esc(f.sync?.message || "Sẵn sàng.")}${pendingCount ? ` (${pendingCount} mục chờ đồng bộ)` : ""}</span>
+        <span>${esc(f.sync?.message || "Sẵn sàng.")}${pendingCount ? ` (${pendingCount} mục chờ gửi)` : ""}</span>
       </div>
       <p style="font-size:11px;color:var(--fhv-muted);margin:10px 0 0">
         Mã backend đã tạo sẵn tại <code>google-apps-script/Code.gs</code>. Không đưa API key hay secret vào frontend.
@@ -207,21 +189,26 @@ export function renderFinSettings() {
     </div>
 
     <div class="fhv-card">
-      <h3 class="fhv-card-title">Đăng nhập tài khoản (Hiếu / Vi)</h3>
-      <p style="font-size:12px;color:var(--fhv-muted);margin:0 0 10px">
-        Trạng thái: <b>${isLoggedIn() ? `Đã xác thực phiên: ${esc(getActiveUser())}` : `Chế độ cục bộ (${esc(getActiveUser())})`}</b>
-      </p>
-      <div class="fhv-form-grid">
-        <label class="fhv-field">Tài khoản<select id="auth-user" class="fhv-in">${USERS.map(u => `<option ${u === getActiveUser() ? "selected" : ""}>${u}</option>`).join("")}</select></label>
-        <label class="fhv-field">Mật khẩu (băm SHA-256 trước khi gửi)<input id="auth-pass" class="fhv-in" type="password" placeholder="Không lưu dạng văn bản"/></label>
+      <h3 class="fhv-card-title">Sao lưu & khôi phục</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="fhv-btn pri" data-a="exportFull">Sao lưu đầy đủ</button>
+        <button class="fhv-btn" data-a="hvExportJson">Xuất JSON Finance</button>
+        ${localStorage.getItem(PRE_KEY) ? `<button class="fhv-btn" data-a="sfPre">Tải dữ liệu trước bản ${PRE_VERSION}</button>` : ""}
+        ${localStorage.getItem(SNAPSHOT_KEY) ? `<button class="fhv-btn" data-a="hvDlSnapshot">Tải bản trước lần đồng bộ gần nhất</button>` : ""}
       </div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <button class="fhv-btn pri" data-a="hvLogin">Đăng nhập phiên</button>
-        <button class="fhv-btn" data-a="hvLogout">Đăng xuất</button>
-      </div>
-      <div style="border-top:1px solid var(--fhv-border);margin-top:14px;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="fhv-btn" data-a="hvExportJson">Xuất JSON sao lưu</button>
-      </div>
+      <details style="margin-top:14px"><summary>Đã gỡ khi đồng bộ (${removed.length})</summary>
+        <p style="font-size:12px;color:var(--fhv-muted)">Các mục đã bị xóa ở máy khác hoặc trên Sheet. Bấm Khôi phục để đưa trở lại.</p>
+        ${removed.slice(0, 50).map((x, i) => `<div class="fe-removed"><span>${esc(x.row.content || x.row.name || x.row.note || x.row.id)} · ${vnd(x.row.amount ?? x.row.estimatedPrice ?? x.row.saved)} · ${fmtDateVN(x.row.date || x.row.expectedDate || x.at)}</span><button class="fhv-btn sm" data-a="hvRestore" data-i="${i}">Khôi phục</button></div>`).join("")}
+      </details>
+      <details style="margin-top:10px"><summary>Mật khẩu của Google Sheet (${hasSheetPass() ? "đã nhập" : "chỉ khi script có đặt mật khẩu"})</summary>
+        <p style="font-size:12px;color:var(--fhv-muted)">App không cần đăng nhập. Mật khẩu này chỉ để bảo vệ Google Sheet khỏi người lạ.</p>
+        <div class="fhv-form-grid">
+          <label class="fhv-field">Mật khẩu của<select id="auth-user" class="fhv-in">${USERS.map(u => `<option ${u === sheetPassUser() ? "selected" : ""}>${u}</option>`).join("")}</select></label>
+          <label class="fhv-field">Mật khẩu<input id="auth-pass" class="fhv-in" type="password" autocomplete="off"/></label>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0"><input id="auth-keep" type="checkbox"/> Nhớ trên máy này (chỉ chọn trên máy riêng của hai bạn)</label>
+        <button class="fhv-btn" data-a="hvSheetPass">Lưu mật khẩu Sheet</button>
+      </details>
     </div>
   </div>`;
 }

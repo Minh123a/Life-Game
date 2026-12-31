@@ -1,15 +1,16 @@
 // FINANCE MANAGEMENT SYSTEM – HIẾU & VI
 // Single Source of Truth schema & shared calculation helpers (7 modules).
 import { state } from "../store.js";
+import { ensureOpening, wealth, ymOf, accountBalance } from "./finCalc.js";
 
 export const FIN_MODULES = [
-  { id: "overview", icon: "layout-dashboard", name: "OVERVIEW", vn: "Tổng quan", desc: "Toàn bộ tình hình tài chính & so sánh Hiếu – Vi." },
-  { id: "plan", icon: "compass", name: "PLAN", vn: "Quy tắc & Roadmap", desc: "Nguyên tắc tài chính, Roadmap 5 Level & Checklist." },
-  { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tổng hợp thu chi thực tế so với dự kiến theo tháng." },
+  { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tiền đang có, thu chi, đóng quỹ và ngân sách trong tháng." },
   { id: "history", icon: "receipt", name: "HISTORY", vn: "Lịch sử giao dịch", desc: "Sổ giao dịch thực tế – nguồn dữ liệu trung tâm." },
+  { id: "overview", icon: "layout-dashboard", name: "OVERVIEW", vn: "Tổng quan", desc: "Toàn bộ tình hình tài chính & so sánh Hiếu – Vi." },
   { id: "forecast", icon: "trending-up", name: "FORECAST", vn: "Dự kiến 3 tháng", desc: "Dòng tiền dự kiến và cảnh báo dòng tiền âm." },
-  { id: "funds", icon: "piggy-bank", name: "FUNDS", vn: "Quỹ tài chính", desc: "Phân bổ 5 quỹ tài chính theo tỷ lệ Hiếu & Vi." },
-  { id: "wishlist", icon: "shopping-bag", name: "WISHLIST", vn: "Danh sách mua sắm", desc: "Mục tiêu mua sắm & kế hoạch theo mức ưu tiên." }
+  { id: "funds", icon: "piggy-bank", name: "FUNDS", vn: "Quỹ", desc: "Tiền được phân bổ vào đâu, ai đóng, đã dùng bao nhiêu." },
+  { id: "wishlist", icon: "shopping-bag", name: "WISHLIST", vn: "Danh sách mua sắm", desc: "Mục tiêu mua sắm & kế hoạch theo mức ưu tiên." },
+  { id: "plan", icon: "compass", name: "PLAN", vn: "Quy tắc & Roadmap", desc: "Nguyên tắc tài chính, Roadmap 5 Level & Checklist." }
 ];
 
 const TAB_MAP = {
@@ -32,8 +33,10 @@ export const normalizeFinTab = t => (t === "settings" ? "settings" : TAB_MAP[t] 
 
 export const PRESENT_CATEGORIES = [
   "Lương", "Thưởng", "Nhà ở", "Quỹ chung", "Sức khỏe",
-  "Sinh hoạt", "Mua sắm", "Giải trí", "Di chuyển", "Khác", "Mừng cưới"
+  "Sinh hoạt", "Mua sắm", "Giải trí", "Di chuyển", "Gia đình", "Khác", "Mừng cưới", "Lãi"
 ];
+// "Quỹ chung" chỉ còn để đọc giao dịch cũ: đóng quỹ ghi ở FUNDS, ghi thêm ở đây sẽ bị tính hai lần.
+export const ENTRY_CATEGORIES = PRESENT_CATEGORIES.filter(c => c !== "Quỹ chung");
 export const INCOME_CATEGORIES = ["Lương", "Thưởng", "Khác"];
 export const USERS = ["Hiếu", "Vi"];
 export const SCOPES = ["Cá nhân", "Chung"];
@@ -93,22 +96,22 @@ export const DEFAULT_FUNDS = () => ([
 ]);
 
 export const defaultFinance = () => ({
-  tab: "overview",
+  tab: "present",
   editId: null,
   range: 6,
   sidebarCollapsed: false,
   quick: { type: "expense" },
   auth: { activeUser: "Hiếu" },
   config: {
-    incomeHieu: 30000000,
-    incomeVi: 15000000,
-    debtHieu: 50000000,
-    debtVi: 100000000,
+    incomeHieu: 0,
+    incomeVi: 0,
+    debtHieu: 0,
+    debtVi: 0,
     openingAssets: 0
   },
   sync: { status: "idle", message: "Chưa kết nối Google Apps Script (đang dùng bộ nhớ cục bộ).", lastSyncAt: "", pending: [] },
   filters: {
-    month: new Date().toISOString().slice(0, 7),
+    month: currentMonth(),
     year: String(new Date().getFullYear()),
     periodMode: "month", // month | year | all
     person: "all",       // all | Hiếu | Vi | Chung
@@ -151,6 +154,8 @@ export function ensureFinanceSchema(f) {
   if (!f.plan || !Array.isArray(f.plan.checklist)) f.plan = DEFAULT_PLAN();
   if (!f.settings) f.settings = d.settings;
   if (!f.ui) f.ui = d.ui;
+  ["accounts", "assets", "debts", "budgets"].forEach(k => { if (!Array.isArray(f[k])) f[k] = []; });
+  ensureOpening(f);
 }
 
 const F = () => { ensureFinanceSchema(state.finance); return state.finance; };
@@ -222,92 +227,40 @@ export function filterTransactions(txs = F().historyTx, flt = F().filters) {
   });
 }
 
-// Single unified calculation function used by BOTH OVERVIEW and PRESENT (guarantees 100% consistency)
+// Dùng chung cho OVERVIEW và ô nhập. Chuyển, Vay, Trả nợ không phải thu hay chi.
 export function calcPeriodSummary(flt = F().filters) {
   const f = F();
   const rows = filterTransactions(f.historyTx, flt);
   let income = 0, expense = 0;
   const byCategory = {};
-  PRESENT_CATEGORIES.forEach(c => { byCategory[c] = { actual: 0, planned: 0 }; });
-
+  PRESENT_CATEGORIES.forEach(c => { byCategory[c] = { income: 0, expense: 0 }; });
   rows.forEach(t => {
-    const amt = n(t.amount);
-    if (t.type === "Thu") income += Math.abs(amt);
-    else expense += Math.abs(amt); // stored negative in HISTORY, displayed positive magnitude where clear
-    const cat = PRESENT_CATEGORIES.includes(t.category) ? t.category : "Khác";
-    byCategory[cat].actual += (t.type === "Thu" ? Math.abs(amt) : -Math.abs(amt));
+    const amt = Math.abs(n(t.amount)), cat = byCategory[PRESENT_CATEGORIES.includes(t.category) ? t.category : "Khác"];
+    if (t.type === "Thu") { income += amt; cat.income += amt; }
+    else if (t.type === "Chi") { expense += amt; cat.expense += amt; }
   });
-
-  // Forecast planned for matching month/year
-  let plannedIncome = 0, plannedExpense = 0;
-  f.forecasts.forEach(fc => {
-    if (fc.status === "Hủy") return;
-    const ym = fc.month || String(fc.expectedDate || "").slice(0, 7);
-    if (flt.periodMode === "month" && flt.month && ym !== flt.month) return;
-    if (flt.periodMode === "year" && flt.year && ym.slice(0, 4) !== flt.year) return;
-    const amt = Math.abs(n(fc.amount));
-    const cat = PRESENT_CATEGORIES.includes(fc.category) ? fc.category : "Khác";
-    if (fc.kind === "Thu nhập dự kiến") {
-      plannedIncome += amt;
-      byCategory[cat].planned += amt;
-    } else {
-      plannedExpense += amt;
-      byCategory[cat].planned -= amt;
-    }
-  });
-
-  const remaining = income - expense;
-  const savingRate = income > 0 ? (remaining / income) * 100 : 0;
-
-  // Assets & Debts
-  const fundsSaved = f.funds.reduce((s, fd) => s + n(fd.saved), 0);
-  const totalAssets = n(f.config.openingAssets) + fundsSaved;
-  const totalDebt = n(f.config.debtHieu) + n(f.config.debtVi);
-  const netWorth = totalAssets - totalDebt;
-
+  const remaining = income - expense, w = wealth(f);
   return {
-    rows, income, expense, remaining, savingRate,
-    plannedIncome, plannedExpense,
-    totalAssets, totalDebt, netWorth,
-    fundsSaved,
-    byCategory
+    rows, income, expense, remaining, savingRate: income > 0 ? (remaining / income) * 100 : 0,
+    assetsKnown: w.known, debtKnown: w.debtKnown, totalAssets: w.total, totalDebt: w.debt, netWorth: w.net, debtHieu: w.debtHieu, debtVi: w.debtVi, fundsSaved: w.fundTotal, byCategory
   };
 }
 
-// Financial comparison Hiếu vs Vi (separates personal vs shared payer clearly!)
+// So sánh Hiếu và Vi: khoản chung tính theo NGƯỜI THANH TOÁN, đóng quỹ là số đã đóng thật trong kỳ.
 export function calcComparison(flt = F().filters) {
-  const f = F();
-  const baseFlt = { ...flt, person: "all" };
-  const rows = filterTransactions(f.historyTx, baseFlt);
-  const res = {
-    hieu: { income: 0, personalExpense: 0, sharedPaid: 0, fundContrib: 0, saving: 0 },
-    vi: { income: 0, personalExpense: 0, sharedPaid: 0, fundContrib: 0, saving: 0 },
-    sharedTotal: 0,
-    byCatHieu: {},
-    byCatVi: {}
-  };
+  const f = F(), rows = filterTransactions(f.historyTx, { ...flt, person: "all" });
+  const one = () => ({ income: 0, personalExpense: 0, sharedPaid: 0, fundPaid: 0, saving: 0 });
+  const res = { hieu: one(), vi: one(), sharedTotal: 0 }, key = p => (p === "Vi" ? "vi" : "hieu");
   rows.forEach(t => {
-    const who = t.actor === "Vi" ? "vi" : "hieu";
     const amt = Math.abs(n(t.amount));
-    if (t.type === "Thu") {
-      res[who].income += amt;
-    } else if (t.scope === "Chung") {
-      res[who].sharedPaid += amt;
-      res.sharedTotal += amt;
-    } else {
-      res[who].personalExpense += amt;
-      const map = who === "vi" ? res.byCatVi : res.byCatHieu;
-      map[t.category || "Khác"] = (map[t.category || "Khác"] || 0) + amt;
-    }
+    if (t.type === "Thu") res[key(t.actor)].income += amt;
+    else if (t.type !== "Chi") return;
+    else if (t.scope === "Chung") { res[key(t.payer || t.actor)].sharedPaid += amt; res.sharedTotal += amt; }
+    else res[key(t.actor)].personalExpense += amt;
   });
-  // Monthly fund reference allocation
-  f.funds.forEach(fd => {
-    const r = n(fd.ratio) / 100;
-    res.hieu.fundContrib += n(f.config.incomeHieu) * r;
-    res.vi.fundContrib += n(f.config.incomeVi) * r;
-  });
-  res.hieu.saving = res.hieu.income - res.hieu.personalExpense - res.hieu.sharedPaid;
-  res.vi.saving = res.vi.income - res.vi.personalExpense - res.vi.sharedPaid;
+  (f.fundLogs || []).filter(l => n(l.amount) > 0 && (flt.periodMode === "month" ? ymOf(l) === flt.month : flt.periodMode === "year" ? ymOf(l).slice(0, 4) === String(flt.year) : true))
+    .forEach(l => { res[key(l.person)].fundPaid += n(l.amount); });
+  [res.hieu, res.vi].forEach(x => { x.saving = x.income - x.personalExpense - x.sharedPaid; });
   return res;
 }
 
@@ -322,7 +275,7 @@ export function detectPossibleDuplicate(tx) {
 }
 
 // Legacy compatibility stubs for Life-Game imports
-export function accBalance(a) { return n(a.balance); }
+export function accBalance(a) { return accountBalance(F(), a); }
 export function summary() {
   const s = calcPeriodSummary();
   return { cash: s.totalAssets, assets: s.totalAssets, owe: s.totalDebt, owed: 0, vaults: s.fundsSaved, net: s.netWorth };

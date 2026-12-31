@@ -1,6 +1,6 @@
 // FINANCE ENGINE — nguồn tính toán duy nhất cho thu nhập, chi phí cố định, tốc độ kiếm tiền.
 // Số tiền cộng bằng số nguyên "minor" (×100) để tránh sai số dấu phẩy động.
-import { state } from "../store.js";
+import { state, save } from "../store.js";
 const S = () => state.finance.settings;
 export const CUR = { VND: { loc: "vi-VN", d: 0 }, USD: { loc: "en-US", d: 2 }, EUR: { loc: "de-DE", d: 2 } };
 export function money(x, digits) {
@@ -76,5 +76,5 @@ setInterval(() => {
     const st = document.getElementById("live-st");
     if (st) st.textContent = !c.running ? "Đã tạm dừng" : ok ? "Đang đếm" : "Ngoài giờ làm — tự tạm dừng";
   }
-  if (ok && ++tick % 50 === 0) localStorage.setItem("LIFE_GAME_V2", JSON.stringify(state));
+  if (ok && ++tick % 50 === 0) save();
 }, 100);

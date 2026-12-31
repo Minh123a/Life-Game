@@ -1,10 +1,18 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.19.0";
+export const VERSION = "2.21.0";
 export const RELEASE_DATE = "2026-12-31";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.21.0", date: "2026-12-31", title: "Finance: PRESENT và FUNDS mới", summary: "PRESENT cho biết ngay tiền đang có, thu chi, đóng quỹ và ai vượt ngân sách. FUNDS tính số dư từ sổ đóng và chi.",
+    added: ["Khai báo tài khoản, tiết kiệm, vàng bạc, đầu tư và từng khoản nợ.", "Ngân sách theo Hiếu, Vi, Chung; ba cách xử lý khi vượt.", "Giao dịch Chuyển, Trả nợ, Vay; chi lấy từ quỹ.", "Lãi tiết kiệm dự kiến theo tháng, ngày và đến ngày đáo hạn.", "Tự cất bản sao dữ liệu trước khi nâng cấp, tải về ở Cài đặt của Finance."],
+    improved: ["Link #finance/<tab> mở đúng tab.", "Quỹ đặt được số tiền cố định hoặc phần trăm thu nhập."],
+    fixed: ["Khoản chung tính theo người thanh toán.", "Chuyển tiền không còn bị tính là chi.", "Số dư quỹ chỉ còn một nguồn.", "Danh mục Khác không còn trừ thu với chi.", "Xóa giao dịch thì khoản dự kiến và món mua liên quan được mở lại."], milestone: "" },
+  { v: "2.20.0", date: "2026-12-31", title: "Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi", summary: "Dữ liệu không còn bị mất âm thầm; Finance có ô nhập riêng cho Hiếu và Vi, không cần đăng nhập.",
+    added: ["Hai ô nhập thu chi ở HISTORY: ô của Hiếu và ô của Vi.", "Nút Sao lưu đầy đủ: mọi dữ liệu, cài đặt và ảnh/video Experience trong một file.", "Mục Đã gỡ khi đồng bộ, khôi phục được."],
+    improved: ["Đồng bộ Google Sheets theo kiểu gộp, tự gửi lại mục lỗi.", "Bỏ phần đăng nhập; mật khẩu của Google Sheet chuyển vào Cài đặt.", "Hai tab cùng mở không ghi đè nhau."],
+    fixed: ["Dữ liệu lưu bị hỏng được cất riêng thay vì bị ghi đè.", "Cảnh báo khi trình duyệt không lưu được.", "Nhập nhầm file của một module không còn làm mất toàn bộ dữ liệu.", "Ngày mặc định trong Finance theo giờ trên máy thay vì UTC."], milestone: "" },
   { v: "2.19.0", date: "2026-12-31", title: "Funds: dashboard mới", summary: "FUNDS: dashboard mới, bảng đóng tiền theo tháng, thêm/sửa/xóa giao dịch, đồng bộ giao dịch qua tab FUND_LOGS; kéo dữ liệu không còn mất tỷ lệ riêng Hiếu/Vi.",
     added: [], improved: [], fixed: [], milestone: "" },
   { v: "2.18.0", date: "2026-12-17", title: "Experience: lưu ảnh/video lên Google Drive", summary: "Ảnh/video vẫn lưu trên máy trước (offline), rồi sao chép lên Google Drive của bạn.",

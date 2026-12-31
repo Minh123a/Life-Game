@@ -55,8 +55,35 @@ function merge(saved) {
   return s;
 }
 
+/* ---- An toàn dữ liệu ---- */
+const CORRUPT = `${KEY}_CORRUPT_`;
+// raw: nội dung hỏng khi không cất được bản sao · blocked: đang chặn ghi đè · saveError: lần lưu gần nhất thất bại
+export const health = { raw: "", blocked: false, saveError: "", upgrade: false };
+export const corruptCopies = () => { try { return Object.keys(localStorage).filter(k => k.startsWith(CORRUPT)).sort(); } catch { return []; } };
+/** Cất nguyên văn dữ liệu không đọc được sang khóa riêng TRƯỚC khi app ghi trạng thái mới. Không cất được thì chặn ghi. */
+function keepCorrupt(raw) {
+  try {
+    if (!corruptCopies().some(k => localStorage.getItem(k) === raw)) localStorage.setItem(CORRUPT + new Date().toISOString(), raw);
+  } catch { health.raw = raw; health.blocked = true; }
+}
+/** Trước khi bản mới ghi bất cứ thứ gì: cất nguyên văn dữ liệu của bản cũ, đúng một lần cho mỗi máy. Không cất được thì chưa cho ghi. */
+export const PRE_VERSION = "2.21.0", PRE_KEY = `${KEY}_BEFORE_${PRE_VERSION}`;
+function keepBeforeUpgrade(raw) {
+  try { if (localStorage.getItem(PRE_KEY) === null) localStorage.setItem(PRE_KEY, raw); }
+  catch { health.raw = raw; health.blocked = true; health.upgrade = true; }
+}
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) return merge(JSON.parse(raw)); } catch {}
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch { /* trình duyệt chặn bộ nhớ */ }
+  if (raw) {
+    try {
+      const o = JSON.parse(raw);
+      if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("bad state");
+      keepBeforeUpgrade(raw);
+      const s = merge(o); ensureFinanceSchema(s.finance); return s;
+    } catch { keepCorrupt(raw); }
+  }
+  try { if (!raw) localStorage.setItem(PRE_KEY, ""); } catch { /* máy mới: chưa có gì để cất */ }
   return fromOld() || defaultState();
 }
 
@@ -65,8 +92,47 @@ ensureFinanceSchema(state.finance);
 if (syncDev(state.dev)) save();
 let listener = () => {};
 export const onChange = fn => (listener = fn);
-export function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+export function save() {
+  if (health.blocked) return false;
+  const txt = JSON.stringify(state);
+  try { localStorage.setItem(KEY, txt); health.saveError = ""; return true; } catch { /* thử lại bên dưới */ }
+  try { localStorage.removeItem("LIFE_GAME_FIN_BEFORE_SYNC"); localStorage.setItem(KEY, txt); health.saveError = ""; return true; } // nhường chỗ của bản chụp tạm
+  catch (e) { health.saveError = e?.message || "Lỗi lưu"; return false; }
+}
 export function commit() { save(); listener(); }
+
+/** Vẽ lại do việc chạy nền (đồng bộ, tab khác): chờ người dùng gõ xong và giữ lại những ô đang nhập dở. */
+const isTyping = () => { const e = document.activeElement; return !!e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && !/^(checkbox|radio|button|file)$/.test(e.type); };
+let waiting = false;
+export function refresh() {
+  if (isTyping()) {
+    if (waiting) return;
+    waiting = true;
+    // Đợi một nhịp để cú bấm nút vừa làm mất focus không bị hụt do trang vẽ lại.
+    document.addEventListener("focusout", () => setTimeout(() => { waiting = false; refresh(); }, 400), { once: true });
+    return;
+  }
+  const dirty = [...document.querySelectorAll("#main input[id], #main textarea[id], #main select[id]")]
+    .filter(e => !/^(checkbox|radio|file)$/.test(e.type) && (e.tagName === "SELECT" ? [...e.options].some(o => o.selected !== o.defaultSelected) : e.value !== e.defaultValue)).map(e => [e.id, e.value]);
+  listener();
+  dirty.forEach(([id, val]) => { const e = document.getElementById(id); if (e) e.value = val; });
+}
+/** Thay toàn bộ dữ liệu bằng một bản khác (nhập file, tab khác vừa lưu). */
+export function replaceState(o) {
+  const s = merge(o); ensureFinanceSchema(s.finance);
+  Object.assign(state, s);
+  syncDev(state.dev);
+}
+// Hai tab cùng mở: nhận thay đổi của tab kia thay vì ghi đè lên nó bằng dữ liệu cũ. Giữ nguyên trang đang xem.
+window.addEventListener("storage", e => {
+  if (e.key !== KEY || !e.newValue || health.blocked) return;
+  try {
+    const { nav, tab } = state, fin = state.finance.tab, edit = state.finance.editId;
+    replaceState(JSON.parse(e.newValue));
+    Object.assign(state, { nav, tab }); Object.assign(state.finance, { tab: fin, editId: edit });
+  } catch { return; }
+  refresh();
+});
 
 export function gain(modId, amt, text) {
   const c = state.character, m = state.modules[modId];
@@ -109,12 +175,6 @@ export function exportData() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
   a.download = "life-game-backup.json"; a.click();
-}
-export function importData(file) {
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => { try { Object.assign(state, merge(JSON.parse(r.result))); syncDev(state.dev); commit(); } catch { alert("File JSON không hợp lệ."); } };
-  r.readAsText(file);
 }
 export function resetAll() {
   if (confirm("Xóa toàn bộ dữ liệu LIFE GAME V2 trên trình duyệt này? (Nên Xuất JSON trước)")) { Object.assign(state, defaultState()); commit(); }
