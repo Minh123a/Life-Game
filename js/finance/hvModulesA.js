@@ -5,7 +5,7 @@ import { vnd, fullMoney, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
 import { overview, wealth } from "./finCalc.js";
 import { moneyUi } from "./finMoney.js";
-import { bar, card, empty, fold, kpi, mShort, num, seg } from "./finUi.js";
+import { bar, card, empty, fold, kpi, mShort, num, seg, who } from "./finUi.js";
 
 /** Biểu đồ cột thu và chi từng tháng. Rê chuột hoặc chạm để xem số, bấm vào cột để mở danh sách. */
 function monthChart(ms) {
@@ -16,24 +16,24 @@ function monthChart(ms) {
 }
 /** Đường số dư cộng dồn (thu trừ chi) trong khoảng đang xem. */
 function sumLine(ms) {
-  const v = ms.map(m => m.sum), lo = Math.min(0, ...v), hi = Math.max(0, ...v), span = hi - lo || 1, W = 600, H = 120, x = i => (ms.length > 1 ? 10 + i / (ms.length - 1) * (W - 20) : W / 2), y = a => 8 + (hi - a) / span * (H - 16), last = v.length - 1;
-  return `<h4>Cộng dồn sau mỗi tháng <b class="${v[last] < 0 ? "fhv-neg" : ""}">${vnd(v[last])}</b></h4><div class="fx-run"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" class="zero"/><polyline points="${v.map((a, i) => `${x(i)},${y(a)}`).join(" ")}"/></svg>
+  const v = ms.map(m => m.sum), lo = Math.min(0, ...v), hi = Math.max(0, ...v), span = hi - lo || 1, W = 600, H = 120, x = i => (ms.length > 1 ? 10 + i / (ms.length - 1) * (W - 20) : W / 2), y = a => 8 + (hi - a) / span * (H - 16);
+  return `<div class="fx-run"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" class="zero"/><polyline points="${v.map((a, i) => `${x(i)},${y(a)}`).join(" ")}"/></svg>
     ${ms.map((m, i) => `<span class="fx-pt" tabindex="0" style="left:${x(i) / W * 100}%;top:${y(m.sum) / H * 100}%"><span class="fx-tip"><b>Đến hết tháng ${mShort(m.ym)}</b><span>${vnd(m.sum)}</span></span></span>`).join("")}</div>`;
 }
 
 export function renderOverview() {
-  const f = state.finance, k = [3, 6, 12].includes(+f.filters.span) ? +f.filters.span : 6, end = todayStr().slice(0, 7), o = overview(f, end, k), range = `${o.months[0].ym}..${end}`, [H, V] = o.people, per = `Trung bình ${o.active || 0} tháng có ghi`;
+  const f = state.finance, k = [3, 6, 12].includes(+f.filters.span) ? +f.filters.span : 6, end = todayStr().slice(0, 7), o = overview(f, end, k), range = `${o.months[0].ym}..${end}`, [H, V] = o.people;
   const top = [...o.cats].filter(c => c.diff).sort((a, b) => b.diff - a.diff), up = top.filter(c => c.diff > 0).slice(0, 2), down = top.filter(c => c.diff < 0).slice(-2).reverse();
+  const spent = o.cats.filter(c => c.v), catLine = c => `<div class="fx-group"><div class="fx-line"><span>${esc(c.c)} <small>${Math.round(c.pct)}%</small></span>${num(vnd(c.v), { t: "out", ym: range, c: c.c })}</div>${bar(c.pct, "out")}</div>`;
   const share = (label, a, b, link) => { const t = a + b, p = t ? Math.round(a / t * 100) : 50; return `<div class="fx-vs"><div class="fx-line"><span>${label}</span><small>${t ? `Hiếu ${p}%, Vi ${100 - p}%` : "chưa có"}</small></div><div class="fx-split"><i class="h" style="flex:${t ? a : 1}"></i><i class="v" style="flex:${t ? b : 1}"></i></div><div class="fx-line"><span class="pm-h">${link ? num(vnd(a), { ...link, p: "Hiếu" }) : vnd(a)}</span><span class="pm-v">${link ? num(vnd(b), { ...link, p: "Vi" }) : vnd(b)}</span></div></div>`; };
-  return `<div class="pm"><div class="fx-month">${seg("span", [["3", "3 tháng"], ["6", "6 tháng"], ["12", "12 tháng"]], String(k))}<span class="pm-note">Từ ${mShort(o.months[0].ym)} đến ${mShort(end)}</span></div>
+  return `<div class="pm"><div class="fx-month">${seg("span", [["3", "3 tháng"], ["6", "6 tháng"], ["12", "12 tháng"]], String(k))}</div>
     ${!o.active ? empty("Chưa có khoản thu chi nào trong khoảng này.", `<button type="button" class="fhv-btn pri" data-a="hvmOpen" data-k="tx">Ghi khoản đầu tiên</button>`) : `
-    <div class="fx-kpis">${kpi("Thu mỗi tháng", vnd(o.avgIncome), per, { t: "in", ym: range }, "fhv-pos")}${kpi("Chi mỗi tháng", vnd(o.avgExpense), per, { t: "out", ym: range }, "fhv-neg")}${kpi("Còn lại cả kỳ", vnd(o.left), `Thu ${vnd(o.income)}, chi ${vnd(o.expense)}`, null, o.left < 0 ? "fhv-neg" : "")}${kpi("Giữ lại được", o.rate === null ? "—" : `${Math.round(o.rate)}%`, "Phần thu nhập không tiêu đến")}</div>
-    ${card("Thu và chi từng tháng", monthChart(o.months) + sumLine(o.months))}
-    <div class="pm-two">${card("Hiếu và Vi", share("Thu nhập", H.income, V.income, { t: "in", ym: range }) + share("Chi cho riêng mình", H.own, V.own, { t: "out", ym: range }) + share("Trả cho khoản chung", H.shared, V.shared) + share("Đóng vào các quỹ", H.fund, V.fund, { t: "paid", ym: range }) + `<div class="fx-line sum"><span>Chi trung bình mỗi tháng</span><span>Hiếu <b>${vnd(H.avg)}</b> · Vi <b>${vnd(V.avg)}</b></span></div>`)}
-    ${card("Tiền đi vào đâu", `${o.cats.filter(c => c.v).map(c => `<div class="fx-group"><div class="fx-line"><span><b>${esc(c.c)}</b> <small>${Math.round(c.pct)}%</small></span>${num(vnd(c.v), { t: "out", ym: range, c: c.c })}</div>${bar(c.pct, "out")}</div>`).join("") || `<p class="pm-note">Chưa có khoản chi.</p>`}
-      ${o.before ? `<p class="fx-trend">${[up.length && `Tăng nhiều nhất: ${up.map(c => `<b>${esc(c.c)}</b> thêm ${vnd(c.diff)}/tháng`).join(", ")}.`, down.length && `Giảm: ${down.map(c => `<b>${esc(c.c)}</b> bớt ${vnd(-c.diff)}/tháng`).join(", ")}.`].filter(Boolean).join(" ") || "Không đổi nhiều"} <small>So với ${k} tháng trước đó.</small></p>` : `<p class="pm-note">Chưa đủ số liệu của ${k} tháng trước đó để so tăng giảm.</p>`}`)}</div>
-    ${fold(moneyUi.open, "ov_tbl", "Bảng số từng tháng", "", () => `<table class="fhv-tbl fx-tbl"><thead><tr><th>Tháng</th><th class="num">Thu</th><th class="num">Chi</th><th class="num">Còn lại</th></tr></thead><tbody>${o.months.map(m => `<tr><td>${mShort(m.ym)}</td><td class="num">${vnd(m.income)}</td><td class="num">${vnd(m.expense)}</td><td class="num">${vnd(m.left)}</td></tr>`).join("")}</tbody></table>`)}`}
-    ${fold(moneyUi.open, "plan", "Nguyên tắc và lộ trình", `${f.plan.checklist.filter(x => x.done).length}/${f.plan.checklist.length} việc đã đạt`, () => renderPlan(wealth(f).total))}</div>`;
+    <div class="fx-kpis">${kpi("Thu mỗi tháng", vnd(o.avgIncome), { t: "in", ym: range }, "fhv-pos")}${kpi("Chi mỗi tháng", vnd(o.avgExpense), { t: "out", ym: range }, "fhv-neg")}${kpi("Còn lại", vnd(o.left), null, o.left < 0 ? "fhv-neg" : "")}${kpi("Giữ được", o.rate === null ? "—" : `${Math.round(o.rate)}%`)}</div>
+    ${card("Thu và chi", monthChart(o.months))}
+    <div class="pm-two"><div class="pm-col">${fold(moneyUi.open, "ov_people", "Hiếu và Vi", "", () => share("Thu nhập", H.income, V.income, { t: "in", ym: range }) + share("Chi riêng", H.own, V.own, { t: "out", ym: range }) + share("Trả khoản chung", H.shared, V.shared) + share("Đóng quỹ", H.fund, V.fund, { t: "paid", ym: range }) + `<div class="fx-line sum"><span>Chi mỗi tháng</span><span>${who("Hiếu")} ${vnd(H.avg)} &ensp;${who("Vi")} ${vnd(V.avg)}</span></div>`, false, "", `<div class="fx-split"><i class="h" style="flex:${H.avg + V.avg ? H.avg : 1}"></i><i class="v" style="flex:${H.avg + V.avg ? V.avg : 1}"></i></div><small class="fx-line"><span>${who("Hiếu")} chi ${vnd(H.avg)}</span><span>${who("Vi")} chi ${vnd(V.avg)}</span></small>`)}</div>
+    <div class="pm-col">${fold(moneyUi.open, "ov_cats", "Tiền đi vào đâu", "", () => `${spent.map(catLine).join("") || `<p class="pm-note">Chưa có khoản chi.</p>`}${o.before && (up.length || down.length) ? `<h4>So với ${k} tháng trước</h4>${[...up, ...down].map(c => `<div class="fx-line"><span>${esc(c.c)}</span><b class="${c.diff > 0 ? "fhv-neg" : "fhv-pos"}">${c.diff > 0 ? "+" : "−"}${vnd(Math.abs(c.diff))}/tháng</b></div>`).join("")}` : ""}`, false, "", spent.slice(0, 2).map(c => `<div class="fx-line"><span>${esc(c.c)}</span><b>${Math.round(c.pct)}%</b></div>`).join(""))}</div></div>
+    ${fold(moneyUi.open, "ov_tbl", "Từng tháng", `<b class="${o.left < 0 ? "fhv-neg" : ""}">${vnd(o.left)}</b>`, () => `${sumLine(o.months)}<table class="fhv-tbl fx-tbl"><thead><tr><th>Tháng</th><th class="num">Thu</th><th class="num">Chi</th><th class="num">Còn lại</th></tr></thead><tbody>${o.months.map(m => `<tr><td>${mShort(m.ym)}</td><td class="num">${vnd(m.income)}</td><td class="num">${vnd(m.expense)}</td><td class="num">${vnd(m.left)}</td></tr>`).join("")}</tbody></table>`)}`}
+    ${fold(moneyUi.open, "plan", "Nguyên tắc và lộ trình", `${f.plan.checklist.filter(x => x.done).length}/${f.plan.checklist.length}`, () => renderPlan(wealth(f).total))}</div>`;
 }
 
 /** Nguyên tắc, lộ trình và checklist (mục PLAN cũ), nằm trong phần thu gọn cuối OVERVIEW. */

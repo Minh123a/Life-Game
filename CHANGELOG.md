@@ -1,6 +1,15 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.1.0] — 2026-12-31 · Finance: giao diện tối giản
+**Changed:** 6 mục và Cài đặt theo kiểu thẻ trắng bo lớn trên nền xám; mỗi thẻ chỉ có tên và số chính, ấn vào mới mở chi tiết (`fold` có thêm `peek`). Ô nhập của Hiếu và Vi gấp Ngày, Trả từ, Lấy từ quỹ vào một dòng tóm tắt; HISTORY gấp bộ lọc; FUNDS xếp hai cột, việc ít dùng nằm trong nút ⋯.
+**Added:** PRESENT báo quỹ đã chi quá số đang có. Việc gấp (vượt ngân sách, quỹ âm, quá hạn) luôn hiện, không gấp lại.
+**Removed:** các dòng giải thích dưới con số; dòng nhắc đóng quỹ trong Việc cần làm vì trùng thẻ Đóng quỹ. Không xóa dữ liệu hay tính năng.
+**Data:** không đổi dữ liệu, công thức, đồng bộ, `Code.gs`.
+**Files Changed:** `css/finance-soft.css` (mới), `index.html`, `js/finance/` finPresent, finView, finUi, finEntry, finAssets, finFunds, hvModulesA, hvModulesB.
+**Testing:** 32 kiểm thử công thức; Chromium 1360px và 390px: ghi, sửa, tìm, dự kiến, bán vàng, mở mọi thẻ và bấm mọi con số ở 5 mục. **Chưa thử Safari, điện thoại thật.**
+**Notes:** quay lại bản trước: commit `e30eb85`.
+
 ## [3.0.0] — 2026-12-31 · Finance: các mục nối với nhau
 **Added:** nút "Ghi thu chi" ở mọi mục với dòng xem trước (`effects`); cửa sổ "từ đâu ra" cho mọi con số (`finDrill.js`); Việc cần làm ở PRESENT; OVERVIEW 3/6/12 tháng (`overview`); FORECAST theo tháng và so với thực tế (`forecast`); mục ASSETS (`finAssets.js`), bán vàng, rút tiết kiệm, hồ sơ dự án đã xong; đồng bộ tài khoản, tài sản, nợ, ngân sách (tự chọn bật); 4 kiểm thử mới.
 **Changed:** 6 mục nằm ngang, PLAN thành phần thu gọn cuối OVERVIEW; bảng mức đóng gộp vào danh sách quỹ; mọi mục dùng chung một tháng; giao diện mới ở `css/finance-app.css`, phông Be Vietnam Pro (giấy phép OFL) nằm trong `css/fonts/`; tự đồng bộ khi mở trang, khi quay lại và mỗi 5 phút.
