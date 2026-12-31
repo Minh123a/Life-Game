@@ -1,6 +1,14 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.1.0] — 2026-12-31 · Finance: giao diện tối giản
+**Changed:** 6 mục và Cài đặt theo kiểu thẻ trắng bo lớn trên nền xám; mỗi thẻ chỉ có tên và số chính, ấn vào mới mở chi tiết (`fold` có thêm `peek`). Ô nhập của Hiếu và Vi gấp Ngày, Trả từ, Lấy từ quỹ vào một dòng tóm tắt; HISTORY gấp bộ lọc; FUNDS xếp hai cột, việc ít dùng nằm trong nút ⋯.
+**Added:** PRESENT báo quỹ đã chi quá số đang có. Việc gấp (vượt ngân sách, quỹ âm, quá hạn) luôn hiện, không gấp lại.
+**Removed:** các dòng giải thích dưới con số; dòng nhắc đóng quỹ trong Việc cần làm vì trùng thẻ Đóng quỹ. Không xóa dữ liệu hay tính năng.
+**Data:** không đổi dữ liệu, công thức, đồng bộ, `Code.gs`.
+**Files Changed:** `css/finance-soft.css` (mới), `index.html`, `js/finance/` finPresent, finView, finUi, finEntry, finAssets, finFunds, hvModulesA, hvModulesB.
+**Testing:** 32 kiểm thử công thức; Chromium 1360px và 390px: ghi, sửa, tìm, dự kiến, bán vàng, mở mọi thẻ và bấm mọi con số ở 5 mục. **Chưa thử Safari, điện thoại thật.**
+**Notes:** quay lại bản trước: commit `e30eb85`.
 ## [Health: chỗ đau] — 2026-12-31
 **Added:** bản đồ cơ thể (trước, sau) trong Health để Hiếu và Vi ghi chỗ đau, mức độ, ngày, ghi chú; đánh dấu đã khỏi, vẫn hiện "đã từng đau"; khung Bài tập và Ăn uống (chưa có nội dung).
 **Data:** thêm `modules.health.pains`; không đổi dữ liệu cũ. Chưa đồng bộ giữa hai máy.
