@@ -1,5 +1,5 @@
 // Modules 04 HISTORY, 05 FORECAST, 06 FUNDS, 07 WISHLIST & Settings
-import { state } from "../store.js";
+import { state, PRE_KEY, PRE_VERSION } from "../store.js";
 import { esc } from "../views.js";
 import {
   vnd, fmtDateVN, PRESENT_CATEGORIES, USERS,
@@ -9,6 +9,7 @@ import {
 import { filterBar } from "./hvModulesA.js";
 import { getSyncCfg, SPREADSHEET_ID, SPREADSHEET_URL, SNAPSHOT_KEY, hasSheetPass, sheetPassUser } from "./finSheets.js";
 import { renderEntryBoxes } from "./finEntry.js";
+import { placeName } from "./finMoney.js";
 
 const F = () => { ensureFinanceSchema(state.finance); return state.finance; };
 
@@ -45,9 +46,9 @@ export function renderHistory() {
         <td style="white-space:nowrap">${fmtDateVN(t.date)}</td>
         <td><b>${esc(t.actor)}</b>${t.payer && t.payer !== t.actor ? `<div style="font-size:11px;color:var(--fhv-muted)">TT: ${esc(t.payer)}</div>` : ""}</td>
         <td><span class="fhv-badge ${t.scope === "Chung" ? "warn" : "gray"}">${esc(t.scope)}</span></td>
-        <td>${esc(t.category)}</td>
-        <td>${esc(t.content)}${t.note ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(t.note)}</div>` : ""}</td>
-        <td class="num ${t.type === "Thu" ? "fhv-pos" : "fhv-neg"}"><b>${vnd(t.amount)}</b></td>
+        <td>${esc(t.category)}${t.fundId ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(f.funds.find(x => x.id === t.fundId)?.name || "")}</div>` : ""}</td>
+        <td>${esc(t.content)}${t.accountId ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(placeName(t.accountId))}${t.toAccountId ? ` → ${esc(placeName(t.toAccountId))}` : ""}</div>` : ""}${t.note ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(t.note)}</div>` : ""}</td>
+        <td class="num ${t.type === "Thu" ? "fhv-pos" : t.type === "Chi" ? "fhv-neg" : ""}"><b>${vnd(t.amount)}</b></td>
         <td style="white-space:nowrap">
           <button class="fhv-btn sm" data-a="hvEditTx" data-id="${esc(t.id)}">Sửa</button>
           <button class="fhv-btn sm bad" data-a="hvDelTx" data-id="${esc(t.id)}">Xóa</button>
@@ -192,6 +193,7 @@ export function renderFinSettings() {
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="fhv-btn pri" data-a="exportFull">Sao lưu đầy đủ</button>
         <button class="fhv-btn" data-a="hvExportJson">Xuất JSON Finance</button>
+        ${localStorage.getItem(PRE_KEY) ? `<button class="fhv-btn" data-a="sfPre">Tải dữ liệu trước bản ${PRE_VERSION}</button>` : ""}
         ${localStorage.getItem(SNAPSHOT_KEY) ? `<button class="fhv-btn" data-a="hvDlSnapshot">Tải bản trước lần đồng bộ gần nhất</button>` : ""}
       </div>
       <details style="margin-top:14px"><summary>Đã gỡ khi đồng bộ (${removed.length})</summary>

@@ -4,7 +4,9 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { FIN_MODULES, normalizeFinTab, ensureFinanceSchema } from "./finData.js";
 import { icon } from "./finIcons.js";
-import { renderOverview, renderPlan, renderPresent } from "./hvModulesA.js";
+import { renderOverview, renderPlan } from "./hvModulesA.js";
+import { renderPresent } from "./finPresent.js";
+import { renderMoneyModal } from "./finMoney.js";
 import { renderHistory, renderForecast, renderWishlist, renderFinSettings } from "./hvModulesB.js";
 import { renderFunds } from "./finFunds.js";
 
@@ -69,6 +71,7 @@ export function renderFinance() {
       </header>
       ${syncStatus === "error" ? `<div class="fhv-alert bad"><span>${esc(f.sync.message)}</span></div>` : ""}
       ${body}
+      ${renderMoneyModal()}
     </section>
   </div>`;
 }

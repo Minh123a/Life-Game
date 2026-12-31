@@ -2,6 +2,7 @@
 // kéo dữ liệu về thì GỘP theo id, không bao giờ thay cả danh sách.
 // Không ghi mật khẩu dạng văn bản hoặc API secret vào frontend.
 import { state, save, refresh } from "../store.js";
+import { TX_TYPES, ensureOpening, fundBalance } from "./finCalc.js";
 
 const SYNC_CFG_KEY = "FIN_HV_SYNC_CFG";
 export const SNAPSHOT_KEY = "LIFE_GAME_FIN_BEFORE_SYNC"; // bản Finance ngay trước lần đồng bộ gần nhất
@@ -9,6 +10,8 @@ export const SPREADSHEET_ID = "1H1A9-3QONGHHmOcB7ajDYkO43fCqqLVyz37mb68FTdI";
 export const SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit`;
 const REMOVED_MAX = 300;
 const n = x => Number(x) || 0;
+/** Trường mới mà Sheet cũ chưa có cột: lấy từ Sheet nếu có, không thì giữ bản đang có trên máy. */
+const keep = (x, o, ks) => Object.fromEntries(ks.map(k => [k, x[k] || (o || {})[k]]).filter(e => e[1] !== undefined && e[1] !== ""));
 
 /* ---------- cấu hình & mật khẩu của Sheet ---------- */
 export async function sha256Hex(str) {
@@ -55,21 +58,26 @@ function S() {
 }
 const say = (status, message) => { const s = S(); s.status = status; s.message = message; save(); refresh(); };
 
+// Sheet chưa có cột quỹ cho HISTORY: gắn mã quỹ vào cuối ghi chú khi gửi, tách ra khi nhận, để hai máy tính cùng một số dư quỹ.
+const FUND_TAG = /\s*\[Quỹ: ([^\]]+)\]\s*$/;
+const untag = v => { const note = String(v ?? ""), m = note.match(FUND_TAG); return { note: note.replace(FUND_TAG, ""), fundId: m ? m[1] : "" }; };
+
 /* ---------- ánh xạ sheet ↔ danh sách trong state.finance ---------- */
 const TABLES = {
-  HISTORY: { list: "historyTx", from: x => ({
+  HISTORY: { list: "historyTx", from: (x, o) => ({ ...keep(x, o, ["accountId", "toAccountId", "debtId", "createdAt"]),
     id: String(x.id), date: String(x.date || ""), actor: x.actor || "Hiếu", payer: x.payer || x.actor || "Hiếu", scope: x.scope || "Cá nhân",
-    category: x.category || "Khác", content: String(x.content ?? ""), amount: n(x.amount), type: x.type === "Thu" ? "Thu" : "Chi", note: String(x.note ?? ""), updatedAt: x.updatedAt || "" }) },
+    category: x.category || "Khác", content: String(x.content ?? ""), amount: n(x.amount), type: TX_TYPES.includes(x.type) ? x.type : "Chi", ...untag(x.note), updatedAt: x.updatedAt || "" }) },
   FORECAST: { list: "forecasts", from: x => ({
     id: String(x.id), expectedDate: String(x.expectedDate || ""), month: String(x.month || "").slice(0, 7), content: String(x.content ?? ""), category: x.category || "Khác",
     kind: x.kind || "Chi cố định", amount: n(x.amount), status: x.status || "Chưa thanh toán", historyId: x.historyId || "", note: String(x.note ?? "") }) },
   WISHLIST: { list: "wishlist", from: x => ({
     id: String(x.id), name: String(x.name ?? ""), group: x.group || "Cần thiết", estimatedPrice: n(x.estimatedPrice), priority: x.priority || "Trung bình",
     deadline: String(x.deadline || ""), status: x.status || "Chưa mua", historyId: x.historyId || "", note: String(x.note ?? "") }) },
-  FUND_LOGS: { list: "fundLogs", from: x => ({
+  FUND_LOGS: { list: "fundLogs", from: (x, o) => ({ ...keep(x, o, ["accountId", "toAccountId", "createdAt"]),
     id: String(x.id), date: String(x.date || ""), month: String(x.date || x.month || "").slice(0, 7), person: x.person, fundId: x.fundId, amount: n(x.amount), note: String(x.note ?? ""), synced: true }) },
   FUNDS: { list: "funds", from: (x, o = {}) => ({
     ...o,
+    opening: S().openingOk ? o.opening : undefined, // lần kéo đầu tiên: tính lại từ "saved" trên Sheet, sau đó giữ nguyên
     ratioHieu: x.ratioHieu === undefined || x.ratioHieu === "" ? o.ratioHieu : Number(x.ratioHieu),
     ratioVi: x.ratioVi === undefined || x.ratioVi === "" ? o.ratioVi : Number(x.ratioVi),
     id: String(x.id), name: x.name || "", ratio: n(x.ratio), target: n(x.target), saved: n(x.saved), hieuAlloc: n(x.hieuAlloc), viAlloc: n(x.viAlloc),
@@ -96,6 +104,7 @@ function rowFor(sheet, id) {
       hieuAlloc: Math.round(n(f.config.incomeHieu) * n(rh) / 100), viAlloc: Math.round(n(f.config.incomeVi) * n(rv) / 100), details: [].concat(x.details || []).join(" | ") };
   }
   const { synced, ...row } = x;
+  if (sheet === "HISTORY" && x.fundId) row.note = `${x.note || ""} [Quỹ: ${x.fundId}]`.trim();
   return row;
 }
 
@@ -230,6 +239,8 @@ export function pullAllFromSheets() {
         const x = mergeTable(sheet, { HISTORY: d.history, FORECAST: d.forecast, WISHLIST: d.wishlist, FUNDS: d.funds, FUND_LOGS: d.fundLogs }[sheet]);
         tot.removed += x.removed; tot.kept += x.kept;
       });
+      ensureOpening(state.finance); S().openingOk = true;
+      state.finance.funds.forEach(x => { const b = Math.round(fundBalance(state.finance, x)); if (b !== n(x.saved)) { x.saved = b; enqueue("upsert", "FUNDS", x.id); } });
       const f = state.finance, waiting = (sheet, id) => S().pending.some(q => q.sheet === sheet && q.id === id);
       (Array.isArray(d.config) ? d.config : []).forEach(c => { if (CONFIG[c.key] && !waiting("CONFIG", c.key)) f.config[CONFIG[c.key]] = n(c.value); });
       (Array.isArray(d.plan) ? d.plan : []).filter(p => p.section === "checklist").forEach(p => {

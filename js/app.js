@@ -1,11 +1,12 @@
 import { MODULES } from "./data.js";
-import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, resetAll, health, corruptCopies } from "./store.js";
+import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { initSync } from "./finance/finSheets.js";
 import { relAction, readAvatar } from "./relationships/relActions.js";
 import { renderRelationships } from "./relationships/relView.js";
 import { importFinance } from "./finance/finPlanActions.js";
+import { currentMonth } from "./finance/finData.js";
 import { finAction } from "./finance/finActions.js";
 import { renderFinance } from "./finance/finView.js";
 import { goalsAction } from "./goals/goalsActions.js";
@@ -38,6 +39,8 @@ function changelogHtml() {
 /** Cảnh báo an toàn dữ liệu: không lưu được, hoặc có dữ liệu hỏng đã được cất riêng. */
 function safetyHtml() {
   const box = (t, b) => `<div class="lg-safe" role="alert"><span>${t}</span>${b}</div>`;
+  if (health.blocked && health.upgrade) return box("Trình duyệt không đủ chỗ để giữ bản sao dữ liệu trước khi nâng cấp. App <b>đang dừng lưu</b> để an toàn. Hãy tải dữ liệu về rồi bấm tiếp tục, dữ liệu vẫn được giữ nguyên.",
+    `<button data-a="sfRaw">Tải dữ liệu</button><button data-a="sfUpgrade">Đã tải, tiếp tục dùng</button>`);
   if (health.blocked) return box("Không đọc được dữ liệu đã lưu và trình duyệt không đủ chỗ để cất bản sao. App <b>đang dừng lưu</b> để không ghi đè. Hãy tải dữ liệu cũ về trước.",
     `<button data-a="sfRaw">Tải dữ liệu cũ</button><button data-a="sfUnblock">Đã tải, dùng app từ đầu</button>`);
   if (health.saveError) return box("<b>Thay đổi mới nhất chưa được lưu</b> vì trình duyệt hết chỗ hoặc chặn bộ nhớ. Đừng đóng trang, hãy sao lưu ngay.", `<button data-a="exportFull">Sao lưu đầy đủ</button>`);
@@ -91,6 +94,8 @@ document.addEventListener("click", e => {
   else if (a === "exportFull") { exportFull(); return; }
   else if (a === "sfRaw") return download("life-game-du-lieu-cu.json", health.raw);
   else if (a === "sfUnblock") { if (!confirm("Dữ liệu cũ trong trình duyệt sẽ bị ghi đè. Bạn đã tải file về chưa?")) return; health.blocked = false; }
+  else if (a === "sfUpgrade") { if (!confirm("Bạn đã tải file dữ liệu về máy chưa?")) return; localStorage.setItem(PRE_KEY, ""); health.blocked = false; health.upgrade = false; }
+  else if (a === "sfPre") return download(`life-game-truoc-${PRE_VERSION}.json`, localStorage.getItem(PRE_KEY) || "");
   else if (a === "sfCopy") return download("life-game-du-lieu-cu.json", localStorage.getItem(t.dataset.k) || "");
   else if (a === "sfHide") setUi({ hiddenCorrupt: [...(getUi().hiddenCorrupt || []), t.dataset.k] });
   else if (a === "import") return $("imp").click();
@@ -110,6 +115,11 @@ document.addEventListener("fin-changed", () => commit());
 
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (logOpen) { logOpen = false; render(); } else if (devUi.modal) { devUi.modal = null; render(); } });
 
+// Mở link #finance/<tab> vào đúng tab; Finance luôn mở ở tháng hiện tại.
+const openHash = () => { const m = location.hash.match(/^#finance\/(\w+)$/); if (!m) return false; state.nav = "finance"; state.finance.tab = m[1]; return true; };
+openHash();
+if (state.finance.filters.periodMode === "month") state.finance.filters.month = currentMonth();
+window.addEventListener("hashchange", () => { const was = state.nav + state.finance.tab; if (openHash() && was !== state.nav + state.finance.tab) commit(); });
 initAmbient();
 onChange(render);
 initSync();

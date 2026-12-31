@@ -58,13 +58,19 @@ function merge(saved) {
 /* ---- An toàn dữ liệu ---- */
 const CORRUPT = `${KEY}_CORRUPT_`;
 // raw: nội dung hỏng khi không cất được bản sao · blocked: đang chặn ghi đè · saveError: lần lưu gần nhất thất bại
-export const health = { raw: "", blocked: false, saveError: "" };
+export const health = { raw: "", blocked: false, saveError: "", upgrade: false };
 export const corruptCopies = () => { try { return Object.keys(localStorage).filter(k => k.startsWith(CORRUPT)).sort(); } catch { return []; } };
 /** Cất nguyên văn dữ liệu không đọc được sang khóa riêng TRƯỚC khi app ghi trạng thái mới. Không cất được thì chặn ghi. */
 function keepCorrupt(raw) {
   try {
     if (!corruptCopies().some(k => localStorage.getItem(k) === raw)) localStorage.setItem(CORRUPT + new Date().toISOString(), raw);
   } catch { health.raw = raw; health.blocked = true; }
+}
+/** Trước khi bản mới ghi bất cứ thứ gì: cất nguyên văn dữ liệu của bản cũ, đúng một lần cho mỗi máy. Không cất được thì chưa cho ghi. */
+export const PRE_VERSION = "2.21.0", PRE_KEY = `${KEY}_BEFORE_${PRE_VERSION}`;
+function keepBeforeUpgrade(raw) {
+  try { if (localStorage.getItem(PRE_KEY) === null) localStorage.setItem(PRE_KEY, raw); }
+  catch { health.raw = raw; health.blocked = true; health.upgrade = true; }
 }
 function load() {
   let raw = null;
@@ -73,9 +79,11 @@ function load() {
     try {
       const o = JSON.parse(raw);
       if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("bad state");
+      keepBeforeUpgrade(raw);
       const s = merge(o); ensureFinanceSchema(s.finance); return s;
     } catch { keepCorrupt(raw); }
   }
+  try { if (!raw) localStorage.setItem(PRE_KEY, ""); } catch { /* máy mới: chưa có gì để cất */ }
   return fromOld() || defaultState();
 }
 

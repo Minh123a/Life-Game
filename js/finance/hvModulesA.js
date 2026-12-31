@@ -61,7 +61,7 @@ function barChartMonthly() {
 
 function categoryBreakdown(byCategory) {
   const items = Object.entries(byCategory)
-    .map(([k, v]) => ({ k, v: Math.abs(Math.min(0, v.actual)) }))
+    .map(([k, v]) => ({ k, v: v.expense }))
     .filter(x => x.v > 0)
     .sort((a, b) => b.v - a.v);
   if (!items.length) return `<div class="fhv-empty">Chưa có khoản chi theo danh mục trong kỳ đã chọn.</div>`;
@@ -81,9 +81,8 @@ export function renderOverview() {
   const f = F();
   const sum = calcPeriodSummary(f.filters);
   const cmp = calcComparison(f.filters);
-  const totalIncRef = (Number(f.config.incomeHieu) || 0) + (Number(f.config.incomeVi) || 0);
-  const hieuShare = totalIncRef ? Math.round((f.config.incomeHieu / totalIncRef) * 100) : 50;
-  const viShare = 100 - hieuShare;
+  const NA = `<span class="fhv-warn">Chưa khai báo</span>`, assets = sum.assetsKnown ? vnd(sum.totalAssets) : NA, debt = sum.debtKnown ? vnd(sum.totalDebt) : NA;
+  const net = sum.assetsKnown && sum.debtKnown ? vnd(sum.netWorth) : NA;
 
   const roadmapProgress = f.plan.roadmap.map(rm => {
     const pct = rm.target > 0 ? Math.min(100, Math.round((Math.max(0, sum.totalAssets) / rm.target) * 100)) : 0;
@@ -104,9 +103,9 @@ export function renderOverview() {
     <div class="fhv-card"><div class="fhv-kpi-label">Tổng chi tiêu kỳ</div><div class="fhv-kpi-val fhv-neg">${vnd(sum.expense)}</div><div class="fhv-kpi-sub">Không tính phân bổ quỹ</div></div>
     <div class="fhv-card"><div class="fhv-kpi-label">Số tiền còn lại</div><div class="fhv-kpi-val ${sum.remaining >= 0 ? "fhv-blue" : "fhv-neg"}">${vnd(sum.remaining)}</div><div class="fhv-kpi-sub">Thu − Chi</div></div>
     <div class="fhv-card"><div class="fhv-kpi-label">Tỷ lệ tiết kiệm</div><div class="fhv-kpi-val fhv-blue">${sum.savingRate.toFixed(1)}%</div><div class="fhv-kpi-sub">Còn lại / Thu nhập</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Tổng tài sản hiện có</div><div class="fhv-kpi-val">${vnd(sum.totalAssets)}</div><div class="fhv-kpi-sub">Đầu kỳ + Đã tích lũy quỹ</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Tổng công nợ phải trả</div><div class="fhv-kpi-val fhv-warn">${vnd(sum.totalDebt)}</div><div class="fhv-kpi-sub">Hiếu ${short(f.config.debtHieu)} · Vi ${short(f.config.debtVi)}</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Tài sản ròng</div><div class="fhv-kpi-val ${sum.netWorth >= 0 ? "fhv-pos" : "fhv-neg"}">${vnd(sum.netWorth)}</div><div class="fhv-kpi-sub">Tài sản − Công nợ</div></div>
+    <div class="fhv-card"><div class="fhv-kpi-label">Tổng tài sản hiện có</div><div class="fhv-kpi-val">${assets}</div><div class="fhv-kpi-sub">Tài khoản + tài sản, không cộng quỹ</div></div>
+    <div class="fhv-card"><div class="fhv-kpi-label">Tổng công nợ phải trả</div><div class="fhv-kpi-val fhv-warn">${debt}</div><div class="fhv-kpi-sub">Hiếu ${short(sum.debtHieu)} · Vi ${short(sum.debtVi)}</div></div>
+    <div class="fhv-card"><div class="fhv-kpi-label">Tài sản ròng</div><div class="fhv-kpi-val ${sum.netWorth >= 0 ? "fhv-pos" : "fhv-neg"}">${net}</div><div class="fhv-kpi-sub">Tài sản − Công nợ</div></div>
   </div>
 
   <div class="fhv-grid-2">
@@ -123,7 +122,7 @@ export function renderOverview() {
           <tr><td>Thu nhập thực tế</td><td class="num fhv-pos">${vnd(cmp.hieu.income)}</td><td class="num fhv-pos">${vnd(cmp.vi.income)}</td><td class="num">—</td><td class="num fhv-pos"><b>${vnd(cmp.hieu.income + cmp.vi.income)}</b></td></tr>
           <tr><td>Chi tiêu cá nhân</td><td class="num fhv-neg">${vnd(cmp.hieu.personalExpense)}</td><td class="num fhv-neg">${vnd(cmp.vi.personalExpense)}</td><td class="num">—</td><td class="num fhv-neg"><b>${vnd(cmp.hieu.personalExpense + cmp.vi.personalExpense)}</b></td></tr>
           <tr><td>Chi tiêu chung (người thanh toán)</td><td class="num">${vnd(cmp.hieu.sharedPaid)}</td><td class="num">${vnd(cmp.vi.sharedPaid)}</td><td class="num fhv-warn">${vnd(cmp.sharedTotal)}</td><td class="num"><b>${vnd(cmp.sharedTotal)}</b></td></tr>
-          <tr><td>Đóng góp quỹ (tham chiếu/tháng)</td><td class="num fhv-blue">${vnd(cmp.hieu.fundContrib)}</td><td class="num fhv-blue">${vnd(cmp.vi.fundContrib)}</td><td class="num">${hieuShare}% / ${viShare}%</td><td class="num fhv-blue"><b>${vnd(cmp.hieu.fundContrib + cmp.vi.fundContrib)}</b></td></tr>
+          <tr><td>Đã đóng quỹ trong kỳ</td><td class="num fhv-blue">${vnd(cmp.hieu.fundPaid)}</td><td class="num fhv-blue">${vnd(cmp.vi.fundPaid)}</td><td class="num">—</td><td class="num fhv-blue"><b>${vnd(cmp.hieu.fundPaid + cmp.vi.fundPaid)}</b></td></tr>
           <tr><td>Chênh lệch thu − chi (kỳ)</td><td class="num"><b>${vnd(cmp.hieu.saving)}</b></td><td class="num"><b>${vnd(cmp.vi.saving)}</b></td><td class="num">—</td><td class="num"><b>${vnd(cmp.hieu.saving + cmp.vi.saving)}</b></td></tr>
         </tbody>
       </table>
@@ -189,71 +188,5 @@ export function renderPlan() {
         <span style="font-size:12px;color:var(--fhv-muted)">${item.completedDate ? fmtDateVN(item.completedDate) : ""}</span>
       </div>
     </div>`).join("")}
-  </div>`;
-}
-
-export function renderPresent() {
-  const f = F();
-  const sum = calcPeriodSummary(f.filters);
-  const rowsHtml = PRESENT_CATEGORIES.map(cat => {
-    const c = sum.byCategory[cat] || { actual: 0, planned: 0 };
-    const isInc = (cat === "Lương" || cat === "Thưởng");
-    const actualDisplay = isInc ? Math.max(0, c.actual) : c.actual;
-    const plannedDisplay = isInc ? Math.max(0, c.planned) : c.planned;
-    const diff = actualDisplay - plannedDisplay;
-    const cls = diff < 0 ? "fhv-neg" : diff > 0 ? "fhv-pos" : "";
-    return `<tr>
-      <td><b>${esc(cat)}</b> ${isInc ? `<span class="fhv-badge ok">Thu</span>` : `<span class="fhv-badge gray">Chi</span>`}</td>
-      <td class="num">${vnd(actualDisplay)}</td>
-      <td class="num">${vnd(plannedDisplay)}</td>
-      <td class="num ${cls}"><b>${vnd(diff)}</b></td>
-    </tr>`;
-  }).join("");
-
-  const activeYm = f.filters.month || new Date().toISOString().slice(0, 7);
-  const incH = Number(f.config.incomeHieu) || 0;
-  const incV = Number(f.config.incomeVi) || 0;
-  const monthLogs = (f.fundLogs || []).filter(l => (l.month || String(l.date || "").slice(0, 7)) === activeYm);
-  const fundsSummaryHtml = f.funds.map(fd => {
-    const rH = (fd.ratioHieu ?? fd.ratio ?? 0) / 100;
-    const rV = (fd.ratioVi ?? fd.ratio ?? 0) / 100;
-    const targetH = Math.round(incH * rH);
-    const targetV = Math.round(incV * rV);
-    const paidH = monthLogs.filter(l => l.fundId === fd.id && l.person === "Hiếu").reduce((s, l) => s + (Number(l.amount) || 0), 0);
-    const paidV = monthLogs.filter(l => l.fundId === fd.id && l.person === "Vi").reduce((s, l) => s + (Number(l.amount) || 0), 0);
-    return `<tr>
-      <td><b>${esc(fd.name)}</b></td>
-      <td class="num">${vnd(paidH)} / ${vnd(targetH)}</td>
-      <td class="num">${vnd(paidV)} / ${vnd(targetV)}</td>
-      <td class="num fhv-blue"><b>${vnd(paidH + paidV)} / ${vnd(targetH + targetV)}</b></td>
-    </tr>`;
-  }).join("");
-
-  return `${filterBar(false)}
-  <div class="fhv-card" style="margin-bottom:16px">
-    <h3 class="fhv-card-title">Tổng hợp tài chính theo danh mục <span class="fhv-badge info">Tự động từ HISTORY & FORECAST</span></h3>
-    <div class="fhv-tbl-wrap">
-      <table class="fhv-tbl">
-        <thead><tr><th>Danh mục</th><th class="num">Thực tế</th><th class="num">Dự kiến</th><th class="num">Chênh lệch</th></tr></thead>
-        <tbody>${rowsHtml}</tbody>
-        <tfoot>
-          <tr style="background:#f8fafc;font-weight:700"><td>Tổng thu</td><td class="num fhv-pos">${vnd(sum.income)}</td><td class="num fhv-pos">${vnd(sum.plannedIncome)}</td><td class="num">${vnd(sum.income - sum.plannedIncome)}</td></tr>
-          <tr style="background:#f8fafc;font-weight:700"><td>Tổng chi</td><td class="num fhv-neg">${vnd(-sum.expense)}</td><td class="num fhv-neg">${vnd(-sum.plannedExpense)}</td><td class="num ${(-sum.expense + sum.plannedExpense) < 0 ? "fhv-neg" : "fhv-pos"}">${vnd(-sum.expense + sum.plannedExpense)}</td></tr>
-          <tr style="background:#eef2ff;font-weight:800"><td>Số tiền còn lại</td><td class="num fhv-blue">${vnd(sum.remaining)}</td><td class="num">${vnd(sum.plannedIncome - sum.plannedExpense)}</td><td class="num">Tiết kiệm: ${sum.savingRate.toFixed(1)}%</td></tr>
-        </tfoot>
-      </table>
-    </div>
-    <p style="font-size:11px;color:var(--fhv-muted);margin:10px 0 0">
-      Công thức: Chênh lệch = Thực tế − Dự kiến. Đối với khoản chi, số âm nghĩa là vượt ngân sách.
-    </p>
-  </div>
-  <div class="fhv-card">
-    <h3 class="fhv-card-title">Liên kết FUNDS tháng ${activeYm.slice(5)}/${activeYm.slice(0, 4)} (Đã đóng / Định mức) <span class="fhv-badge ok">Tự động từ FUNDS</span></h3>
-    <div class="fhv-tbl-wrap">
-      <table class="fhv-tbl">
-        <thead><tr><th>Quỹ</th><th class="num">Hiếu (Đã đóng / Định mức)</th><th class="num">Vi (Đã đóng / Định mức)</th><th class="num">Tổng</th></tr></thead>
-        <tbody>${fundsSummaryHtml}</tbody>
-      </table>
-    </div>
   </div>`;
 }

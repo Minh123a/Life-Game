@@ -12,6 +12,8 @@ import {
 } from "./finSheets.js";
 
 import { fundsUi } from "./finFunds.js";
+import { moneyAction, syncFund, afterTxRemoved } from "./finMoney.js";
+import { TX_TYPES, fundBalance } from "./finCalc.js";
 
 const $ = id => document.getElementById(id);
 const val = id => ($(id)?.value || "").trim();
@@ -23,6 +25,7 @@ export function finAction(a, t) {
   if (!a || !a.startsWith("hv")) return false;
   ensureFinanceSchema(state.finance);
   const f = state.finance;
+  if (a.startsWith("hvm")) return moneyAction(a, t);
 
   if (a === "hvToggleSide") {
     f.sidebarCollapsed = !f.sidebarCollapsed;
@@ -61,17 +64,28 @@ export function finAction(a, t) {
     const box = readBox(t), v = box.v;
     const old = f.historyTx.find(x => x.id === box.key); // ô đang ở chế độ sửa
     if (!old && box.key !== box.person) { alert("Giao dịch này vừa bị xóa ở nơi khác."); return "handled"; }
-    const type = v.type === "Thu" ? "Thu" : "Chi", rawAmt = Math.abs(Number(v.amount) || 0);
+    const type = TX_TYPES.includes(v.type) ? v.type : "Chi", rawAmt = Math.abs(Number(v.amount) || 0);
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) { alert("Vui lòng chọn ngày giao dịch hợp lệ."); return "handled"; }
     if (!v.content) { alert("Vui lòng nhập nội dung giao dịch."); return "handled"; }
     if (!rawAmt) { alert("Số tiền phải lớn hơn 0."); return "handled"; }
 
+    if (type === "Chuyển" && (!v.accountId || !v.toAccountId || v.accountId === v.toAccountId)) { alert("Hãy chọn nơi chuyển đi và nơi nhận khác nhau. Chưa có thì khai báo số dư ở PRESENT."); return "handled"; }
+    if ((type === "Trả nợ" || type === "Vay") && !v.debtId) { alert("Hãy chọn khoản nợ. Chưa có thì thêm ở PRESENT, mục Tổng tài sản."); return "handled"; }
+    const fundId = type === "Chi" || type === "Trả nợ" ? v.fundId : "", fund = f.funds.find(x => x.id === fundId), wasFund = old?.fundId || "";
+    if (fund) {
+      const room = fundBalance(f, fund) + (wasFund === fundId ? Math.abs(old.amount) : 0);
+      if (rawAmt > room && !confirm(`${fund.name} chỉ còn ${room.toLocaleString("vi-VN")}đ. Vẫn lưu và để quỹ bị âm?`)) return "handled";
+    }
+    const plain = type === "Chi" || type === "Thu";
+
     const tx = {
       id: old ? old.id : uid("TX"),
       date: v.date, actor: v.actor || box.person, payer: v.payer || box.person, scope: v.scope || "Cá nhân",
-      category: v.category || "Khác", content: v.content,
-      amount: type === "Thu" ? rawAmt : -rawAmt, type, note: v.note,
+      category: plain ? v.category || "Khác" : type === "Chuyển" ? "Chuyển tiền" : type, content: v.content,
+      amount: type === "Chi" || type === "Trả nợ" ? -rawAmt : rawAmt, type, note: v.note,
+      accountId: v.accountId || "", toAccountId: type === "Chuyển" ? v.toAccountId : "", fundId, debtId: type === "Trả nợ" || type === "Vay" ? v.debtId : "",
+      createdAt: old?.createdAt || old?.updatedAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
     const dup = detectPossibleDuplicate(tx);
@@ -89,6 +103,7 @@ export function finAction(a, t) {
     }
     clearDraft(box.key);
     pushUpsert("HISTORY", tx.id);
+    syncFund(wasFund, fundId);
     return true;
   }
 
@@ -110,6 +125,7 @@ export function finAction(a, t) {
     if (!confirm(`Xác nhận xóa giao dịch "${tx.content}" (${tx.id})?`)) return "handled";
     f.historyTx = f.historyTx.filter(x => x.id !== id);
     pushDelete("HISTORY", id);
+    afterTxRemoved(tx);
     return true;
   }
 
@@ -169,60 +185,6 @@ export function finAction(a, t) {
 
   // --- MODULE 06: FUNDS & CONFIG ---
   if (a === "hvFundMonth") { fundsUi.month = fundsUi.month === t.dataset.m ? "" : t.dataset.m; return true; }
-  if (a === "hvFundAdd") { fundsUi.form = { person: person(t) }; return true; }
-  if (a === "hvFundClose") { fundsUi.form = null; return true; }
-  if (a === "hvFundEdit") { fundsUi.form = (f.fundLogs || []).find(x => x.id === t.dataset.id) || null; return true; }
-  const addSaved = (id, x) => {
-    const fd = f.funds.find(y => y.id === id);
-    if (!fd) return;
-    fd.saved = Math.max(0, (Number(fd.saved) || 0) + x);
-    pushUpsert("FUNDS", fd.id);
-  };
-  if (a === "hvFundSave") {
-    const date = val("fl-date"), amount = Math.round(num("fl-amt"));
-    if (!date || !(amount > 0)) { alert("Nhập ngày đóng và số tiền lớn hơn 0."); return "handled"; }
-    const old = fundsUi.form?.id ? f.fundLogs.find(x => x.id === fundsUi.form.id) : null;
-    const log = old || { id: uid("FL") };
-    if (old) addSaved(old.fundId, -old.amount);
-    Object.assign(log, { date, month: date.slice(0, 7), person: val("fl-person"), fundId: val("fl-fund"), amount, note: val("fl-note"), synced: false });
-    if (!old) f.fundLogs.unshift(log);
-    addSaved(log.fundId, amount);
-    pushUpsert("FUND_LOGS", log.id);
-    f.filters.fundYear = date.slice(0, 4);
-    fundsUi.month = log.month;
-    fundsUi.form = null;
-    return true;
-  }
-  if (a === "hvDelFundLog") {
-    const log = (f.fundLogs || []).find(x => x.id === t.dataset.id);
-    if (!log || !confirm("Xác nhận xóa giao dịch này?")) return "handled";
-    f.fundLogs = f.fundLogs.filter(x => x !== log);
-    addSaved(log.fundId, -log.amount);
-    pushDelete("FUND_LOGS", log.id);
-    return true;
-  }
-
-  if (a === "hvSaveConfig") {
-    f.config.incomeHieu = Math.max(0, num("cfg-inc-h"));
-    f.config.incomeVi = Math.max(0, num("cfg-inc-v"));
-    f.config.openingAssets = Math.max(0, num("cfg-assets"));
-    f.config.debtHieu = Math.max(0, num("cfg-debt-h"));
-    f.config.debtVi = Math.max(0, num("cfg-debt-v"));
-    ["income_hieu", "income_vi", "opening_assets", "debt_hieu_initial", "debt_vi_initial"].forEach(k => pushUpsert("CONFIG", k));
-    return true;
-  }
-
-  if (a === "hvSaveFund") {
-    const fd = f.funds.find(x => x.id === t.dataset.id);
-    if (!fd) return false;
-    fd.ratioHieu = Math.max(0, num(`frh-${fd.id}`));
-    fd.ratioVi = Math.max(0, num(`frv-${fd.id}`));
-    fd.ratio = Math.round((fd.ratioHieu + fd.ratioVi) / 2);
-    fd.saved = Math.max(0, num(`fs-${fd.id}`));
-    fd.target = Math.max(0, num(`ft-${fd.id}`));
-    pushUpsert("FUNDS", fd.id);
-    return true;
-  }
 
   // --- MODULE 07: WISHLIST ---
   if (a === "hvAddWish") {
