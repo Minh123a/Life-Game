@@ -73,3 +73,14 @@
 .gf-deps{display:grid;gap:6px;padding:8px 10px;background:#fff;border:1px solid var(--fhv-border);border-radius:8px}.gf-dep.off{opacity:.6}.gf-dep small{display:block}.gf-sum{font-size:13px;padding-top:6px}
 .gf-loose{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .gf-apply{display:grid;max-height:40vh;overflow:auto;font-size:13px}.gf-apply label{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--fhv-border)}.gf-apply label>span{flex:1;min-width:0}.gf-apply small{display:block;color:#475569}
+
+/* Dòng thông tin dưới mỗi quỹ và hai bảng đóng quỹ (v2.24.0) */
+.gf-row .pm-row .fhv-badge{flex:none}.gf-have{font-size:14px;color:#334155}.gf-have b{font-size:16px;color:#0f172a}.gf-have b.fhv-neg{color:#dc2626}
+.gf-sub{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;line-height:1.5;color:#334155}.gf-sub b{color:#0f172a}.gf-sub b.fhv-pos{color:#15803d}
+.gf-who{flex:1 1 150px}.gf-who.h{--c:#1d4ed8}.gf-who.v{--c:#be185d}.gf-who em{display:block;font-style:normal;font-weight:600;color:var(--c)}.gf-line{flex-basis:100%}
+.gf-tables{display:grid;gap:16px;margin-bottom:16px}.gf-tables td.num,.gf-tables th.num{white-space:nowrap}.gf-total{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.gf-total span{font-size:13px;color:#334155}.gf-total span>b:last-child{display:block;font-size:17px;color:#0f172a}
+.gf-wait td{color:#64748b}.gf-wait small{display:block}
+@media(max-width:640px){.gf-total{grid-template-columns:1fr 1fr}.gf-who{flex-basis:40%;font-size:13px}.pm .gf-tables .pm-tbl:not(.pm-groups) td,.pm .gf-tables .pm-tbl:not(.pm-groups) th{padding:7px 2px}
+.gf-quota tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--fhv-border)}.pm .gf-quota td{border:0}.gf-quota td:first-child{grid-column:1/-1;font-weight:600}.gf-quota th:first-child{display:none}}
+.pm-loss{margin-top:10px;padding:10px 12px;border:1px solid var(--fhv-border);border-radius:8px;font-size:14px}.pm-loss p{margin:4px 0 0}
+.gf-step .fhv-btn{min-width:40px;font-size:16px}.gf-body .fd-tx small{display:block}

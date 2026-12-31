@@ -2,7 +2,7 @@
 import { state } from "../store.js";
 import { esc } from "../views.js";
 import {
-  vnd, short, fmtDateVN, PRESENT_CATEGORIES, lastMonths,
+  vnd, short, fullMoney, fmtDateVN, PRESENT_CATEGORIES, lastMonths,
   calcPeriodSummary, calcComparison, ensureFinanceSchema
 } from "./finData.js";
 
@@ -88,7 +88,7 @@ export function renderOverview() {
     const pct = rm.target > 0 ? Math.min(100, Math.round((Math.max(0, sum.totalAssets) / rm.target) * 100)) : 0;
     return `<div style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;font-size:12px">
-        <span>${esc(rm.title)}</span><b>${pct}%</b>
+        <span>${esc(fullMoney(rm.title))}</span><b>${pct}%</b>
       </div>
       <div class="fhv-bar"><i class="${pct >= 100 ? "ok" : "info"}" style="width:${pct}%"></i></div>
       <div style="font-size:11px;color:var(--fhv-muted)">${short(sum.totalAssets)} / ${short(rm.target)}</div>
@@ -152,7 +152,7 @@ export function renderPlan() {
     <div class="fhv-card">
       <h3 class="fhv-card-title">A. Nguyên tắc tài chính Hiếu & Vi</h3>
       <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--fhv-text)">
-        ${f.plan.principles.map(p => `<li>${esc(p)}</li>`).join("")}
+        ${f.plan.principles.map(p => `<li>${esc(fullMoney(p))}</li>`).join("")}
       </ul>
       <div class="fhv-alert info" style="margin-top:14px;margin-bottom:0">
         Không tự động thay đổi nguyên tắc hoặc đánh dấu hoàn thành khi chưa có xác nhận.
@@ -166,7 +166,7 @@ export function renderPlan() {
           <tbody>
             ${f.plan.roadmap.map(r => `<tr>
               <td><span class="fhv-badge info">Level ${r.level}</span></td>
-              <td>${esc(r.title.replace(/^Level \d+:\s*/, ""))}</td>
+              <td>${esc(fullMoney(r.title.replace(/^Level \d+:\s*/, "")))}</td>
               <td class="num"><b>${vnd(r.target)}</b></td>
             </tr>`).join("")}
           </tbody>
@@ -181,7 +181,7 @@ export function renderPlan() {
     ${list.map(item => `<div class="fhv-check-row ${item.done ? "done" : ""}">
       <label>
         <input type="checkbox" data-a="hvCheckToggle" data-id="${esc(item.id)}" ${item.done ? "checked" : ""}/>
-        <span><b>${esc(item.stage)}</b> — ${esc(item.title)}</span>
+        <span><b>${esc(item.stage)}</b> — ${esc(fullMoney(item.title))}</span>
       </label>
       <div style="display:flex;align-items:center;gap:8px;white-space:nowrap">
         <span class="fhv-badge ${item.done ? "ok" : "gray"}">${item.done ? "Hoàn thành" : "Chưa xong"}</span>

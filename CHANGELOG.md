@@ -1,6 +1,19 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.25.0] — 2026-12-31 · Finance: tài sản cũ và thứ tự quỹ
+**Changed:** FUNDS có nút Sắp xếp để đổi thứ tự ưu tiên của quỹ (`order`, đồng bộ trong `#app {…}`); bảng đóng theo tháng nằm trong phần thu gọn "Ai đã góp bao nhiêu"; "Tiền gửi tiết kiệm" đổi tên thành "Tài sản", gồm cả vàng, bạc.
+**Added:** tài sản có giá mua, ngày mua, % Hiếu chịu lỗ (`cost`, `buyDate`, `shareHieu`); "Dán từ bảng" trong Tài khoản, tài sản và nợ (chỉ thêm, dán lại không trùng; tiết kiệm có kỳ hạn, tự tính đáo hạn và lãi; bảng đóng quỹ cũ thành lịch sử, là FUND_LOGS không có `fundId`); PRESENT hiện lời lỗ tạm tính, không tính là chi.
+**Notes:** chưa có thao tác bán; tài sản vẫn chưa đồng bộ giữa hai máy. Số liệu thật chỉ nhập trên trang, không đưa vào repo.
+**Testing:** 28 kiểm thử công thức; Chromium 1360px và 390px, đồng bộ hai máy với Google Sheets giả lập. **Chưa thử Safari, điện thoại thật.**
+
+## [2.24.0] — 2026-12-31 · Finance: bảng đóng quỹ theo tháng, ghi đủ số tiền
+**Added:** hai bảng ở FUNDS: tiền đóng theo tháng (Hiếu, Vi, Tổng, kèm tổng đã đóng và mục tiêu) và mức đóng mỗi tháng theo quỹ; mục "Đã ẩn" có nút Hiện lại.
+**Changed:** mọi số tiền trong Finance ghi đủ (15.000.000đ), không viết tắt tr, k, tỷ; dòng thông tin dưới mỗi quỹ to hơn, tách Hiếu và Vi; "Dự phòng ốm đau" nằm trong Quỹ 5; "Mua nhà" (1 tỷ) được ẩn và trừ khỏi mục tiêu của Quỹ 5, không ẩn nếu đang có tiền. Bảng tháng thay cho phần thu gọn "Ai đã góp bao nhiêu".
+**Removed:** không xóa dữ liệu.
+**Data:** thêm trường quỹ `keep` (đã bấm Hiện lại) trong `#app {…}`. Không đổi `Code.gs`.
+**Testing:** 26 kiểm thử công thức; Chromium 1360px và 390px, đồng bộ hai máy với Google Sheets giả lập. **Chưa thử Safari, điện thoại thật.**
+
 ## [2.23.0] — 2026-12-31 · Finance: xếp lại 10 quỹ
 **Added:** Quỹ 6 đến 9 (`fund_sinhcon`, `fund_nhacua`, `fund_giadinh`, `fund_nangcap`) gom các món cùng loại; danh sách khoản gửi tiết kiệm cho Quỹ 3, 5, 10; cửa sổ đóng tiền cả tháng; xem trước khoản chi cũ chưa trừ quỹ; 5 kiểm thử mới.
 **Changed:** đổi tên Quỹ 2, 3, 5, 10 (mã quỹ giữ nguyên, tên đã tự sửa thì không đổi). Khoản chi mới tự chọn quỹ theo danh mục, đổi được trong ô nhập. Quỹ hằng tháng không ghi hạn riêng thì hạn đóng là ngày 5 (trước là cuối tháng). Quỹ 5 chưa tính mức góp khi Quỹ 3 chưa đủ.

@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { wealth, monthSummary, groupSummary, budgetLines, fundMonth, isOpen } from "./finCalc.js";
+import { wealth, monthSummary, groupSummary, budgetLines, fundMonth, isOpen, unrealised } from "./finCalc.js";
 import { moneyUi, openBtn } from "./finMoney.js";
 
 export const mini = (t, v, sub, c = "") => `<div class="fhv-card pm-mini"><div class="fhv-kpi-label">${t}</div><div class="fhv-kpi-val ${c}">${v}</div><div class="fhv-kpi-sub">${sub}</div></div>`;
@@ -31,6 +31,13 @@ function personCard(lines, ym) {
     ${mine.length > LIMIT ? `<button type="button" class="fhv-btn sm" data-a="hvmToggle" data-k="person">${all ? "Thu gọn" : `Xem thêm ${mine.length - LIMIT} mục`}</button>` : ""}`;
 }
 
+/** Lời lỗ tạm tính của vàng, bạc, đầu tư chưa bán. */
+export function lossBox(f) {
+  const u = unrealised(f);
+  return u.items.length ? `<div class="pm-loss"><div class="pm-row"><span>Vàng, bạc, đầu tư chưa bán</span><b class="${u.loss > u.gain ? "fhv-neg" : "fhv-pos"}">${u.value < u.cost ? `Đang lỗ ${vnd(u.cost - u.value)}` : `Đang lời ${vnd(u.value - u.cost)}`}</b></div>
+      <p class="pm-note">Mua ${vnd(u.cost)}, giờ còn ${vnd(u.value)}. Chưa bán nên chưa tính là chi.${u.loss ? ` Nếu bán các món đang lỗ lúc này: Hiếu chịu ${vnd(u.hieu)}, Vi chịu ${vnd(u.vi)}.` : ""}</p></div>` : "";
+}
+
 export function renderPresent() {
   const f = state.finance, today = todayStr(), ym = f.filters.month || today.slice(0, 7);
   const w = wealth(f), s = monthSummary(f, ym), lines = budgetLines(f, ym), groups = groupSummary(f, ym, today);
@@ -45,7 +52,7 @@ export function renderPresent() {
     ${w.known ? `<div class="pm-seg4">${parts.filter(p => p[1] > 0).map(p => `<i class="${p[0]}" style="width:${p[1] / tot * 100}%"></i>`).join("")}</div>
       <div class="pm-legend">${parts.map(p => `<span><i class="${p[0]}"></i>${p[2]}<b>${vnd(p[1])}</b></span>`).join("")}</div>
       <table class="fhv-tbl pm-tbl"><tbody>${tr("Tiền mặt", w.cash)}${tr("Ngân hàng", w.bank)}${tr("Tiết kiệm", w.saving)}${tr("Đầu tư, tài sản khác", w.invest)}${tr("Tổng tài sản", w.total, 1)}</tbody></table>
-      <p class="pm-note">Tổng các quỹ: <b>${vnd(w.fundTotal)}</b>, đã nằm trong các dòng trên nên không cộng thêm.</p>` : `<div class="fhv-empty">Chưa có số dư nào được khai báo.</div>`}</div>`;
+      <p class="pm-note">Tổng các quỹ: <b>${vnd(w.fundTotal)}</b>, đã nằm trong các dòng trên nên không cộng thêm.</p>${lossBox(f)}` : `<div class="fhv-empty">Chưa có số dư nào được khai báo.</div>`}</div>`;
 
   const lucky = s.inc.filter(t => ["Lương", "Thưởng"].includes(t.category)).reduce((a, t) => a + Math.abs(t.amount), 0);
   const groupCard = `<div class="fhv-card"><h3 class="fhv-card-title">Chi theo ba nhóm${openBtn("budget", "", "Sửa ngân sách")}</h3><div class="fhv-tbl-wrap"><table class="fhv-tbl pm-tbl pm-groups"><thead><tr><th>Nhóm</th><th class="num">Dự kiến</th><th class="num">Thực tế</th><th class="num">Còn lại</th></tr></thead><tbody>

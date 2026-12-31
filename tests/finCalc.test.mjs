@@ -140,3 +140,23 @@ test("quỹ mặc định theo danh mục; khoản cũ chỉ được liệt kê
   tx(f, { type: "Chi", amount: -5e5, category: "Sinh hoạt" }); tx(f, { type: "Chi", amount: -5e5, category: "Sinh hoạt" }); tx(f, { type: "Chi", amount: -1, category: "Quỹ chung" });
   assert.deepEqual(C.unassigned(f).map(r => r.dup), [false, true]); assert.equal(C.fundBalance(f, f.funds[0]), 0);
 });
+test("Dự phòng ốm đau vào Quỹ 5; quỹ chưa đặt mục tiêu thì cộng giá món", () => {
+  const f = { funds: [{ id: "fund_tietkiem", kind: "monthly", target: 0 }, { id: "GOAL_fund_tietkiem_1", kind: "goal", name: "Dự phòng ốm đau", target: 20e6 }] };
+  assert.equal(C.parentOf(f.funds[1]), "fund_tietkiem"); assert.equal(C.targetOf(f, f.funds[0]), 20e6);
+});
+
+/* ---------- lời lỗ chưa bán (số liệu bịa để kiểm thử) ---------- */
+test("dán bảng tài sản: đọc đúng, bỏ dòng khác, không trùng; lỗ chia 70/30 và không là chi", () => {
+  const r = C.parseAssets("01/02/2026\t🪙 Vàng +1 chỉ \t10.000.000 đ\t-1.000.000 đ\tHiếu\n02/02/2026\t💵 Tiết kiệm 7,5%\t5.000.000 đ\t375.000 đ\tVi\n03/02/2026\t💎 Bạc +2 lượng\t4.000.000 đ\t500.000 đ\tVi\nghi chú 9.000 đ");
+  assert.deepEqual(r.rows.map(x => [x.date, x.type, x.name, x.cost, x.value, x.rate, x.qty, x.owner]), [["2026-02-01", "Vàng", "Vàng +1 chỉ", 10e6, 9e6, undefined, "1 chỉ", "Hiếu"], ["2026-02-02", "Tiết kiệm", "Tiết kiệm 7,5%", 5e6, undefined, 7.5, undefined, "Vi"], ["2026-02-03", "Bạc", "Bạc +2 lượng", 4e6, 4.5e6, undefined, "2 lượng", "Vi"]]);
+  assert.equal(r.skipped.length, 1);
+  const f = base(), t = C.wealth(f).total; [r.rows[0], r.rows[2]].forEach((x, i) => f.assets.push({ id: "g" + i, ...x, buyDate: x.date, openingDate: D, openingTs: T }));
+  const u = C.unrealised(f); assert.deepEqual([u.cost, u.value, u.loss, u.gain, u.hieu, u.vi], [14e6, 135e5, 1e6, 5e5, 7e5, 3e5]);
+  assert.equal(C.wealth(f).total, t + 135e5); assert.equal(C.monthSummary(f, "2026-01").expense, 0); assert.ok(C.hasAsset(f, r.rows[0])); assert.ok(!C.hasAsset(f, r.rows[1]));
+});
+test("dán: tiết kiệm có kỳ hạn, tháng đóng quỹ cũ không cộng vào quỹ", () => {
+  const r = C.parseAssets("31/08/2026\tTiết kiệm 6%\t10.000.000 đ\t1 đ\tVi\n02/2026\t1,5tr\t2.000.000đ\t3,5tr\n03/2026\t—\t—\t—", 6);
+  assert.equal(r.rows[0].end, "2027-02-28"); assert.deepEqual(r.months, [{ month: "2026-02", h: 15e5, v: 2e6 }]);
+  const f = base(), w = C.wealth(f); f.fundLogs.push({ id: "o", date: "2026-02-01", person: "Vi", fundId: "", amount: 2e6 });
+  assert.deepEqual(C.wealth(f), w); assert.equal(C.paidIn(f, "", "2026-02", "Vi"), 2e6);
+});

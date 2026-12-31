@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, uid, fmtDateVN, USERS, PRIORITIES } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { accountBalance, assetValue, debtLeft, isSaving, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundMonth } from "./finCalc.js";
+import { accountBalance, assetValue, debtLeft, isSaving, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE } from "./finCalc.js";
 import { pushUpsert, pushDelete } from "./finSheets.js";
 
 export const moneyUi = { modal: null, open: {} }; // modal: { k, id, ...ngữ cảnh }
@@ -27,10 +27,21 @@ const payFund = x => (fundBalance(F(), x) > 0 ? x : find("funds", parentOf(x)) |
 export const places = (savingsToo = true) => [...F().accounts.filter(ready).map(a => [a.id, `${a.name} (${a.owner})`]), ...(savingsToo ? F().assets.filter(ready).map(a => [a.id, `${a.name} · ${a.type}`]) : [])];
 export const placeName = id => find("accounts", id)?.name || find("assets", id)?.name || "";
 
-const rank = x => { const i = FUND_ORDER.indexOf(x.id); return i < 0 ? 99 : i; };
+// Thứ tự ưu tiên: số người dùng đã xếp (order), chưa xếp thì theo số quỹ.
+const rank = x => { const i = FUND_ORDER.indexOf(x.id); return n(x.order) || (i >= 0 ? i + 1 : isGoal(x) ? 199 : 50); };
 export const byOrder = (a, b) => rank(a) - rank(b);
+const PRI = { Cao: 0, "Trung bình": 1, "Thấp": 2 };
+/** Các quỹ trong một khung của FUNDS, đúng thứ tự đang hiện. */
+export function cardFunds(goal) {
+  const inGoal = x => x.id === GIFT_FUND || isGoal(x);
+  return F().funds.filter(x => isOpen(x) && inGoal(x) === goal && !parentOf(x)).sort((a, b) => byOrder(a, b) || !!a.hold - !!b.hold || (PRI[a.priority] ?? 1) - (PRI[b.priority] ?? 1) || String(a.deadline || "9").localeCompare(String(b.deadline || "9")));
+}
 /** Danh sách quỹ để chọn, theo số thứ tự. Món nằm trong Quỹ 6 đến 9 dùng tiền của quỹ đó nên chỉ hiện khi món còn tiền riêng. */
 export const fundOptions = (keepId, skip) => F().funds.filter(x => x.id === keepId || (isOpen(x) && x.id !== GIFT_FUND && x.id !== skip && (!parentOf(x) || fundBalance(F(), x) > 0))).sort(byOrder).map(x => [x.id, x.name]);
+
+/** Tháng này đã có lần đóng nào chưa: "old" là lịch sử đã dán, "live" là lần đóng ghi trên trang. */
+const payState = r => { const a = F().fundLogs.filter(l => ymOf(l) === r.month && n(l.amount) > 0); return a.some(isOldPay) ? "old" : a.length ? "live" : ""; };
+const gainText = d => (d < 0 ? `đang lỗ ${vnd(-d)}` : d > 0 ? `đang lời ${vnd(d)}` : "hòa vốn");
 
 /* ---------- từng cửa sổ ---------- */
 const V = {
@@ -41,7 +52,8 @@ const V = {
     return ["Tài khoản, tài sản và nợ", `
       ${old ? `<div class="fhv-alert warn"><span>Có ${old} mục từ bản Finance cũ chưa được cộng vào tổng. Bấm Xác nhận để kiểm tra số rồi dùng, hoặc ẩn nếu không cần.</span></div>` : ""}
       ${sec("Tiền mặt và ngân hàng", "account", f.accounts.filter(a => !a.archived).map(a => line("account", a, accountBalance(f, a), `${a.type === "cash" ? "Tiền mặt" : "Ngân hàng"} · ${esc(a.owner || "từ bản cũ")}`)).join(""), "+ Tài khoản")}
-      ${sec("Tiết kiệm và tài sản khác", "asset", f.assets.filter(a => !a.archived).map(a => line("asset", a, assetValue(f, a), `${esc(a.type || "Khác")} · ${esc(a.owner || "từ bản cũ")}${a.qty ? ` · ${esc(a.qty)}` : ""}`)).join(""), "+ Tài sản")}
+      ${sec("Tiết kiệm và tài sản khác", "asset", f.assets.filter(a => !a.archived).map(a => line("asset", a, assetValue(f, a), `${esc(a.type || "Khác")} · ${esc(a.owner || "từ bản cũ")}${a.qty ? ` · ${esc(a.qty)}` : ""}${!isSaving(a) && n(a.cost) ? ` · mua ${vnd(a.cost)}, ${gainText(assetValue(f, a) - n(a.cost))}` : ""}`)).join(""), "+ Tài sản")}
+      ${btn("paste", "", "Dán từ bảng")}
       ${sec("Nợ phải trả", "debt", f.debts.filter(d => !d.archived && d.kind !== "lend").map(d => line("debt", d, debtLeft(f, d), `${esc(d.owner || "từ bản cũ")}${d.due ? ` · hạn ${fmtDateVN(d.due)}` : ""}`)).join(""), "+ Khoản nợ")}
       ${w.giftDebt ? `<div class="pm-line"><span><b>Tiền mừng cưới phải mừng lại</b><small>Xem từng người ở FUNDS</small></span><b>${vnd(w.giftDebt)}</b></div>` : ""}
       <div class="pm-line pm-total"><span>Tổng tài sản − nợ</span><b>${vnd(w.net)}</b></div>`, null];
@@ -58,9 +70,16 @@ const V = {
       <input type="hidden" id="m-type" value="${esc(a.type || "Khác")}"/>${input("m-name", "Tên", a.name, { ph: s ? "VD: Sổ tiết kiệm trả nợ" : "VD: Nhẫn vàng" })}
       <div class="fd-form">${select("m-owner", "Của ai", OWNERS, a.owner || "Chung")}${money("m-val", s ? "Tiền gốc đang gửi (VND)" : "Giá trị hiện tại (VND)", cur)}
       ${s ? input("m-rate", "Lãi suất (%/năm)", a.rate, { type: "number", ph: "VD: 8.9" }) + select("m-method", "Cách tính lãi", [["simple", "Lãi đơn"], ["compound", "Nhập lãi vào gốc hằng tháng"]], a.method) + input("m-start", "Ngày gửi", a.startDate || todayStr(), { type: "date" }) + input("m-end", "Ngày đáo hạn", a.maturityDate, { type: "date" })
-        : input("m-qty", "Số lượng", a.qty, { ph: "VD: 2 chỉ" })}</div>
+        : input("m-qty", "Số lượng", a.qty, { ph: "VD: 2 chỉ" }) + money("m-cost", "Giá mua (VND, nếu nhớ)", a.cost || "") + input("m-buy", "Ngày mua", a.buyDate, { type: "date" }) + input("m-share", "Nếu lỗ, Hiếu chịu (%)", a.shareHieu ?? LOSS_SHARE, { type: "number" })}</div>
       ${s ? select("m-fund", "Tiền này thuộc quỹ", funds, a.fundId) : ""}${input("m-note", "Ghi chú", a.note)}
       ${s ? `<p class="pm-note">Nếu tiền này lấy từ một tài khoản đã khai báo: để gốc bằng 0, lưu lại, rồi ghi một giao dịch Chuyển ở HISTORY.</p>` : ""}`, m.id];
+  },
+  paste(m) { // dán bảng tài sản: chỉ thêm vào, không thay dữ liệu đang có
+    if (!m.rows) return ["Dán bảng tài sản", `<p>Chép các dòng từ bảng của bạn rồi dán vào đây. Tài sản: ngày mua, tên, giá mua, lời hoặc lỗ, người mua. Tiền đóng quỹ cũ: tháng, Hiếu, Vi.</p><textarea id="m-text" class="fhv-in" rows="8" aria-label="Bảng tài sản">${esc(m.text || "")}</textarea>${input("m-term", "Kỳ hạn các khoản tiết kiệm (tháng)", 6, { type: "number" })}<p class="pm-note">Số liệu chỉ lưu trên máy này. Bước sau cho xem trước, chưa ghi gì.</p>`, null, "Xem trước"];
+    return ["Kiểm tra trước khi thêm", `<div class="gf-apply gf-paste">${m.rows.map((r, i) => { const has = hasAsset(F(), r), s = r.type === "Tiết kiệm"; const out = s && r.end && r.end <= todayStr(), it = s && interest(r.cost, r.rate, r.date, r.end); return `<label><input type="checkbox" value="${i}" ${has || out ? "" : "checked"} ${has ? "disabled" : ""}/><span>${esc(r.name)}<small>${fmtDateVN(r.date)} · ${esc(r.owner)} · ${has ? "đã có trên máy" : s ? (out ? `đã đến hạn ${fmtDateVN(r.end)}, chọn nếu vẫn còn gửi` : `${r.end ? `đáo hạn ${fmtDateVN(r.end)}` : "không kỳ hạn"}, lãi dự kiến ${vnd(it.total)}`) : `giờ còn ${vnd(r.value)}, ${gainText(r.value - r.cost)}`}</small></span><b>${vnd(r.cost)}</b></label>`; }).join("")}
+      ${m.months.map((r, i) => { const has = payState(r); return `<label><input type="checkbox" value="m${i}" ${has ? "" : "checked"} ${has === "old" ? "disabled" : ""}/><span>Đóng quỹ tháng ${r.month.slice(5)}/${r.month.slice(0, 4)}<small>Hiếu ${vnd(r.h)} · Vi ${vnd(r.v)}${has === "old" ? " · đã có trên máy" : has ? " · tháng này đã có lần đóng khác, thêm có thể bị trùng" : ""}</small></span><b>${vnd(r.h + r.v)}</b></label>`; }).join("")}</div>
+      ${m.months.length ? `<p class="pm-note">Tiền đóng quỹ cũ chỉ là lịch sử trong bảng theo tháng, không cộng vào số dư quỹ hay tài sản.</p>` : ""}
+      ${m.skipped.length ? `<p class="pm-note">Bỏ qua ${m.skipped.length} dòng không phải tài sản: ${esc(m.skipped.join("; ").slice(0, 200))}</p>` : ""}<p class="pm-note">Lỗ chưa bán không tính là chi. Phần lỗ tạm chia Hiếu ${LOSS_SHARE}%, Vi ${100 - LOSS_SHARE}%, sửa được ở từng món.</p>`, null, "Thêm các dòng đã chọn"];
   },
   debt(m) {
     const d = find("debts", m.id) || {}, cur = d.owner ? debtLeft(F(), d) : d.principal !== undefined ? n(d.principal) - n(d.paid) : "";
@@ -89,7 +108,7 @@ const V = {
       <p class="pm-note">Theo phần trăm: tính trên thu nhập tham chiếu, Hiếu ${vnd(f.config.incomeHieu)}, Vi ${vnd(f.config.incomeVi)}. ${btn("income", "", "Sửa thu nhập")}</p>`;
     return [`${m.id ? "Sửa" : "Thêm"} ${goal ? "mục tiêu" : "quỹ hằng tháng"}`, `<input type="hidden" id="m-kind" value="${goal ? "goal" : "monthly"}"/>${input("m-name", goal ? "Để dành cho việc gì" : "Tên quỹ", x.name, { ph: goal ? "VD: Mua ô tô" : "VD: Quỹ gia đình" })}
       ${goal ? `<div class="fd-form">${money("m-target", "Cần bao nhiêu (trống nếu chưa biết)", x.target || "")}${input("m-deadline", "Muốn xong trước ngày", x.deadline, { type: "date" })}${select("m-pri", "Ưu tiên", PRIORITIES, x.priority || "Trung bình")}${select("m-hold", "Trạng thái", [["", "Đang gom"], ["x", "Tạm hoãn"]], x.hold ? "x" : "")}</div>${input("m-note", "Ghi chú", x.note)}
-        ${GROUP_FUNDS.includes(x.id) ? `<p class="pm-note">Để trống số tiền thì app cộng giá các món bên trong.</p>` : select("m-parent", "Nằm trong", [["none", "Đứng riêng"], ...GROUP_FUNDS.map(id => [id, find("funds", id)?.name]).filter(e => e[1])], m.id ? parentOf(x) || "none" : m.f || "none")}
+        ${GROUP_FUNDS.includes(x.id) ? `<p class="pm-note">Để trống số tiền thì app cộng giá các món bên trong.</p>` : select("m-parent", "Nằm trong", [["none", "Đứng riêng"], ...PARENT_FUNDS.map(id => [id, find("funds", id)?.name]).filter(e => e[1])], m.id ? parentOf(x) || "none" : m.f || "none")}
         <details class="pm-more" ${quotaOf(f, x, "Hiếu") + quotaOf(f, x, "Vi") ? "open" : ""}><summary>Đặt số tiền góp mỗi tháng (không bắt buộc)</summary>${quota}</details>` : `${money("m-target", "Cần đạt tổng cộng (trống nếu không có)", x.target || "")}${quota}${select("m-after", "Bắt đầu đóng", [["", "Ngay bây giờ"], ...f.funds.filter(y => isOpen(y) && !isGoal(y) && y.id !== x.id && y.id !== GIFT_FUND && y.afterId !== x.id && n(y.target) > 0 || y.id === x.afterId).sort(byOrder).map(y => [y.id, `Khi xong ${y.name}`])], x.afterId)}`}`, m.id && x.id !== GIFT_FUND && !x.archived ? m.id : null];
   },
   dep(m) { // khoản gửi tiết kiệm của Quỹ 3, 5, 10
@@ -147,7 +166,7 @@ const DELETABLE = { account: "Ẩn", asset: "Ẩn", debt: "Ẩn", log: "Xóa", d
 export function renderMoneyModal() {
   const m = moneyUi.modal; if (!m || !V[m.k]) return "";
   const [title, body, id, save = "Lưu"] = V[m.k](m);
-  return `<div class="fd-modal pm-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="fhv-card ${["wealth", "budget", "batch", "apply"].includes(m.k) ? "pm-wide" : ""}"><h3 class="fhv-card-title">${esc(title)}<button type="button" class="fhv-btn sm" data-a="hvmClose" aria-label="Đóng">✕</button></h3>${body}
+  return `<div class="fd-modal pm-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="fhv-card ${["wealth", "budget", "batch", "apply", "paste"].includes(m.k) ? "pm-wide" : ""}"><h3 class="fhv-card-title">${esc(title)}<button type="button" class="fhv-btn sm" data-a="hvmClose" aria-label="Đóng">✕</button></h3>${body}
     ${m.k === "wealth" ? "" : `<div class="pm-act"><button type="button" class="fhv-btn pri" data-a="hvmSave">${esc(save)}</button><button type="button" class="fhv-btn" data-a="hvmClose">Hủy</button>${id && DELETABLE[m.k] ? `<button type="button" class="fhv-btn bad" data-a="hvmDel">${DELETABLE[m.k]}</button>` : ""}</div>`}</div></div>`;
 }
 
@@ -174,7 +193,18 @@ function save(m) {
     if (s && val("m-end") && val("m-end") <= val("m-start")) return err("Ngày đáo hạn phải sau ngày gửi.");
     const owner = val("m-owner"), changed = !a?.owner || v !== Math.round(assetValue(f, a)), log = [...(a?.valueHistory || [])];
     if (a?.owner && (changed || owner !== a.owner)) log.push({ date: a.openingDate, value: Math.round(assetValue(f, a)), owner: a.owner }); // giữ lịch sử giá trị và chủ sở hữu
-    put("assets", a, { name, type, owner, note: val("m-note"), valueHistory: log, ...(s ? { rate: num("m-rate"), method: val("m-method"), startDate: val("m-start"), maturityDate: val("m-end"), fundId: val("m-fund") } : { qty: val("m-qty") }), ...(changed ? { [s ? "openingPrincipal" : "value"]: v, ...stamp() } : {}) }, "AS");
+    put("assets", a, { name, type, owner, note: val("m-note"), valueHistory: log, ...(s ? { rate: num("m-rate"), method: val("m-method"), startDate: val("m-start"), maturityDate: val("m-end"), fundId: val("m-fund") } : { qty: val("m-qty"), cost: Math.round(num("m-cost")), buyDate: val("m-buy"), shareHieu: Math.min(100, num("m-share")) }), ...(changed ? { [s ? "openingPrincipal" : "value"]: v, ...stamp() } : {}) }, "AS");
+    return back();
+  }
+  if (m.k === "paste") {
+    if (!m.rows) {
+      const text = $("m-text").value, r = parseAssets(text, Math.round(num("m-term"))); if (!r.rows.length && !r.months.length) return err("Chưa đọc được dòng nào. Mỗi dòng cần ngày dạng 31/03/2026 và số tiền có chữ đ.");
+      moneyUi.modal = { ...m, text, ...r }; return true;
+    }
+    const pick = [...document.querySelectorAll(".gf-paste input:checked")].map(i => i.value), old = pick.filter(v => v[0] === "m").map(v => m.months[+v.slice(1)]).filter(r => payState(r) !== "old"), add = pick.filter(v => v[0] !== "m").map(v => m.rows[+v]).filter(r => !hasAsset(f, r)); if (!add.length && !old.length) return err("Chưa chọn dòng nào.");
+    old.forEach(r => [["Hiếu", r.h], ["Vi", r.v]].forEach(([person, v]) => { if (v) addLog("", v, "Lịch sử đóng quỹ", { person, date: `${r.month}-01`, month: r.month }); }));
+    add.forEach(r => f.assets.push({ id: uid("AS"), name: r.name, type: r.type, owner: r.owner, note: "", valueHistory: [], cost: r.cost, ...stamp(),
+      ...(r.type === "Tiết kiệm" ? { openingPrincipal: r.cost, rate: r.rate, method: "simple", startDate: r.date, maturityDate: r.end, fundId: "" } : { value: r.value, qty: r.qty, buyDate: r.date, shareHieu: LOSS_SHARE }) }));
     return back();
   }
   if (m.k === "debt") {
@@ -316,12 +346,18 @@ export function moneyAction(a, t) {
   const f = F(), d = t.dataset;
   if (a === "hvmClose") { const b = moneyUi.modal?.back; moneyUi.modal = b ? { k: b } : null; return true; }
   if (a === "hvmOpen") {
-    const cur = moneyUi.modal, back = cur?.k === "wealth" ? "wealth" : cur?.k === d.k ? cur.back : undefined;
+    const cur = moneyUi.modal, back = ["wealth", "paste"].includes(cur?.k) ? "wealth" : cur?.k === d.k ? cur.back : undefined;
     moneyUi.modal = { k: d.k, id: d.id || "", p: d.p, c: d.c, ym: d.ym, f: d.f, t: d.t, back }; return true;
   }
   if (a === "hvmSave") return save(moneyUi.modal || {});
   if (a === "hvmDel") return remove(moneyUi.modal || {});
   if (a === "hvmDelLog") { if (!confirm("Xóa dòng này khỏi quỹ?")) return "handled"; dropLog(d.id); return true; }
+  if (a === "hvmMove") { // đổi chỗ với quỹ liền trên hoặc dưới trong cùng khung
+    const x = find("funds", d.id), goal = !!x && (isGoal(x) || x.id === GIFT_FUND), list = cardFunds(goal), i = list.indexOf(x), j = i + n(d.d); if (i < 0 || !list[j]) return "handled";
+    [list[i], list[j]] = [list[j], list[i]];
+    list.forEach((y, k) => { const o = (goal ? 100 : 0) + k + 1; if (y.order !== o) { y.order = o; pushUpsert("FUNDS", y.id); } }); return true;
+  }
+  if (a === "hvmShow") { const x = find("funds", d.id); if (!x) return "handled"; x.archived = false; x.keep = "x"; pushUpsert("FUNDS", x.id); return true; }
   if (a === "hvmReopen") { const x = find("funds", d.id); if (!x || !confirm(`Mở lại mục tiêu "${x.name}"? Khoản chi trong HISTORY vẫn giữ nguyên.`)) return "handled"; x.done = ""; x.historyId = ""; pushUpsert("FUNDS", x.id); return true; }
   if (a === "hvmSplit") {
     const x = find("funds", d.id), list = plannedIn(x), total = list.reduce((s, p) => s + p.target, 0);

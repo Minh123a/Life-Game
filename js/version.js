@@ -1,10 +1,16 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.23.0";
+export const VERSION = "2.25.0";
 export const RELEASE_DATE = "2026-12-31";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.25.0", date: "2026-12-31", title: "Finance: tài sản cũ và thứ tự quỹ", summary: "Dán bảng tài sản có sẵn vào trang, theo dõi lỗ tạm tính của vàng bạc, xếp quỹ theo ưu tiên.",
+    added: ["Dán từ bảng: vàng, bạc, tiết kiệm có kỳ hạn và tiền đóng quỹ cũ.", "Lời lỗ tạm tính của món chưa bán, chia phần Hiếu và Vi.", "Nút Sắp xếp để chuyển quỹ lên xuống."],
+    improved: ["Bảng đóng theo tháng nằm trong Ai đã góp bao nhiêu.", "Tiền gửi tiết kiệm đổi tên thành Tài sản."], fixed: [], milestone: "" },
+  { v: "2.24.0", date: "2026-12-31", title: "Finance: bảng đóng quỹ theo tháng", summary: "FUNDS hiện ngay ai đã đóng bao nhiêu từng tháng và mức đóng của từng quỹ.",
+    added: ["Bảng tiền đóng quỹ theo tháng của Hiếu và Vi.", "Bảng mức đóng mỗi tháng theo quỹ.", "Mục Đã ẩn, bấm Hiện lại để lấy lại quỹ hoặc mục tiêu."],
+    improved: ["Mọi số tiền ghi đủ, ví dụ 15.000.000đ.", "Dòng thông tin dưới mỗi quỹ to và rõ hơn.", "Dự phòng ốm đau nằm trong Quỹ 5.", "Mua nhà được ẩn khỏi Quỹ 5."], fixed: [], milestone: "" },
   { v: "2.23.0", date: "2026-12-31", title: "Finance: xếp lại 10 quỹ", summary: "Quỹ được đánh số lại, khoản chi tự trừ đúng quỹ, khoản gửi tiết kiệm hiện lãi mỗi tháng và mỗi ngày.",
     added: ["Quỹ 6 đến Quỹ 9 gom các món cần mua.", "Quỹ 3, 5, 10 có danh sách khoản gửi tiết kiệm.", "Đóng tiền đầu tháng cho mọi quỹ trong một lần.", "Xem trước khi trừ quỹ cho các khoản chi cũ."],
     improved: ["Sinh hoạt, Nhà ở, Gia đình tự lấy từ Quỹ 1; Mua sắm, Giải trí tự lấy từ Quỹ 2.", "Quỹ 5 chỉ bắt đầu khi Quỹ 3 xong."], fixed: ["Món trong WISHLIST không bị bỏ sót khi mã trên Sheet được xếp lại."], milestone: "" },
