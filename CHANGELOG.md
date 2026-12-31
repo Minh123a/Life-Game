@@ -2,6 +2,7 @@
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
 ## [Chưa phát hành] · Finance: vàng, bạc và lỗ chưa bán
+**Changed:** FUNDS có nút Sắp xếp để đổi thứ tự ưu tiên của quỹ (`order`, đồng bộ trong `#app {…}`); bảng đóng theo tháng nằm trong phần thu gọn "Ai đã góp bao nhiêu"; "Tiền gửi tiết kiệm" đổi tên thành "Tài sản", gồm cả vàng, bạc.
 **Added:** tài sản có giá mua, ngày mua, % Hiếu chịu lỗ (`cost`, `buyDate`, `shareHieu`); "Dán từ bảng" trong Tài khoản, tài sản và nợ (chỉ thêm, dán lại không trùng; tiết kiệm có kỳ hạn, tự tính đáo hạn và lãi; bảng đóng quỹ cũ thành lịch sử, là FUND_LOGS không có `fundId`); PRESENT hiện lời lỗ tạm tính, không tính là chi.
 **Notes:** chưa có thao tác bán; tài sản vẫn chưa đồng bộ giữa hai máy. Số liệu thật chỉ nhập trên trang, không đưa vào repo.
 

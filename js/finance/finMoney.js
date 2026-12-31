@@ -27,8 +27,15 @@ const payFund = x => (fundBalance(F(), x) > 0 ? x : find("funds", parentOf(x)) |
 export const places = (savingsToo = true) => [...F().accounts.filter(ready).map(a => [a.id, `${a.name} (${a.owner})`]), ...(savingsToo ? F().assets.filter(ready).map(a => [a.id, `${a.name} · ${a.type}`]) : [])];
 export const placeName = id => find("accounts", id)?.name || find("assets", id)?.name || "";
 
-const rank = x => { const i = FUND_ORDER.indexOf(x.id); return i < 0 ? 99 : i; };
+// Thứ tự ưu tiên: số người dùng đã xếp (order), chưa xếp thì theo số quỹ.
+const rank = x => { const i = FUND_ORDER.indexOf(x.id); return n(x.order) || (i >= 0 ? i + 1 : isGoal(x) ? 199 : 50); };
 export const byOrder = (a, b) => rank(a) - rank(b);
+const PRI = { Cao: 0, "Trung bình": 1, "Thấp": 2 };
+/** Các quỹ trong một khung của FUNDS, đúng thứ tự đang hiện. */
+export function cardFunds(goal) {
+  const inGoal = x => x.id === GIFT_FUND || isGoal(x);
+  return F().funds.filter(x => isOpen(x) && inGoal(x) === goal && !parentOf(x)).sort((a, b) => byOrder(a, b) || !!a.hold - !!b.hold || (PRI[a.priority] ?? 1) - (PRI[b.priority] ?? 1) || String(a.deadline || "9").localeCompare(String(b.deadline || "9")));
+}
 /** Danh sách quỹ để chọn, theo số thứ tự. Món nằm trong Quỹ 6 đến 9 dùng tiền của quỹ đó nên chỉ hiện khi món còn tiền riêng. */
 export const fundOptions = (keepId, skip) => F().funds.filter(x => x.id === keepId || (isOpen(x) && x.id !== GIFT_FUND && x.id !== skip && (!parentOf(x) || fundBalance(F(), x) > 0))).sort(byOrder).map(x => [x.id, x.name]);
 
@@ -345,6 +352,11 @@ export function moneyAction(a, t) {
   if (a === "hvmSave") return save(moneyUi.modal || {});
   if (a === "hvmDel") return remove(moneyUi.modal || {});
   if (a === "hvmDelLog") { if (!confirm("Xóa dòng này khỏi quỹ?")) return "handled"; dropLog(d.id); return true; }
+  if (a === "hvmMove") { // đổi chỗ với quỹ liền trên hoặc dưới trong cùng khung
+    const x = find("funds", d.id), goal = !!x && (isGoal(x) || x.id === GIFT_FUND), list = cardFunds(goal), i = list.indexOf(x), j = i + n(d.d); if (i < 0 || !list[j]) return "handled";
+    [list[i], list[j]] = [list[j], list[i]];
+    list.forEach((y, k) => { const o = (goal ? 100 : 0) + k + 1; if (y.order !== o) { y.order = o; pushUpsert("FUNDS", y.id); } }); return true;
+  }
   if (a === "hvmShow") { const x = find("funds", d.id); if (!x) return "handled"; x.archived = false; x.keep = "x"; pushUpsert("FUNDS", x.id); return true; }
   if (a === "hvmReopen") { const x = find("funds", d.id); if (!x || !confirm(`Mở lại mục tiêu "${x.name}"? Khoản chi trong HISTORY vẫn giữ nguyên.`)) return "handled"; x.done = ""; x.historyId = ""; pushUpsert("FUNDS", x.id); return true; }
   if (a === "hvmSplit") {

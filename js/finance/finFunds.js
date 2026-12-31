@@ -4,8 +4,8 @@ import { esc } from "../views.js";
 import { vnd, short, fullMoney, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
 import { fundTotals, fundMonth, fundBalance, goalPlan, gifts, paidIn, ymOf, amt, isFundSpend, fundIdOf, isGoal, isOpen, isSaving, ready, assetValue, interest, isOldPay, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, PARENT_FUNDS, targetOf, itemsOf, quotaOf, SAVING_FUNDS, parentOf, waitingFor, depositOf, deposits, unassigned } from "./finCalc.js";
-import { moneyUi, openBtn, placeName, plannedIn, fundOptions, byOrder } from "./finMoney.js";
-import { mini, who, fundBadge, monthBar } from "./finPresent.js";
+import { moneyUi, openBtn, placeName, plannedIn, fundOptions, byOrder, cardFunds } from "./finMoney.js";
+import { lossBox, mini, who, fundBadge, monthBar } from "./finPresent.js";
 
 const n = x => Number(x) || 0;
 const cell = x => (x ? short(x) : "—");
@@ -23,6 +23,8 @@ const spendLine = t => `<div class="fd-tx"><span>${fmtDateVN(t.date)} · ${who(t
 const act = (a, id, t, c = "sm") => `<button type="button" class="fhv-btn ${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
 /** Một dòng quỹ/mục tiêu: tên và số chính, thanh tiến độ, một dòng phụ. */
 const row = (key, name, have, bar, sub, detail, side = "") => {
+  const id = key === "gift" ? GIFT_FUND : key.slice(2), step = (d, t, l) => `<button type="button" class="fhv-btn sm" data-a="hvmMove" data-id="${esc(id)}" data-d="${d}" aria-label="${l}">${t}</button>`;
+  if (moneyUi.open.sort) side = `<span class="pm-btns gf-step">${step(-1, "↑", "Chuyển lên")}${step(1, "↓", "Chuyển xuống")}</span>`;
   const open = moneyUi.open[key];
   return `<div class="gf-item"><div class="gf-row" data-a="hvmToggle" data-k="${esc(key)}" role="button" tabindex="0" aria-expanded="${!!open}"><div class="pm-row"><b>${open ? "▾" : "▸"} ${name}</b>${side}</div><div class="gf-have">Đang có ${have}</div>${bar}<div class="gf-sub">${sub}</div></div>${open ? `<div class="gf-detail">${detail()}</div>` : ""}</div>`;
 };
@@ -51,8 +53,7 @@ const addBtn = x => openBtn("log", "", "+ Góp tiền", "sm ok", `data-f="${esc(
 
 export function renderFunds() {
   const f = state.finance, today = todayStr(), ym = f.filters.month || today.slice(0, 7), logs = f.fundLogs || [], mo = `Tháng ${+ym.slice(5)}`;
-  const live = f.funds.filter(isOpen), goals = live.filter(x => isGoal(x) && !parentOf(x)), monthly = live.filter(x => !isGoal(x) && x.id !== GIFT_FUND).sort(byOrder);
-  const RANK = { Cao: 0, "Trung bình": 1, "Thấp": 2 };
+  const live = f.funds.filter(isOpen), goalCard = cardFunds(true), goals = goalCard.filter(x => x.id !== GIFT_FUND), monthly = cardFunds(false);
   const month = live.map(x => fundMonth(f, x, ym, today)), all = k => sum(month.map(m => m[k]));
 
   const monthlyRow = x => {
@@ -90,9 +91,9 @@ export function renderFunds() {
       return `<tr class="fd-month" data-a="hvFundMonth" data-m="${m}" tabindex="0"><td>${m.slice(5)}/${m.slice(0, 4)}</td>${P.map(p => `<td class="num">${cell(paid(m, p))}</td>`).join("")}</tr>
         ${open ? `<tr class="fd-detail"><td colspan="4">${a.map(l => `<small>${esc(f.funds.find(x => x.id === l.fundId)?.name || "Lịch sử, không cộng vào quỹ")}</small>${logLine(l)}`).join("") || "Chưa có lần đóng nào."}</td></tr>` : ""}`;
     }).join("");
-    return `<div class="fhv-card"><h3 class="fhv-card-title">Tiền đóng quỹ theo tháng<span class="pm-btns"><select class="fhv-in" data-hf="fundPick" aria-label="Quỹ"><option value="">Mọi quỹ</option>${fundOptions(pick).map(([id, t]) => `<option value="${esc(id)}" ${id === pick ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><select class="fhv-in" data-hf="fundYear" aria-label="Năm">${years.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>${openBtn("paste", "", "Dán từ bảng")}</span></h3>
+    return `<div class="pm-btns"><select class="fhv-in" data-hf="fundPick" aria-label="Quỹ"><option value="">Mọi quỹ</option>${fundOptions(pick).map(([id, t]) => `<option value="${esc(id)}" ${id === pick ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><select class="fhv-in" data-hf="fundYear" aria-label="Năm">${years.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>${openBtn("paste", "", "Dán từ bảng")}</div>
       <div class="gf-total"><span>${who("Hiếu")} đã đóng<b>${cell(ever("Hiếu"))}</b></span><span>${who("Vi")} đã đóng<b>${cell(ever("Vi"))}</b></span><span>Tổng đã đóng<b>${cell(ever())}</b></span><span>Mục tiêu quỹ<b>${cell(aim)}</b></span></div>
-      <table class="fhv-tbl pm-tbl"><thead><tr><th>Tháng</th><th class="num pm-h">Hiếu</th><th class="num pm-v">Vi</th><th class="num">Tổng</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="pm-strong"><td>Tổng</td>${P.map(p => `<td class="num">${cell(sum(list.map(m => paid(m, p))))}</td>`).join("")}</tr></tfoot></table></div>`;
+      <table class="fhv-tbl pm-tbl"><thead><tr><th>Tháng</th><th class="num pm-h">Hiếu</th><th class="num pm-v">Vi</th><th class="num">Tổng</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="pm-strong"><td>Tổng</td>${P.map(p => `<td class="num">${cell(sum(list.map(m => paid(m, p))))}</td>`).join("")}</tr></tfoot></table>`;
   };
   // Bảng mức đóng mỗi tháng của từng quỹ
   const quotaCard = () => {
@@ -101,6 +102,8 @@ export function renderFunds() {
       ${rows.map(o => `<tr class="${o.wait ? "gf-wait" : ""}"><td>${esc(o.x.name)}${o.wait ? `<small>Bắt đầu khi xong ${esc(o.wait.name.split(" – ")[0])}</small>` : ""}</td><td class="num">${short(o.h)}</td><td class="num">${short(o.v)}</td><td class="num"><b>${short(o.h + o.v)}</b></td></tr>`).join("")}</tbody></table></div>`;
   };
 
+  const others = f.assets.filter(a => ready(a) && !isSaving(a));
+  const assetBody = () => `<div class="gf-sum"><b>Tiết kiệm</b></div>${savingBody()}<div class="gf-sum"><b>Vàng, bạc, tài sản khác</b></div>${others.map(a => `<div class="fd-tx"><span>${esc(a.name)}<small>${esc([a.type, a.owner, a.qty].filter(Boolean).join(" · "))}</small></span><b>${vnd(assetValue(f, a))}</b>${openBtn("asset", a.id, "Sửa")}</div>`).join("") || `<p class="pm-note">Chưa có.</p>`}${lossBox(f)}<div class="pm-btns">${openBtn("asset", "", "+ Tài sản", "sm", `data-t="Vàng"`)}${openBtn("paste", "", "Dán từ bảng")}</div>`;
   const loose = unassigned(f).length, books = f.assets.filter(a => ready(a) && isSaving(a));
   const dep = depNow(f).list, savingBody = () => (dep.filter(o => o.k === "dep").map(o => `<div><small>${esc(f.funds.find(x => x.id === o.fundId)?.name || "")}</small>${depLine(o)}</div>`).join("") + books.map(a => {
     const g = assetValue(f, a), i = interest(g, a.rate, a.startDate, a.maturityDate, a.method), fd = f.funds.find(x => x.id === a.fundId), line = (l, v) => `<div class="pm-line"><span>${l}</span><b>${v}</b></div>`;
@@ -108,12 +111,14 @@ export function renderFunds() {
       ${line("Tiền gốc", vnd(g))}${line("Lãi suất năm", `${String(n(a.rate)).replace(".", ",")}%`)}${line("Lãi dự kiến một tháng", vnd(i.month))}${line("Lãi dự kiến một ngày", vnd(i.day))}${line(a.maturityDate ? `Gốc và lãi đến ${fmtDateVN(a.maturityDate)}` : "Gốc và lãi sau 1 năm", vnd(i.final))}</div>`;
   }).join("") || `<p class="pm-note">Chưa có khoản gửi nào. Mở Quỹ 3, Quỹ 5 hoặc Quỹ 10 để thêm.</p>`) + `${openBtn("asset", "", "+ Sổ tiết kiệm")}<p class="pm-note">Lãi chỉ là dự kiến. Khi nhận lãi, ghi một khoản Thu với danh mục Lãi.</p>`;
 
+  const sortBtn = `<button type="button" class="fhv-btn sm" data-a="hvmToggle" data-k="sort">${moneyUi.open.sort ? "Xong" : "Sắp xếp"}</button>`;
   return `<div class="fd pm">${monthBar(ym)}
     <div class="pm-kpis pm-k3">${mini("Tổng tiền đang để dành", vnd(sum(live.map(x => fundBalance(f, x))) + sum(done.map(x => fundBalance(f, x)))), "Đã nằm trong tài khoản, tiết kiệm")}${mini(`Đã góp tháng ${+ym.slice(5)}`, vnd(all("paid")), all("quota") ? `trên ${vnd(all("quota"))} cần góp` : "Chưa đặt mức góp")}${mini("Mục tiêu", need ? `${Math.floor(have / need * 100)}%` : "—", need ? `${short(have)} / ${short(need)}` : "Chưa có mục tiêu")}</div>
-    <div class="gf-tables">${monthCard()}${quotaCard()}</div>
-    <div class="pm-two"><div class="fhv-card"><h3 class="fhv-card-title">Mục tiêu${openBtn("fund", "", "+ Mục tiêu", "sm pri", `data-t="goal"`)}</h3>${[...goals].sort((a, b) => byOrder(a, b) || !!a.hold - !!b.hold || (RANK[a.priority] ?? 1) - (RANK[b.priority] ?? 1) || String(a.deadline || "9").localeCompare(String(b.deadline || "9"))).map(goalRow).join("") || `<div class="fhv-empty">Chưa có mục tiêu nào.</div>`}${giftRow}</div>
-    <div class="fhv-card"><h3 class="fhv-card-title">Quỹ hằng tháng<span class="pm-btns">${openBtn("batch", "", `Đóng ${mo.toLowerCase()}`, "sm pri")}${openBtn("fund", "", "+ Quỹ")}</span></h3>${monthly.map(monthlyRow).join("") || `<div class="fhv-empty">Chưa có quỹ nào.</div>`}${loose ? `<p class="pm-note gf-loose">Có ${loose} khoản chi đã ghi nhưng chưa trừ quỹ nào. ${openBtn("apply", "", "Xem trước")}</p>` : ""}</div></div>
-    ${fold("s_save", "Tiền gửi tiết kiệm", dep.length ? `${short(sum(dep.map(o => o.p)))}, lãi ${short(sum(dep.map(o => depInt(o).month)))}/tháng` : "chưa có", savingBody)}
+    <div class="gf-tables">${quotaCard()}</div>
+    <div class="pm-two"><div class="fhv-card"><h3 class="fhv-card-title">Mục tiêu<span class="pm-btns">${sortBtn}${openBtn("fund", "", "+ Mục tiêu", "sm pri", `data-t="goal"`)}</span></h3>${goalCard.map(x => (x.id === GIFT_FUND ? giftRow : goalRow(x))).join("")}</div>
+    <div class="fhv-card"><h3 class="fhv-card-title">Quỹ hằng tháng<span class="pm-btns">${openBtn("batch", "", `Đóng ${mo.toLowerCase()}`, "sm pri")}${sortBtn}${openBtn("fund", "", "+ Quỹ")}</span></h3>${monthly.map(monthlyRow).join("") || `<div class="fhv-empty">Chưa có quỹ nào.</div>`}${loose ? `<p class="pm-note gf-loose">Có ${loose} khoản chi đã ghi nhưng chưa trừ quỹ nào. ${openBtn("apply", "", "Xem trước")}</p>` : ""}</div></div>
+    ${fold("s_month", "Ai đã góp bao nhiêu", `năm ${esc(year)}: ${short(sum(list.map(m => paid(m))))}`, () => `<div class="gf-tables">${monthCard()}</div>`)}
+    ${fold("s_save", "Tài sản", short(sum(dep.map(o => o.p)) + sum(others.map(a => assetValue(f, a)))), assetBody)}
     ${done.length ? fold("s_done", "Đã hoàn thành", `${done.length} mục tiêu`, doneBody) : ""}
     ${hidden.length ? fold("s_hide", "Đã ẩn", `${hidden.length} mục`, () => hidden.map(x => `<div class="fd-tx"><span><b>${esc(x.name)}</b></span><b>${n(x.target) ? short(x.target) : ""}</b><span>${act("hvmShow", x.id, "Hiện lại")}</span></div>`).join("")) : ""}</div>`;
 }
