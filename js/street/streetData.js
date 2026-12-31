@@ -12,7 +12,8 @@ export function workOf(f, person, today) {
   const months = [0, -1, -2].map(k => shiftMonth(today.slice(0, 7), k)).map(ym => ({ ym, rows: monthSummary(f, ym).inc.filter(t => WORK.includes(t.category) && (t.actor === "Vi" ? "Vi" : "Hiếu") === person) }));
   const hit = months.find(m => m.rows.some(t => t.category === "Lương")) || months.find(m => m.rows.length);
   if (hit) { const month = sum(hit.rows, amt); return { person, src: "tx", ym: hit.ym, days: daysIn(hit.ym), month, day: Math.round(month / daysIn(hit.ym)), salary: sum(hit.rows.filter(t => t.category === "Lương"), amt) }; }
-  const month = n(person === "Vi" ? f.config?.incomeVi : f.config?.incomeHieu), ym = today.slice(0, 7);
+  // 30 và 15 triệu là số ghi sẵn của bản trước 2.21.0, không phải số người dùng nhập, nên coi như chưa có.
+  const c = f.config || {}, preset = n(c.incomeHieu) === 30e6 && n(c.incomeVi) === 15e6, month = preset ? 0 : n(person === "Vi" ? c.incomeVi : c.incomeHieu), ym = today.slice(0, 7);
   return { person, src: month > 0 ? "ref" : "", ym, days: daysIn(ym), month, day: Math.round(month / daysIn(ym)), salary: 0 };
 }
 /** Khoản gửi đang sinh lãi hôm nay: đã gửi, chưa rút, chưa đáo hạn. */

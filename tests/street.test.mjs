@@ -17,6 +17,7 @@ test("tháng này chưa có lương thì lấy tháng gần nhất, quá 3 thán
   const f = fin({ historyTx: [pay("1", "Vi", "2026-11-05", 3000000), pay("2", "Vi", "2026-12-02", 50000, "Thưởng"), pay("3", "Hiếu", "2026-08-05", 9000000)], config: { incomeHieu: 3100000 } });
   assert.deepEqual([workOf(f, "Vi", T).ym, workOf(f, "Vi", T).day], ["2026-11", 100000]);
   assert.deepEqual([workOf(f, "Hiếu", T).src, workOf(f, "Hiếu", T).day], ["ref", 100000]);
+  assert.equal(workOf(fin({ config: { incomeHieu: 30e6, incomeVi: 15e6 } }), "Hiếu", T).src, ""); // số ghi sẵn của bản cũ
   assert.equal(workOf(fin({}), "Vi", T).src, ""); assert.equal(streetData(fin({}), T).work.has, false);
 });
 test("tiết kiệm: bỏ khoản đã đáo hạn, đã rút, chưa gửi", () => {
