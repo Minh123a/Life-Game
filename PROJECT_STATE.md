@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-18 · Phiên bản code: **v2.18.0** (v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+> Cập nhật: 2026-12-31 · Phiên bản code: **v2.20.0** (v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài, không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
@@ -8,6 +8,7 @@ index.html         nạp css/style.css, css/ui-system.css, js/app.js
 css/style.css      style nền tảng + các module cũ
 css/ui-system.css  design tokens (--ds-*), components (.ds-*), khối GĐ4
 js/data.js         cấu hình 11 module, ATTRS, BADGES, hằng số EXP, defaultState()
+js/backup.js       sao lưu đầy đủ, nhập file JSON
 js/store.js        state, commit(), gain(), level/attributes/badges, migrate v1, JSON I/O
 js/views.js        Character, Achievement, khung module chung (Quests/Notes/Links)
 js/app.js          điều hướng, sidebar/header, sự kiện click/change/keydown
@@ -28,7 +29,7 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 |---|---|---|
 | `dashboard` | `js/ui/home.js`, `js/weather/skyHero.js` | Đọc `state` + `LIFE_GAME_UI_V1` + `LIFE_GAME_WEATHER_V1` |
 | `character`, `achievement` | `js/views.js`, `js/store.js` | `state.character`, `state.modules`, `state.history` |
-| `finance` | `js/finance/finView.js`, `finActions.js`, `finAccTx.js`, `finOverview.js` | `state.finance` (action: `finAction`) |
+| `finance` | `js/finance/finView.js`, `finActions.js`, `finEntry.js` (hai ô nhập), `finSheets.js` (đồng bộ gộp), `finFunds.js`, `hvModulesA/B.js` | `state.finance` (action: `finAction`) |
 | `goals` | `js/goals/goalsView.js`, `goalsActions.js`, `goalsData.js` | `state.goalsPlanner` (action: `goalsAction`) |
 | `family` (Relationships) | `js/relationships/relView.js`, `relActions.js` | `state.relationships` (action: `relAction`) |
 | `experience` | `js/experience/expView.js`, `expActions.js`, `expMedia.js`, `expCloud.js` | `state.experience` + IndexedDB + `LIFE_GAME_CLOUD_V1` (`expAction`) |

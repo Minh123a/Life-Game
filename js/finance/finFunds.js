@@ -52,7 +52,7 @@ export function renderFunds() {
   <div class="fd-kpis">${kpi("Hiếu đã đóng", h, "fd-h")}${kpi("Vi đã đóng", v, "fd-v")}${kpi("Cả hai đã đóng", h + v)}${kpi("Mục tiêu tích lũy", goal)}</div>
   <div class="fd-bar"><i style="width:${Math.min(100, pct)}%"></i></div>
   <div class="fd-head"><span>${pct.toFixed(1).replace(".", ",")}% · ${vnd(done)} / ${vnd(goal)} (quỹ có mục tiêu)</span>
-    <span><select class="fhv-in" data-hf="fundYear">${years.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select> <button class="fhv-btn ok" data-a="hvFundAdd">+ Thêm giao dịch</button></span></div>
+    <span><select class="fhv-in" data-hf="fundYear">${years.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select> <button class="fhv-btn ok" data-a="hvFundAdd" data-p="Hiếu">+ Hiếu đóng</button> <button class="fhv-btn ok" data-a="hvFundAdd" data-p="Vi">+ Vi đóng</button></span></div>
   <div class="fd-grid">
     <div class="fhv-card fhv-tbl-wrap"><table class="fhv-tbl">
       <thead><tr><th>Tháng</th><th class="num fd-h">Hiếu</th><th class="num fd-v">Vi</th><th class="num">Tổng tháng</th></tr></thead>

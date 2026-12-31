@@ -7,7 +7,6 @@ import { icon } from "./finIcons.js";
 import { renderOverview, renderPlan, renderPresent } from "./hvModulesA.js";
 import { renderHistory, renderForecast, renderWishlist, renderFinSettings } from "./hvModulesB.js";
 import { renderFunds } from "./finFunds.js";
-import { getActiveUser } from "./finSheets.js";
 
 export function renderFinance() {
   ensureFinanceSchema(state.finance);
@@ -27,7 +26,7 @@ export function renderFinance() {
     : renderFinSettings();
 
   const headerTitle = cur ? `${cur.name}` : "CÀI ĐẶT & ĐỒNG BỘ";
-  const headerSub = cur ? `${cur.vn} · ${cur.desc}` : "Cấu hình kết nối Google Sheets, đăng nhập & sao lưu dữ liệu.";
+  const headerSub = cur ? `${cur.vn} · ${cur.desc}` : "Kết nối Google Sheets & sao lưu dữ liệu.";
 
   return `<div class="fhv ${collapsed ? "collapsed" : ""}">
     <aside class="fhv-side" aria-label="Finance Navigation">
@@ -48,7 +47,7 @@ export function renderFinance() {
       <div class="fhv-side-foot">
         <div class="fhv-nav ${tab === "settings" ? "on" : ""}" data-a="finTab" data-t="settings" role="button" tabindex="0" title="Cài đặt & Google Sheets">
           ${icon("settings", 18)}
-          <span class="fhv-nav-label">CÀI ĐẶT<span class="fhv-nav-sub">Sheets · ${esc(getActiveUser())}</span></span>
+          <span class="fhv-nav-label">CÀI ĐẶT<span class="fhv-nav-sub">Google Sheets & sao lưu</span></span>
         </div>
         <div class="fhv-side-foot-text" style="font-size:11px;color:var(--fhv-side-muted);padding:4px 10px;display:flex;align-items:center;gap:6px">
           <span class="fhv-sync-dot ${syncStatus}"></span>
@@ -63,11 +62,12 @@ export function renderFinance() {
           <p>${esc(headerSub)}</p>
         </div>
         <div class="fhv-actions">
-          <span class="fhv-badge info">Người dùng: ${esc(getActiveUser())}</span>
+          ${tab === "history" ? "" : `<button type="button" class="fhv-btn sm pri" data-a="finTab" data-t="history">+ Nhập thu chi</button>`}
           <button type="button" class="fhv-btn sm" data-a="hvPullSheets" title="Đồng bộ từ Google Sheets">${icon("refresh", 14)} Đồng bộ</button>
           <button type="button" class="fhv-btn sm" data-a="finTab" data-t="settings">${icon("settings", 14)} Cài đặt</button>
         </div>
       </header>
+      ${syncStatus === "error" ? `<div class="fhv-alert bad"><span>${esc(f.sync.message)}</span></div>` : ""}
       ${body}
     </section>
   </div>`;

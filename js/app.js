@@ -1,5 +1,8 @@
 import { MODULES } from "./data.js";
-import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, importData, resetAll } from "./store.js";
+import { state, commit, onChange, gain, charLevel, achPoints, streak, exportData, resetAll, health, corruptCopies } from "./store.js";
+import { exportFull, importFile, download } from "./backup.js";
+import { getUi, setUi } from "./ui/prefs.js";
+import { initSync } from "./finance/finSheets.js";
 import { relAction, readAvatar } from "./relationships/relActions.js";
 import { renderRelationships } from "./relationships/relView.js";
 import { importFinance } from "./finance/finPlanActions.js";
@@ -32,6 +35,17 @@ function changelogHtml() {
   return `<div class="lg-modal" data-a="closeLog"><div class="lg-box" data-a="noop"><div class="lg-top"><h3>Lịch sử cập nhật</h3><span><button class="btn" data-a="nav" data-n="development">🛠 Development Center</button> <button class="btn" data-a="closeLog">Đóng</button></span></div>${sortedVersions(state.dev).map(item).join("")}</div></div>`;
 }
 
+/** Cảnh báo an toàn dữ liệu: không lưu được, hoặc có dữ liệu hỏng đã được cất riêng. */
+function safetyHtml() {
+  const box = (t, b) => `<div class="lg-safe" role="alert"><span>${t}</span>${b}</div>`;
+  if (health.blocked) return box("Không đọc được dữ liệu đã lưu và trình duyệt không đủ chỗ để cất bản sao. App <b>đang dừng lưu</b> để không ghi đè. Hãy tải dữ liệu cũ về trước.",
+    `<button data-a="sfRaw">Tải dữ liệu cũ</button><button data-a="sfUnblock">Đã tải, dùng app từ đầu</button>`);
+  if (health.saveError) return box("<b>Thay đổi mới nhất chưa được lưu</b> vì trình duyệt hết chỗ hoặc chặn bộ nhớ. Đừng đóng trang, hãy sao lưu ngay.", `<button data-a="exportFull">Sao lưu đầy đủ</button>`);
+  const copies = corruptCopies(); if (!copies.length) return "";
+  const hidden = getUi().hiddenCorrupt || [], k = copies.filter(x => !hidden.includes(x)).pop();
+  return k ? box("Dữ liệu lưu trước đó không đọc được nên app mở ra trống. <b>Bản cũ đã được cất riêng, chưa mất.</b> Hãy tải về để khôi phục.", `<button data-a="sfCopy" data-k="${esc(k)}">Tải bản cũ</button><button data-a="sfHide" data-k="${esc(k)}">Ẩn</button>`) : "";
+}
+
 function render() {
   $("side").innerHTML = `<div class="brand"><i class="ic">🎮</i><em class="nm">LIFE GAME</em></div><div class="tag">Life is a game. Build your character.</div>
     <button class="ver" data-a="openLog" title="Xem lịch sử cập nhật">LIFE GAME v${VERSION} · ${RELEASE_DATE}</button>
@@ -40,10 +54,10 @@ function render() {
     <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id)).map(navItem).join("")}
     <div class="sp">SYSTEM</div><div class="nav ${state.nav === "development" ? "on" : ""}" data-a="nav" data-n="development" tabindex="0" role="button" title="Development — Phát triển"><span><i class="ic">🛠</i><em class="nm">Development</em></span><small>Phát triển</small></div>
     <div class="side-foot" style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:12px">
-      <button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button>
+      <button class="btn" data-a="exportFull" title="Toàn bộ dữ liệu, cài đặt và ảnh/video Experience trong một file">Sao lưu đầy đủ</button><button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
-  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` +
+  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
     (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : renderModule(n)) + (logOpen ? changelogHtml() : "");
   mountSky();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
@@ -74,13 +88,18 @@ document.addEventListener("click", e => {
   else if (a === "quick") { const txt = v("qc-t"); if (!txt) return; const k = t.dataset.k, mod = k === "journal" ? "journal" : v("qc-m") || "goals", dd = state.modules[mod];
     if (k === "quest") dd.quests.push({ title: txt, exp: 10, done: false }); else dd.notes.unshift({ date: today(), text: txt }); }
   else if (a === "export") return exportData();
+  else if (a === "exportFull") { exportFull(); return; }
+  else if (a === "sfRaw") return download("life-game-du-lieu-cu.json", health.raw);
+  else if (a === "sfUnblock") { if (!confirm("Dữ liệu cũ trong trình duyệt sẽ bị ghi đè. Bạn đã tải file về chưa?")) return; health.blocked = false; }
+  else if (a === "sfCopy") return download("life-game-du-lieu-cu.json", localStorage.getItem(t.dataset.k) || "");
+  else if (a === "sfHide") setUi({ hiddenCorrupt: [...(getUi().hiddenCorrupt || []), t.dataset.k] });
   else if (a === "import") return $("imp").click();
   else if (a === "reset") return resetAll();
   commit();
 });
 document.addEventListener("change", e => {
   const el = e.target;
-  if (el.id === "imp") importData(el.files[0]);
+  if (el.id === "imp") { importFile(el.files[0]); el.value = ""; }
   else if (el.id === "rp-img") readAvatar(el.files[0]);
   else if (el.id === "fin-imp") { importFinance(el.files[0]); el.value = ""; }
   else if (devChange(el)) commit();
@@ -93,4 +112,5 @@ document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (
 
 initAmbient();
 onChange(render);
+initSync();
 render();
