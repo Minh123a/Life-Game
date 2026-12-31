@@ -3,9 +3,10 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { amt, wealth, monthSummary, groupSummary, budgetLines, fundMonth, isOpen, unrealised, noAccount, twins, deposits, debtLeft, ready, isIncomePlan } from "./finCalc.js";
+import { accountBalance, amt, wealth, monthSummary, groupSummary, budgetLines, fundMonth, isOpen, unrealised, noAccount, twins, deposits, debtLeft, ready, isIncomePlan } from "./finCalc.js";
+import { icon } from "./finIcons.js";
 import { byOrder, moneyUi } from "./finMoney.js";
-import { bar, card, empty, goBtn, kpi, monthBar, num, openBtn, who } from "./finUi.js";
+import { bar, card, empty, goBtn, monthBar, num, openBtn, who } from "./finUi.js";
 
 /** Lời lỗ tạm tính của vàng, bạc, đầu tư chưa bán. */
 export function lossBox(f) {
@@ -55,10 +56,17 @@ export function renderPresent() {
 
   const funds = f.funds.filter(isOpen).sort(byOrder).map(x => ({ x, m: fundMonth(f, x, ym, today) })).filter(o => o.m.quota || o.m.paid), paid = funds.reduce((a, o) => a + o.m.paid, 0), quota = funds.reduce((a, o) => a + o.m.quota, 0);
   const cell = (x, p, a, q) => `<td class="num">${a ? num(vnd(a), { t: "paid", id: x.id, ym, p }) : "0đ"}${q ? `<small>/ ${vnd(q)}</small>` : ""}</td>`;
-  const fundCard = card(`Đóng quỹ ${M}`, funds.length ? `<table class="fhv-tbl fx-tbl"><thead><tr><th>Quỹ</th><th class="num pm-h">Hiếu</th><th class="num pm-v">Vi</th></tr></thead><tbody>${funds.map(({ x, m }) => `<tr><td><i class="fx-st ${m.status}"></i>${esc(x.name)}<small>${m.quota ? (m.paid >= m.quota ? "Đã đủ" : `Thiếu ${vnd(m.quota - m.paid)}`) : ""}</small></td>${cell(x, "Hiếu", m.h, m.qh)}${cell(x, "Vi", m.v, m.qv)}</tr>`).join("")}</tbody></table><div class="fx-line sum"><span>Tổng đã đóng</span><span><b>${vnd(paid)}</b>${quota ? `<small> / ${vnd(quota)}</small>` : ""}</span></div>` : empty("Chưa quỹ nào có mức đóng.", goBtn("funds", "Mở FUNDS")), `${openBtn("batch", "", "Đóng quỹ", "sm pri")}${goBtn("funds", "Mở FUNDS")}`);
+  const fundCard = card(`Đóng quỹ ${M}`, funds.length ? `<table class="fhv-tbl fx-tbl"><thead><tr><th>Quỹ</th><th class="num pm-h">Hiếu</th><th class="num pm-v">Vi</th></tr></thead><tbody>${funds.map(({ x, m }) => `<tr><td><i class="fx-st ${m.status}"></i>${esc(x.name)}<small>${m.quota ? (m.paid >= m.quota ? "Đã đủ" : `Thiếu ${vnd(m.quota - m.paid)}`) : ""}</small></td>${cell(x, "Hiếu", m.h, m.qh)}${cell(x, "Vi", m.v, m.qv)}</tr>`).join("")}</tbody></table><div class="fx-line sum"><span>Tổng đã đóng</span><span><b>${vnd(paid)}</b>${quota ? `<small> / ${vnd(quota)}</small>` : ""}</span></div>` : empty("Chưa quỹ nào có mức đóng.", goBtn("funds", "Mở FUNDS")), goBtn("funds", "Mở FUNDS"));
 
-  return `<div class="pm">${monthBar(ym)}
-    <div class="fx-kpis">${kpi("Dùng được ngay", w.hasAccounts ? vnd(w.free) : NA, "Ngoài quỹ và tiết kiệm", w.hasAccounts && { t: "free" }, w.free < 0 ? "fhv-neg" : "")}${kpi("Tài sản ròng", w.known && w.debtKnown ? vnd(w.net) : NA, "Tổng tài sản trừ nợ", w.known && w.debtKnown && { t: "net" }, w.net < 0 ? "fhv-neg" : "")}${kpi(`Thu ${M}`, vnd(s.income), `Còn lại sau chi ${vnd(s.left)}`, { t: "in", ym }, "fhv-pos")}${kpi(`Chi ${M}`, vnd(s.expense), plan ? `Đã dùng ${Math.round(used / plan * 100)}% ngân sách` : `Hiếu trả ${vnd(s.paidHieu)}, Vi trả ${vnd(s.paidVi)}`, { t: "out", ym }, "fhv-neg")}</div>
-    ${todoCard}
-    <div class="pm-two">${budgetCard}<div class="pm-col">${moneyCard}${fundCard}</div></div></div>`;
+  // Thẻ chính: tiền dùng được, hai việc hay làm nhất và từng tài khoản
+  const accs = f.accounts.filter(ready), free = num(vnd(w.free), { t: "free" }, w.free < 0 ? "fhv-neg" : "");
+  const mainCard = `<section class="fhv-card sf-main"><span class="sf-label">Dùng được ngay</span><div class="sf-big">${w.hasAccounts ? free : NA}</div><small>Đã trừ tiền trong quỹ và tiết kiệm</small>
+      <div class="sf-acts"><button type="button" class="fhv-btn pri" data-a="hvmOpen" data-k="tx">Ghi thu chi</button>${openBtn("batch", "", "Đóng quỹ", "")}</div>
+      <div class="sf-well"><p><b>Tài khoản</b><span>${accs.length} nơi giữ tiền</span></p><div class="sf-accs">${accs.slice(0, 3).map(a => { const v = accountBalance(f, a); return `<div class="sf-acc"><span><i class="${a.owner === "Vi" ? "v" : a.owner === "Hiếu" ? "h" : ""}"></i>${esc(a.name)}</span>${num(vnd(v), { t: "acc", id: a.id }, v < 0 ? "fhv-neg" : "")}</div>`; }).join("") || openBtn("wealth", "", "Khai báo số dư", "pri")}</div>${accs.length > 3 ? goBtn("assets", `Xem đủ ${accs.length} tài khoản`) : ""}</div></section>`;
+  const tile = (cls, ic, label, value, sub) => `<div class="sf-tile ${cls}"><div><span>${label}</span><i>${icon(ic, 18)}</i></div>${value}<small>${sub}</small></div>`;
+  const pct = plan ? Math.round(used / plan * 100) : 0, netOk = w.known && w.debtKnown;
+  const tiles = `<section class="fhv-card sf-tiles">${tile("hero", "wallet", "Tài sản ròng", netOk ? num(vnd(w.net), { t: "net" }) : NA, netOk ? `<em>Nợ ${vnd(w.debt)}</em>` : "Tổng tài sản trừ nợ")}${tile("out", "shopping-bag", `Chi ${M}`, num(vnd(s.expense), { t: "out", ym }), plan ? `<em class="${pct > 100 ? "bad" : pct >= 80 ? "warn" : "ok"}">${pct}%</em> ngân sách` : `Hiếu và Vi cùng chi`)}${tile("t-in", "trending-up", `Thu ${M}`, num(vnd(s.income), { t: "in", ym }), `<em class="ok">${s.inc.length} khoản</em>`)}${tile("left", "piggy-bank", "Còn lại", `<b class="${s.left < 0 ? "fhv-neg" : ""}">${vnd(s.left)}</b>`, "Thu trừ chi")}</section>`;
+  return `<div class="pm sf"><div class="sf-top">${monthBar(ym)}</div>
+    <div class="pm-two">${mainCard}${tiles}</div>
+    <div class="pm-two"><div class="pm-col">${todoCard}${budgetCard}</div><div class="pm-col">${moneyCard}${fundCard}</div></div></div>`;
 }
