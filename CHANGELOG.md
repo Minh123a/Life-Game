@@ -1,6 +1,10 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [Chưa phát hành] · Finance: vàng, bạc và lỗ chưa bán
+**Added:** tài sản có giá mua, ngày mua, % Hiếu chịu lỗ (`cost`, `buyDate`, `shareHieu`); "Dán từ bảng" trong Tài khoản, tài sản và nợ (chỉ thêm, dán lại không trùng); PRESENT hiện lời lỗ tạm tính, không tính là chi.
+**Notes:** chưa có thao tác bán; tài sản vẫn chưa đồng bộ giữa hai máy. Số liệu thật chỉ nhập trên trang, không đưa vào repo.
+
 ## [2.24.0] — 2026-12-31 · Finance: bảng đóng quỹ theo tháng, ghi đủ số tiền
 **Added:** hai bảng ở FUNDS: tiền đóng theo tháng (Hiếu, Vi, Tổng, kèm tổng đã đóng và mục tiêu) và mức đóng mỗi tháng theo quỹ; mục "Đã ẩn" có nút Hiện lại.
 **Changed:** mọi số tiền trong Finance ghi đủ (15.000.000đ), không viết tắt tr, k, tỷ; dòng thông tin dưới mỗi quỹ to hơn, tách Hiếu và Vi; "Dự phòng ốm đau" nằm trong Quỹ 5; "Mua nhà" (1 tỷ) được ẩn và trừ khỏi mục tiêu của Quỹ 5, không ẩn nếu đang có tiền. Bảng tháng thay cho phần thu gọn "Ai đã góp bao nhiêu".

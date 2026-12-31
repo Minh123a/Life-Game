@@ -185,6 +185,33 @@ export function wealth(f) {
   return { cash, bank, saving, invest, total, fundTotal, fundInAcc, free: cash + bank - fundInAcc, debt, giftDebt, debtHieu: owes("Hiếu"), debtVi: owes("Vi"), net: total - debt, known, hasAccounts: acc.length > 0, debtKnown };
 }
 
+/* ---------- lời lỗ chưa bán ---------- */
+/** Vàng, bạc, đầu tư có ghi giá mua. Chưa bán thì chỉ là tạm tính: không ghi vào chi, tổng tài sản đã theo giá hiện tại.
+ *  Lỗ chia theo shareHieu (% Hiếu chịu) của từng món. */
+export const LOSS_SHARE = 70;
+export function unrealised(f) {
+  const items = L(f.assets).filter(a => ready(a) && !isSaving(a) && n(a.cost) > 0).map(a => { const value = assetValue(f, a); return { a, cost: n(a.cost), value, diff: value - n(a.cost) }; });
+  const loss = sum(items, i => Math.max(0, -i.diff)), hieu = Math.round(sum(items, i => Math.max(0, -i.diff) * n(i.a.shareHieu ?? LOSS_SHARE) / 100));
+  return { items, cost: sum(items, i => i.cost), value: sum(items, i => i.value), gain: sum(items, i => Math.max(0, i.diff)), loss, hieu, vi: loss - hieu };
+}
+/** Đọc bảng tài sản dán vào, mỗi dòng: ngày, tên, giá mua, lời hoặc lỗ, người mua. Dòng không đúng dạng trả về ở "skipped". */
+export function parseAssets(text) {
+  const rows = [], skipped = [];
+  String(text || "").normalize("NFC").split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(line => {
+    const d = line.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/), money = [...line.matchAll(/([-−]?)\s*(\d{1,3}(?:\.\d{3})+|\d+)\s*đ/g)];
+    const cost = money[0] ? +money[0][2].replace(/\./g, "") : 0;
+    if (!d || +d[2] < 1 || +d[2] > 12 || +d[1] < 1 || +d[1] > 31 || !cost) { skipped.push(line); return; }
+    const name = line.slice(d[0].length, money[0].index).replace(/[^\p{L}\p{N}\s.,%+()/-]/gu, "").replace(/\s+/g, " ").trim();
+    const type = /tiết kiệm/i.test(name) ? "Tiết kiệm" : /vàng/i.test(name) ? "Vàng" : /bạc/i.test(name) ? "Bạc" : "Đầu tư", saving = type === "Tiết kiệm";
+    const diff = money[1] ? +money[1][2].replace(/\./g, "") * (money[1][1] ? -1 : 1) : 0, owner = (line.match(/(Hiếu|Vi|Chung)$/) || [])[1] || "Chung";
+    rows.push({ date: `${d[3]}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`, name: name || type, type, cost, owner,
+      ...(saving ? { rate: parseFloat((name.match(/([\d.,]+)\s*%/) || [0, "0"])[1].replace(",", ".")) || 0 } : { value: Math.max(0, cost + diff), qty: (name.match(/\d+(?:[.,]\d+)?\s*(?:chỉ|lượng|cây)/i) || [""])[0] }) });
+  });
+  return { rows, skipped };
+}
+/** Tài sản này đã có trên máy chưa, để dán lại không bị trùng. */
+export const hasAsset = (f, r) => L(f.assets).some(a => a.type === r.type && a.owner === r.owner && (a.buyDate || a.startDate) === r.date && n(a.cost) === r.cost);
+
 /* ---------- thu chi, ngân sách ---------- */
 export function monthSummary(f, ym) {
   const rows = L(f.historyTx).filter(t => ymOf(t) === ym), inc = rows.filter(t => typeOf(t) === "Thu"), exp = rows.filter(t => t.type === "Chi");

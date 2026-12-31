@@ -82,3 +82,4 @@
 .gf-wait td{color:#64748b}.gf-wait small{display:block}
 @media(max-width:640px){.gf-total{grid-template-columns:1fr 1fr}.gf-who{flex-basis:40%;font-size:13px}.pm .gf-tables .pm-tbl:not(.pm-groups) td,.pm .gf-tables .pm-tbl:not(.pm-groups) th{padding:7px 2px}
 .gf-quota tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--fhv-border)}.pm .gf-quota td{border:0}.gf-quota td:first-child{grid-column:1/-1;font-weight:600}.gf-quota th:first-child{display:none}}
+.pm-loss{margin-top:10px;padding:10px 12px;border:1px solid var(--fhv-border);border-radius:8px;font-size:14px}.pm-loss p{margin:4px 0 0}
