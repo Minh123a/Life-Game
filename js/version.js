@@ -1,10 +1,14 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.25.0";
+export const VERSION = "3.0.0";
 export const RELEASE_DATE = "2026-12-31";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.0.0", date: "2026-12-31", title: "Finance: các mục nối với nhau", summary: "Sáu mục dùng chung một bộ số: ghi một lần thì mọi nơi đổi theo, bấm vào số nào cũng thấy nó từ đâu ra.",
+    added: ["Nút Ghi thu chi ở mọi mục, xem trước số dư, quỹ, ngân sách còn bao nhiêu.", "Bấm vào một con số để xem và sửa các khoản tạo ra nó.", "PRESENT có danh sách Việc cần làm.", "OVERVIEW xem 3, 6, 12 tháng và so sánh Hiếu với Vi.", "FORECAST tính cả lương, ngân sách, đóng quỹ; so dự kiến với thực tế.", "Mục ASSETS riêng: tài khoản, tiết kiệm, vàng bạc, nợ, dự án đã xong; bán vàng, rút tiết kiệm.", "Đồng bộ tài khoản, tài sản, nợ, ngân sách giữa hai máy, bật ở ASSETS."],
+    improved: ["Sáu mục nằm một hàng ngang, bỏ thanh bên thứ hai; PLAN nằm cuối OVERVIEW.", "Giao diện mới kiểu cuốn sổ ô ly, chữ to hơn, điện thoại không phải kéo ngang.", "Tự điền tài khoản hay dùng, tự lấy dữ liệu máy kia khi mở trang."],
+    fixed: ["Tài khoản gắn với khoản thu chi bị mất ở máy kia.", "Khoản lấy từ Quỹ 1 bị ghi mặc định là chi cá nhân."], milestone: "" },
   { v: "2.25.0", date: "2026-12-31", title: "Finance: tài sản cũ và thứ tự quỹ", summary: "Dán bảng tài sản có sẵn vào trang, theo dõi lỗ tạm tính của vàng bạc, xếp quỹ theo ưu tiên.",
     added: ["Dán từ bảng: vàng, bạc, tiết kiệm có kỳ hạn và tiền đóng quỹ cũ.", "Lời lỗ tạm tính của món chưa bán, chia phần Hiếu và Vi.", "Nút Sắp xếp để chuyển quỹ lên xuống."],
     improved: ["Bảng đóng theo tháng nằm trong Ai đã góp bao nhiêu.", "Tiền gửi tiết kiệm đổi tên thành Tài sản."], fixed: [], milestone: "" },

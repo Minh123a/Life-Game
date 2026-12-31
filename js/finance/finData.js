@@ -4,17 +4,18 @@ import { state } from "../store.js";
 import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, fundBalance } from "./finCalc.js";
 
 export const FIN_MODULES = [
-  { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tiền đang có, thu chi, đóng quỹ và ngân sách trong tháng." },
-  { id: "history", icon: "receipt", name: "HISTORY", vn: "Lịch sử giao dịch", desc: "Sổ giao dịch thực tế – nguồn dữ liệu trung tâm." },
-  { id: "overview", icon: "layout-dashboard", name: "OVERVIEW", vn: "Tổng quan", desc: "Toàn bộ tình hình tài chính & so sánh Hiếu – Vi." },
-  { id: "forecast", icon: "trending-up", name: "FORECAST", vn: "Dự kiến 3 tháng", desc: "Dòng tiền dự kiến và cảnh báo dòng tiền âm." },
-  { id: "funds", icon: "piggy-bank", name: "FUNDS", vn: "Quỹ & Mục tiêu", desc: "Tiền để dành cho việc gì, đã được bao nhiêu." },
-  { id: "plan", icon: "compass", name: "PLAN", vn: "Quy tắc & Roadmap", desc: "Nguyên tắc tài chính, Roadmap 5 Level & Checklist." }
+  { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tiền đang có và việc cần làm trong tháng" },
+  { id: "history", icon: "receipt", name: "HISTORY", vn: "Thu chi", desc: "Ghi và tra cứu từng khoản thu, chi" },
+  { id: "overview", icon: "layout-dashboard", name: "OVERVIEW", vn: "Phân tích", desc: "Nhiều tháng gộp lại, so sánh Hiếu và Vi" },
+  { id: "forecast", icon: "trending-up", name: "FORECAST", vn: "Dự kiến", desc: "Mỗi tháng tới cần chuẩn bị bao nhiêu" },
+  { id: "assets", icon: "wallet", name: "ASSETS", vn: "Tài sản & nợ", desc: "Hiếu và Vi đang thật sự có gì, nợ gì" },
+  { id: "funds", icon: "piggy-bank", name: "FUNDS", vn: "Quỹ & mục tiêu", desc: "Tiền để dành cho việc gì, ai đã đóng bao nhiêu" }
 ];
 
 const TAB_MAP = {
   overview: "overview",
-  plan: "plan",
+  plan: "overview",
+  assets: "assets",
   present: "present",
   history: "history",
   forecast: "forecast",
@@ -23,8 +24,8 @@ const TAB_MAP = {
   transactions: "history",
   plans: "funds",
   budgets: "present",
-  debts: "funds",
-  accounts: "funds",
+  debts: "assets",
+  accounts: "assets",
   vaults: "funds",
   settings: "settings"
 };

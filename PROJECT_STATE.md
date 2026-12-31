@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-31 · Phiên bản code: **v2.22.0** (v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+> Cập nhật: 2026-12-31 · Phiên bản code: **v3.0.0** (v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài, không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
@@ -87,7 +87,10 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 - **v2.24.0:** FUNDS có bảng đóng theo tháng và bảng mức đóng (`monthCard`, `quotaCard` trong `finFunds.js`). Số liệu lấy từ `fundLogs`; khoản "Quỹ chung" ghi tay trong HISTORY không được tính. Google Sheet thật chưa có tab `APP_FUNDS`, `FUND_LOGS` (31/12/2026), nên quỹ chưa đồng bộ giữa hai máy cho tới khi dán `Code.gs` bản 2.
 - **v2.25.0:** vàng, bạc có `cost`, `buyDate`, `shareHieu`; `unrealised` tính lỗ tạm tính, không ghi vào chi. "Dán từ bảng" (`parseAssets`) chỉ thêm. FUND_LOGS không có `fundId` là lịch sử đóng quỹ cũ, không thuộc quỹ nào. Thứ tự quỹ: `order`. Chưa có thao tác bán vàng, bạc. Repo công khai: không đưa số liệu thật vào code, kiểm thử, tài liệu.
 - **Chưa giải quyết (v2.23.0):** khoản chi cũ chưa trừ quỹ (FUNDS, nút Xem trước); một số khoản tháng 1 trên Sheet có thể ghi trùng.
-- **Bước tiếp theo:** giai đoạn 2 HISTORY + OVERVIEW (phố 3D và phân tích 3/6/12 tháng) → FORECAST → ASSETS. Nên mở rộng `Code.gs` cho các bảng còn thiếu ở giai đoạn 2.
+- **v3.0.0:** 6 mục (`FIN_MODULES`), khung ở `finView.js`. Mảnh giao diện chung ở `finUi.js` (`num` tạo con số bấm được, mở `finDrill.js`). Ô ghi thu chi ở `finEntry.js` dùng cho cả HISTORY và cửa sổ. OVERVIEW ở `hvModulesA.js`; HISTORY, FORECAST, Cài đặt ở `hvModulesB.js`; ASSETS ở `finAssets.js`. CSS mới ở `css/finance-app.css`, nạp sau cùng.
+- **Đồng bộ v3.0.0:** tài khoản, tài sản, nợ, ngân sách là dòng JSON trong tab CONFIG, chỉ khi `sync.share` bật. Hai ghi chú "chưa đồng bộ" ở trên không còn đúng.
+- **Chưa giải quyết (v3.0.0):** `Code.gs` bản mới chưa được dán vào Apps Script thật nên quỹ chưa sang máy kia; Google Sheet đang mở cho ai có link; chưa thử trên Safari và điện thoại thật.
+- **Bước tiếp theo:** Hiếu và Vi dùng thử một đến hai tuần, gom góp ý rồi sửa một lần; sau đó mới làm phố 3D trong OVERVIEW.
 
 ## 5. Việc tiếp theo (Phase 2 — Finance, bản cũ)
 1. Chủ dự án gửi ZIP mới nhất của repo + xác nhận đã chuyển code cũ vào `legacy/`.

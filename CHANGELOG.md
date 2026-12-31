@@ -1,6 +1,15 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.0.0] — 2026-12-31 · Finance: các mục nối với nhau
+**Added:** nút "Ghi thu chi" ở mọi mục với dòng xem trước (`effects`); cửa sổ "từ đâu ra" cho mọi con số (`finDrill.js`); Việc cần làm ở PRESENT; OVERVIEW 3/6/12 tháng (`overview`); FORECAST theo tháng và so với thực tế (`forecast`); mục ASSETS (`finAssets.js`), bán vàng, rút tiết kiệm, hồ sơ dự án đã xong; đồng bộ tài khoản, tài sản, nợ, ngân sách (tự chọn bật); 4 kiểm thử mới.
+**Changed:** 6 mục nằm ngang, PLAN thành phần thu gọn cuối OVERVIEW; bảng mức đóng gộp vào danh sách quỹ; mọi mục dùng chung một tháng; giao diện mới ở `css/finance-app.css`, phông Be Vietnam Pro (giấy phép OFL) nằm trong `css/fonts/`; tự đồng bộ khi mở trang, khi quay lại và mỗi 5 phút.
+**Fixed:** liên kết tài khoản, khoản nợ của giao dịch không còn mất ở máy kia; khoản chi từ Quỹ 1 mặc định là của cả hai; bán hoặc rút không còn phải sửa tay hai nơi.
+**Removed:** không xóa dữ liệu. Bản Finance trước nâng cấp nằm ở khóa `LIFE_GAME_FIN_BEFORE_3.0.0`, tải về ở Cài đặt.
+**Data:** không đổi `Code.gs`. HISTORY thêm dấu `[TK: …]` trong ghi chú; tài khoản, tài sản, nợ, ngân sách là các dòng `app.<BẢNG>.<mã>` trong tab CONFIG, chỉ gửi khi bật đồng bộ.
+**Testing:** 32 kiểm thử công thức; Chromium 1360px và 390px: ghi, sửa, tìm, dự kiến, bán vàng, bấm thử mọi con số ở 5 mục; hai máy với Google Sheets giả lập (script mới, script cũ, mất mạng); nâng cấp từ 2.25. **Chưa thử Google Sheet thật, Safari, điện thoại thật.**
+**Notes:** quay lại bản trước: commit `3d5e019`.
+
 ## [2.25.0] — 2026-12-31 · Finance: tài sản cũ và thứ tự quỹ
 **Changed:** FUNDS có nút Sắp xếp để đổi thứ tự ưu tiên của quỹ (`order`, đồng bộ trong `#app {…}`); bảng đóng theo tháng nằm trong phần thu gọn "Ai đã góp bao nhiêu"; "Tiền gửi tiết kiệm" đổi tên thành "Tài sản", gồm cả vàng, bạc.
 **Added:** tài sản có giá mua, ngày mua, % Hiếu chịu lỗ (`cost`, `buyDate`, `shareHieu`); "Dán từ bảng" trong Tài khoản, tài sản và nợ (chỉ thêm, dán lại không trùng; tiết kiệm có kỳ hạn, tự tính đáo hạn và lãi; bảng đóng quỹ cũ thành lịch sử, là FUND_LOGS không có `fundId`); PRESENT hiện lời lỗ tạm tính, không tính là chi.
