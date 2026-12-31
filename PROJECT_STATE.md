@@ -1,5 +1,7 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-31 · Phiên bản code: **v3.0.0** (v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+> Cập nhật: 2026-12-31 · Phiên bản code: **v3.1.0** (v3.1.0: Finance tối giản, ấn vào mới hiện chi tiết · v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+
+**Knowledge (2026-12-31):** `js/knowledge/` + `css/knowledge.css`; dữ liệu `modules.knowledge.items` (link cũ vẫn ở `links`), ảnh trong IndexedDB `lifegame-experience-media`. Chưa giải quyết: chưa đồng bộ hai máy, chưa thử phát video thật. Bước tiếp: thử trên điện thoại.
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài, không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
@@ -89,7 +91,8 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 - **Chưa giải quyết (v2.23.0):** khoản chi cũ chưa trừ quỹ (FUNDS, nút Xem trước); một số khoản tháng 1 trên Sheet có thể ghi trùng.
 - **v3.0.0:** 6 mục (`FIN_MODULES`), khung ở `finView.js`. Mảnh giao diện chung ở `finUi.js` (`num` tạo con số bấm được, mở `finDrill.js`). Ô ghi thu chi ở `finEntry.js` dùng cho cả HISTORY và cửa sổ. OVERVIEW ở `hvModulesA.js`; HISTORY, FORECAST, Cài đặt ở `hvModulesB.js`; ASSETS ở `finAssets.js`. CSS mới ở `css/finance-app.css`, nạp sau cùng.
 - **Đồng bộ v3.0.0:** tài khoản, tài sản, nợ, ngân sách là dòng JSON trong tab CONFIG, chỉ khi `sync.share` bật. Hai ghi chú "chưa đồng bộ" ở trên không còn đúng.
-- **Chưa giải quyết (v3.0.0):** `Code.gs` bản mới chưa được dán vào Apps Script thật nên quỹ chưa sang máy kia; Google Sheet đang mở cho ai có link; chưa thử trên Safari và điện thoại thật.
+- **v3.1.0:** `css/finance-soft.css` nạp sau `finance-app.css` và đè màu, bo góc, khoảng cách. `fold(..., peek)` ở `finUi.js`: thẻ gấp có thanh nhìn nhanh. Cảnh báo tiền phải nằm ngoài phần gấp.
+- **Chưa giải quyết (v3.1.0):** `Code.gs` bản mới chưa được dán vào Apps Script thật nên quỹ chưa sang máy kia; Google Sheet đang mở cho ai có link; chưa thử trên Safari và điện thoại thật.
 - **Bước tiếp theo:** Hiếu và Vi dùng thử một đến hai tuần, gom góp ý rồi sửa một lần; sau đó mới làm phố 3D trong OVERVIEW.
 
 ## 5. Việc tiếp theo (Phase 2 — Finance, bản cũ)
