@@ -1,6 +1,8 @@
 # PROJECT_STATE — LIFE GAME
 > Cập nhật: 2026-12-31 · Phiên bản code: **v3.1.0** (v3.1.0: Finance tối giản, ấn vào mới hiện chi tiết · v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
+**Knowledge (2026-12-31):** `js/knowledge/` + `css/knowledge.css`; dữ liệu `modules.knowledge.items` (link cũ vẫn ở `links`), ảnh trong IndexedDB `lifegame-experience-media`. Chưa giải quyết: chưa đồng bộ hai máy, chưa thử phát video thật. Bước tiếp: thử trên điện thoại.
+
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài, không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
 ```
@@ -50,6 +52,8 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 | Premium UI Overhaul GĐ1–GĐ4 (`v2.14.0`) | Đã làm GĐ1–GĐ4; còn GĐ5 (keyboard nav, rà Light mode, FPS) |
 | Health, Career, Knowledge, Assets, Journal giao diện riêng | **Chưa làm** |
 | Ảnh nhân vật RPG (`./assets/characters/girl.*`) | Chủ dự án lưu ngoài gói ZIP để nhẹ file (máy/repo thật vẫn trỏ `./assets/characters/`) |
+
+Career (roadmap): đã làm, file `js/career/careerView.js`, dữ liệu `modules.career.roadmap`; chưa đồng bộ giữa hai máy. Bước tiếp: điền các bước thật.
 
 ## 3. Kiểm thử
 - Đã chạy: kiểm tra cú pháp JS; script Node giả lập localStorage để thử migration, cộng/trừ EXP, lưu, và render các view.

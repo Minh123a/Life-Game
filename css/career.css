@@ -18,7 +18,7 @@
 .crr .crr-in{flex:1;min-width:0;width:100%;background:var(--wash);border:0;border-radius:14px;padding:11px 14px;font-size:14.5px;color:var(--ink)}
 .crr textarea.crr-in{flex:none;resize:vertical}
 .crr-grow{flex:1;min-width:0;display:grid}
-.crr .crr-grow textarea,.crr-grow::after{grid-area:1/1;width:100%;min-width:0;margin:0;font-size:14.5px;line-height:1.35;padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.crr .crr-grow textarea,.crr-grow::after{grid-area:1/1;box-sizing:border-box;width:100%;min-width:0;margin:0;font-size:14.5px;line-height:1.35;padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .crr .crr-grow textarea{resize:none;overflow:hidden;height:100%;align-self:stretch}.crr-grow::after{content:attr(data-v) " ";visibility:hidden}.crr .crr-in::placeholder{color:#8a8a93}
 .crr .crr-del{flex:none;width:32px;height:36px;background:none;color:var(--ink-2);font-size:20px}
 .crr-add button{flex:none;border-radius:999px;padding:11px 18px;background:var(--ink);color:#fff}

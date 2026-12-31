@@ -1,6 +1,20 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [Chưa đánh số] — 2026-12-31 · Career: roadmap công việc
+**Added:** roadmap ở trang Career: việc chính Shopdrawing (bộ ISO chuẩn, DCE, Lisp, Base) và ba việc thêm; ấn trạng thái để đổi Chưa làm → Đang làm → Xong; ấn tên việc để sửa, thêm bước, ghi chú (`js/career/`, `css/career.css`).
+**Changed:** Quest, Ghi chú, Link của Career nằm trong phần thu gọn (dữ liệu giữ nguyên).
+**Data:** trường mới `modules.career.roadmap`.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px. Chưa thử điện thoại thật.
+**Notes:** roadmap chưa đồng bộ giữa hai máy, chưa cộng EXP. Hai việc AI mới là mục tiêu trên roadmap. Bước tiếp: điền các bước thật.
+
+## [Chưa đánh số] — 2026-12-31 · Knowledge: kho lưu để xem sau
+**Added:** lưu link, ảnh, quote, video YouTube/Facebook ở trang Knowledge; lọc theo loại, tìm, ghi chú, đánh dấu đã xem (`js/knowledge/`, `css/knowledge.css`).
+**Changed:** quest và ghi chú Knowledge nằm trong phần thu gọn; link cũ hiện chung trong kho (dữ liệu giữ nguyên chỗ); "Sao lưu đầy đủ" gồm cả ảnh Knowledge.
+**Data:** mục mới ở `modules.knowledge.items`, ảnh ở IndexedDB.
+**Testing:** `node --test tests/*.mjs`; Chromium máy tính và iPhone giả lập. Chưa thử phát video thật (môi trường thử chặn YouTube/Facebook).
+**Notes:** chưa đồng bộ giữa hai máy. Bước tiếp: thử trên điện thoại thật.
+
 ## [3.1.0] — 2026-12-31 · Finance: giao diện tối giản
 **Changed:** 6 mục và Cài đặt theo kiểu thẻ trắng bo lớn trên nền xám; mỗi thẻ chỉ có tên và số chính, ấn vào mới mở chi tiết (`fold` có thêm `peek`). Ô nhập của Hiếu và Vi gấp Ngày, Trả từ, Lấy từ quỹ vào một dòng tóm tắt; HISTORY gấp bộ lọc; FUNDS xếp hai cột, việc ít dùng nằm trong nút ⋯.
 **Added:** PRESENT báo quỹ đã chi quá số đang có. Việc gấp (vượt ngân sách, quỹ âm, quá hạn) luôn hiện, không gấp lại.
