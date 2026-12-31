@@ -18,10 +18,53 @@ export const fundIdOf = t => (isGift(t) || isGiftBack(t) ? GIFT_FUND : t.fundId 
 export const MOVE_TAG = "[Chuyển quỹ]";
 const isMove = l => String(l.note || "").startsWith(MOVE_TAG);
 export const isGoal = x => x.id !== GIFT_FUND && (x.kind ? x.kind === "goal" : n(x.target) > 0);
+/* ---------- cách xếp quỹ (v2.23.0) ---------- */
+export const FUND_ORDER = ["fund_chung", "fund_rieng", "fund_trano", "fund_dautu", "fund_tietkiem", "fund_sinhcon", "fund_nhacua", "fund_giadinh", "fund_nangcap", GIFT_FUND];
+/** Quỹ gom nhiều món: mỗi món là một mục tiêu nằm bên trong, tiền góp chung vào quỹ. */
+export const GROUP_FUNDS = ["fund_sinhcon", "fund_nhacua", "fund_giadinh", "fund_nangcap"];
+/** Quỹ mang đi gửi tiết kiệm, luôn hiện danh sách khoản gửi. */
+export const SAVING_FUNDS = ["fund_trano", "fund_tietkiem", GIFT_FUND];
+/** Khoản chi mới tự chọn quỹ theo danh mục. Danh mục khác thì người nhập tự chọn. */
+const CAT_FUND = { "Sinh hoạt": "fund_chung", "Nhà ở": "fund_chung", "Gia đình": "fund_chung", "Mua sắm": "fund_rieng", "Giải trí": "fund_rieng" };
+export const fundFor = (f, cat) => (L(f.funds).some(x => x.id === CAT_FUND[cat] && isOpen(x)) ? CAT_FUND[cat] : "");
+/** Món thuộc quỹ nào: theo lựa chọn đã lưu, chưa chọn thì đoán theo tên. "none" là đứng riêng. */
+const GUESS = [["fund_sinhcon", ["sinh con", "hôn nhân", "em bé"]], ["fund_nhacua", ["sửa", "thấm", "cổng", "nhà cửa"]],
+  ["fund_nangcap", ["máy tính", "pc", "laptop", "bằng lái", "ô tô", "oto", "xe", "điện thoại"]],
+  ["fund_giadinh", ["máy giặt", "rửa bát", "tủ", "bàn", "ghế", "đèn", "điều hòa", "điều hoà", "giàn phơi", "tranh", "robot", "vách", "tv", "tivi", "bếp", "giường", "nệm", "quạt", "gia dụng", "đồ gia đình"]]];
+export function parentOf(x) {
+  if (!isGoal(x) || GROUP_FUNDS.includes(x.id)) return "";
+  if (x.parent) return x.parent === "none" ? "" : x.parent;
+  const s = ` ${String(x.name || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  return (GUESS.find(([, words]) => words.some(w => s.includes(` ${w} `))) || [""])[0];
+}
+/** Các món đang mở trong một quỹ gom. */
+export const itemsOf = (f, id) => L(f.funds).filter(x => isOpen(x) && parentOf(x) === id);
+/** Quỹ này còn phải đợi quỹ khác xong (Quỹ 5 đợi Quỹ 3). Trả về quỹ đang đợi. */
+export function waitingFor(f, x) {
+  const p = x.afterId && L(f.funds).find(y => y.id === x.afterId);
+  return p && isOpen(p) && !(n(p.target) > 0 && fundTotals(f, p).missing === 0) ? p : null;
+}
 /** Quỹ còn dùng được để đóng hoặc chi. */
 export const isOpen = x => !x.archived && !x.done;
 const sum = (a, fn) => a.reduce((s, x) => s + n(fn(x)), 0);
 const L = x => (Array.isArray(x) ? x : []);
+
+/* ---------- khoản gửi tiết kiệm của quỹ ---------- */
+// Là một dòng FUND_LOGS có thông tin gửi ở đầu ghi chú, nên hai máy cùng thấy mà không phải sửa Code.gs.
+// p: tiền gốc, r: lãi %/năm, m: cách tính, e: đáo hạn, c: ngày rút, ct: giờ ghi rút, to: tài khoản nhận lại.
+// amount > 0: tiền mới đóng rồi gửi luôn. amount = 0: gửi tiền đã có sẵn trong quỹ, số dư quỹ không đổi.
+const DEP = /^\[Gửi TK (\{[^\]]*\})\]\s*/;
+export function depositOf(l) {
+  const m = String(l.note || "").match(DEP); if (!m) return null;
+  try { return { ...JSON.parse(m[1]), note: l.note.slice(m[0].length) }; } catch { return null; }
+}
+export const depositNote = ({ note, ...d }) => `[Gửi TK ${JSON.stringify(Object.fromEntries(Object.entries(d).filter(e => e[1])))}]${note ? " " + note : ""}`;
+/** Mọi khoản gửi của một quỹ (hoặc của tất cả): ghi ở FUNDS và sổ tiết kiệm khai báo trong Tài sản. */
+export function deposits(f, fundId) {
+  const books = L(f.assets).filter(a => ready(a) && isSaving(a)).map(a => ({ id: a.id, k: "asset", name: a.name, fundId: a.fundId || "", date: a.startDate, p: assetValue(f, a), r: a.rate, m: a.method, e: a.maturityDate }));
+  const logs = L(f.fundLogs).map(l => ({ l, d: depositOf(l) })).filter(o => o.d).map(({ l, d }) => ({ ...d, id: l.id, k: "dep", fundId: l.fundId, date: l.date, person: l.person }));
+  return [...logs, ...books].filter(o => fundId === undefined || o.fundId === fundId).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+}
 export const ymOf = x => String(x.date || x.month || "").slice(0, 7);
 export const amt = t => Math.abs(n(t.amount));
 /** Mục đã được Hiếu/Vi xác nhận trong bản mới. Dữ liệu từ bản Finance cũ chưa có owner nên chưa được cộng. */
@@ -45,6 +88,12 @@ export function moves(f) {
     else out.push({ ...b, from: t.accountId });
   });
   L(f.fundLogs).forEach(l => {
+    const d = depositOf(l);
+    if (d) { // tiền rời tài khoản khi gửi, quay về khi rút
+      if (l.accountId) out.push({ date: l.date, createdAt: l.createdAt, amount: n(d.p), from: l.accountId });
+      if (d.c && d.to) out.push({ date: d.c, createdAt: d.ct, amount: n(d.p), to: d.to });
+      return;
+    }
     if (n(l.amount) > 0 && l.accountId && l.toAccountId && l.accountId !== l.toAccountId) out.push({ date: l.date, createdAt: l.createdAt, amount: n(l.amount), from: l.accountId, to: l.toAccountId });
   });
   return out;
@@ -80,10 +129,12 @@ export const quotaOf = (f, x, person) => {
   return Math.round(n(person === "Vi" ? f.config.incomeVi : f.config.incomeHieu) * n(r ?? x.ratio) / 100);
 };
 export const paidIn = (f, id, ym, person) => sum(fundLogs(f, id).filter(l => n(l.amount) > 0 && !isMove(l) && ymOf(l) === ym && (!person || l.person === person)), l => l.amount);
+/** Đầu tháng đóng tiền: quỹ hằng tháng không ghi hạn riêng thì hạn là ngày này. */
+export const DUE_DAY = 5;
 /** full: đủ · part: đang đóng · none: chưa đóng nhưng còn hạn · late: thiếu và đã quá hạn · off: không đặt định mức */
 export function fundMonth(f, x, ym, today) {
-  const qh = quotaOf(f, x, "Hiếu"), qv = quotaOf(f, x, "Vi"), h = paidIn(f, x.id, ym, "Hiếu"), v = paidIn(f, x.id, ym, "Vi");
-  const quota = qh + qv, paid = h + v, late = ym < today.slice(0, 7) || (ym === today.slice(0, 7) && n(x.dueDay) > 0 && +today.slice(8, 10) > n(x.dueDay));
+  const wait = !!waitingFor(f, x), qh = wait ? 0 : quotaOf(f, x, "Hiếu"), qv = wait ? 0 : quotaOf(f, x, "Vi"), h = paidIn(f, x.id, ym, "Hiếu"), v = paidIn(f, x.id, ym, "Vi");
+  const quota = qh + qv, paid = h + v, due = n(x.dueDay) || (isGoal(x) ? 0 : DUE_DAY), late = ym < today.slice(0, 7) || (ym === today.slice(0, 7) && due > 0 && +today.slice(8, 10) > due);
   return { qh, qv, h, v, quota, paid, status: !quota ? "off" : paid >= quota ? "full" : late ? "late" : paid > 0 ? "part" : "none" };
 }
 
@@ -100,21 +151,29 @@ export function gifts(f) {
     return { t, back, mine, left: t.giftClosed ? 0 : Math.max(0, amt(t) - back) };
   });
 }
+/** Khoản chi đã ghi nhưng chưa trừ quỹ nào, kèm quỹ nên trừ. Chỉ để xem trước, không tự áp dụng. */
+export function unassigned(f) {
+  const linked = new Set(L(f.funds).flatMap(x => String(x.historyId || "").split(","))), seen = new Set();
+  return L(f.historyTx).filter(t => t.type === "Chi" && !t.fundId && !linked.has(t.id) && fundFor(f, t.category)).sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .map(t => { const k = [ymOf(t), t.category, amt(t)].join("|"), dup = seen.has(k); seen.add(k); return { t, fundId: fundFor(f, t.category), dup }; });
+}
 /** Mục tiêu có thời hạn: mỗi tháng cần gom bao nhiêu để kịp. Tháng này cũng được tính. */
 export function goalPlan(f, x, today) {
-  const have = Math.max(0, fundBalance(f, x)), target = n(x.target), missing = Math.max(0, target - have);
+  const items = GROUP_FUNDS.includes(x.id) ? itemsOf(f, x.id) : [];
+  const have = Math.max(0, fundBalance(f, x)) + sum(items, i => Math.max(0, fundBalance(f, i))), target = n(x.target) || sum(items, i => i.target), missing = Math.max(0, target - have);
   const months = x.deadline ? (+x.deadline.slice(0, 4) - +today.slice(0, 4)) * 12 + +x.deadline.slice(5, 7) - +today.slice(5, 7) + 1 : 0;
-  return { have, target, missing, pct: target ? Math.min(100, Math.floor(have / target * 100)) : 0, late: !!x.deadline && missing > 0 && x.deadline < today, perMonth: months > 0 ? Math.ceil(missing / months) : 0 };
+  return { items, have, target, missing, pct: target ? Math.min(100, Math.floor(have / target * 100)) : 0, late: !!x.deadline && missing > 0 && x.deadline < today, perMonth: months > 0 ? Math.ceil(missing / months) : 0 };
 }
 export function wealth(f) {
   const mv = moves(f), acc = L(f.accounts).filter(ready), as = L(f.assets).filter(ready), db = L(f.debts).filter(ready);
   const isCash = a => a.type === "cash";
   const cash = sum(acc.filter(isCash), a => accountBalance(f, a, mv)), bank = sum(acc.filter(a => !isCash(a)), a => accountBalance(f, a, mv));
-  const saving = sum(as.filter(isSaving), a => assetValue(f, a, mv)), invest = sum(as.filter(a => !isSaving(a)), a => assetValue(f, a, mv));
+  const own = L(f.fundLogs).map(l => ({ l, d: depositOf(l) })).filter(o => o.d && !o.d.c), saved = id => sum(own.filter(o => !id || o.l.fundId === id), o => o.d.p);
+  const saving = saved() + sum(as.filter(isSaving), a => assetValue(f, a, mv)), invest = sum(as.filter(a => !isSaving(a)), a => assetValue(f, a, mv));
   const funds = L(f.funds).filter(x => !x.archived);
   const fundTotal = sum(funds, x => fundBalance(f, x));
   // Phần quỹ đang gửi tiết kiệm đã nằm ở "saving", chỉ phần còn lại mới chiếm tiền trong tài khoản.
-  const fundInAcc = sum(funds, x => { const b = Math.max(0, fundBalance(f, x)), s = sum(as.filter(a => isSaving(a) && a.fundId === x.id), a => assetValue(f, a, mv)); return Math.max(0, b - s); });
+  const fundInAcc = sum(funds, x => { const b = Math.max(0, fundBalance(f, x)), s = saved(x.id) + sum(as.filter(a => isSaving(a) && a.fundId === x.id), a => assetValue(f, a, mv)); return Math.max(0, b - s); });
   const giftDebt = sum(gifts(f), g => g.left), debt = sum(db, d => debtLeft(f, d)) + giftDebt, owes = p => sum(db.filter(d => d.owner === p), d => debtLeft(f, d));
   const known = acc.length + as.length > 0;
   const debtKnown = db.length > 0 || f.debtNone === true || (!n(f.config?.debtHieu) && !n(f.config?.debtVi));
@@ -155,7 +214,7 @@ export function groupSummary(f, ym, today) {
   return GROUPS.map(g => {
     const items = g.cats.map(c => { const a = lines.filter(l => l.cat === c); return { name: c, plan: sum(a, l => l.limit), actual: sum(a, l => l.actual) }; });
     if (g.id === "goal") {
-      L(f.funds).filter(x => isOpen(x) && isGoal(x)).forEach(x => { const m = fundMonth(f, x, ym, today); if (m.quota || m.paid) items.push({ name: "Đóng " + x.name, plan: m.quota, actual: m.paid, transfer: true }); });
+      L(f.funds).filter(x => isOpen(x) && (isGoal(x) || n(x.target) > 0)).forEach(x => { const m = fundMonth(f, x, ym, today); if (m.quota || m.paid) items.push({ name: "Đóng " + x.name, plan: m.quota, actual: m.paid, transfer: true }); });
       const pay = sum(monthSummary(f, ym).rows.filter(t => t.type === "Trả nợ" && !fundIdOf(t)), amt);
       if (pay) items.push({ name: "Trả nợ (không lấy từ quỹ)", plan: 0, actual: pay, transfer: true });
     }

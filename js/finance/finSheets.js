@@ -3,7 +3,7 @@
 // Không ghi mật khẩu dạng văn bản hoặc API secret vào frontend.
 import { state, save, refresh } from "../store.js";
 import { TX_TYPES, ensureOpening, fundBalance } from "./finCalc.js";
-import { DEFAULT_FUNDS, migrateWishlist } from "./finData.js";
+import { DEFAULT_FUNDS, migrateWishlist, setupFunds } from "./finData.js";
 
 const SYNC_CFG_KEY = "FIN_HV_SYNC_CFG";
 export const SNAPSHOT_KEY = "LIFE_GAME_FIN_BEFORE_SYNC"; // bản Finance ngay trước lần đồng bộ gần nhất
@@ -72,7 +72,7 @@ const tagged = x => !!(x.note || x.fundId || x.giftId || x.giftClosed);
 const withTags = x => [x.note, x.giftClosed && "[Đã khép]", x.giftId && `[Mừng: ${x.giftId}]`, x.fundId && `[Quỹ: ${x.fundId}]`].filter(Boolean).join(" ");
 
 // APP_FUNDS cũng chưa có cột cho mục tiêu: gói các trường này thành phần cuối của "details", nên không phải sửa Code.gs.
-const GOAL_KEYS = ["kind", "deadline", "priority", "hold", "done", "historyId", "note"], META = "#app ";
+const GOAL_KEYS = ["kind", "deadline", "priority", "hold", "done", "historyId", "note", "afterId", "parent", "src", "v"], META = "#app ";
 const packDetails = x => {
   const meta = Object.fromEntries(GOAL_KEYS.filter(k => x[k]).map(k => [k, x[k]]));
   return [...[].concat(x.details || []), ...(Object.keys(meta).length ? [META + JSON.stringify(meta).replace(/\|/g, "/")] : [])].join(" | ");
@@ -80,7 +80,7 @@ const packDetails = x => {
 function unpackDetails(v, o) {
   const parts = v ? String(v).split(" | ") : [], tag = parts.find(p => p.startsWith(META)), rest = parts.filter(p => !p.startsWith(META));
   let meta = null; try { meta = tag ? JSON.parse(tag.slice(META.length)) : null; } catch { /* phần gói bị sửa tay: giữ bản trên máy */ }
-  return { details: v ? rest : o.details || [], ...(meta ? Object.fromEntries(GOAL_KEYS.map(k => [k, meta[k] || ""])) : {}) };
+  return { details: v ? rest : o.details || [], ...(meta ? { ...Object.fromEntries(GOAL_KEYS.map(k => [k, meta[k] || ""])), src: meta.src || o.src || "" } : { v: "" }) }; // v trống: dòng của bản cũ, setupFunds sẽ đặt lại
 }
 
 /** Ghi chú + mã quỹ của một dòng HISTORY. Sheet chưa có cột "note", hoặc cột vừa được thêm nên còn trống: giữ bản trên máy. */
@@ -291,6 +291,7 @@ export function pullAllFromSheets() {
         }
         S().noteOk = true;
       }
+      setupFunds(state.finance).forEach(id => enqueue("upsert", "FUNDS", id));
       migrateWishlist(state.finance).forEach(id => enqueue("upsert", "FUNDS", id)); // món mới thêm trên tab WISHLIST
       ensureOpening(state.finance); S().openingOk = true;
       state.finance.funds.forEach(x => { const b = Math.round(fundBalance(state.finance, x)); if (b !== n(x.saved)) { x.saved = b; enqueue("upsert", "FUNDS", x.id); } });

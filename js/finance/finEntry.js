@@ -2,8 +2,8 @@
 import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, calcPeriodSummary, currentMonth, ENTRY_CATEGORIES, USERS, SCOPES } from "./finData.js";
-import { TX_TYPES, ready, debtLeft, isOpen, GIFT_FUND } from "./finCalc.js";
-import { places } from "./finMoney.js";
+import { TX_TYPES, ready, debtLeft, fundFor } from "./finCalc.js";
+import { places, fundOptions } from "./finMoney.js";
 import { todayStr } from "./engine.js";
 
 const ACC_LABEL = { Chi: "Trả từ tài khoản", Thu: "Nhận vào tài khoản", "Chuyển": "Chuyển từ", "Trả nợ": "Trả từ tài khoản", Vay: "Nhận vào tài khoản" };
@@ -15,8 +15,12 @@ document.addEventListener("input", e => {
   const el = e.target, box = el.dataset?.draft && el.closest("[data-box]"); if (!box) return;
   const d = (drafts[box.dataset.box] = drafts[box.dataset.box] || {});
   d[el.dataset.draft] = el.value;
+  // Danh mục tự chọn quỹ cho khoản chi mới, trừ khi người nhập đã tự chọn quỹ. Khoản đang sửa thì giữ nguyên.
+  const pickFund = () => { if (box.dataset.box === box.dataset.person && d.fundId === undefined) box.querySelector('[data-draft="fundId"]').value = box.querySelector('[data-draft="type"]').value === "Chi" ? fundFor(state.finance, box.querySelector('[data-draft="category"]').value) : ""; };
+  if (el.dataset.draft === "category") pickFund();
   if (el.dataset.draft !== "type") return;
   if (!d.category) box.querySelector('[data-draft="category"]').value = el.value === "Thu" ? "Lương" : "Sinh hoạt";
+  pickFund();
   box.querySelectorAll("[data-for]").forEach(x => { x.hidden = !x.dataset.for.split(",").includes(el.value); });
   box.querySelector("[data-acc]").textContent = ACC_LABEL[el.value];
 });
@@ -48,7 +52,7 @@ function entryBox(person, ed) {
       <label class="fhv-field"><span data-acc>${ACC_LABEL[type]}</span>${pair("accountId", [["", "Không ghi"], ...places(type === "Chuyển" || !!ed)], g("accountId", ""))}</label>
       <label class="fhv-field" ${only("Chuyển")}>Chuyển sang${pair("toAccountId", [["", "Chọn nơi nhận"], ...places()], g("toAccountId", ""))}</label>
       <label class="fhv-field" ${only("Trả nợ,Vay")}>Khoản nợ${pair("debtId", [["", f.debts.some(ready) ? "Chọn khoản nợ" : "Chưa có, thêm ở PRESENT"], ...f.debts.filter(ready).map(x => [x.id, `${x.party} (${x.owner}, còn ${vnd(debtLeft(f, x))})`])], g("debtId", ""))}</label>
-      <label class="fhv-field" ${only("Chi,Trả nợ")}>Lấy từ quỹ${pair("fundId", [["", "Không lấy từ quỹ"], ...f.funds.filter(x => (isOpen(x) && x.id !== GIFT_FUND) || x.id === ed?.fundId).map(x => [x.id, x.name])], g("fundId", ""))}</label>
+      <label class="fhv-field" ${only("Chi,Trả nợ")}>Lấy từ quỹ${pair("fundId", [["", "Không lấy từ quỹ"], ...fundOptions(ed?.fundId)], g("fundId", ed || type !== "Chi" ? "" : fundFor(f, g("category", "Sinh hoạt"))))}</label>
       <label class="fhv-field" ${only("Chi,Thu")}>Cho ai${sel("scope", SCOPES, g("scope", "Cá nhân"))}</label>
       ${ed ? `<label class="fhv-field">Giao dịch của${sel("actor", USERS, g("actor", person))}</label>` : ""}
     </div>

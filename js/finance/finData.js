@@ -1,7 +1,7 @@
 // FINANCE MANAGEMENT SYSTEM – HIẾU & VI
 // Single Source of Truth schema & shared calculation helpers (7 modules).
 import { state } from "../store.js";
-import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG } from "./finCalc.js";
+import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG, GROUP_FUNDS } from "./finCalc.js";
 
 export const FIN_MODULES = [
   { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tiền đang có, thu chi, đóng quỹ và ngân sách trong tháng." },
@@ -75,11 +75,11 @@ export const DEFAULT_FUNDS = () => ([
     details: ["Tiền nhà", "Điện nước", "Đi chợ", "Mạng, rác"]
   },
   {
-    id: "fund_tietkiem", name: "Quỹ 2 – Tiết kiệm", ratio: 40, ratioHieu: 50, ratioVi: 30, target: 1420000000, saved: 0,
+    id: "fund_tietkiem", name: "Quỹ 5 – Tiết kiệm", kind: "monthly", afterId: "fund_trano", v: 1, ratio: 40, ratioHieu: 50, ratioVi: 30, target: 1420000000, saved: 0,
     details: ["Đám cưới", "Dự phòng ốm đau: 20tr", "Sinh con: 100tr", "Mua đồ gia đình: 100tr", "Mua xe: 200tr", "Mua nhà: 1 tỷ"]
   },
   {
-    id: "fund_rieng", name: "Quỹ 3 – Tài khoản riêng", ratio: 15, ratioHieu: 15, ratioVi: 10, target: 0, saved: 0,
+    id: "fund_rieng", name: "Quỹ 2 – Chi tiêu riêng", v: 1, ratio: 15, ratioHieu: 15, ratioVi: 10, target: 0, saved: 0,
     details: ["Hiếu", "Vi", "Không xin phép / Không báo cáo"]
   },
   {
@@ -87,19 +87,49 @@ export const DEFAULT_FUNDS = () => ([
     details: ["Đầu tư", "Học tập", "Công cụ làm việc", "Phát triển kỹ năng"]
   },
   {
-    id: "fund_trano", name: "Quỹ 5 – Trả nợ riêng", ratio: 15, ratioHieu: 0, ratioVi: 30, target: 200000000, saved: 0,
+    id: "fund_trano", name: "Quỹ 3 – Trả nợ (Gửi tiết kiệm)", kind: "monthly", v: 1, ratio: 15, ratioHieu: 0, ratioVi: 30, target: 200000000, saved: 0,
     details: ["Nợ Vi: 200 triệu"]
   },
-  { id: GIFT_FUND, name: "Mừng cưới", kind: "gift", ratio: 0, ratioHieu: 0, ratioVi: 0, target: 0, saved: 0, details: [] }
+  ...[["fund_sinhcon", "Quỹ 6 – Sinh con", ["Quỹ sinh con", "Khám tiền hôn nhân"]], ["fund_nhacua", "Quỹ 7 – Nhà cửa", ["Sửa thấm", "Sửa cổng"]],
+    ["fund_giadinh", "Quỹ 8 – Mua sắm gia đình", ["Thiết bị gia dụng"]], ["fund_nangcap", "Quỹ 9 – Mua sắm nâng cấp", ["Máy tính PC", "Laptop", "Bằng lái xe ô tô", "Xe ô tô", "Điện thoại"]]]
+    .map(([id, name, details]) => ({ id, name, kind: "goal", ratio: 0, ratioHieu: 0, ratioVi: 0, target: 0, saved: 0, details, priority: "Trung bình" })),
+  { id: GIFT_FUND, name: "Quỹ 10 – Mừng cưới", v: 1, kind: "gift", ratio: 0, ratioHieu: 0, ratioVi: 0, target: 0, saved: 0, details: [] }
 ]);
-/** WISHLIST cũ → mục tiêu trong funds[]. Mỗi món chuyển đúng một lần, mã cố định nên hai máy không tạo trùng. wishlist[] được giữ nguyên. */
+const OLD_NAMES = { fund_rieng: "Quỹ 3 – Tài khoản riêng", fund_trano: "Quỹ 5 – Trả nợ riêng", fund_tietkiem: "Quỹ 2 – Tiết kiệm", [GIFT_FUND]: "Mừng cưới" };
+const flat = s => String(s || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/** Đánh số lại quỹ và thêm Quỹ 6 đến 9. Mã quỹ giữ nguyên nên số dư, lần đóng, khoản chi không đổi. Mỗi quỹ làm một lần (v = 1);
+ *  tên đã tự sửa thì không đụng vào. Trả về mã các quỹ vừa đổi để gửi lên Sheet. */
+export function setupFunds(f) {
+  const out = [], def = DEFAULT_FUNDS();
+  Object.entries(OLD_NAMES).forEach(([id, old]) => {
+    const x = f.funds.find(y => y.id === id), d = def.find(y => y.id === id); if (!x || x.v) return;
+    if (flat(x.name) === flat(old)) x.name = d.name;
+    if (d.kind) x.kind = d.kind;
+    if (d.afterId) x.afterId = d.afterId;
+    x.v = 1; out.push(id);
+  });
+  [...GROUP_FUNDS, GIFT_FUND].forEach(id => { if (!f.funds.some(x => x.id === id)) { f.funds.push(def.find(x => x.id === id)); out.push(id); } });
+  return out;
+}
+/** WISHLIST cũ → mục tiêu trong funds[]. Mỗi món chuyển đúng một lần, wishlist[] được giữ nguyên.
+ *  Nhận ra món đã chuyển bằng TÊN GỐC (src), vì mã WL trên Sheet có thể bị xếp lại và trỏ sang món khác. */
 export function migrateWishlist(f) {
-  const have = new Set(f.funds.map(x => x.id)), added = [];
+  const added = [], names = new Set(f.wishlist.map(w => flat(w.name)));
+  const goals = f.funds.filter(x => x.id.startsWith("GOAL_") && !x.id.startsWith("GOAL_fund"));
+  goals.forEach(x => {
+    if (x.src) return;
+    x.src = names.has(flat(x.name)) ? x.name : f.wishlist.find(w => `GOAL_${w.id}` === x.id)?.name || x.name; added.push(x.id);
+  });
+  const free = new Set(goals), used = new Set(f.funds.map(x => x.id));
   f.wishlist.forEach(w => {
-    const id = `GOAL_${w.id}`; if (!w.id || have.has(id)) return;
+    if (!w.id) return;
+    const mine = [...free].filter(x => flat(x.src) === flat(w.name || "Chưa đặt tên")), hit = mine.find(x => x.id === `GOAL_${w.id}`) || mine[0];
+    if (hit) { free.delete(hit); return; }
+    let id = `GOAL_${w.id}`; if (used.has(id)) id += "_" + flat(w.name).replace(/ /g, "-"); // mã cũ đã thuộc món khác
+    if (used.has(id)) return; used.add(id);
     const done = w.status === "Đã mua";
     f.funds.push({
-      id, name: w.name || "Chưa đặt tên", kind: "goal", ratio: 0, ratioHieu: 0, ratioVi: 0, target: Math.round(n(w.estimatedPrice)), saved: 0, opening: 0, details: [],
+      id, name: w.name || "Chưa đặt tên", src: w.name || "Chưa đặt tên", kind: "goal", ratio: 0, ratioHieu: 0, ratioVi: 0, target: Math.round(n(w.estimatedPrice)), saved: 0, opening: 0, details: [],
       deadline: w.deadline || "", priority: w.priority || "Trung bình", hold: w.status === "Hoãn", done: done ? "x" : "", historyId: w.historyId || "", note: w.note || "", archived: w.status === "Hủy"
     });
     added.push(id);
@@ -167,7 +197,7 @@ export function ensureFinanceSchema(f) {
   if (!f.settings) f.settings = d.settings;
   if (!f.ui) f.ui = d.ui;
   ["accounts", "assets", "debts", "budgets"].forEach(k => { if (!Array.isArray(f[k])) f[k] = []; });
-  if (!f.funds.some(x => x.id === GIFT_FUND)) f.funds.push(DEFAULT_FUNDS().find(x => x.id === GIFT_FUND));
+  setupFunds(f);
   migrateWishlist(f);
   ensureOpening(f);
 }

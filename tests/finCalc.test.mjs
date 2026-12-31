@@ -76,7 +76,7 @@ test("đổi chủ tài sản: tổng giữ nguyên. Mục từ bản cũ chưa 
 });
 test("quỹ trả nợ 50 triệu, Hiếu đóng 20: còn thiếu 30; quá hạn khi sang tháng sau", () => {
   const f = base(); log(f, { fundId: "no", amount: 20e6 }); assert.equal(C.fundTotals(f, f.funds[1]).missing, 30e6);
-  assert.equal(C.fundMonth(f, f.funds[0], "2026-01", now).status, "none"); assert.equal(C.fundMonth(f, f.funds[0], "2026-01", "2026-02-01").status, "late");
+  assert.equal(C.fundMonth(f, f.funds[0], "2026-01", "2026-01-05").status, "none"); assert.equal(C.fundMonth(f, f.funds[0], "2026-01", "2026-01-06").status, "late"); assert.equal(C.fundMonth(f, f.funds[0], "2026-01", "2026-02-01").status, "late");
 });
 test("lãi 8,9% trên 20 triệu", () => {
   const i = C.interest(20e6, 8.9); assert.deepEqual([i.year, i.month, i.day, i.final], [1780000, 148333, 4877, 21780000]);
@@ -109,4 +109,34 @@ test("Chuyển giữa hai quỹ không tính là đóng mới", () => {
   const f = { ...giftState([]), funds: [{ id: "a", opening: 0 }, { id: "b", opening: 0, target: 1e7, deadline: "2027-02-28" }], fundLogs: [{ id: "1", date: "2026-12-01", fundId: "a", person: "Hiếu", amount: 4e6 }, { id: "2", date: "2026-12-02", fundId: "a", person: "Hiếu", amount: -1e6, note: "[Chuyển quỹ] sang b" }, { id: "3", date: "2026-12-02", fundId: "b", person: "Hiếu", amount: 1e6, note: "[Chuyển quỹ] từ a" }] };
   assert.equal(C.paidIn(f, "a", "2026-12") + C.paidIn(f, "b", "2026-12"), 4e6);
   const g = C.goalPlan(f, f.funds[1], "2026-12-31"); assert.equal(g.pct, 10); assert.equal(g.perMonth, 3e6);
+});
+
+/* ---------- xếp quỹ, khoản gửi, trừ quỹ theo danh mục (v2.23.0) ---------- */
+const dep = (d, o = {}) => ({ id: "g", date: "2026-01-12", person: "Hiếu", fundId: "no", amount: d.p, note: C.depositNote({ r: 9, ...d }), ...o });
+test("gửi 20 triệu 9%: 150.000đ/tháng, 4.932đ/ngày; tổng tài sản giữ nguyên, quỹ tăng một lần", () => {
+  const f = base(), a = C.wealth(f); f.fundLogs.push(dep({ p: 20e6, note: "VCB" }, { accountId: "bank" }));
+  const b = C.wealth(f), d = C.deposits(f, "no").find(o => o.k === "dep"), i = C.interest(d.p, d.r, d.date, d.e, d.m);
+  assert.deepEqual([i.month, i.day, d.note], [150000, 4932, "VCB"]);
+  assert.deepEqual([b.total, b.bank, b.saving, b.fundTotal, b.fundInAcc], [a.total, 30e6, 20e6, 20e6, 0]); assert.equal(C.paidIn(f, "no", "2026-01"), 20e6);
+});
+test("gửi tiền có sẵn trong quỹ: số dư quỹ không đổi. Rút về: tiền quay lại tài khoản", () => {
+  const f = base(); log(f, { fundId: "no", amount: 20e6 }); const a = C.wealth(f), l = dep({ p: 15e6 }, { amount: 0, accountId: "bank" }); f.fundLogs.push(l);
+  let w = C.wealth(f); assert.deepEqual([w.fundTotal, w.total, w.free, w.saving], [20e6, a.total, a.free, 15e6]);
+  l.note = C.depositNote({ p: 15e6, r: 9, c: "2026-02-01", to: "bank" }); w = C.wealth(f); assert.deepEqual([w.total, w.bank, w.saving, w.free], [a.total, 50e6, 0, a.free]);
+});
+test("Quỹ 5 chỉ bắt đầu khi Quỹ 3 đủ", () => {
+  const f = base(); f.funds.push({ id: "tk5", fixHieu: 5e6, opening: 0, afterId: "no" }); const x = f.funds[2];
+  assert.equal(C.fundMonth(f, x, "2026-01", now).quota, 0); log(f, { fundId: "no", amount: 50e6 }); assert.equal(C.fundMonth(f, x, "2026-01", now).quota, 5e6);
+});
+test("món tự vào đúng quỹ; quỹ gom cộng giá món", () => {
+  const g = name => C.parentOf({ id: "FUND-1", kind: "goal", name });
+  assert.deepEqual(["Khám tiền hôn nhân", "Sửa thấm nhà Vi", "Mua Máy giặt", "Mua laptop Hiếu", "Quỹ mua xe ô tô điện", "Mua nhà", "Đám cưới"].map(g), ["fund_sinhcon", "fund_nhacua", "fund_giadinh", "fund_nangcap", "fund_nangcap", "", ""]);
+  const f = { funds: [{ id: "fund_nangcap", kind: "goal", opening: 5e6 }, { id: "G1", kind: "goal", name: "Laptop", target: 15e6, opening: 1e6 }], fundLogs: [], historyTx: [] }, p = C.goalPlan(f, f.funds[0], now);
+  assert.deepEqual([p.target, p.have, p.missing], [15e6, 6e6, 9e6]);
+});
+test("quỹ mặc định theo danh mục; khoản cũ chỉ được liệt kê", () => {
+  const f = { funds: [{ id: "fund_chung" }, { id: "fund_rieng" }], historyTx: [] };
+  assert.deepEqual(["Sinh hoạt", "Nhà ở", "Gia đình", "Mua sắm", "Giải trí", "Di chuyển"].map(c => C.fundFor(f, c)), ["fund_chung", "fund_chung", "fund_chung", "fund_rieng", "fund_rieng", ""]);
+  tx(f, { type: "Chi", amount: -5e5, category: "Sinh hoạt" }); tx(f, { type: "Chi", amount: -5e5, category: "Sinh hoạt" }); tx(f, { type: "Chi", amount: -1, category: "Quỹ chung" });
+  assert.deepEqual(C.unassigned(f).map(r => r.dup), [false, true]); assert.equal(C.fundBalance(f, f.funds[0]), 0);
 });
