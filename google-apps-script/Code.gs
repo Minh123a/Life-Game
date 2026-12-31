@@ -11,10 +11,13 @@
  *    - ACCESS_HASH_VI   : mã SHA-256 hex của mật khẩu Vi
  *    (Nếu chưa cấu hình, bạn có thể tạm chạy ở chế độ Deploy "Only myself" hoặc đặt mã hash ngay.)
  * 4. Deploy -> New deployment -> Web app -> Execute as: Me -> Who has access: Anyone (nhờ xác thực token).
+ *    CẬP NHẬT SCRIPT ĐÃ CÓ: dán đè code mới, Save, rồi Deploy -> Manage deployments -> Edit (bút chì) -> Version: New version -> Deploy.
+ *    Làm cách này thì địa chỉ Web App giữ nguyên.
  * 5. Sao chép URL Web App và dán vào phần Cài đặt Đồng bộ trong ứng dụng Finance.
  */
 
 const SPREADSHEET_ID = "1H1A9-3QONGHHmOcB7ajDYkO43fCqqLVyz37mb68FTdI";
+const SCRIPT_VERSION = 2; // app dựa vào số này để biết script đã có tab APP_FUNDS
 const SHEETS = {
   CONFIG: "CONFIG",
   PLAN: "PLAN",
@@ -22,9 +25,16 @@ const SHEETS = {
   HISTORY: "HISTORY",
   FORECAST: "FORECAST",
   FUNDS: "FUNDS",
+  APP_FUNDS: "APP_FUNDS",
   FUND_LOGS: "FUND_LOGS",
   WISHLIST: "WISHLIST",
   OVERVIEW: "OVERVIEW"
+};
+
+// Hai tab do app quản lý, tự tạo khi chưa có. Tab FUNDS là bảng tự kẻ của người dùng: script không đọc và không ghi vào đó.
+const AUTO_TABS = {
+  APP_FUNDS: ["id", "name", "ratio", "ratioHieu", "ratioVi", "target", "saved", "opening", "fixHieu", "fixVi", "dueDay", "archived", "hieuAlloc", "viAlloc", "details", "updatedAt"],
+  FUND_LOGS: ["id", "date", "month", "person", "fundId", "amount", "note", "accountId", "toAccountId", "createdAt", "updatedAt"]
 };
 
 function jsonResponse(obj) {
@@ -35,9 +45,9 @@ function jsonResponse(obj) {
 function getSheet(name) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sh = ss.getSheetByName(name);
-  if (!sh && name === "FUND_LOGS") {
+  if (!sh && AUTO_TABS[name]) {
     sh = ss.insertSheet(name);
-    sh.appendRow(["id", "date", "month", "person", "fundId", "amount", "note", "updatedAt"]);
+    sh.appendRow(AUTO_TABS[name]);
   }
   if (!sh) throw new Error("Không tìm thấy sheet: " + name);
   return sh;
@@ -81,6 +91,7 @@ function doGet(e) {
     if (action === "ping") {
       return jsonResponse({
         ok: true,
+        version: SCRIPT_VERSION,
         spreadsheetId: SPREADSHEET_ID,
         serverTime: new Date().toISOString(),
         tabs: Object.values(SHEETS)
@@ -100,28 +111,28 @@ function doPost(e) {
     if (!auth.ok) return jsonResponse(auth);
 
     const action = payload.action || "pull";
+    lock.waitLock(15000);
     if (action === "pull") {
       return jsonResponse({
         ok: true,
         syncedAt: new Date().toISOString(),
         user: auth.user,
+        version: SCRIPT_VERSION,
         data: {
           config: sheetToObjects(SHEETS.CONFIG),
           plan: sheetToObjects(SHEETS.PLAN),
           history: sheetToObjects(SHEETS.HISTORY),
           forecast: sheetToObjects(SHEETS.FORECAST),
-          funds: sheetToObjects(SHEETS.FUNDS),
+          appFunds: sheetToObjects(SHEETS.APP_FUNDS),
           fundLogs: sheetToObjects(SHEETS.FUND_LOGS),
           wishlist: sheetToObjects(SHEETS.WISHLIST)
         }
       });
     }
 
-    lock.waitLock(15000);
-
     if (action === "upsert_row") {
       const sheetName = SHEETS[String(payload.sheet || "").toUpperCase()];
-      if (!sheetName || sheetName === SHEETS.OVERVIEW || sheetName === SHEETS.PRESENT) {
+      if (!sheetName || sheetName === SHEETS.OVERVIEW || sheetName === SHEETS.FUNDS || sheetName === SHEETS.PRESENT) {
         return jsonResponse({ ok: false, error: "Sheet không hợp lệ để ghi dữ liệu." });
       }
       const rowObj = payload.row || {};
@@ -147,13 +158,17 @@ function doPost(e) {
         // Đã kiểm tra không trùng ID
       }
 
+      const cellFor = h => (h === "updatedAt" ? new Date().toISOString() : rowObj[h]);
       const rowArr = headers.map(h => {
-        if (h === "updatedAt") return new Date().toISOString();
-        return rowObj[h] !== undefined ? rowObj[h] : "";
+        const v = h ? cellFor(h) : undefined;
+        return v !== undefined && v !== null ? v : "";
       });
 
       if (foundRow > 0) {
-        sh.getRange(foundRow, 1, 1, headers.length).setValues([rowArr]);
+        // Chỉ ghi vào cột app có dữ liệu; cột không tiêu đề hoặc cột lạ (ghi chú viết tay) được giữ nguyên.
+        headers.forEach((h, i) => {
+          if (h && (h === "updatedAt" || rowObj[h] !== undefined)) sh.getRange(foundRow, i + 1).setValue(rowArr[i]);
+        });
       } else {
         sh.appendRow(rowArr);
       }

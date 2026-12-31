@@ -81,6 +81,7 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 - **Quy tắc tiền:** tiền thật nằm ở `accounts[]` và `assets[]`. Quỹ là phần tiền dành riêng, KHÔNG cộng vào tài sản. Đóng quỹ không phải chi. Sổ tiết kiệm có `fundId` là nơi giữ tiền của quỹ đó. Mọi tab lấy số từ `finCalc.js`.
 - Số dư = số lúc khai báo (`openingDate`, `openingTs`) + các khoản ghi sau đó. `funds[].saved` chỉ là bản sao của số dư tính được, để Sheet đọc.
 - **Chưa giải quyết:** tài khoản, tài sản, nợ, ngân sách và định mức quỹ cố định chưa đồng bộ giữa hai máy (`Code.gs` chưa có bảng); tài khoản và khoản nợ gắn với giao dịch cũng vậy. Mã quỹ của HISTORY được gửi kèm trong ghi chú `[Quỹ: …]`. Lãi tiết kiệm chỉ là dự kiến, khi nhận phải ghi Thu. Chưa thử Google Sheet thật.
+- **Đồng bộ (v2.21.1):** quỹ ở tab `APP_FUNDS`; tab `FUNDS` là bảng tự kẻ, không dùng. `Code.gs` version 2 phải được dán lại vào Apps Script. Còn thiếu: tài khoản, tài sản, nợ, ngân sách chưa có tab.
 - **Bước tiếp theo:** giai đoạn 2 HISTORY + OVERVIEW (phố 3D và phân tích 3/6/12 tháng) → FORECAST → ASSETS + WISHLIST. Nên mở rộng `Code.gs` cho các bảng còn thiếu ở giai đoạn 2.
 
 ## 5. Việc tiếp theo (Phase 2 — Finance, bản cũ)

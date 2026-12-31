@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.21.1] — 2026-12-31 · Sửa đồng bộ Google Sheet
+**Changed:** `Code.gs` (version 2, **cần dán lại và deploy bản mới**): quỹ của app nằm ở tab `APP_FUNDS` tự tạo, không đọc hay ghi tab `FUNDS` tự kẻ; sửa dòng chỉ ghi vào cột app biết, giữ nguyên cột viết tay. `finSheets.js` gửi thêm `opening`, `fixHieu`, `fixVi`, `dueDay`, `archived` của quỹ.
+**Fixed:** đồng bộ luôn báo "Không tìm thấy cột id"; mất `note` và `fundId` khi HISTORY thiếu cột `note`; quỹ bị đưa về mặc định khi tab FUNDS không phải bảng của app. Ô URL từ chối link Sheet.
+**Data:** thêm `sync.noteOk`. Không đổi khóa lưu trữ.
+**Testing:** chạy `Code.gs` trong bộ nhớ trên bản sao cấu trúc Sheet thật, hai máy, script cũ và mới. **Chưa thử trên Apps Script thật.**
+**Notes:** Trên Sheet cần gõ `note` vào ô J1 của HISTORY. Dòng HISTORY không có `id` thì app không đọc.
+
 ## [2.21.0] — 2026-12-31 · Finance giai đoạn 1: PRESENT và FUNDS mới
 **Added:** `js/finance/finCalc.js` (bộ tính toán dùng chung, hàm thuần), `finPresent.js` (PRESENT mới), `finMoney.js` (cửa sổ khai báo tài khoản, tài sản, nợ, ngân sách, quỹ; xử lý vượt ngân sách), `tests/finCalc.test.mjs`. Giao dịch loại Chuyển, Trả nợ, Vay; chọn tài khoản và quỹ khi nhập. Bản sao dữ liệu trước nâng cấp: khóa `LIFE_GAME_V2_BEFORE_2.21.0`, tải về ở Cài đặt của Finance.
 **Changed:** `finFunds.js` viết lại; thứ tự tab: PRESENT đứng đầu; `#finance/<tab>` mở đúng tab; Finance mở ở tháng hiện tại; cài mới không còn thu nhập và nợ ghi sẵn.

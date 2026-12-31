@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.21.0";
+export const VERSION = "2.21.1";
 export const RELEASE_DATE = "2026-12-31";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.21.1", date: "2026-12-31", title: "Sửa đồng bộ Google Sheet", summary: "Đồng bộ khớp với Google Sheet thật, không còn mất ghi chú và quỹ.",
+    added: [], improved: ["Quỹ của app lưu ở tab riêng APP_FUNDS trên Sheet, không đụng bảng FUNDS tự kẻ.", "Báo rõ khi dán nhầm link Sheet, khi Apps Script là bản cũ, khi có dòng HISTORY thiếu mã."],
+    fixed: ["Đồng bộ luôn báo Không tìm thấy cột id.", "Ghi chú và quỹ của giao dịch bị mất khi kéo dữ liệu về.", "Tỷ lệ quỹ bị đưa về mặc định khi Sheet không có bảng quỹ của app."], milestone: "" },
   { v: "2.21.0", date: "2026-12-31", title: "Finance: PRESENT và FUNDS mới", summary: "PRESENT cho biết ngay tiền đang có, thu chi, đóng quỹ và ai vượt ngân sách. FUNDS tính số dư từ sổ đóng và chi.",
     added: ["Khai báo tài khoản, tiết kiệm, vàng bạc, đầu tư và từng khoản nợ.", "Ngân sách theo Hiếu, Vi, Chung; ba cách xử lý khi vượt.", "Giao dịch Chuyển, Trả nợ, Vay; chi lấy từ quỹ.", "Lãi tiết kiệm dự kiến theo tháng, ngày và đến ngày đáo hạn.", "Tự cất bản sao dữ liệu trước khi nâng cấp, tải về ở Cài đặt của Finance."],
     improved: ["Link #finance/<tab> mở đúng tab.", "Quỹ đặt được số tiền cố định hoặc phần trăm thu nhập."],

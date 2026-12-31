@@ -244,6 +244,10 @@ export function finAction(a, t) {
   // --- ĐỒNG BỘ & SAO LƯU ---
   if (a === "hvSaveSyncUrl") {
     const url = val("sync-url");
+    if (url && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+      alert(/docs\.google\.com/.test(url) ? "Đây là link của Google Sheet. App cần địa chỉ Web App của Apps Script, dạng https://script.google.com/macros/s/.../exec" : "Địa chỉ Web App phải có dạng https://script.google.com/macros/s/.../exec");
+      return "handled";
+    }
     setScriptUrl(url);
     f.sync.message = url ? "Đã lưu URL Google Apps Script. Bấm Kiểm tra kết nối." : "Đã xóa URL đồng bộ.";
     return true;
@@ -251,7 +255,7 @@ export function finAction(a, t) {
   if (a === "hvTestSync") {
     f.sync.status = "loading"; f.sync.message = "Đang kiểm tra kết nối...";
     testConnection()
-      .then(r => { f.sync.status = "ok"; f.sync.message = `Kết nối thành công tới Google Sheet (${(r.tabs || []).length} tab).`; })
+      .then(r => { f.sync.status = "ok"; f.sync.message = `Kết nối thành công tới Google Sheet.${r.version >= 2 ? "" : " Apps Script là bản cũ: hãy dán lại Code.gs mới để đồng bộ quỹ."}`; })
       .catch(err => { f.sync.status = "error"; f.sync.message = `Không kết nối được: ${err.message}`; })
       .finally(() => { save(); refresh(); });
     return true;
