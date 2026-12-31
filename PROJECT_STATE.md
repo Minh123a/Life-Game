@@ -148,3 +148,8 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 ## 2.19.0 (2026-12-31)
 - FUNDS: dashboard mới, bảng đóng tiền theo tháng, thêm/sửa/xóa giao dịch, đồng bộ giao dịch qua tab FUND_LOGS; kéo dữ liệu không còn mất tỷ lệ riêng Hiếu/Vi.
 - Cần dán lại Code.gs và deploy phiên bản mới. Còn tồn tại: hàng chờ đồng bộ của mục khác chưa tự gửi lại; xóa ở máy này chưa xóa ở máy khác.
+
+## 7. HEALTH: chỗ đau (2026-12-31)
+- Đã có: bản đồ cơ thể trong Health (`js/health/`, `css/health.css`), dữ liệu ở `modules.health.pains` (`id, who, zone, side, level, date, note, end`).
+- Chưa giải quyết: chỗ đau chỉ lưu trên từng máy (chưa đồng bộ); Bài tập và Ăn uống mới là khung; chưa thử điện thoại thật, Safari.
+- Bước tiếp theo: Minh quyết định nội dung bài tập, ăn uống và có đồng bộ giữa hai máy không.
