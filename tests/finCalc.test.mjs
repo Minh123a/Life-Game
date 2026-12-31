@@ -140,3 +140,7 @@ test("quỹ mặc định theo danh mục; khoản cũ chỉ được liệt kê
   tx(f, { type: "Chi", amount: -5e5, category: "Sinh hoạt" }); tx(f, { type: "Chi", amount: -5e5, category: "Sinh hoạt" }); tx(f, { type: "Chi", amount: -1, category: "Quỹ chung" });
   assert.deepEqual(C.unassigned(f).map(r => r.dup), [false, true]); assert.equal(C.fundBalance(f, f.funds[0]), 0);
 });
+test("Dự phòng ốm đau vào Quỹ 5; quỹ chưa đặt mục tiêu thì cộng giá món", () => {
+  const f = { funds: [{ id: "fund_tietkiem", kind: "monthly", target: 0 }, { id: "GOAL_fund_tietkiem_1", kind: "goal", name: "Dự phòng ốm đau", target: 20e6 }] };
+  assert.equal(C.parentOf(f.funds[1]), "fund_tietkiem"); assert.equal(C.targetOf(f, f.funds[0]), 20e6);
+});

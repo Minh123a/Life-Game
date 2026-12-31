@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.24.0] — 2026-12-31 · Finance: bảng đóng quỹ theo tháng, ghi đủ số tiền
+**Added:** hai bảng ở FUNDS: tiền đóng theo tháng (Hiếu, Vi, Tổng, kèm tổng đã đóng và mục tiêu) và mức đóng mỗi tháng theo quỹ; mục "Đã ẩn" có nút Hiện lại.
+**Changed:** mọi số tiền trong Finance ghi đủ (15.000.000đ), không viết tắt tr, k, tỷ; dòng thông tin dưới mỗi quỹ to hơn, tách Hiếu và Vi; "Dự phòng ốm đau" nằm trong Quỹ 5; "Mua nhà" (1 tỷ) được ẩn và trừ khỏi mục tiêu của Quỹ 5, không ẩn nếu đang có tiền. Bảng tháng thay cho phần thu gọn "Ai đã góp bao nhiêu".
+**Removed:** không xóa dữ liệu.
+**Data:** thêm trường quỹ `keep` (đã bấm Hiện lại) trong `#app {…}`. Không đổi `Code.gs`.
+**Testing:** 26 kiểm thử công thức; Chromium 1360px và 390px, đồng bộ hai máy với Google Sheets giả lập. **Chưa thử Safari, điện thoại thật.**
+
 ## [2.23.0] — 2026-12-31 · Finance: xếp lại 10 quỹ
 **Added:** Quỹ 6 đến 9 (`fund_sinhcon`, `fund_nhacua`, `fund_giadinh`, `fund_nangcap`) gom các món cùng loại; danh sách khoản gửi tiết kiệm cho Quỹ 3, 5, 10; cửa sổ đóng tiền cả tháng; xem trước khoản chi cũ chưa trừ quỹ; 5 kiểm thử mới.
 **Changed:** đổi tên Quỹ 2, 3, 5, 10 (mã quỹ giữ nguyên, tên đã tự sửa thì không đổi). Khoản chi mới tự chọn quỹ theo danh mục, đổi được trong ô nhập. Quỹ hằng tháng không ghi hạn riêng thì hạn đóng là ngày 5 (trước là cuối tháng). Quỹ 5 chưa tính mức góp khi Quỹ 3 chưa đủ.

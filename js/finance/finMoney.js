@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, uid, fmtDateVN, USERS, PRIORITIES } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { accountBalance, assetValue, debtLeft, isSaving, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundMonth } from "./finCalc.js";
+import { accountBalance, assetValue, debtLeft, isSaving, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundMonth } from "./finCalc.js";
 import { pushUpsert, pushDelete } from "./finSheets.js";
 
 export const moneyUi = { modal: null, open: {} }; // modal: { k, id, ...ngữ cảnh }
@@ -89,7 +89,7 @@ const V = {
       <p class="pm-note">Theo phần trăm: tính trên thu nhập tham chiếu, Hiếu ${vnd(f.config.incomeHieu)}, Vi ${vnd(f.config.incomeVi)}. ${btn("income", "", "Sửa thu nhập")}</p>`;
     return [`${m.id ? "Sửa" : "Thêm"} ${goal ? "mục tiêu" : "quỹ hằng tháng"}`, `<input type="hidden" id="m-kind" value="${goal ? "goal" : "monthly"}"/>${input("m-name", goal ? "Để dành cho việc gì" : "Tên quỹ", x.name, { ph: goal ? "VD: Mua ô tô" : "VD: Quỹ gia đình" })}
       ${goal ? `<div class="fd-form">${money("m-target", "Cần bao nhiêu (trống nếu chưa biết)", x.target || "")}${input("m-deadline", "Muốn xong trước ngày", x.deadline, { type: "date" })}${select("m-pri", "Ưu tiên", PRIORITIES, x.priority || "Trung bình")}${select("m-hold", "Trạng thái", [["", "Đang gom"], ["x", "Tạm hoãn"]], x.hold ? "x" : "")}</div>${input("m-note", "Ghi chú", x.note)}
-        ${GROUP_FUNDS.includes(x.id) ? `<p class="pm-note">Để trống số tiền thì app cộng giá các món bên trong.</p>` : select("m-parent", "Nằm trong", [["none", "Đứng riêng"], ...GROUP_FUNDS.map(id => [id, find("funds", id)?.name]).filter(e => e[1])], m.id ? parentOf(x) || "none" : m.f || "none")}
+        ${GROUP_FUNDS.includes(x.id) ? `<p class="pm-note">Để trống số tiền thì app cộng giá các món bên trong.</p>` : select("m-parent", "Nằm trong", [["none", "Đứng riêng"], ...PARENT_FUNDS.map(id => [id, find("funds", id)?.name]).filter(e => e[1])], m.id ? parentOf(x) || "none" : m.f || "none")}
         <details class="pm-more" ${quotaOf(f, x, "Hiếu") + quotaOf(f, x, "Vi") ? "open" : ""}><summary>Đặt số tiền góp mỗi tháng (không bắt buộc)</summary>${quota}</details>` : `${money("m-target", "Cần đạt tổng cộng (trống nếu không có)", x.target || "")}${quota}${select("m-after", "Bắt đầu đóng", [["", "Ngay bây giờ"], ...f.funds.filter(y => isOpen(y) && !isGoal(y) && y.id !== x.id && y.id !== GIFT_FUND && y.afterId !== x.id && n(y.target) > 0 || y.id === x.afterId).sort(byOrder).map(y => [y.id, `Khi xong ${y.name}`])], x.afterId)}`}`, m.id && x.id !== GIFT_FUND && !x.archived ? m.id : null];
   },
   dep(m) { // khoản gửi tiết kiệm của Quỹ 3, 5, 10
@@ -322,6 +322,7 @@ export function moneyAction(a, t) {
   if (a === "hvmSave") return save(moneyUi.modal || {});
   if (a === "hvmDel") return remove(moneyUi.modal || {});
   if (a === "hvmDelLog") { if (!confirm("Xóa dòng này khỏi quỹ?")) return "handled"; dropLog(d.id); return true; }
+  if (a === "hvmShow") { const x = find("funds", d.id); if (!x) return "handled"; x.archived = false; x.keep = "x"; pushUpsert("FUNDS", x.id); return true; }
   if (a === "hvmReopen") { const x = find("funds", d.id); if (!x || !confirm(`Mở lại mục tiêu "${x.name}"? Khoản chi trong HISTORY vẫn giữ nguyên.`)) return "handled"; x.done = ""; x.historyId = ""; pushUpsert("FUNDS", x.id); return true; }
   if (a === "hvmSplit") {
     const x = find("funds", d.id), list = plannedIn(x), total = list.reduce((s, p) => s + p.target, 0);

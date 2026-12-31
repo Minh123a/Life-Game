@@ -72,7 +72,7 @@ const tagged = x => !!(x.note || x.fundId || x.giftId || x.giftClosed);
 const withTags = x => [x.note, x.giftClosed && "[Đã khép]", x.giftId && `[Mừng: ${x.giftId}]`, x.fundId && `[Quỹ: ${x.fundId}]`].filter(Boolean).join(" ");
 
 // APP_FUNDS cũng chưa có cột cho mục tiêu: gói các trường này thành phần cuối của "details", nên không phải sửa Code.gs.
-const GOAL_KEYS = ["kind", "deadline", "priority", "hold", "done", "historyId", "note", "afterId", "parent", "src", "v"], META = "#app ";
+const GOAL_KEYS = ["kind", "deadline", "priority", "hold", "done", "historyId", "note", "afterId", "parent", "src", "v", "keep"], META = "#app ";
 const packDetails = x => {
   const meta = Object.fromEntries(GOAL_KEYS.filter(k => x[k]).map(k => [k, x[k]]));
   return [...[].concat(x.details || []), ...(Object.keys(meta).length ? [META + JSON.stringify(meta).replace(/\|/g, "/")] : [])].join(" | ");

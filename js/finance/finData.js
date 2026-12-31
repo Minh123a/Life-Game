@@ -1,7 +1,7 @@
 // FINANCE MANAGEMENT SYSTEM – HIẾU & VI
 // Single Source of Truth schema & shared calculation helpers (7 modules).
 import { state } from "../store.js";
-import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG, GROUP_FUNDS } from "./finCalc.js";
+import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, fundBalance } from "./finCalc.js";
 
 export const FIN_MODULES = [
   { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tiền đang có, thu chi, đóng quỹ và ngân sách trong tháng." },
@@ -75,8 +75,8 @@ export const DEFAULT_FUNDS = () => ([
     details: ["Tiền nhà", "Điện nước", "Đi chợ", "Mạng, rác"]
   },
   {
-    id: "fund_tietkiem", name: "Quỹ 5 – Tiết kiệm", kind: "monthly", afterId: "fund_trano", v: 1, ratio: 40, ratioHieu: 50, ratioVi: 30, target: 1420000000, saved: 0,
-    details: ["Đám cưới", "Dự phòng ốm đau: 20tr", "Sinh con: 100tr", "Mua đồ gia đình: 100tr", "Mua xe: 200tr", "Mua nhà: 1 tỷ"]
+    id: "fund_tietkiem", name: "Quỹ 5 – Tiết kiệm", kind: "monthly", afterId: "fund_trano", v: 1, ratio: 40, ratioHieu: 50, ratioVi: 30, target: 420000000, saved: 0,
+    details: ["Đám cưới", "Dự phòng ốm đau: 20tr", "Sinh con: 100tr", "Mua đồ gia đình: 100tr", "Mua xe: 200tr"]
   },
   {
     id: "fund_rieng", name: "Quỹ 2 – Chi tiêu riêng", v: 1, ratio: 15, ratioHieu: 15, ratioVi: 10, target: 0, saved: 0,
@@ -109,6 +109,14 @@ export function setupFunds(f) {
     x.v = 1; out.push(id);
   });
   [...GROUP_FUNDS, GIFT_FUND].forEach(id => { if (!f.funds.some(x => x.id === id)) { f.funds.push(def.find(x => x.id === id)); out.push(id); } });
+  // "Mua nhà" trong quỹ Tiết kiệm được ẩn đi, bấm "Hiện lại" ở FUNDS để lấy lại (keep). Đang có tiền thì không ẩn.
+  const tk = f.funds.find(x => x.id === "fund_tietkiem"), raw = [].concat(tk?.details || []).find(d => /^mua nhà:/i.test(d));
+  if (raw) {
+    tk.details = tk.details.filter(d => d !== raw); tk.target = Math.max(0, n(tk.target) - 1e9); out.push(tk.id);
+    if (!f.funds.some(x => x.id === "GOAL_fund_tietkiem_5")) { f.funds.push({ id: "GOAL_fund_tietkiem_5", name: "Mua nhà", kind: "goal", ratio: 0, ratioHieu: 0, ratioVi: 0, target: 1e9, saved: 0, opening: 0, details: [], priority: "Trung bình", archived: true }); out.push("GOAL_fund_tietkiem_5"); }
+  }
+  f.funds.filter(x => x.id.startsWith("GOAL_fund_tietkiem") && flat(x.name) === "mua nhà" && !x.archived && !x.done && !x.keep && !n(x.saved) && !fundBalance(f, x) && !(f.fundLogs || []).some(l => l.fundId === x.id))
+    .forEach(x => { x.archived = true; out.push(x.id); });
   return out;
 }
 /** WISHLIST cũ → mục tiêu trong funds[]. Mỗi món chuyển đúng một lần, wishlist[] được giữ nguyên.
@@ -213,14 +221,12 @@ export function vnd(x) {
   return `${sign}${formatted}đ`;
 }
 
-export function short(x) {
-  const a = Math.abs(n(x)), s = x < 0 ? "-" : "";
-  const fmt = v => String(+v.toFixed(2)).replace(".", ",");
-  if (a >= 1e9) return `${s}${fmt(a / 1e9)} tỷ`;
-  if (a >= 1e6) return `${s}${fmt(a / 1e6)} tr`;
-  if (a >= 1e3) return `${s}${Math.round(a / 1e3)}k`;
-  return `${s}${a}đ`;
-}
+// Mọi nơi ghi đủ số tiền, không viết tắt tr, k, tỷ.
+export const short = vnd;
+/** Chữ có số tiền viết tắt ("Mua xe: 200tr", "20–100 triệu") → số đầy đủ khi hiển thị. Dữ liệu gốc giữ nguyên. */
+export const fullMoney = text => String(text ?? "").replace(/(?:(\d+(?:[.,]\d+)?)\s*[–-]\s*)?(\d+(?:[.,]\d+)?)\s*(triệu|tr|tỷ)(?![\p{L}\d])/giu, (_, a, b, u) => {
+  const v = x => vnd(parseFloat(x.replace(",", ".")) * (/tỷ/i.test(u) ? 1e9 : 1e6)); return (a ? `${v(a)} – ` : "") + v(b);
+});
 
 // Date formatting: DD/MM/YYYY
 export function fmtDateVN(iso) {

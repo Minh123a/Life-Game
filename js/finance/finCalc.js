@@ -28,7 +28,7 @@ export const SAVING_FUNDS = ["fund_trano", "fund_tietkiem", GIFT_FUND];
 const CAT_FUND = { "Sinh hoạt": "fund_chung", "Nhà ở": "fund_chung", "Gia đình": "fund_chung", "Mua sắm": "fund_rieng", "Giải trí": "fund_rieng" };
 export const fundFor = (f, cat) => (L(f.funds).some(x => x.id === CAT_FUND[cat] && isOpen(x)) ? CAT_FUND[cat] : "");
 /** Món thuộc quỹ nào: theo lựa chọn đã lưu, chưa chọn thì đoán theo tên. "none" là đứng riêng. */
-const GUESS = [["fund_sinhcon", ["sinh con", "hôn nhân", "em bé"]], ["fund_nhacua", ["sửa", "thấm", "cổng", "nhà cửa"]],
+const GUESS = [["fund_tietkiem", ["ốm đau"]], ["fund_sinhcon", ["sinh con", "hôn nhân", "em bé"]], ["fund_nhacua", ["sửa", "thấm", "cổng", "nhà cửa"]],
   ["fund_nangcap", ["máy tính", "pc", "laptop", "bằng lái", "ô tô", "oto", "xe", "điện thoại"]],
   ["fund_giadinh", ["máy giặt", "rửa bát", "tủ", "bàn", "ghế", "đèn", "điều hòa", "điều hoà", "giàn phơi", "tranh", "robot", "vách", "tv", "tivi", "bếp", "giường", "nệm", "quạt", "gia dụng", "đồ gia đình"]]];
 export function parentOf(x) {
@@ -37,8 +37,12 @@ export function parentOf(x) {
   const s = ` ${String(x.name || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")} `;
   return (GUESS.find(([, words]) => words.some(w => s.includes(` ${w} `))) || [""])[0];
 }
+/** Quỹ có thể chứa món bên trong. */
+export const PARENT_FUNDS = ["fund_tietkiem", ...GROUP_FUNDS];
 /** Các món đang mở trong một quỹ gom. */
 export const itemsOf = (f, id) => L(f.funds).filter(x => isOpen(x) && parentOf(x) === id);
+/** Mục tiêu của quỹ: số đã đặt, chưa đặt thì cộng giá các món bên trong. */
+export const targetOf = (f, x) => n(x.target) || (PARENT_FUNDS.includes(x.id) ? sum(itemsOf(f, x.id), i => i.target) : 0);
 /** Quỹ này còn phải đợi quỹ khác xong (Quỹ 5 đợi Quỹ 3). Trả về quỹ đang đợi. */
 export function waitingFor(f, x) {
   const p = x.afterId && L(f.funds).find(y => y.id === x.afterId);
