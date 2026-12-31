@@ -1,10 +1,13 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "2.21.1";
+export const VERSION = "2.22.0";
 export const RELEASE_DATE = "2026-12-31";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "2.22.0", date: "2026-12-31", title: "Finance: gộp Quỹ và Mục tiêu, thêm Mừng cưới", summary: "FUNDS và WISHLIST thành một tab: mỗi việc cần tiền là một dòng, bấm vào mới hiện chi tiết.",
+    added: ["Sổ mừng cưới: tiền nhận là khoản phải mừng lại, giữ trong quỹ riêng.", "Mục tiêu có hạn, ưu tiên và số tiền cần góp mỗi tháng.", "Rút hoặc chuyển tiền giữa các quỹ."],
+    improved: ["Món cũ trong WISHLIST tự thành mục tiêu, dữ liệu gốc được giữ nguyên.", "PRESENT chỉ hiện quỹ có mức góp."], fixed: ["Tiền mừng cưới không còn bị tính là thu nhập."], milestone: "" },
   { v: "2.21.1", date: "2026-12-31", title: "Sửa đồng bộ Google Sheet", summary: "Đồng bộ khớp với Google Sheet thật, không còn mất ghi chú và quỹ.",
     added: [], improved: ["Quỹ của app lưu ở tab riêng APP_FUNDS trên Sheet, không đụng bảng FUNDS tự kẻ.", "Báo rõ khi dán nhầm link Sheet, khi Apps Script là bản cũ, khi có dòng HISTORY thiếu mã."],
     fixed: ["Đồng bộ luôn báo Không tìm thấy cột id.", "Ghi chú và quỹ của giao dịch bị mất khi kéo dữ liệu về.", "Tỷ lệ quỹ bị đưa về mặc định khi Sheet không có bảng quỹ của app."], milestone: "" },

@@ -59,3 +59,12 @@
 .pm-list td:nth-child(2)::before{content:"Mục tiêu"}.pm-list td:nth-child(3)::before{content:"Đã đóng"}.pm-list td:nth-child(4)::before{content:"Đã dùng"}.pm-list td:nth-child(5)::before{content:"Hiện có"}.pm-list td:nth-child(6)::before{content:"Còn thiếu"}.pm-list td:nth-child(7)::before{content:"Tháng này"}
 .pm .pm-tbl:not(.pm-groups) td,.pm .pm-tbl:not(.pm-groups) th{padding:7px 4px}
 }
+
+/* Quỹ & Mục tiêu (v2.22.0) */
+.pm-kpis.pm-k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gf-item{border-bottom:1px solid var(--fhv-border);padding:10px 0}.gf-item:last-child{border-bottom:0;padding-bottom:0}
+.gf-row{cursor:pointer;display:grid;gap:4px}.gf-fold .gf-row{display:flex}.gf-row:focus-visible{outline:2px solid var(--fhv-accent);outline-offset:3px;border-radius:6px}
+.gf-row .pm-row{flex-wrap:nowrap;align-items:baseline}.gf-row .pm-row>span{white-space:nowrap}
+.gf-detail{display:grid;gap:6px;margin-top:10px;padding:10px 12px;background:#f8fafc;border-radius:8px;font-size:13px}.gf-body{display:grid;gap:10px;margin-top:12px}
+.pm-more summary{cursor:pointer;font-size:13px;font-weight:600;color:#334155}.pm-more[open]{display:grid;gap:8px}
+@media(max-width:640px){.pm-kpis.pm-k3{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-k3 .pm-mini:first-child{grid-column:1/-1}}

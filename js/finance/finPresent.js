@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { wealth, monthSummary, groupSummary, budgetLines, fundMonth } from "./finCalc.js";
+import { wealth, monthSummary, groupSummary, budgetLines, fundMonth, isOpen } from "./finCalc.js";
 import { moneyUi, openBtn } from "./finMoney.js";
 
 export const mini = (t, v, sub, c = "") => `<div class="fhv-card pm-mini"><div class="fhv-kpi-label">${t}</div><div class="fhv-kpi-val ${c}">${v}</div><div class="fhv-kpi-sub">${sub}</div></div>`;
@@ -54,13 +54,13 @@ export function renderPresent() {
         ${open ? g.items.map(i => `<tr class="pm-sub"><td>${esc(i.name)}</td><td class="num">${i.plan ? vnd(i.plan) : "—"}</td><td class="num">${vnd(i.actual)}</td><td class="num ${i.plan && i.actual > i.plan && !i.transfer ? "fhv-neg" : ""}">${i.plan ? vnd(i.plan - i.actual) : "—"}</td></tr>`).join("") : ""}`; }).join("")}</tbody></table></div>
     <p class="pm-note">Lương và thưởng tháng này: <b class="fhv-pos">${vnd(lucky)}</b>, là khoản thu nên không cộng vào chi. Tiền đóng quỹ và trả nợ gốc cũng không nằm trong tổng chi.</p></div>`;
 
-  const funds = f.funds.filter(x => !x.archived).map(x => ({ x, m: fundMonth(f, x, ym, today) }));
+  const funds = f.funds.filter(isOpen).map(x => ({ x, m: fundMonth(f, x, ym, today) })).filter(o => o.m.quota || o.m.paid);
   const fundCard = `<div class="fhv-card"><h3 class="fhv-card-title">Đóng quỹ tháng ${+ym.slice(5)}<span class="pm-btns">${openBtn("log", "", "+ Hiếu đóng", "sm", `data-p="Hiếu"`)}${openBtn("log", "", "+ Vi đóng", "sm", `data-p="Vi"`)}</span></h3>
     <div class="pm-funds">${funds.map(({ x, m }) => `<div class="pm-fund"><div class="pm-row"><b>${esc(x.name)}</b>${fundBadge(m.status)}</div>${m.quota ? bar(m.paid / m.quota * 100, m.status === "full" ? "ok" : m.status === "late" ? "bad" : "warn") : ""}
       <small>${who("Hiếu")} ${vnd(m.h)}${m.qh ? ` / ${vnd(m.qh)}` : ""} · ${who("Vi")} ${vnd(m.v)}${m.qv ? ` / ${vnd(m.qv)}` : ""}</small><small>Tổng <b>${vnd(m.paid)}</b>${m.quota ? ` / ${vnd(m.quota)}${m.paid < m.quota ? ` · còn thiếu ${vnd(m.quota - m.paid)}` : ""}` : ""}</small></div>`).join("")}</div></div>`;
 
   return `<div class="pm">${monthBar(ym)}${setup}${debtHint}${short}
-    <div class="pm-kpis">${mini("Tài sản ròng", w.known && w.debtKnown ? vnd(w.net) : NA, "Tổng tài sản − nợ", w.net < 0 ? "fhv-neg" : "")}${mini("Dùng được ngay", w.hasAccounts ? vnd(w.free) : NA, "Ngoài quỹ, không khóa", w.free < 0 ? "fhv-neg" : "fhv-pos")}${mini("Nợ phải trả", w.debtKnown ? vnd(w.debt) : `<span class="fhv-warn">Chưa xác nhận</span>`, w.debtKnown ? `Hiếu ${vnd(w.debtHieu)} · Vi ${vnd(w.debtVi)}` : "Xem câu hỏi phía trên", "fhv-neg")}
+    <div class="pm-kpis">${mini("Tài sản ròng", w.known && w.debtKnown ? vnd(w.net) : NA, "Tổng tài sản − nợ", w.net < 0 ? "fhv-neg" : "")}${mini("Dùng được ngay", w.hasAccounts ? vnd(w.free) : NA, "Ngoài quỹ, không khóa", w.free < 0 ? "fhv-neg" : "fhv-pos")}${mini("Nợ phải trả", w.debtKnown ? vnd(w.debt) : `<span class="fhv-warn">Chưa xác nhận</span>`, w.debtKnown ? `Hiếu ${vnd(w.debtHieu)} · Vi ${vnd(w.debtVi)}${w.giftDebt ? ` · Mừng cưới ${vnd(w.giftDebt)}` : ""}` : "Xem câu hỏi phía trên", "fhv-neg")}
       ${mini("Thu trong tháng", vnd(s.income), `Còn lại sau chi: ${vnd(s.left)}`, "fhv-pos")}${mini("Chi trong tháng", vnd(s.expense), plan ? `Đã dùng ${Math.round(used / plan * 100)}% ngân sách ${vnd(plan)}` : `Hiếu trả ${vnd(s.paidHieu)} · Vi trả ${vnd(s.paidVi)}`, "fhv-neg")}</div>
     <div class="pm-two">${assetCard}${groupCard}</div>
     <div class="pm-two">${fundCard}<div class="fhv-card"><h3 class="fhv-card-title">Chi tiêu Hiếu và Vi${openBtn("budget", "", "Ngân sách")}</h3>${personCard(lines, ym)}</div></div></div>`;

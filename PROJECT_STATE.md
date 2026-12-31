@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-31 · Phiên bản code: **v2.21.0** (v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+> Cập nhật: 2026-12-31 · Phiên bản code: **v2.22.0** (v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, không dùng thư viện ngoài, không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
@@ -82,7 +82,8 @@ Công thức: Level nhân vật = totalExp ÷ 80 · Level module = EXP module ÷
 - Số dư = số lúc khai báo (`openingDate`, `openingTs`) + các khoản ghi sau đó. `funds[].saved` chỉ là bản sao của số dư tính được, để Sheet đọc.
 - **Chưa giải quyết:** tài khoản, tài sản, nợ, ngân sách và định mức quỹ cố định chưa đồng bộ giữa hai máy (`Code.gs` chưa có bảng); tài khoản và khoản nợ gắn với giao dịch cũng vậy. Mã quỹ của HISTORY được gửi kèm trong ghi chú `[Quỹ: …]`. Lãi tiết kiệm chỉ là dự kiến, khi nhận phải ghi Thu. Chưa thử Google Sheet thật.
 - **Đồng bộ (v2.21.1):** quỹ ở tab `APP_FUNDS`; tab `FUNDS` là bảng tự kẻ, không dùng. `Code.gs` version 2 phải được dán lại vào Apps Script. Còn thiếu: tài khoản, tài sản, nợ, ngân sách chưa có tab.
-- **Bước tiếp theo:** giai đoạn 2 HISTORY + OVERVIEW (phố 3D và phân tích 3/6/12 tháng) → FORECAST → ASSETS + WISHLIST. Nên mở rộng `Code.gs` cho các bảng còn thiếu ở giai đoạn 2.
+- **v2.22.0:** FUNDS gộp WISHLIST, mục tiêu là một phần tử của `funds[]`; `wishlist[]` chỉ còn là dữ liệu cũ (`migrateWishlist`). Tiền mừng cưới nhận ra bằng danh mục (`isGift`, `isGiftBack` trong `finCalc.js`), luôn thuộc quỹ `fund_muncuoi`. Cột `note` của tab HISTORY phải có thì khoản chi từ quỹ mới khớp giữa hai máy.
+- **Bước tiếp theo:** giai đoạn 2 HISTORY + OVERVIEW (phố 3D và phân tích 3/6/12 tháng) → FORECAST → ASSETS. Nên mở rộng `Code.gs` cho các bảng còn thiếu ở giai đoạn 2.
 
 ## 5. Việc tiếp theo (Phase 2 — Finance, bản cũ)
 1. Chủ dự án gửi ZIP mới nhất của repo + xác nhận đã chuyển code cũ vào `legacy/`.

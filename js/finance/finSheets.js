@@ -3,7 +3,7 @@
 // Không ghi mật khẩu dạng văn bản hoặc API secret vào frontend.
 import { state, save, refresh } from "../store.js";
 import { TX_TYPES, ensureOpening, fundBalance } from "./finCalc.js";
-import { DEFAULT_FUNDS } from "./finData.js";
+import { DEFAULT_FUNDS, migrateWishlist } from "./finData.js";
 
 const SYNC_CFG_KEY = "FIN_HV_SYNC_CFG";
 export const SNAPSHOT_KEY = "LIFE_GAME_FIN_BEFORE_SYNC"; // bản Finance ngay trước lần đồng bộ gần nhất
@@ -61,12 +61,32 @@ const say = (status, message) => { const s = S(); s.status = status; s.message =
 
 // Sheet chưa có cột quỹ cho HISTORY: gắn mã quỹ vào cuối ghi chú khi gửi, tách ra khi nhận, để hai máy tính cùng một số dư quỹ.
 const FUND_TAG = /\s*\[Quỹ: ([^\]]+)\]\s*$/;
-const untag = v => { const note = String(v ?? ""), m = note.match(FUND_TAG); return { note: note.replace(FUND_TAG, ""), fundId: m ? m[1] : "" }; };
+const GIFT_TAG = /\s*\[Mừng: ([^\]]+)\]\s*$/, CLOSED_TAG = /\s*\[Đã khép\]\s*$/; // sổ mừng cưới: lần mừng lại thuộc khoản nào, khoản đã khép
+const untag = v => {
+  let note = String(v ?? "");
+  const take = re => { const m = note.match(re); note = note.replace(re, ""); return m; };
+  const fund = take(FUND_TAG), gift = take(GIFT_TAG), closed = take(CLOSED_TAG);
+  return { note, fundId: fund ? fund[1] : "", giftId: gift ? gift[1] : "", giftClosed: !!closed };
+};
+const tagged = x => !!(x.note || x.fundId || x.giftId || x.giftClosed);
+const withTags = x => [x.note, x.giftClosed && "[Đã khép]", x.giftId && `[Mừng: ${x.giftId}]`, x.fundId && `[Quỹ: ${x.fundId}]`].filter(Boolean).join(" ");
+
+// APP_FUNDS cũng chưa có cột cho mục tiêu: gói các trường này thành phần cuối của "details", nên không phải sửa Code.gs.
+const GOAL_KEYS = ["kind", "deadline", "priority", "hold", "done", "historyId", "note"], META = "#app ";
+const packDetails = x => {
+  const meta = Object.fromEntries(GOAL_KEYS.filter(k => x[k]).map(k => [k, x[k]]));
+  return [...[].concat(x.details || []), ...(Object.keys(meta).length ? [META + JSON.stringify(meta).replace(/\|/g, "/")] : [])].join(" | ");
+};
+function unpackDetails(v, o) {
+  const parts = v ? String(v).split(" | ") : [], tag = parts.find(p => p.startsWith(META)), rest = parts.filter(p => !p.startsWith(META));
+  let meta = null; try { meta = tag ? JSON.parse(tag.slice(META.length)) : null; } catch { /* phần gói bị sửa tay: giữ bản trên máy */ }
+  return { details: v ? rest : o.details || [], ...(meta ? Object.fromEntries(GOAL_KEYS.map(k => [k, meta[k] || ""])) : {}) };
+}
 
 /** Ghi chú + mã quỹ của một dòng HISTORY. Sheet chưa có cột "note", hoặc cột vừa được thêm nên còn trống: giữ bản trên máy. */
 const noteOf = (x, o) => {
   const r = untag(x.note);
-  return o && (!("note" in x) || (!S().noteOk && !r.note && !r.fundId)) ? { note: o.note || "", fundId: o.fundId || "" } : r;
+  return o && (!("note" in x) || (!S().noteOk && !tagged(r))) ? { note: o.note || "", fundId: o.fundId || "", giftId: o.giftId || "", giftClosed: !!o.giftClosed } : r;
 };
 const optNum = v => (v === undefined || v === null || v === "" ? undefined : Number(v));
 
@@ -90,7 +110,7 @@ const TABLES = {
     ratioHieu: x.ratioHieu === undefined || x.ratioHieu === "" ? o.ratioHieu : Number(x.ratioHieu),
     ratioVi: x.ratioVi === undefined || x.ratioVi === "" ? o.ratioVi : Number(x.ratioVi),
     id: String(x.id), name: x.name || "", ratio: n(x.ratio), target: n(x.target), saved: n(x.saved), hieuAlloc: n(x.hieuAlloc), viAlloc: n(x.viAlloc),
-    details: x.details ? String(x.details).split(" | ") : o.details || [] }) }
+    ...unpackDetails(x.details, o) }) }
 };
 const CONFIG = { income_hieu: "incomeHieu", income_vi: "incomeVi", debt_hieu_initial: "debtHieu", debt_vi_initial: "debtVi", opening_assets: "openingAssets" };
 const CONFIG_NOTE = { income_hieu: "Thu nhập tham chiếu - Hiếu", income_vi: "Thu nhập tham chiếu - Vi", debt_hieu_initial: "Nợ riêng - Hiếu", debt_vi_initial: "Nợ riêng - Vi", opening_assets: "Tài sản đầu kỳ" };
@@ -111,10 +131,10 @@ function rowFor(sheet, id) {
     const rh = x.ratioHieu ?? x.ratio, rv = x.ratioVi ?? x.ratio;
     return { id, name: x.name, ratio: x.ratio, ratioHieu: rh, ratioVi: rv, target: x.target, saved: x.saved, opening: x.opening ?? "",
       fixHieu: x.fixHieu ?? "", fixVi: x.fixVi ?? "", dueDay: x.dueDay ?? "", archived: x.archived ? "TRUE" : "",
-      hieuAlloc: Math.round(n(f.config.incomeHieu) * n(rh) / 100), viAlloc: Math.round(n(f.config.incomeVi) * n(rv) / 100), details: [].concat(x.details || []).join(" | ") };
+      hieuAlloc: Math.round(n(f.config.incomeHieu) * n(rh) / 100), viAlloc: Math.round(n(f.config.incomeVi) * n(rv) / 100), details: packDetails(x) };
   }
   const { synced, ...row } = x;
-  if (sheet === "HISTORY" && x.fundId) row.note = `${x.note || ""} [Quỹ: ${x.fundId}]`.trim();
+  if (sheet === "HISTORY") row.note = withTags(x);
   return row;
 }
 
@@ -234,7 +254,7 @@ function mergeTable(sheet, rows) {
     else if (wasThere(l)) {
       if (suspicious) { out.push(l); next[id] = 1; res.kept++; }
       else { s.removed.unshift({ sheet, row: l, at: new Date().toISOString() }); res.removed++; }
-    } else if (sheet !== "FUNDS" || n(l.saved) > 0 || state.finance.fundLogs.some(x => x.fundId === id)) { out.push(l); enqueue("upsert", sheet, id); } // quỹ mặc định chưa dùng thì theo Sheet
+    } else if (sheet !== "FUNDS" || !DEFAULT_IDS.has(id) || n(l.saved) > 0 || state.finance.fundLogs.some(x => x.fundId === id)) { out.push(l); enqueue("upsert", sheet, id); } // quỹ mặc định chưa dùng thì theo Sheet
   });
   remote.forEach((x, id) => { if (!ids.has(id) && pend.get(id) !== "delete") out.push(t.from(x)); });
   state.finance[t.list] = out;
@@ -242,6 +262,7 @@ function mergeTable(sheet, rows) {
   s.removed.length = Math.min(s.removed.length, REMOVED_MAX);
   return res;
 }
+const DEFAULT_IDS = new Set(DEFAULT_FUNDS().map(x => x.id));
 function fundsCustom() {
   const f = state.finance, def = new Map(DEFAULT_FUNDS().map(x => [x.id, x]));
   return f.fundLogs.length > 0 || f.funds.some(x => { const d = def.get(x.id); return !d || n(x.saved) || n(x.opening) || x.archived || ["fixHieu", "fixVi", "dueDay"].some(k => x[k] !== undefined && x[k] !== "") || ["name", "ratioHieu", "ratioVi", "target"].some(k => x[k] !== d[k]); });
@@ -266,10 +287,11 @@ export function pullAllFromSheets() {
       if (Array.isArray(d.history) && d.history.some(x => "note" in x)) {
         if (!S().noteOk) {
           const there = new Map(d.history.map(x => [String(x.id ?? ""), x]));
-          state.finance.historyTx.forEach(t => { const x = there.get(String(t.id)); if (x && !x.note && (t.note || t.fundId)) enqueue("upsert", "HISTORY", t.id); });
+          state.finance.historyTx.forEach(t => { const x = there.get(String(t.id)); if (x && !x.note && tagged(t)) enqueue("upsert", "HISTORY", t.id); });
         }
         S().noteOk = true;
       }
+      migrateWishlist(state.finance).forEach(id => enqueue("upsert", "FUNDS", id)); // món mới thêm trên tab WISHLIST
       ensureOpening(state.finance); S().openingOk = true;
       state.finance.funds.forEach(x => { const b = Math.round(fundBalance(state.finance, x)); if (b !== n(x.saved)) { x.saved = b; enqueue("upsert", "FUNDS", x.id); } });
       const f = state.finance, waiting = (sheet, id) => S().pending.some(q => q.sheet === sheet && q.id === id);

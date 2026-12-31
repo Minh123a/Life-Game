@@ -1,15 +1,16 @@
-// Modules 04 HISTORY, 05 FORECAST, 06 FUNDS, 07 WISHLIST & Settings
+// HISTORY, FORECAST và Cài đặt
 import { state, PRE_KEY, PRE_VERSION } from "../store.js";
 import { esc } from "../views.js";
 import {
   vnd, fmtDateVN, PRESENT_CATEGORIES, USERS,
-  FORECAST_KINDS, FORECAST_STATUSES, WISHLIST_GROUPS, WISHLIST_PRIORITIES, WISHLIST_STATUSES,
+  FORECAST_KINDS, FORECAST_STATUSES,
   nextThreeMonths, filterTransactions, ensureFinanceSchema
 } from "./finData.js";
 import { filterBar } from "./hvModulesA.js";
 import { getSyncCfg, SPREADSHEET_ID, SPREADSHEET_URL, SNAPSHOT_KEY, hasSheetPass, sheetPassUser } from "./finSheets.js";
 import { renderEntryBoxes } from "./finEntry.js";
 import { placeName } from "./finMoney.js";
+import { typeOf, fundIdOf, isGift, isGiftBack } from "./finCalc.js";
 
 const F = () => { ensureFinanceSchema(state.finance); return state.finance; };
 
@@ -46,9 +47,9 @@ export function renderHistory() {
         <td style="white-space:nowrap">${fmtDateVN(t.date)}</td>
         <td><b>${esc(t.actor)}</b>${t.payer && t.payer !== t.actor ? `<div style="font-size:11px;color:var(--fhv-muted)">TT: ${esc(t.payer)}</div>` : ""}</td>
         <td><span class="fhv-badge ${t.scope === "Chung" ? "warn" : "gray"}">${esc(t.scope)}</span></td>
-        <td>${esc(t.category)}${t.fundId ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(f.funds.find(x => x.id === t.fundId)?.name || "")}</div>` : ""}</td>
+        <td>${esc(t.category)}${isGift(t) ? `<div style="font-size:11px;color:var(--fhv-muted)">Nhận, sẽ mừng lại</div>` : isGiftBack(t) ? `<div style="font-size:11px;color:var(--fhv-muted)">Đã mừng lại</div>` : fundIdOf(t) ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(f.funds.find(x => x.id === fundIdOf(t))?.name || "")}</div>` : ""}</td>
         <td>${esc(t.content)}${t.accountId ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(placeName(t.accountId))}${t.toAccountId ? ` → ${esc(placeName(t.toAccountId))}` : ""}</div>` : ""}${t.note ? `<div style="font-size:11px;color:var(--fhv-muted)">${esc(t.note)}</div>` : ""}</td>
-        <td class="num ${t.type === "Thu" ? "fhv-pos" : t.type === "Chi" ? "fhv-neg" : ""}"><b>${vnd(t.amount)}</b></td>
+        <td class="num ${typeOf(t) === "Thu" ? "fhv-pos" : t.type === "Chi" ? "fhv-neg" : ""}"><b>${vnd(t.amount)}</b></td>
         <td style="white-space:nowrap">
           <button class="fhv-btn sm" data-a="hvEditTx" data-id="${esc(t.id)}">Sửa</button>
           <button class="fhv-btn sm bad" data-a="hvDelTx" data-id="${esc(t.id)}">Xóa</button>
@@ -110,53 +111,6 @@ export function renderForecast() {
         </tr>`;
       }).join("")}</tbody>
     </table></div>` : `<div class="fhv-empty">Chưa có khoản dự kiến nào. Dự báo không tự động ghi vào HISTORY khi chưa xác nhận.</div>`}
-  </div>`;
-}
-
-export function renderWishlist() {
-  const f = F();
-  const total = f.wishlist.reduce((s, w) => s + (Number(w.estimatedPrice) || 0), 0);
-  const bought = f.wishlist.filter(w => w.status === "Đã mua").reduce((s, w) => s + (Number(w.estimatedPrice) || 0), 0);
-  const pending = f.wishlist.filter(w => w.status !== "Đã mua" && w.status !== "Hủy").reduce((s, w) => s + (Number(w.estimatedPrice) || 0), 0);
-
-  return `<div class="fhv-kpis">
-    <div class="fhv-card"><div class="fhv-kpi-label">Tổng giá trị Wishlist</div><div class="fhv-kpi-val">${vnd(total)}</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Đã mua</div><div class="fhv-kpi-val fhv-pos">${vnd(bought)}</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Chưa mua (đang kế hoạch)</div><div class="fhv-kpi-val fhv-warn">${vnd(pending)}</div></div>
-  </div>
-  <div class="fhv-card" style="margin-bottom:16px">
-    <h3 class="fhv-card-title">Thêm mục mua sắm / mục tiêu mới</h3>
-    <div class="fhv-form-grid">
-      <label class="fhv-field">Tên khoản mua<input id="wl-name" class="fhv-in" placeholder="VD: Tủ lạnh inverter"/></label>
-      <label class="fhv-field">Nhóm<select id="wl-group" class="fhv-in">${WISHLIST_GROUPS.map(g => `<option>${g}</option>`).join("")}</select></label>
-      <label class="fhv-field">Giá dự kiến (VND)<input id="wl-price" class="fhv-in" type="number" min="0" step="100000" placeholder="VD: 12000000"/></label>
-      <label class="fhv-field">Ưu tiên<select id="wl-pri" class="fhv-in">${WISHLIST_PRIORITIES.map(p => `<option>${p}</option>`).join("")}</select></label>
-      <label class="fhv-field">Thời hạn<input id="wl-deadline" class="fhv-in" type="date"/></label>
-      <label class="fhv-field">Trạng thái<select id="wl-status" class="fhv-in">${WISHLIST_STATUSES.map(s => `<option>${s}</option>`).join("")}</select></label>
-    </div>
-    <button class="fhv-btn pri" style="margin-top:12px" data-a="hvAddWish">+ Thêm vào Wishlist</button>
-  </div>
-  <div class="fhv-card">
-    <h3 class="fhv-card-title">Danh sách mua sắm (${f.wishlist.length})</h3>
-    ${f.wishlist.length ? `<div class="fhv-tbl-wrap"><table class="fhv-tbl">
-      <thead><tr><th>Tên khoản mua</th><th>Nhóm</th><th class="num">Giá dự kiến</th><th style="text-align:center">Ưu tiên</th><th>Thời hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-      <tbody>${f.wishlist.map(w => {
-        const pc = w.priority === "Cao" ? "bad" : w.priority === "Thấp" ? "gray" : "warn";
-        const sc = w.status === "Đã mua" ? "ok" : w.status === "Hủy" ? "gray" : "info";
-        return `<tr>
-          <td><b>${esc(w.name)}</b>${w.historyId ? `<div style="font-size:11px;color:var(--fhv-green)">Đã ghi HISTORY: ${esc(w.historyId)}</div>` : ""}</td>
-          <td>${esc(w.group)}</td>
-          <td class="num"><b>${vnd(w.estimatedPrice)}</b></td>
-          <td style="text-align:center"><span class="fhv-badge ${pc}">${esc(w.priority)}</span></td>
-          <td>${fmtDateVN(w.deadline)}</td>
-          <td><span class="fhv-badge ${sc}">${esc(w.status)}</span></td>
-          <td style="white-space:nowrap">
-            ${w.status !== "Đã mua" && w.status !== "Hủy" ? `${USERS.map(u => `<button class="fhv-btn sm ok" data-a="hvBuyWish" data-p="${u}" data-id="${esc(w.id)}">✓ ${u} mua</button>`).join(" ")}` : ""}
-            <button class="fhv-btn sm bad" data-a="hvDelWish" data-id="${esc(w.id)}">Xóa</button>
-          </td>
-        </tr>`;
-      }).join("")}</tbody>
-    </table></div>` : `<div class="fhv-empty">Wishlist đang trống. Khi mua xong, bấm "Hiếu mua" hoặc "Vi mua" để ghi thêm vào HISTORY.</div>`}
   </div>`;
 }
 

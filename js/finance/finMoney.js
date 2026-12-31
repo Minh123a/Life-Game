@@ -1,9 +1,9 @@
 // CỬA SỔ NHẬP + HÀNH ĐỘNG: tài khoản, tài sản, nợ, ngân sách, quỹ, xử lý vượt ngân sách.
 import { state } from "../store.js";
 import { esc } from "../views.js";
-import { vnd, uid, fmtDateVN, USERS } from "./finData.js";
+import { vnd, uid, fmtDateVN, USERS, PRIORITIES } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { accountBalance, assetValue, debtLeft, isSaving, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, GROUPS } from "./finCalc.js";
+import { accountBalance, assetValue, debtLeft, isSaving, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS } from "./finCalc.js";
 import { pushUpsert, pushDelete } from "./finSheets.js";
 
 export const moneyUi = { modal: null, open: {} }; // modal: { k, id, ...ngữ cảnh }
@@ -36,6 +36,7 @@ const V = {
       ${sec("Tiền mặt và ngân hàng", "account", f.accounts.filter(a => !a.archived).map(a => line("account", a, accountBalance(f, a), `${a.type === "cash" ? "Tiền mặt" : "Ngân hàng"} · ${esc(a.owner || "từ bản cũ")}`)).join(""), "+ Tài khoản")}
       ${sec("Tiết kiệm và tài sản khác", "asset", f.assets.filter(a => !a.archived).map(a => line("asset", a, assetValue(f, a), `${esc(a.type || "Khác")} · ${esc(a.owner || "từ bản cũ")}${a.qty ? ` · ${esc(a.qty)}` : ""}`)).join(""), "+ Tài sản")}
       ${sec("Nợ phải trả", "debt", f.debts.filter(d => !d.archived && d.kind !== "lend").map(d => line("debt", d, debtLeft(f, d), `${esc(d.owner || "từ bản cũ")}${d.due ? ` · hạn ${fmtDateVN(d.due)}` : ""}`)).join(""), "+ Khoản nợ")}
+      ${w.giftDebt ? `<div class="pm-line"><span><b>Tiền mừng cưới phải mừng lại</b><small>Xem từng người ở FUNDS</small></span><b>${vnd(w.giftDebt)}</b></div>` : ""}
       <div class="pm-line pm-total"><span>Tổng tài sản − nợ</span><b>${vnd(w.net)}</b></div>`, null];
   },
   account(m) {
@@ -44,7 +45,7 @@ const V = {
       ${money("m-bal", "Số dư thật hiện tại (VND)", cur, { neg: true })}<p class="pm-note">Nhập đúng số đang thấy trong app ngân hàng hoặc trong ví. Từ lúc này, thu chi có chọn tài khoản sẽ tự cộng trừ.</p>`, m.id];
   },
   asset(m) {
-    const a = find("assets", m.id) || { type: m.t || "Tiết kiệm" }, s = isSaving(a), cur = a.owner ? assetValue(F(), a) : s ? a.openingPrincipal : a.value;
+    const a = find("assets", m.id) || { type: m.t || "Tiết kiệm", fundId: m.f }, s = isSaving(a), cur = a.owner ? assetValue(F(), a) : s ? a.openingPrincipal : a.value;
     const funds = [["", "Không thuộc quỹ nào"], ...F().funds.filter(x => !x.archived).map(x => [x.id, x.name])];
     return [m.id ? "Tài sản" : "Thêm tài sản", `${m.id ? "" : `<div class="pm-seg">${ASSET_TYPES.map(t => `<button type="button" class="fhv-btn sm ${t === a.type ? "pri" : ""}" data-a="hvmOpen" data-k="asset" data-t="${t}">${t}</button>`).join("")}</div>`}
       <input type="hidden" id="m-type" value="${esc(a.type || "Khác")}"/>${input("m-name", "Tên", a.name, { ph: s ? "VD: Sổ tiết kiệm trả nợ" : "VD: Nhẫn vàng" })}
@@ -69,26 +70,51 @@ const V = {
   log(m) {
     const f = F(), l = find("fundLogs", m.id) || {}, pl = [["", "Không ghi"], ...places()];
     return [m.id ? "Sửa lần đóng quỹ" : "Đóng quỹ", `<div class="fd-form">${select("m-person", "Người đóng", USERS, l.person || m.p || "Hiếu")}${input("m-date", "Ngày đóng", l.date || todayStr(), { type: "date" })}</div>
-      ${select("m-fund", "Quỹ", f.funds.filter(x => !x.archived || x.id === l.fundId).map(x => [x.id, x.name]), l.fundId || m.f)}${money("m-val", "Số tiền (VND)", l.amount)}
+      ${select("m-fund", "Quỹ", f.funds.filter(x => (isOpen(x) && x.id !== GIFT_FUND) || x.id === l.fundId).map(x => [x.id, x.name]), l.fundId || m.f)}${money("m-val", "Số tiền (VND)", l.amount)}
       <div class="fd-form">${select("m-from", "Tiền lấy từ", pl, l.accountId)}${select("m-to", "Chuyển sang", [["", "Để nguyên chỗ cũ"], ...places()], l.toAccountId)}</div>${input("m-note", "Ghi chú", l.note)}
       <p class="pm-note">Đóng quỹ không phải là chi: tổng tài sản giữ nguyên, chỉ phần "dùng được ngay" giảm.</p>`, m.id];
   },
   fund(m) {
-    const f = F(), x = find("funds", m.id) || {}, fixed = x.fixHieu != null || x.fixVi != null || !m.id;
-    return [m.id ? "Sửa quỹ" : "Thêm quỹ", `${input("m-name", "Tên quỹ", x.name, { ph: "VD: Quỹ gia đình" })}${money("m-target", "Mục tiêu tích lũy (0 nếu là quỹ chi hằng tháng)", x.target || "")}
-      ${select("m-mode", "Cách tính tiền đóng mỗi tháng", [["fixed", "Số tiền cố định"], ["ratio", "Phần trăm thu nhập"]], fixed ? "fixed" : "ratio")}
-      <div class="fd-form">${money("m-h", "Hiếu: số tiền mỗi tháng", m.id ? quotaOf(f, x, "Hiếu") : "")}${money("m-v", "Vi: số tiền mỗi tháng", m.id ? quotaOf(f, x, "Vi") : "")}${input("m-rh", "Hiếu: % thu nhập", x.ratioHieu ?? x.ratio ?? 0, { type: "number" })}${input("m-rv", "Vi: % thu nhập", x.ratioVi ?? x.ratio ?? 0, { type: "number" })}</div>
+    const f = F(), x = find("funds", m.id) || {}, goal = m.id ? isGoal(x) : m.t === "goal", fixed = x.fixHieu != null || x.fixVi != null || !m.id;
+    const quota = `${select("m-mode", "Cách tính tiền đóng mỗi tháng", [["fixed", "Số tiền cố định"], ["ratio", "Phần trăm thu nhập"]], fixed ? "fixed" : "ratio")}
+      <div class="fd-form">${money("m-h", "Hiếu: số tiền mỗi tháng", m.id ? quotaOf(f, x, "Hiếu") || "" : "")}${money("m-v", "Vi: số tiền mỗi tháng", m.id ? quotaOf(f, x, "Vi") || "" : "")}${input("m-rh", "Hiếu: % thu nhập", x.ratioHieu ?? x.ratio ?? 0, { type: "number" })}${input("m-rv", "Vi: % thu nhập", x.ratioVi ?? x.ratio ?? 0, { type: "number" })}</div>
       ${input("m-due", "Hạn đóng: ngày trong tháng (trống là cuối tháng)", x.dueDay, { type: "number" })}
-      <p class="pm-note">Theo phần trăm: tính trên thu nhập tham chiếu, Hiếu ${vnd(f.config.incomeHieu)}, Vi ${vnd(f.config.incomeVi)}. ${btn("income", "", "Sửa thu nhập")}</p>`, m.id && !find("funds", m.id)?.archived ? m.id : null];
+      <p class="pm-note">Theo phần trăm: tính trên thu nhập tham chiếu, Hiếu ${vnd(f.config.incomeHieu)}, Vi ${vnd(f.config.incomeVi)}. ${btn("income", "", "Sửa thu nhập")}</p>`;
+    return [`${m.id ? "Sửa" : "Thêm"} ${goal ? "mục tiêu" : "quỹ hằng tháng"}`, `<input type="hidden" id="m-kind" value="${goal ? "goal" : "monthly"}"/>${input("m-name", goal ? "Để dành cho việc gì" : "Tên quỹ", x.name, { ph: goal ? "VD: Mua ô tô" : "VD: Quỹ gia đình" })}
+      ${goal ? `<div class="fd-form">${money("m-target", "Cần bao nhiêu (VND)", x.target || "")}${input("m-deadline", "Muốn xong trước ngày", x.deadline, { type: "date" })}${select("m-pri", "Ưu tiên", PRIORITIES, x.priority || "Trung bình")}${select("m-hold", "Trạng thái", [["", "Đang gom"], ["x", "Tạm hoãn"]], x.hold ? "x" : "")}</div>${input("m-note", "Ghi chú", x.note)}
+        <details class="pm-more" ${quotaOf(f, x, "Hiếu") + quotaOf(f, x, "Vi") ? "open" : ""}><summary>Đặt số tiền góp mỗi tháng (không bắt buộc)</summary>${quota}</details>` : quota}`, m.id && x.id !== GIFT_FUND && !x.archived ? m.id : null];
+  },
+  move(m) {
+    const f = F(), x = find("funds", m.id), b = fundBalance(f, x);
+    return [`Rút bớt từ ${x.name}`, `<p>Đang có <b>${vnd(b)}</b>.</p>${money("m-val", "Số tiền rút (VND)", "")}${select("m-to", "Chuyển sang", [["", "Tiền dùng chung (không thuộc quỹ nào)"], ...f.funds.filter(y => isOpen(y) && y.id !== x.id && y.id !== GIFT_FUND).map(y => [y.id, y.name])])}
+      <p class="pm-note">Chỉ đổi phần tiền được dành cho việc gì. Số dư tài khoản và tổng tài sản không đổi.</p>`, null, "Chuyển"];
+  },
+  done(m) {
+    const f = F(), x = find("funds", m.id), b = fundBalance(f, x);
+    return [`Hoàn thành: ${x.name}`, `<p>Đang có <b>${vnd(b)}</b> trong mục tiêu này.</p>${money("m-val", "Đã chi thực tế (VND), để 0 nếu không cần ghi chi", x.target || "")}
+      <div class="fd-form">${select("m-person", "Người trả", USERS, "Hiếu")}${input("m-date", "Ngày", todayStr(), { type: "date" })}${select("m-cat", "Danh mục", GROUPS.flatMap(g => g.cats).filter(c => c !== GIFT_CAT), "Mua sắm")}${select("m-from", "Trả từ tài khoản", [["", "Không ghi"], ...places(false)])}</div>
+      <p class="pm-note">Khoản chi được ghi vào HISTORY, lấy tiền từ mục tiêu trước. Nếu chi nhiều hơn số đã gom, phần còn lại là chi thường.</p>`, null, "Hoàn thành"];
+  },
+  gift(m) {
+    const t = find("historyTx", m.id) || {};
+    return [m.id ? "Sửa tiền mừng" : "Nhận tiền mừng cưới", `${input("m-name", "Người mừng", t.content, { ph: "VD: Anh Nam, chị Lan" })}<div class="fd-form">${money("m-val", "Số tiền (VND)", t.amount ? amt(t) : "")}${input("m-date", "Ngày nhận", t.date || todayStr(), { type: "date" })}
+      ${select("m-person", "Khách của", USERS, t.actor || "Hiếu")}${select("m-to", "Tiền đang ở", [["", "Không ghi"], ...places()], t.accountId)}</div>${input("m-note", "Ghi chú", t.note)}
+      ${m.id ? select("m-closed", "Trạng thái", [["", "Còn phải mừng lại"], ["x", "Khép lại, không cần mừng nữa"]], t.giftClosed ? "x" : "") : ""}
+      <p class="pm-note">Đây là khoản nợ phải mừng lại, không tính vào thu nhập. Tiền nằm trong quỹ Mừng cưới.</p>`, m.id];
+  },
+  back(m) {
+    const g = gifts(F()).find(y => y.t.id === m.id);
+    return [`Đi mừng lại ${g.t.content}`, `<p>Đã nhận <b>${vnd(amt(g.t))}</b>${g.back ? `, đã mừng lại ${vnd(g.back)}` : ""}.</p><div class="fd-form">${money("m-val", "Lần này mừng (VND)", g.left)}${input("m-date", "Ngày", todayStr(), { type: "date" })}${select("m-person", "Người trả", USERS, g.t.actor)}${select("m-from", "Trả từ tài khoản", [["", "Không ghi"], ...places(false)])}</div>
+      <p class="pm-note">Nợ và quỹ Mừng cưới cùng giảm. Phần mừng nhiều hơn số đã nhận được ghi là chi.</p>`, null, "Ghi lại"];
   },
   income() { const c = F().config; return ["Thu nhập tham chiếu mỗi tháng", `${money("m-h", "Hiếu (VND)", c.incomeHieu)}${money("m-v", "Vi (VND)", c.incomeVi)}<p class="pm-note">Chỉ dùng để tính định mức đóng quỹ theo phần trăm. Thu nhập thật vẫn lấy từ HISTORY.</p>`, null]; },
   cover(m) {
     const f = F(), l = budgetLine(f, m.p, m.c, m.ym);
-    return ["Bù từ quỹ", `<p>${esc(m.p)} vượt <b class="fhv-neg">${vnd(l.open)}</b> ở mục ${esc(m.c)}, tháng ${m.ym.slice(5)}/${m.ym.slice(0, 4)}.</p>${select("m-fund", "Lấy từ quỹ", f.funds.filter(x => !x.archived).map(x => [x.id, `${x.name}: còn ${vnd(fundBalance(f, x))}`]))}
+    return ["Bù từ quỹ", `<p>${esc(m.p)} vượt <b class="fhv-neg">${vnd(l.open)}</b> ở mục ${esc(m.c)}, tháng ${m.ym.slice(5)}/${m.ym.slice(0, 4)}.</p>${select("m-fund", "Lấy từ quỹ", f.funds.filter(x => isOpen(x) && x.id !== GIFT_FUND).map(x => [x.id, `${x.name}: còn ${vnd(fundBalance(f, x))}`]))}
       <p class="pm-note">Quỹ được chọn sẽ giảm ${vnd(l.open)}. Khoản chi trong HISTORY giữ nguyên và không bị ghi thêm lần nữa.</p>`, null, `Đồng ý, trừ quỹ ${vnd(l.open)}`];
   }
 };
-const DELETABLE = { account: "Ẩn", asset: "Ẩn", debt: "Ẩn", log: "Xóa", fund: "Ẩn quỹ" };
+const DELETABLE = { account: "Ẩn", asset: "Ẩn", debt: "Ẩn", log: "Xóa", gift: "Xóa", fund: "Ẩn" };
 export function renderMoneyModal() {
   const m = moneyUi.modal; if (!m || !V[m.k]) return "";
   const [title, body, id, save = "Lưu"] = V[m.k](m);
@@ -148,8 +174,9 @@ function save(m) {
     pushUpsert("FUND_LOGS", log.id); syncFund(was, log.fundId); return back();
   }
   if (m.k === "fund") {
+    if (val("m-kind") === "goal" && !(num("m-target") > 0)) return err("Hãy nhập số tiền cần cho mục tiêu này.");
     const old = find("funds", m.id), fixed = val("m-mode") === "fixed", rh = num("m-rh"), rv = num("m-rv"), due = Math.min(31, Math.round(num("m-due")));
-    const o = { name, target: Math.round(num("m-target")), ratioHieu: rh, ratioVi: rv, ratio: Math.round((rh + rv) / 2), fixHieu: fixed ? Math.round(num("m-h")) : null, fixVi: fixed ? Math.round(num("m-v")) : null, dueDay: due || "" };
+    const o = { name, target: Math.round(num("m-target")), kind: val("m-kind"), deadline: val("m-deadline"), priority: val("m-pri"), hold: val("m-hold"), note: val("m-note"), ratioHieu: rh, ratioVi: rv, ratio: Math.round((rh + rv) / 2), fixHieu: fixed ? Math.round(num("m-h")) : null, fixVi: fixed ? Math.round(num("m-v")) : null, dueDay: due || "" };
     const x = old || { id: uid("FUND"), saved: 0, opening: 0, details: [] };
     Object.assign(x, o); if (!old) f.funds.push(x); pushUpsert("FUNDS", x.id); return back();
   }
@@ -161,7 +188,53 @@ function save(m) {
     f.fundLogs.unshift(log); f.budgets.push({ id: uid("OV"), kind: "cover", person: m.p, category: m.c, month: m.ym, amount: l.open, fundLogId: log.id });
     pushUpsert("FUND_LOGS", log.id); syncFund(x.id); return back();
   }
+  if (m.k === "move") {
+    const x = find("funds", m.id), to = find("funds", val("m-to")), v = Math.round(num("m-val")), b = fundBalance(f, x);
+    if (!(v > 0)) return err("Nhập số tiền lớn hơn 0."); if (v > b) return err(`${x.name} chỉ có ${vnd(b)}.`);
+    addLog(x.id, -v, `${MOVE_TAG} ${to ? `sang ${to.name}` : "về tiền dùng chung"}`); if (to) addLog(to.id, v, `${MOVE_TAG} từ ${x.name}`);
+    syncFund(x.id, to?.id); return back();
+  }
+  if (m.k === "done") {
+    const x = find("funds", m.id), v = Math.round(num("m-val")), b = Math.max(0, Math.round(fundBalance(f, x))), date = val("m-date"), p = val("m-person");
+    if (!date || v < 0) return err("Kiểm tra lại ngày và số tiền.");
+    const own = Math.min(v, b), tx = (amount, fundId, extra) => addTx({ date, actor: p, payer: p, scope: "Chung", category: val("m-cat"), content: x.name + extra, amount: -amount, type: "Chi", accountId: val("m-from"), fundId });
+    x.historyId = [own > 0 && tx(own, x.id, ""), v > own && tx(v - own, "", own ? " (phần chi thêm)" : "")].filter(Boolean).join(",");
+    x.done = date; const rest = b - own;
+    if (rest > 0 && confirm(`Mục tiêu còn dư ${vnd(rest)}. Trả phần này về tiền dùng chung?`)) addLog(x.id, -rest, `${MOVE_TAG} về tiền dùng chung`);
+    syncFund(x.id); return back();
+  }
+  if (m.k === "gift") {
+    const t = find("historyTx", m.id), amount = Math.round(num("m-val")), date = val("m-date"), p = val("m-person");
+    if (!name || !date || !(amount > 0)) return err("Nhập tên người mừng, ngày và số tiền.");
+    const o = { date, actor: p, payer: p, content: name, amount, note: val("m-note"), accountId: val("m-to"), giftClosed: val("m-closed") === "x" };
+    if (t) {
+      gifts(f).find(g => g.t === t).mine.forEach(b => { if (b.content !== name) { b.content = name; b.updatedAt = new Date().toISOString(); pushUpsert("HISTORY", b.id); } }); // giữ khớp tên khi Sheet chưa có cột ghi chú
+      Object.assign(t, o, { type: "Vay", updatedAt: new Date().toISOString() }); pushUpsert("HISTORY", t.id);
+    } else addTx({ ...o, scope: "Chung", category: GIFT_CAT, type: "Vay" });
+    syncFund(GIFT_FUND); return back();
+  }
+  if (m.k === "back") {
+    const g = gifts(f).find(y => y.t.id === m.id), v = Math.round(num("m-val")), date = val("m-date"), p = val("m-person");
+    if (!date || !(v > 0)) return err("Nhập ngày và số tiền lớn hơn 0.");
+    const pay = Math.min(v, g.left), o = { date, actor: p, payer: p, scope: "Chung", category: GIFT_CAT, content: g.t.content, accountId: val("m-from") };
+    if (pay > 0) addTx({ ...o, amount: -pay, type: "Trả nợ", giftId: g.t.id });
+    if (v > pay) addTx({ ...o, amount: -(v - pay), type: "Chi", content: `${g.t.content} (mừng thêm)` });
+    if (v < g.left && confirm(`Bạn mừng ít hơn ${vnd(g.left - v)}. Khép khoản này luôn?\nOK: coi như xong. Hủy: giữ phần còn lại trong sổ.`)) { g.t.giftClosed = true; pushUpsert("HISTORY", g.t.id); }
+    syncFund(GIFT_FUND); return back();
+  }
   return "handled";
+}
+function addTx(o) {
+  const now = new Date().toISOString(), t = { id: uid("TX"), note: "", toAccountId: "", fundId: "", debtId: "", createdAt: now, updatedAt: now, ...o };
+  F().historyTx.unshift(t); pushUpsert("HISTORY", t.id); return t.id;
+}
+function addLog(fundId, amount, note) {
+  const l = { id: uid("FL"), date: todayStr(), month: todayStr().slice(0, 7), person: "Hiếu", fundId, amount, note, createdAt: new Date().toISOString(), synced: false };
+  F().fundLogs.unshift(l); pushUpsert("FUND_LOGS", l.id);
+}
+/** Mục tiêu viết sẵn trong phần mô tả của một quỹ, dạng "Mua xe: 200tr". */
+export function plannedIn(x) {
+  return [].concat(x.details || []).map(d => { const m = String(d).match(/^(.+?):\s*([\d.,]+)\s*(tr|triệu|tỷ)$/i); return m && { raw: d, name: m[1].trim(), target: Math.round(parseFloat(m[2].replace(",", ".")) * (/tỷ/i.test(m[3]) ? 1e9 : 1e6)) }; }).filter(Boolean);
 }
 function dropLog(id) {
   const f = F(), l = find("fundLogs", id); if (!l) return;
@@ -170,12 +243,16 @@ function dropLog(id) {
 }
 function remove(m) {
   const f = F();
-  if (m.k === "log") { if (!confirm("Xóa lần đóng quỹ này? Số dư quỹ sẽ giảm tương ứng.")) return "handled"; dropLog(m.id); }
+  if (m.k === "gift") {
+    const g = gifts(f).find(y => y.t.id === m.id); if (g.mine.length) return err("Khoản này đã có lần mừng lại. Hãy xóa lần mừng lại trong HISTORY trước.");
+    if (!confirm(`Xóa tiền mừng của "${g.t.content}"?`)) return "handled";
+    f.historyTx = f.historyTx.filter(t => t !== g.t); pushDelete("HISTORY", m.id); syncFund(GIFT_FUND);
+  } else if (m.k === "log") { if (!confirm("Xóa lần đóng quỹ này? Số dư quỹ sẽ giảm tương ứng.")) return "handled"; dropLog(m.id); }
   else {
     const x = find({ account: "accounts", asset: "assets", debt: "debts", fund: "funds" }[m.k], m.id); if (!x) return "handled";
-    if (m.k === "fund" && Math.round(fundBalance(f, x)) !== 0) return err(`${x.name} còn ${vnd(fundBalance(f, x))}. Hãy dùng hết hoặc bù số dư về 0 trước khi ẩn.`);
+    if (m.k === "fund" && Math.round(fundBalance(f, x)) !== 0) return err(`${x.name} còn ${vnd(fundBalance(f, x))}. Hãy rút hết trước khi ẩn.`);
     if (!confirm(`Ẩn "${x.name || x.party}"? Mục này không còn được tính vào tổng. Dữ liệu và lịch sử vẫn được giữ.`)) return "handled";
-    x.archived = true;
+    x.archived = true; if (m.k === "fund") pushUpsert("FUNDS", x.id);
   }
   moneyUi.modal = m.back ? { k: m.back } : null; return true;
 }
@@ -189,6 +266,13 @@ export function moneyAction(a, t) {
   if (a === "hvmSave") return save(moneyUi.modal || {});
   if (a === "hvmDel") return remove(moneyUi.modal || {});
   if (a === "hvmDelLog") { if (!confirm("Xóa dòng này khỏi quỹ?")) return "handled"; dropLog(d.id); return true; }
+  if (a === "hvmReopen") { const x = find("funds", d.id); if (!x || !confirm(`Mở lại mục tiêu "${x.name}"? Khoản chi trong HISTORY vẫn giữ nguyên.`)) return "handled"; x.done = ""; x.historyId = ""; pushUpsert("FUNDS", x.id); return true; }
+  if (a === "hvmSplit") {
+    const x = find("funds", d.id), list = plannedIn(x), total = list.reduce((s, p) => s + p.target, 0);
+    if (!list.length || !confirm(`Tách thành ${list.length} mục tiêu riêng?\n${list.map(p => `${p.name}: ${vnd(p.target)}`).join("\n")}\n\nTiền đang có vẫn nằm trong ${x.name}, bạn chuyển sang từng mục tiêu sau.`)) return "handled";
+    list.forEach((p, i) => { const id = `GOAL_${x.id}_${i + 1}`; if (find("funds", id)) return; f.funds.push({ id, name: p.name, kind: "goal", target: p.target, ratio: 0, ratioHieu: 0, ratioVi: 0, saved: 0, opening: 0, details: [], priority: "Trung bình" }); pushUpsert("FUNDS", id); });
+    x.details = [].concat(x.details).filter(r => !list.some(p => p.raw === r)); x.target = Math.max(0, n(x.target) - total); x.kind = x.target ? "goal" : "monthly"; pushUpsert("FUNDS", x.id); return true;
+  }
   if (a === "hvmToggle") { moneyUi.open[d.k] = !moneyUi.open[d.k]; return true; }
   if (a === "hvmMonth") {
     const [y, mo] = f.filters.month.split("-").map(Number), x = new Date(y, mo - 1 + n(d.d), 1);
@@ -211,10 +295,10 @@ export function moneyAction(a, t) {
   }
   return false;
 }
-/** Sau khi sửa/xóa giao dịch: cập nhật quỹ liên quan và mở lại khoản dự kiến, món mua đã gắn với nó. */
+/** Sau khi sửa/xóa giao dịch: cập nhật quỹ liên quan và mở lại khoản dự kiến, mục tiêu đã gắn với nó. */
 export function afterTxRemoved(tx) {
   const f = F();
   f.forecasts.filter(x => x.historyId === tx.id).forEach(x => { x.historyId = ""; x.status = "Chưa thanh toán"; pushUpsert("FORECAST", x.id); });
-  f.wishlist.filter(x => x.historyId === tx.id).forEach(x => { x.historyId = ""; x.status = "Chưa mua"; pushUpsert("WISHLIST", x.id); });
-  if (isFundSpend(tx)) syncFund(tx.fundId);
+  f.funds.filter(x => String(x.historyId || "").split(",").includes(tx.id)).forEach(x => { x.historyId = ""; x.done = ""; pushUpsert("FUNDS", x.id); });
+  if (isFundSpend(tx) || isGift(tx)) syncFund(fundIdOf(tx));
 }

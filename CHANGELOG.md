@@ -1,6 +1,14 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [2.22.0] — 2026-12-31 · Finance: gộp FUNDS và WISHLIST, sổ Mừng cưới
+**Added:** mục tiêu nằm chung trong `funds[]` (`kind`, `deadline`, `priority`, `hold`, `done`, `historyId`, `note`); sổ mừng cưới (nhận, mừng lại, khép khoản); rút và chuyển tiền giữa các quỹ; tách quỹ gom chung thành từng mục tiêu; 5 kiểm thử mới.
+**Changed:** `finFunds.js`: hai nhóm Mục tiêu và Quỹ hằng tháng, mỗi việc một dòng, chi tiết thu gọn. Link `#finance/wishlist` mở FUNDS. PRESENT chỉ hiện quỹ có mức góp.
+**Fixed:** tiền mừng cưới (danh mục "Mừng cưới", loại Thu hoặc Vay) được tính là nợ, không phải thu nhập.
+**Removed:** tab WISHLIST. Dữ liệu `wishlist[]` và tab WISHLIST trên Sheet được giữ nguyên; mỗi món được chép một lần thành mục tiêu `GOAL_<mã>`.
+**Data:** không đổi `Code.gs`. Trường của mục tiêu được gói cuối cột `details` của APP_FUNDS (`#app {…}`); liên kết mừng lại nằm trong ghi chú HISTORY (`[Mừng: mã]`, `[Đã khép]`), thiếu cột `note` thì khớp theo tên.
+**Testing:** 20 kiểm thử công thức; Chromium 1360px và 390px; đồng bộ hai máy với Google Sheets giả lập đúng cột của Code.gs bản 2. **Chưa thử với Google Sheet thật, Safari, điện thoại thật.**
+
 ## [2.21.1] — 2026-12-31 · Sửa đồng bộ Google Sheet
 **Changed:** `Code.gs` (version 2, **cần dán lại và deploy bản mới**): quỹ của app nằm ở tab `APP_FUNDS` tự tạo, không đọc hay ghi tab `FUNDS` tự kẻ; sửa dòng chỉ ghi vào cột app biết, giữ nguyên cột viết tay. `finSheets.js` gửi thêm `opening`, `fixHieu`, `fixVi`, `dueDay`, `archived` của quỹ.
 **Fixed:** đồng bộ luôn báo "Không tìm thấy cột id"; mất `note` và `fundId` khi HISTORY thiếu cột `note`; quỹ bị đưa về mặc định khi tab FUNDS không phải bảng của app. Ô URL từ chối link Sheet.
