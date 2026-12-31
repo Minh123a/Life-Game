@@ -2,9 +2,9 @@
 // Nội dung đang gõ dở được giữ khi trang vẽ lại.
 import { state } from "../store.js";
 import { esc } from "../views.js";
-import { vnd, uid, ENTRY_CATEGORIES, USERS, SCOPES } from "./finData.js";
+import { vnd, uid, fmtDateVN, ENTRY_CATEGORIES, USERS, SCOPES } from "./finData.js";
 import { TX_TYPES, ready, debtLeft, fundFor, scopeFor, defaultPlace, effects, amt, isGiftBack } from "./finCalc.js";
-import { places, fundOptions } from "./finMoney.js";
+import { places, placeName, fundOptions } from "./finMoney.js";
 import { readMoney, showMoney, who } from "./finUi.js";
 import { todayStr } from "./engine.js";
 
@@ -27,6 +27,8 @@ function hint(v, person, old) {
   const f = state.finance, t = buildTx(v, person, old); if (!amt(t) || !/^\d{4}-\d{2}-\d{2}$/.test(t.date || "")) return "";
   const e = effects(f, t); return e.length ? `Lưu xong: ${effectText(e)}` : "";
 }
+/** Dòng tóm tắt các ô đang gấp lại: vẫn thấy tiền trừ ở đâu mà không cần mở. */
+const moreText = v => [v.date === todayStr() ? "Hôm nay" : fmtDateVN(v.date), v.accountId ? placeName(v.accountId) : "Không ghi tài khoản", ["Chi", "Trả nợ"].includes(v.type) && v.fundId ? String(state.finance.funds.find(x => x.id === v.fundId)?.name || "").split(" – ")[0] : ""].filter(Boolean).join(", ");
 const valuesOf = box => { const v = {}; box.querySelectorAll("[data-draft]").forEach(el => { v[el.dataset.draft] = el.value.trim(); }); return v; };
 
 document.addEventListener("input", e => {
@@ -37,6 +39,7 @@ document.addEventListener("input", e => {
     if (!d.category) at("category").value = el.value === "Thu" ? "Lương" : "Sinh hoạt";
     box.querySelectorAll("[data-for]").forEach(x => { x.hidden = !x.dataset.for.split(",").includes(el.value); });
     box.querySelector("[data-acc]").textContent = ACC_LABEL[el.value];
+    if (!["Chi", "Thu"].includes(el.value)) box.querySelector("details").open = true;
   }
   // Khoản mới: danh mục tự chọn quỹ và phạm vi, trừ khi người nhập đã tự chọn. Khoản đang sửa thì giữ nguyên.
   if (fresh && (k === "type" || k === "category")) {
@@ -45,6 +48,7 @@ document.addEventListener("input", e => {
     if (d.scope === undefined) at("scope").value = chi ? scopeFor(cat) : "Cá nhân";
   }
   const h = box.querySelector("[data-hint]"), old = fresh ? null : state.finance.historyTx.find(t => t.id === box.dataset.box); h.textContent = hint(valuesOf(box), box.dataset.person, old);
+  box.querySelector("[data-more]").textContent = moreText(valuesOf(box));
 });
 /** Đọc toàn bộ giá trị trong ô chứa nút vừa bấm. */
 export function readBox(btn) { const box = btn.closest("[data-box]"); return { key: box.dataset.box, person: box.dataset.person, v: valuesOf(box) }; }
@@ -63,15 +67,15 @@ export function entryBox(person, ed) {
     <div class="fe-grid">
       <label class="fhv-field">Loại${pair("type", TX_TYPES.map(t => [t, TYPE_LABEL[t] || t]))}</label>
       <label class="fhv-field">Số tiền<input class="fhv-in fe-amt" data-draft="amount" data-money inputmode="numeric" autocomplete="off" placeholder="0" value="${esc(v.amount)}"/></label>
-      <label class="fhv-field fe-wide">Nội dung<input class="fhv-in" data-draft="content" placeholder="VD: Đi chợ" value="${esc(v.content)}"/></label>
+      <label class="fhv-field">Nội dung<input class="fhv-in" data-draft="content" placeholder="VD: Đi chợ" value="${esc(v.content)}"/></label>
       <label class="fhv-field" ${only("Chi,Thu")}>Danh mục${pair("category", cats)}</label>
       <label class="fhv-field" ${only("Trả nợ,Vay")}>Khoản nợ${pair("debtId", [["", debts.length ? "Chọn khoản nợ" : "Chưa có, thêm ở ASSETS"], ...debts.map(x => [x.id, `${x.party} (${x.owner}, còn ${vnd(debtLeft(f, x))})`])])}</label>
+      <label class="fhv-field" ${only("Chuyển")}>Chuyển sang${pair("toAccountId", [["", "Chọn nơi nhận"], ...places()])}</label>
+    </div>
+    <details ${ed || !["Chi", "Thu"].includes(type) || v.payer !== v.actor || v.note ? "open" : ""}><summary data-more>${esc(moreText(v))}</summary><div class="fe-grid">
       <label class="fhv-field">Ngày<input class="fhv-in" data-draft="date" type="date" value="${esc(v.date)}"/></label>
       <label class="fhv-field"><span data-acc>${ACC_LABEL[type]}</span>${pair("accountId", [["", acc.length ? "Không ghi" : "Chưa khai báo tài khoản"], ...acc])}</label>
-      <label class="fhv-field" ${only("Chuyển")}>Chuyển sang${pair("toAccountId", [["", "Chọn nơi nhận"], ...places()])}</label>
       <label class="fhv-field" ${only("Chi,Trả nợ")}>Lấy từ quỹ${pair("fundId", [["", "Không lấy từ quỹ"], ...fundOptions(ed?.fundId)])}</label>
-    </div>
-    <details ${v.payer !== v.actor || v.note ? "open" : ""}><summary>Thêm chi tiết</summary><div class="fe-grid">
       <label class="fhv-field" ${only("Chi,Thu")}>Khoản này của${pair("scope", [["Cá nhân", ed ? "Cá nhân" : `Riêng ${person}`], ["Chung", "Cả hai"]])}</label>
       ${ed ? `<label class="fhv-field">Người ghi${pair("actor", USERS)}</label>` : ""}
       <label class="fhv-field">Người trả tiền${pair("payer", USERS)}</label>

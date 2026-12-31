@@ -18,15 +18,15 @@ export const openBtn = (k, id, t, c = "sm", extra = "") => `<button type="button
 export const num = (html, o, cls = "") => `<button type="button" class="fx-num ${cls}" title="Bấm để xem từ đâu ra" data-a="hvmOpen" data-k="${o.k || "drill"}" ${["t", "id", "ym", "p", "c", "f"].filter(k => o[k]).map(k => `data-${k}="${esc(o[k])}"`).join(" ")}>${html}</button>`;
 export const goBtn = (tab, t, c = "sm") => `<button type="button" class="fhv-btn ${c}" data-a="finTab" data-t="${tab}">${t}</button>`;
 /** Ô số lớn đầu trang. */
-export const kpi = (label, value, sub, o, cls = "") => `<div class="fhv-card fx-kpi"><span>${label}</span>${o ? num(value, o, cls) : `<b class="${cls}">${value}</b>`}<small>${sub}</small></div>`;
+export const kpi = (label, value, o, cls = "") => `<div class="fhv-card fx-kpi"><span>${label}</span>${o ? num(value, o, cls) : `<b class="${cls}">${value}</b>`}</div>`;
 export const card = (title, body, side = "", cls = "") => `<section class="fhv-card ${cls}"><h3 class="fhv-card-title"><span>${title}</span>${side ? `<span class="pm-btns">${side}</span>` : ""}</h3>${body}</section>`;
 export const empty = (t, b = "") => `<div class="fhv-empty">${t}${b ? `<div>${b}</div>` : ""}</div>`;
 export const seg = (key, list, cur, a = "hvmFilter") => `<div class="fx-seg" role="group">${list.map(([v, t]) => `<button type="button" class="${v === cur ? "on" : ""}" aria-pressed="${v === cur}" data-a="${a}" data-k="${key}" data-v="${esc(v)}">${t}</button>`).join("")}</div>`;
 
-/** Phần thu gọn. def: mở sẵn hay không khi người dùng chưa bấm. */
-export function fold(open, key, title, right, body, def = false, cls = "") {
+/** Phần thu gọn. def: mở sẵn hay không khi người dùng chưa bấm. peek: thanh nhìn nhanh, chỉ hiện lúc đang đóng. */
+export function fold(open, key, title, right, body, def = false, cls = "", peek = "") {
   const on = open[key] ?? def;
-  return `<section class="fhv-card fx-fold ${cls}"><div class="fx-fold-h" data-a="hvmToggle" data-k="${esc(key)}" data-v="${on ? 0 : 1}" role="button" tabindex="0" aria-expanded="${on}"><b><i class="fx-car ${on ? "on" : ""}"></i>${title}</b><span>${right}</span></div>${on ? `<div class="fx-fold-b">${body()}</div>` : ""}</section>`;
+  return `<section class="fhv-card fx-fold ${cls}"><div class="fx-fold-h" data-a="hvmToggle" data-k="${esc(key)}" data-v="${on ? 0 : 1}" role="button" tabindex="0" aria-expanded="${on}"><b><i class="fx-car ${on ? "on" : ""}"></i>${title}</b><span>${right}</span></div>${on ? `<div class="fx-fold-b">${body()}</div>` : peek ? `<div class="fx-peek">${peek}</div>` : ""}</section>`;
 }
 
 /** Thanh chọn tháng, chung cho mọi mục: đổi ở một nơi thì các mục khác theo cùng tháng. */
