@@ -9,6 +9,7 @@ Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Adde
 **Files Changed:** `css/finance-soft.css` (mới), `index.html`, `js/finance/` finPresent, finView, finUi, finEntry, finAssets, finFunds, hvModulesA, hvModulesB.
 **Testing:** 32 kiểm thử công thức; Chromium 1360px và 390px: ghi, sửa, tìm, dự kiến, bán vàng, mở mọi thẻ và bấm mọi con số ở 5 mục. **Chưa thử Safari, điện thoại thật.**
 **Notes:** quay lại bản trước: commit `e30eb85`.
+
 ## [Health: chỗ đau] — 2026-12-31
 **Added:** bản đồ cơ thể (trước, sau) trong Health để Hiếu và Vi ghi chỗ đau, mức độ, ngày, ghi chú; đánh dấu đã khỏi, vẫn hiện "đã từng đau"; khung Bài tập và Ăn uống (chưa có nội dung).
 **Data:** thêm `modules.health.pains`; không đổi dữ liệu cũ. Chưa đồng bộ giữa hai máy.
