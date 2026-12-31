@@ -194,10 +194,21 @@ export function unrealised(f) {
   const loss = sum(items, i => Math.max(0, -i.diff)), hieu = Math.round(sum(items, i => Math.max(0, -i.diff) * n(i.a.shareHieu ?? LOSS_SHARE) / 100));
   return { items, cost: sum(items, i => i.cost), value: sum(items, i => i.value), gain: sum(items, i => Math.max(0, i.diff)), loss, hieu, vi: loss - hieu };
 }
-/** Đọc bảng tài sản dán vào, mỗi dòng: ngày, tên, giá mua, lời hoặc lỗ, người mua. Dòng không đúng dạng trả về ở "skipped". */
-export function parseAssets(text) {
-  const rows = [], skipped = [];
+/** Cộng tháng, giữ trong tháng đích: 31/08 + 6 tháng = 28/02. */
+export function addMonths(date, k) {
+  const [y, m, d] = date.split("-").map(Number), last = new Date(Date.UTC(y, m - 1 + k + 1, 0));
+  return `${last.getUTCFullYear()}-${String(last.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(d, last.getUTCDate())).padStart(2, "0")}`;
+}
+const readMoney = s => { const m = String(s || "").match(/^([\d.,]+)\s*(tr|đ)?$/i); return !m ? 0 : /tr/i.test(m[2] || "") ? Math.round(parseFloat(m[1].replace(",", ".")) * 1e6) : +m[1].replace(/[.,]/g, ""); };
+/** Lần đóng quỹ cũ, chỉ để xem lịch sử: là FUND_LOGS không gắn quỹ nên không cộng vào số dư quỹ nào. */
+export const isOldPay = l => !l.fundId;
+/** Đọc bảng dán vào. Dòng tài sản: ngày, tên, giá mua, lời hoặc lỗ, người mua. Dòng đóng quỹ cũ: tháng, Hiếu, Vi.
+ *  "term" là kỳ hạn tiết kiệm (tháng), lãi tính lại từ lãi suất nên cột lãi trong bảng được bỏ qua. */
+export function parseAssets(text, term = 0) {
+  const rows = [], skipped = [], months = [];
   String(text || "").normalize("NFC").split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(line => {
+    const mo = line.match(/^(0?[1-9]|1[0-2])\/(\d{4})\s+(\S+)\s+(\S+)/);
+    if (mo) { const h = readMoney(mo[3]), v = readMoney(mo[4]); if (h || v) months.push({ month: `${mo[2]}-${mo[1].padStart(2, "0")}`, h, v }); return; }
     const d = line.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/), money = [...line.matchAll(/([-−]?)\s*(\d{1,3}(?:\.\d{3})+|\d+)\s*đ/g)];
     const cost = money[0] ? +money[0][2].replace(/\./g, "") : 0;
     if (!d || +d[2] < 1 || +d[2] > 12 || +d[1] < 1 || +d[1] > 31 || !cost) { skipped.push(line); return; }
@@ -205,9 +216,9 @@ export function parseAssets(text) {
     const type = /tiết kiệm/i.test(name) ? "Tiết kiệm" : /vàng/i.test(name) ? "Vàng" : /bạc/i.test(name) ? "Bạc" : "Đầu tư", saving = type === "Tiết kiệm";
     const diff = money[1] ? +money[1][2].replace(/\./g, "") * (money[1][1] ? -1 : 1) : 0, owner = (line.match(/(Hiếu|Vi|Chung)$/) || [])[1] || "Chung";
     rows.push({ date: `${d[3]}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`, name: name || type, type, cost, owner,
-      ...(saving ? { rate: parseFloat((name.match(/([\d.,]+)\s*%/) || [0, "0"])[1].replace(",", ".")) || 0 } : { value: Math.max(0, cost + diff), qty: (name.match(/\d+(?:[.,]\d+)?\s*(?:chỉ|lượng|cây)/i) || [""])[0] }) });
+      ...(saving ? { rate: parseFloat((name.match(/([\d.,]+)\s*%/) || [0, "0"])[1].replace(",", ".")) || 0, end: term > 0 ? addMonths(`${d[3]}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`, term) : "" } : { value: Math.max(0, cost + diff), qty: (name.match(/\d+(?:[.,]\d+)?\s*(?:chỉ|lượng|cây)/i) || [""])[0] }) });
   });
-  return { rows, skipped };
+  return { rows, skipped, months };
 }
 /** Tài sản này đã có trên máy chưa, để dán lại không bị trùng. */
 export const hasAsset = (f, r) => L(f.assets).some(a => a.type === r.type && a.owner === r.owner && (a.buyDate || a.startDate) === r.date && n(a.cost) === r.cost);

@@ -2,7 +2,7 @@
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
 ## [Chưa phát hành] · Finance: vàng, bạc và lỗ chưa bán
-**Added:** tài sản có giá mua, ngày mua, % Hiếu chịu lỗ (`cost`, `buyDate`, `shareHieu`); "Dán từ bảng" trong Tài khoản, tài sản và nợ (chỉ thêm, dán lại không trùng); PRESENT hiện lời lỗ tạm tính, không tính là chi.
+**Added:** tài sản có giá mua, ngày mua, % Hiếu chịu lỗ (`cost`, `buyDate`, `shareHieu`); "Dán từ bảng" trong Tài khoản, tài sản và nợ (chỉ thêm, dán lại không trùng; tiết kiệm có kỳ hạn, tự tính đáo hạn và lãi; bảng đóng quỹ cũ thành lịch sử, là FUND_LOGS không có `fundId`); PRESENT hiện lời lỗ tạm tính, không tính là chi.
 **Notes:** chưa có thao tác bán; tài sản vẫn chưa đồng bộ giữa hai máy. Số liệu thật chỉ nhập trên trang, không đưa vào repo.
 
 ## [2.24.0] — 2026-12-31 · Finance: bảng đóng quỹ theo tháng, ghi đủ số tiền

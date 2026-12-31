@@ -154,3 +154,9 @@ test("dán bảng tài sản: đọc đúng, bỏ dòng khác, không trùng; l�
   const u = C.unrealised(f); assert.deepEqual([u.cost, u.value, u.loss, u.gain, u.hieu, u.vi], [14e6, 135e5, 1e6, 5e5, 7e5, 3e5]);
   assert.equal(C.wealth(f).total, t + 135e5); assert.equal(C.monthSummary(f, "2026-01").expense, 0); assert.ok(C.hasAsset(f, r.rows[0])); assert.ok(!C.hasAsset(f, r.rows[1]));
 });
+test("dán: tiết kiệm có kỳ hạn, tháng đóng quỹ cũ không cộng vào quỹ", () => {
+  const r = C.parseAssets("31/08/2026\tTiết kiệm 6%\t10.000.000 đ\t1 đ\tVi\n02/2026\t1,5tr\t2.000.000đ\t3,5tr\n03/2026\t—\t—\t—", 6);
+  assert.equal(r.rows[0].end, "2027-02-28"); assert.deepEqual(r.months, [{ month: "2026-02", h: 15e5, v: 2e6 }]);
+  const f = base(), w = C.wealth(f); f.fundLogs.push({ id: "o", date: "2026-02-01", person: "Vi", fundId: "", amount: 2e6 });
+  assert.deepEqual(C.wealth(f), w); assert.equal(C.paidIn(f, "", "2026-02", "Vi"), 2e6);
+});

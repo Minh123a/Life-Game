@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, short, fullMoney, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { fundTotals, fundMonth, fundBalance, goalPlan, gifts, paidIn, ymOf, amt, isFundSpend, fundIdOf, isGoal, isOpen, isSaving, ready, assetValue, interest, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, PARENT_FUNDS, targetOf, itemsOf, quotaOf, SAVING_FUNDS, parentOf, waitingFor, depositOf, deposits, unassigned } from "./finCalc.js";
+import { fundTotals, fundMonth, fundBalance, goalPlan, gifts, paidIn, ymOf, amt, isFundSpend, fundIdOf, isGoal, isOpen, isSaving, ready, assetValue, interest, isOldPay, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, PARENT_FUNDS, targetOf, itemsOf, quotaOf, SAVING_FUNDS, parentOf, waitingFor, depositOf, deposits, unassigned } from "./finCalc.js";
 import { moneyUi, openBtn, placeName, plannedIn, fundOptions, byOrder } from "./finMoney.js";
 import { mini, who, fundBadge, monthBar } from "./finPresent.js";
 
@@ -16,7 +16,7 @@ function logLine(l) {
   const dep = depositOf(l);
   const out = n(l.amount) < 0, way = l.accountId ? `từ ${placeName(l.accountId)}${l.toAccountId ? ` sang ${placeName(l.toAccountId)}` : ""}` : "";
   if (String(l.note || "").startsWith(MOVE_TAG)) return `<div class="fd-tx"><span>${fmtDateVN(l.date)} · Chuyển ${esc(l.note.slice(MOVE_TAG.length).trim())}</span><b>${out ? "" : "+"}${vnd(l.amount)}</b></div>`;
-  return `<div class="fd-tx"><span>${fmtDateVN(l.date)} · ${who(l.person)}${out ? " · Bù vượt ngân sách" : " đóng"}${way ? ` · ${esc(way)}` : ""}${dep ? " và gửi tiết kiệm" : ""}${(dep || l).note ? ` · ${esc((dep || l).note)}` : ""}</span><b class="${out ? "fhv-neg" : "fhv-pos"}">${out ? "" : "+"}${vnd(l.amount)}</b><span>${out ? "" : openBtn(dep ? "dep" : "log", l.id, "Sửa") + " "}<button type="button" class="fhv-btn sm bad" data-a="hvmDelLog" data-id="${esc(l.id)}">Xóa</button></span></div>`;
+  return `<div class="fd-tx"><span>${fmtDateVN(l.date)} · ${who(l.person)}${out ? " · Bù vượt ngân sách" : " đóng"}${way ? ` · ${esc(way)}` : ""}${dep ? " và gửi tiết kiệm" : ""}${(dep || l).note ? ` · ${esc((dep || l).note)}` : ""}</span><b class="${out ? "fhv-neg" : "fhv-pos"}">${out ? "" : "+"}${vnd(l.amount)}</b><span>${out || isOldPay(l) ? "" : openBtn(dep ? "dep" : "log", l.id, "Sửa") + " "}<button type="button" class="fhv-btn sm bad" data-a="hvmDelLog" data-id="${esc(l.id)}">Xóa</button></span></div>`;
 }
 const spendLine = t => `<div class="fd-tx"><span>${fmtDateVN(t.date)} · ${who(t.payer || t.actor)} ${t.type === "Trả nợ" ? "trả nợ" : "chi"} · ${esc(t.content)}</span><b class="fhv-neg">-${vnd(amt(t))}</b><button type="button" class="fhv-btn sm" data-a="finTab" data-t="history">Mở HISTORY</button></div>`;
 
@@ -78,7 +78,7 @@ export function renderFunds() {
     return `<div class="fd-tx"><span><b>${esc(x.name)}</b>${x.done.length > 1 ? ` · ${fmtDateVN(x.done)}` : ""}${b > 0 ? ` · còn dư ${vnd(b)}` : ""}</span><b>${vnd(cost)}</b><span>${b > 0 ? openBtn("move", x.id, "Rút, chuyển") + " " : ""}${act("hvmReopen", x.id, "Mở lại")}</span></div>`; }).join("");
 
   const year = f.filters.fundYear || ym.slice(0, 4), pick = live.some(x => x.id === f.filters.fundPick) ? f.filters.fundPick : "";
-  const ids = pick ? [pick] : f.funds.map(x => x.id), paid = (m, p) => sum(ids.map(id => paidIn(f, id, m, p)));
+  const ids = pick ? [pick] : ["", ...f.funds.map(x => x.id)], paid = (m, p) => sum(ids.map(id => paidIn(f, id, m, p)));
   const list = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
   // Bảng đóng tiền theo tháng: từ tháng đầu tiên có đóng trong năm đến tháng 12, bấm vào một tháng để xem từng lần
   const monthCard = () => {
@@ -88,9 +88,9 @@ export function renderFunds() {
     const rows = list.filter(m => m >= first).map(m => {
       const open = fundsUi.month === m, a = logs.filter(l => ymOf(l) === m && ids.includes(l.fundId) && n(l.amount) > 0 && !String(l.note || "").startsWith(MOVE_TAG));
       return `<tr class="fd-month" data-a="hvFundMonth" data-m="${m}" tabindex="0"><td>${m.slice(5)}/${m.slice(0, 4)}</td>${P.map(p => `<td class="num">${cell(paid(m, p))}</td>`).join("")}</tr>
-        ${open ? `<tr class="fd-detail"><td colspan="4">${a.map(l => `<small>${esc(f.funds.find(x => x.id === l.fundId)?.name || "")}</small>${logLine(l)}`).join("") || "Chưa có lần đóng nào."}</td></tr>` : ""}`;
+        ${open ? `<tr class="fd-detail"><td colspan="4">${a.map(l => `<small>${esc(f.funds.find(x => x.id === l.fundId)?.name || "Lịch sử, không cộng vào quỹ")}</small>${logLine(l)}`).join("") || "Chưa có lần đóng nào."}</td></tr>` : ""}`;
     }).join("");
-    return `<div class="fhv-card"><h3 class="fhv-card-title">Tiền đóng quỹ theo tháng<span class="pm-btns"><select class="fhv-in" data-hf="fundPick" aria-label="Quỹ"><option value="">Mọi quỹ</option>${fundOptions(pick).map(([id, t]) => `<option value="${esc(id)}" ${id === pick ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><select class="fhv-in" data-hf="fundYear" aria-label="Năm">${years.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select></span></h3>
+    return `<div class="fhv-card"><h3 class="fhv-card-title">Tiền đóng quỹ theo tháng<span class="pm-btns"><select class="fhv-in" data-hf="fundPick" aria-label="Quỹ"><option value="">Mọi quỹ</option>${fundOptions(pick).map(([id, t]) => `<option value="${esc(id)}" ${id === pick ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><select class="fhv-in" data-hf="fundYear" aria-label="Năm">${years.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>${openBtn("paste", "", "Dán từ bảng")}</span></h3>
       <div class="gf-total"><span>${who("Hiếu")} đã đóng<b>${cell(ever("Hiếu"))}</b></span><span>${who("Vi")} đã đóng<b>${cell(ever("Vi"))}</b></span><span>Tổng đã đóng<b>${cell(ever())}</b></span><span>Mục tiêu quỹ<b>${cell(aim)}</b></span></div>
       <table class="fhv-tbl pm-tbl"><thead><tr><th>Tháng</th><th class="num pm-h">Hiếu</th><th class="num pm-v">Vi</th><th class="num">Tổng</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="pm-strong"><td>Tổng</td>${P.map(p => `<td class="num">${cell(sum(list.map(m => paid(m, p))))}</td>`).join("")}</tr></tfoot></table></div>`;
   };
