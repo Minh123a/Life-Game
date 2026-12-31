@@ -72,6 +72,9 @@ function keepBeforeUpgrade(raw) {
   try { if (localStorage.getItem(PRE_KEY) === null) localStorage.setItem(PRE_KEY, raw); }
   catch { health.raw = raw; health.blocked = true; health.upgrade = true; }
 }
+/** Bản Finance ngay trước khi lên 3.0.0, để tải lại trong Cài đặt. Không đủ chỗ thì bỏ qua: 3.0.0 không sửa dữ liệu cũ. */
+export const FIN_PRE_KEY = "LIFE_GAME_FIN_BEFORE_3.0.0";
+const keepFinance = o => { try { if (localStorage.getItem(FIN_PRE_KEY) === null) localStorage.setItem(FIN_PRE_KEY, JSON.stringify(o.finance || {})); } catch { /* đầy bộ nhớ */ } };
 function load() {
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch { /* trình duyệt chặn bộ nhớ */ }
@@ -79,7 +82,7 @@ function load() {
     try {
       const o = JSON.parse(raw);
       if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("bad state");
-      keepBeforeUpgrade(raw);
+      keepBeforeUpgrade(raw); keepFinance(o);
       const s = merge(o); ensureFinanceSchema(s.finance); return s;
     } catch { keepCorrupt(raw); }
   }

@@ -1,182 +1,63 @@
-// Modules 01 OVERVIEW, 02 PLAN, 03 PRESENT
+// OVERVIEW: nhìn nhiều tháng cùng lúc, so sánh Hiếu và Vi. Không lặp lại số dư (PRESENT) hay từng giao dịch (HISTORY).
 import { state } from "../store.js";
 import { esc } from "../views.js";
-import {
-  vnd, short, fullMoney, fmtDateVN, PRESENT_CATEGORIES, lastMonths,
-  calcPeriodSummary, calcComparison, ensureFinanceSchema
-} from "./finData.js";
+import { vnd, fullMoney, fmtDateVN } from "./finData.js";
+import { todayStr } from "./engine.js";
+import { overview, wealth } from "./finCalc.js";
+import { moneyUi } from "./finMoney.js";
+import { bar, card, empty, fold, kpi, mShort, num, seg } from "./finUi.js";
 
-const F = () => { ensureFinanceSchema(state.finance); return state.finance; };
-
-export function filterBar(showCategory = false) {
-  const flt = F().filters;
-  const years = [2025, 2026, 2027, 2028, 2029, 2030];
-  return `<div class="fhv-filters">
-    <select class="fhv-in" data-hf="periodMode" title="Chế độ thời gian">
-      <option value="month" ${flt.periodMode === "month" ? "selected" : ""}>Theo tháng</option>
-      <option value="year" ${flt.periodMode === "year" ? "selected" : ""}>Theo năm</option>
-      <option value="all" ${flt.periodMode === "all" ? "selected" : ""}>Tất cả</option>
-    </select>
-    ${flt.periodMode === "month" ? `<input class="fhv-in" type="month" data-hf="month" value="${esc(flt.month || "")}"/>` : ""}
-    ${flt.periodMode === "year" ? `<select class="fhv-in" data-hf="year">${years.map(y => `<option value="${y}" ${String(flt.year) === String(y) ? "selected" : ""}>Năm ${y}</option>`).join("")}</select>` : ""}
-    <select class="fhv-in" data-hf="person" title="Lọc người / phạm vi">
-      <option value="all" ${flt.person === "all" ? "selected" : ""}>Tất cả</option>
-      <option value="Hiếu" ${flt.person === "Hiếu" ? "selected" : ""}>Hiếu</option>
-      <option value="Vi" ${flt.person === "Vi" ? "selected" : ""}>Vi</option>
-      <option value="Chung" ${flt.person === "Chung" ? "selected" : ""}>Chung</option>
-    </select>
-    ${showCategory ? `<select class="fhv-in" data-hf="category">
-      <option value="">Mọi danh mục</option>
-      ${PRESENT_CATEGORIES.map(c => `<option value="${c}" ${flt.category === c ? "selected" : ""}>${c}</option>`).join("")}
-    </select>` : ""}
-    <button class="fhv-btn sm" data-a="hvResetFilter">Đặt lại lọc</button>
-  </div>`;
+/** Biểu đồ cột thu và chi từng tháng. Rê chuột hoặc chạm để xem số, bấm vào cột để mở danh sách. */
+function monthChart(ms) {
+  const max = Math.max(1, ...ms.flatMap(m => [m.income, m.expense])), h = v => (v ? Math.max(3, v / max * 100) : 0);
+  const col = (m, k, t) => `<button type="button" class="fx-col c-${k}" style="height:${h(m[k === "in" ? "income" : "expense"])}%" data-a="hvmOpen" data-k="drill" data-t="${k}" data-ym="${m.ym}" aria-label="${t} tháng ${mShort(m.ym)}: ${vnd(m[k === "in" ? "income" : "expense"])}"></button>`;
+  return `<div class="fx-chart" role="img" aria-label="Thu và chi từng tháng"><div class="fx-top">${vnd(max)}</div>${ms.map(m => `<div class="fx-mon"><div class="fx-cols">${col(m, "in", "Thu")}${col(m, "out", "Chi")}</div><span>${+m.ym.slice(5)}${ms.length < 7 ? `/${m.ym.slice(2, 4)}` : ""}</span><div class="fx-tip"><b>Tháng ${mShort(m.ym)}</b><span>Thu ${vnd(m.income)}</span><span>Chi ${vnd(m.expense)}</span><span>Còn lại ${vnd(m.left)}</span></div></div>`).join("")}</div>
+    <div class="fx-legend"><span><i class="c-in"></i>Thu</span><span><i class="c-out"></i>Chi</span></div>`;
 }
-
-function barChartMonthly() {
-  const months = lastMonths(6);
-  const data = months.map(ym => {
-    const s = calcPeriodSummary({ periodMode: "month", month: ym, person: F().filters.person });
-    return { ym, inc: s.income, exp: s.expense };
-  });
-  const max = Math.max(1, ...data.flatMap(d => [d.inc, d.exp]));
-  const hasAny = data.some(d => d.inc > 0 || d.exp > 0);
-  if (!hasAny) return `<div class="fhv-empty">Chưa có giao dịch trong 6 tháng gần đây. Hãy thêm giao dịch ở mục <b>HISTORY</b>.</div>`;
-  return `<div class="fhv-bars">${data.map(d => {
-    const ih = Math.round((d.inc / max) * 112);
-    const eh = Math.round((d.exp / max) * 112);
-    return `<div class="fhv-bar-grp" title="${d.ym}: Thu ${vnd(d.inc)} / Chi ${vnd(d.exp)}">
-      <div class="fhv-bar-pair">
-        <div class="fhv-col inc" style="height:${d.inc ? Math.max(4, ih) : 2}px"></div>
-        <div class="fhv-col exp" style="height:${d.exp ? Math.max(4, eh) : 2}px"></div>
-      </div>
-      <span class="fhv-bar-lbl">${d.ym.slice(5)}/${d.ym.slice(2, 4)}</span>
-    </div>`;
-  }).join("")}</div>
-  <div style="display:flex;gap:14px;font-size:11px;color:var(--fhv-muted);margin-top:8px;justify-content:center">
-    <span><b style="color:var(--fhv-green)">■</b> Thu nhập</span>
-    <span><b style="color:var(--fhv-red)">■</b> Chi tiêu</span>
-  </div>`;
-}
-
-function categoryBreakdown(byCategory) {
-  const items = Object.entries(byCategory)
-    .map(([k, v]) => ({ k, v: v.expense }))
-    .filter(x => x.v > 0)
-    .sort((a, b) => b.v - a.v);
-  if (!items.length) return `<div class="fhv-empty">Chưa có khoản chi theo danh mục trong kỳ đã chọn.</div>`;
-  const total = items.reduce((s, x) => s + x.v, 0) || 1;
-  return items.map(x => {
-    const pct = Math.round((x.v / total) * 100);
-    return `<div style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;font-size:12px">
-        <span><b>${esc(x.k)}</b></span><span>${vnd(x.v)} (${pct}%)</span>
-      </div>
-      <div class="fhv-bar"><i class="bad" style="width:${pct}%"></i></div>
-    </div>`;
-  }).join("");
+/** Đường số dư cộng dồn (thu trừ chi) trong khoảng đang xem. */
+function sumLine(ms) {
+  const v = ms.map(m => m.sum), lo = Math.min(0, ...v), hi = Math.max(0, ...v), span = hi - lo || 1, W = 600, H = 120, x = i => (ms.length > 1 ? 10 + i / (ms.length - 1) * (W - 20) : W / 2), y = a => 8 + (hi - a) / span * (H - 16), last = v.length - 1;
+  return `<h4>Cộng dồn sau mỗi tháng <b class="${v[last] < 0 ? "fhv-neg" : ""}">${vnd(v[last])}</b></h4><div class="fx-run"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" class="zero"/><polyline points="${v.map((a, i) => `${x(i)},${y(a)}`).join(" ")}"/></svg>
+    ${ms.map((m, i) => `<span class="fx-pt" tabindex="0" style="left:${x(i) / W * 100}%;top:${y(m.sum) / H * 100}%"><span class="fx-tip"><b>Đến hết tháng ${mShort(m.ym)}</b><span>${vnd(m.sum)}</span></span></span>`).join("")}</div>`;
 }
 
 export function renderOverview() {
-  const f = F();
-  const sum = calcPeriodSummary(f.filters);
-  const cmp = calcComparison(f.filters);
-  const NA = `<span class="fhv-warn">Chưa khai báo</span>`, assets = sum.assetsKnown ? vnd(sum.totalAssets) : NA, debt = sum.debtKnown ? vnd(sum.totalDebt) : NA;
-  const net = sum.assetsKnown && sum.debtKnown ? vnd(sum.netWorth) : NA;
-
-  const roadmapProgress = f.plan.roadmap.map(rm => {
-    const pct = rm.target > 0 ? Math.min(100, Math.round((Math.max(0, sum.totalAssets) / rm.target) * 100)) : 0;
-    return `<div style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;font-size:12px">
-        <span>${esc(fullMoney(rm.title))}</span><b>${pct}%</b>
-      </div>
-      <div class="fhv-bar"><i class="${pct >= 100 ? "ok" : "info"}" style="width:${pct}%"></i></div>
-      <div style="font-size:11px;color:var(--fhv-muted)">${short(sum.totalAssets)} / ${short(rm.target)}</div>
-    </div>`;
-  }).join("");
-
-  const maxCmp = Math.max(1, cmp.hieu.personalExpense, cmp.vi.personalExpense, cmp.sharedTotal);
-
-  return `${filterBar(false)}
-  <div class="fhv-kpis">
-    <div class="fhv-card"><div class="fhv-kpi-label">Tổng thu nhập kỳ</div><div class="fhv-kpi-val fhv-pos">${vnd(sum.income)}</div><div class="fhv-kpi-sub">Từ HISTORY</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Tổng chi tiêu kỳ</div><div class="fhv-kpi-val fhv-neg">${vnd(sum.expense)}</div><div class="fhv-kpi-sub">Không tính phân bổ quỹ</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Số tiền còn lại</div><div class="fhv-kpi-val ${sum.remaining >= 0 ? "fhv-blue" : "fhv-neg"}">${vnd(sum.remaining)}</div><div class="fhv-kpi-sub">Thu − Chi</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Tỷ lệ tiết kiệm</div><div class="fhv-kpi-val fhv-blue">${sum.savingRate.toFixed(1)}%</div><div class="fhv-kpi-sub">Còn lại / Thu nhập</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Tổng tài sản hiện có</div><div class="fhv-kpi-val">${assets}</div><div class="fhv-kpi-sub">Tài khoản + tài sản, không cộng quỹ</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Tổng công nợ phải trả</div><div class="fhv-kpi-val fhv-warn">${debt}</div><div class="fhv-kpi-sub">Hiếu ${short(sum.debtHieu)} · Vi ${short(sum.debtVi)}</div></div>
-    <div class="fhv-card"><div class="fhv-kpi-label">Tài sản ròng</div><div class="fhv-kpi-val ${sum.netWorth >= 0 ? "fhv-pos" : "fhv-neg"}">${net}</div><div class="fhv-kpi-sub">Tài sản − Công nợ</div></div>
-  </div>
-
-  <div class="fhv-grid-2">
-    <div class="fhv-card"><h3 class="fhv-card-title">Thu nhập & Chi tiêu 6 tháng</h3>${barChartMonthly()}</div>
-    <div class="fhv-card"><h3 class="fhv-card-title">Chi tiêu theo danh mục</h3>${categoryBreakdown(sum.byCategory)}</div>
-  </div>
-
-  <div class="fhv-card" style="margin-bottom:16px">
-    <h3 class="fhv-card-title">Financial Comparison – Hiếu & Vi <span class="fhv-badge info">Minh bạch tài chính</span></h3>
-    <div class="fhv-tbl-wrap">
-      <table class="fhv-tbl">
-        <thead><tr><th>Chỉ số</th><th class="num">Hiếu</th><th class="num">Vi</th><th class="num">Chung / Khác</th><th class="num">Tổng</th></tr></thead>
-        <tbody>
-          <tr><td>Thu nhập thực tế</td><td class="num fhv-pos">${vnd(cmp.hieu.income)}</td><td class="num fhv-pos">${vnd(cmp.vi.income)}</td><td class="num">—</td><td class="num fhv-pos"><b>${vnd(cmp.hieu.income + cmp.vi.income)}</b></td></tr>
-          <tr><td>Chi tiêu cá nhân</td><td class="num fhv-neg">${vnd(cmp.hieu.personalExpense)}</td><td class="num fhv-neg">${vnd(cmp.vi.personalExpense)}</td><td class="num">—</td><td class="num fhv-neg"><b>${vnd(cmp.hieu.personalExpense + cmp.vi.personalExpense)}</b></td></tr>
-          <tr><td>Chi tiêu chung (người thanh toán)</td><td class="num">${vnd(cmp.hieu.sharedPaid)}</td><td class="num">${vnd(cmp.vi.sharedPaid)}</td><td class="num fhv-warn">${vnd(cmp.sharedTotal)}</td><td class="num"><b>${vnd(cmp.sharedTotal)}</b></td></tr>
-          <tr><td>Đã đóng quỹ trong kỳ</td><td class="num fhv-blue">${vnd(cmp.hieu.fundPaid)}</td><td class="num fhv-blue">${vnd(cmp.vi.fundPaid)}</td><td class="num">—</td><td class="num fhv-blue"><b>${vnd(cmp.hieu.fundPaid + cmp.vi.fundPaid)}</b></td></tr>
-          <tr><td>Chênh lệch thu − chi (kỳ)</td><td class="num"><b>${vnd(cmp.hieu.saving)}</b></td><td class="num"><b>${vnd(cmp.vi.saving)}</b></td><td class="num">—</td><td class="num"><b>${vnd(cmp.hieu.saving + cmp.vi.saving)}</b></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p style="font-size:11px;color:var(--fhv-muted);margin:10px 0 0">
-      Lưu ý: Các khoản có phạm vi <b>Chung</b> không bị tính nhầm thành chi tiêu cá nhân của người thanh toán.
-    </p>
-  </div>
-
-  <div class="fhv-grid-2">
-    <div class="fhv-card"><h3 class="fhv-card-title">So sánh trực quan chi tiêu</h3>
-      <div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cá nhân – Hiếu</span><b>${vnd(cmp.hieu.personalExpense)}</b></div><div class="fhv-bar"><i style="width:${Math.round((cmp.hieu.personalExpense / maxCmp) * 100)}%"></i></div></div>
-      <div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Cá nhân – Vi</span><b>${vnd(cmp.vi.personalExpense)}</b></div><div class="fhv-bar"><i style="background:#7c3aed;width:${Math.round((cmp.vi.personalExpense / maxCmp) * 100)}%"></i></div></div>
-      <div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Chi tiêu chung gia đình</span><b>${vnd(cmp.sharedTotal)}</b></div><div class="fhv-bar"><i class="warn" style="width:${Math.round((cmp.sharedTotal / maxCmp) * 100)}%"></i></div></div>
-    </div>
-    <div class="fhv-card"><h3 class="fhv-card-title">Tiến độ Roadmap 5 Level</h3>${roadmapProgress}</div>
-  </div>`;
+  const f = state.finance, k = [3, 6, 12].includes(+f.filters.span) ? +f.filters.span : 6, end = todayStr().slice(0, 7), o = overview(f, end, k), range = `${o.months[0].ym}..${end}`, [H, V] = o.people, per = `Trung bình ${o.active || 0} tháng có ghi`;
+  const top = [...o.cats].filter(c => c.diff).sort((a, b) => b.diff - a.diff), up = top.filter(c => c.diff > 0).slice(0, 2), down = top.filter(c => c.diff < 0).slice(-2).reverse();
+  const share = (label, a, b, link) => { const t = a + b, p = t ? Math.round(a / t * 100) : 50; return `<div class="fx-vs"><div class="fx-line"><span>${label}</span><small>${t ? `Hiếu ${p}%, Vi ${100 - p}%` : "chưa có"}</small></div><div class="fx-split"><i class="h" style="flex:${t ? a : 1}"></i><i class="v" style="flex:${t ? b : 1}"></i></div><div class="fx-line"><span class="pm-h">${link ? num(vnd(a), { ...link, p: "Hiếu" }) : vnd(a)}</span><span class="pm-v">${link ? num(vnd(b), { ...link, p: "Vi" }) : vnd(b)}</span></div></div>`; };
+  return `<div class="pm"><div class="fx-month">${seg("span", [["3", "3 tháng"], ["6", "6 tháng"], ["12", "12 tháng"]], String(k))}<span class="pm-note">Từ ${mShort(o.months[0].ym)} đến ${mShort(end)}</span></div>
+    ${!o.active ? empty("Chưa có khoản thu chi nào trong khoảng này.", `<button type="button" class="fhv-btn pri" data-a="hvmOpen" data-k="tx">Ghi khoản đầu tiên</button>`) : `
+    <div class="fx-kpis">${kpi("Thu mỗi tháng", vnd(o.avgIncome), per, { t: "in", ym: range }, "fhv-pos")}${kpi("Chi mỗi tháng", vnd(o.avgExpense), per, { t: "out", ym: range }, "fhv-neg")}${kpi("Còn lại cả kỳ", vnd(o.left), `Thu ${vnd(o.income)}, chi ${vnd(o.expense)}`, null, o.left < 0 ? "fhv-neg" : "")}${kpi("Giữ lại được", o.rate === null ? "—" : `${Math.round(o.rate)}%`, "Phần thu nhập không tiêu đến")}</div>
+    ${card("Thu và chi từng tháng", monthChart(o.months) + sumLine(o.months))}
+    <div class="pm-two">${card("Hiếu và Vi", share("Thu nhập", H.income, V.income, { t: "in", ym: range }) + share("Chi cho riêng mình", H.own, V.own, { t: "out", ym: range }) + share("Trả cho khoản chung", H.shared, V.shared) + share("Đóng vào các quỹ", H.fund, V.fund, { t: "paid", ym: range }) + `<div class="fx-line sum"><span>Chi trung bình mỗi tháng</span><span>Hiếu <b>${vnd(H.avg)}</b> · Vi <b>${vnd(V.avg)}</b></span></div>`)}
+    ${card("Tiền đi vào đâu", `${o.cats.filter(c => c.v).map(c => `<div class="fx-group"><div class="fx-line"><span><b>${esc(c.c)}</b> <small>${Math.round(c.pct)}%</small></span>${num(vnd(c.v), { t: "out", ym: range, c: c.c })}</div>${bar(c.pct, "out")}</div>`).join("") || `<p class="pm-note">Chưa có khoản chi.</p>`}
+      ${o.before ? `<p class="fx-trend">${[up.length && `Tăng nhiều nhất: ${up.map(c => `<b>${esc(c.c)}</b> thêm ${vnd(c.diff)}/tháng`).join(", ")}.`, down.length && `Giảm: ${down.map(c => `<b>${esc(c.c)}</b> bớt ${vnd(-c.diff)}/tháng`).join(", ")}.`].filter(Boolean).join(" ") || "Không đổi nhiều"} <small>So với ${k} tháng trước đó.</small></p>` : `<p class="pm-note">Chưa đủ số liệu của ${k} tháng trước đó để so tăng giảm.</p>`}`)}</div>
+    ${fold(moneyUi.open, "ov_tbl", "Bảng số từng tháng", "", () => `<table class="fhv-tbl fx-tbl"><thead><tr><th>Tháng</th><th class="num">Thu</th><th class="num">Chi</th><th class="num">Còn lại</th></tr></thead><tbody>${o.months.map(m => `<tr><td>${mShort(m.ym)}</td><td class="num">${vnd(m.income)}</td><td class="num">${vnd(m.expense)}</td><td class="num">${vnd(m.left)}</td></tr>`).join("")}</tbody></table>`)}`}
+    ${fold(moneyUi.open, "plan", "Nguyên tắc và lộ trình", `${f.plan.checklist.filter(x => x.done).length}/${f.plan.checklist.length} việc đã đạt`, () => renderPlan(wealth(f).total))}</div>`;
 }
 
-export function renderPlan() {
-  const f = F();
+/** Nguyên tắc, lộ trình và checklist (mục PLAN cũ), nằm trong phần thu gọn cuối OVERVIEW. */
+function renderPlan(total) {
+  const f = state.finance;
   const list = f.plan.checklist || [];
   const doneCount = list.filter(x => x.done).length;
   const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
 
-  return `<div class="fhv-grid-2">
-    <div class="fhv-card">
-      <h3 class="fhv-card-title">A. Nguyên tắc tài chính Hiếu & Vi</h3>
+  return `<div class="fx-plan">
+    <div>
+      <h3 class="fhv-card-title">Nguyên tắc</h3>
       <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--fhv-text)">
         ${f.plan.principles.map(p => `<li>${esc(fullMoney(p))}</li>`).join("")}
       </ul>
-      <div class="fhv-alert info" style="margin-top:14px;margin-bottom:0">
-        Không tự động thay đổi nguyên tắc hoặc đánh dấu hoàn thành khi chưa có xác nhận.
-      </div>
     </div>
-    <div class="fhv-card">
-      <h3 class="fhv-card-title">B. Financial Roadmap (5 giai đoạn)</h3>
-      <div class="fhv-tbl-wrap">
-        <table class="fhv-tbl" style="min-width:340px">
-          <thead><tr><th>Level</th><th>Mô tả</th><th class="num">Mốc mục tiêu</th></tr></thead>
-          <tbody>
-            ${f.plan.roadmap.map(r => `<tr>
-              <td><span class="fhv-badge info">Level ${r.level}</span></td>
-              <td>${esc(fullMoney(r.title.replace(/^Level \d+:\s*/, "")))}</td>
-              <td class="num"><b>${vnd(r.target)}</b></td>
-            </tr>`).join("")}
-          </tbody>
-        </table>
-      </div>
+    <div>
+      <h3 class="fhv-card-title">Lộ trình 5 mốc</h3>
+      ${f.plan.roadmap.map(r => { const pct = r.target > 0 ? Math.min(100, Math.floor(Math.max(0, total) / r.target * 100)) : 0; return `<div class="fx-group"><div class="fx-line"><span>${esc(fullMoney(r.title))}</span><b>${pct}%</b></div>${bar(pct, pct >= 100 ? "ok" : "")}</div>`; }).join("")}
     </div>
   </div>
 
-  <div class="fhv-card">
-    <h3 class="fhv-card-title">C. Checklist Level Up (Level 1 → Level 6) <span class="fhv-badge ${pct === 100 ? "ok" : "info"}">${doneCount}/${list.length} (${pct}%)</span></h3>
+  <div>
+    <h3 class="fhv-card-title">Việc cần đạt <span class="fhv-badge ${pct === 100 ? "ok" : "info"}">${doneCount}/${list.length} (${pct}%)</span></h3>
     <div class="fhv-bar" style="margin-bottom:16px"><i class="${pct === 100 ? "ok" : "info"}" style="width:${pct}%"></i></div>
     ${list.map(item => `<div class="fhv-check-row ${item.done ? "done" : ""}">
       <label>

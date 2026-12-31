@@ -160,3 +160,30 @@ test("dán: tiết kiệm có kỳ hạn, tháng đóng quỹ cũ không cộng 
   const f = base(), w = C.wealth(f); f.fundLogs.push({ id: "o", date: "2026-02-01", person: "Vi", fundId: "", amount: 2e6 });
   assert.deepEqual(C.wealth(f), w); assert.equal(C.paidIn(f, "", "2026-02", "Vi"), 2e6);
 });
+
+/* ---------- nối các mục (v3.0.0) ---------- */
+test("dự báo: chi lấy từ quỹ không tính hai lần, lương dự kiến chỉ thay phần của người đó", () => {
+  const f = base(); f.funds = [{ id: "fund_chung", name: "Quỹ 1", fixHieu: 3e6, fixVi: 3e6, opening: 0 }]; f.budgets = [{ id: "b", person: "Chung", category: "Sinh hoạt", limit: 4e6 }];
+  let x = C.forecast(f, "2026-02", now); assert.deepEqual([x.income, x.spend, x.fund, x.covered, x.need, x.left], [45e6, 4e6, 6e6, 4e6, 6e6, 39e6]);
+  f.forecasts = [{ id: "1", expectedDate: "2026-02-05", content: "Lương Hiếu", category: "Lương", kind: "Thu nhập dự kiến", amount: 32e6 }, { id: "2", expectedDate: "2026-02-10", content: "Tết", category: "Sinh hoạt", kind: "Chi phát sinh", amount: 9e6 }, { id: "3", expectedDate: "2026-02-10", content: "x", category: "Khác", amount: 1e6, status: "Hủy" }];
+  x = C.forecast(f, "2026-02", now); assert.deepEqual([x.income, x.spend, x.covered, x.need], [47e6, 9e6, 6e6, 9e6]);
+  f.forecasts[0].content = "Lương hai vợ chồng"; assert.equal(C.forecast(f, "2026-02", now).income, 32e6);
+});
+test("tổng quan: trung bình chỉ chia tháng có ghi, cộng dồn đúng, mừng cưới không phải thu", () => {
+  const f = base(); tx(f, { type: "Thu", amount: 10e6, date: "2026-01-12" }); tx(f, { type: "Chi", amount: -4e6, date: "2026-01-12", category: "Sinh hoạt", scope: "Chung", payer: "Vi" }); tx(f, { type: "Chi", amount: -2e6, date: "2026-03-01", category: "Giải trí" }); tx(f, { type: "Thu", amount: 9e6, date: "2026-03-01", category: "Mừng cưới" });
+  const o = C.overview(f, "2026-03", 3); assert.deepEqual([o.active, o.income, o.expense, o.avgExpense, o.months.map(m => m.sum)], [2, 10e6, 6e6, 3e6, [6e6, 6e6, 4e6]]);
+  assert.deepEqual(o.people.map(p => [p.own, p.shared]), [[2e6, 0], [0, 4e6]]); assert.equal(C.shiftMonth("2026-01", -1), "2025-12");
+});
+test("bấm vào số dư: các khoản ra vào cộng với số khai báo bằng số dư; xem trước trùng với kết quả lưu", () => {
+  const f = base(); tx(f, { type: "Chi", amount: -1e6, accountId: "bank" }); tx(f, { type: "Chuyển", amount: 2e6, accountId: "bank", toAccountId: "cash" }); log(f, { fundId: "chung", amount: 3e6, accountId: "bank", toAccountId: "cash" });
+  f.accounts.forEach(a => assert.equal(a.balance + C.movesOf(f, a).reduce((s, m) => s + m.diff, 0), C.accountBalance(f, a)));
+  const t = { id: "new", type: "Chi", amount: -5e5, date: "2026-01-13", accountId: "bank", fundId: "chung", category: "Khác", actor: "Hiếu", scope: "Cá nhân" }, e = C.effects(f, t); f.historyTx.push(t);
+  assert.deepEqual(e.map(x => x.value), [C.accountBalance(f, f.accounts[0]), C.fundBalance(f, f.funds[0])]);
+  assert.equal(C.defaultPlace(f, "Hiếu"), "bank"); assert.equal(C.defaultPlace(f, "Vi"), "");
+});
+test("của ai bao nhiêu cộng lại bằng tổng tài sản; khai báo trùng được phát hiện; bán lỗ chia 70/30", () => {
+  const f = base(); f.assets.push({ id: "g", type: "Vàng", name: "Nhẫn", owner: "Vi", value: 7e6, cost: 8e6, openingDate: D, openingTs: T });
+  assert.equal(C.byOwner(f).reduce((s, o) => s + o.total, 0), C.wealth(f).total); assert.equal(C.twins(f).length, 0);
+  f.assets.push({ ...f.assets[1], id: "g2" }); assert.deepEqual(C.twins(f).map(x => x.a.id), ["g2"]);
+  Object.assign(f.assets[1], { soldDate: "2026-01-20", soldPrice: 7e6 }); const s = C.sales(f)[0]; assert.deepEqual([s.diff, s.hieu, s.vi], [-1e6, 7e5, 3e5]);
+});

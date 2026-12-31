@@ -86,7 +86,7 @@ export function after(x, a) {
 export function moves(f) {
   const out = [];
   L(f.historyTx).forEach(t => {
-    const b = { date: t.date, createdAt: t.createdAt || t.updatedAt, amount: amt(t) };
+    const b = { date: t.date, createdAt: t.createdAt || t.updatedAt, amount: amt(t), ref: t };
     if (t.type === "Thu" || t.type === "Vay") out.push({ ...b, to: t.accountId });
     else if (t.type === "Chuyển") out.push({ ...b, from: t.accountId, to: t.toAccountId });
     else out.push({ ...b, from: t.accountId });
@@ -94,11 +94,11 @@ export function moves(f) {
   L(f.fundLogs).forEach(l => {
     const d = depositOf(l);
     if (d) { // tiền rời tài khoản khi gửi, quay về khi rút
-      if (l.accountId) out.push({ date: l.date, createdAt: l.createdAt, amount: n(d.p), from: l.accountId });
-      if (d.c && d.to) out.push({ date: d.c, createdAt: d.ct, amount: n(d.p), to: d.to });
+      if (l.accountId) out.push({ date: l.date, createdAt: l.createdAt, amount: n(d.p), from: l.accountId, log: l });
+      if (d.c && d.to) out.push({ date: d.c, createdAt: d.ct, amount: n(d.p), to: d.to, log: l });
       return;
     }
-    if (n(l.amount) > 0 && l.accountId && l.toAccountId && l.accountId !== l.toAccountId) out.push({ date: l.date, createdAt: l.createdAt, amount: n(l.amount), from: l.accountId, to: l.toAccountId });
+    if (n(l.amount) > 0 && l.accountId && l.toAccountId && l.accountId !== l.toAccountId) out.push({ date: l.date, createdAt: l.createdAt, amount: n(l.amount), from: l.accountId, to: l.toAccountId, log: l });
   });
   return out;
 }
@@ -271,4 +271,84 @@ export function interest(principal, rate, start, end, method = "simple") {
   const d = start && end && end > start ? days(start, end) : 365;
   const total = method === "compound" ? p * (Math.pow(1 + r / 12, d / (365 / 12)) - 1) : year * d / 365;
   return { year: Math.round(year), month: Math.round(year / 12), day: Math.round(year / 365), days: d, total: Math.round(total), final: Math.round(p + total) };
+}
+
+/* ---------- nối các mục với nhau (v3.0.0) ---------- */
+/** Các lần tiền vào ra của một tài khoản hoặc tài sản kể từ lúc khai báo, mới nhất trước. Cộng với số khai báo thì ra số dư. */
+export const movesOf = (f, a) => moves(f).filter(m => (m.from === a.id) !== (m.to === a.id) && after(m, a)).map(m => ({ ...m, diff: m.to === a.id ? m.amount : -m.amount })).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+export const debtRows = (f, d) => L(f.historyTx).filter(t => t.debtId === d.id && (t.type === "Vay" || t.type === "Trả nợ") && after({ ...t, createdAt: t.createdAt || t.updatedAt }, d));
+/** Tài khoản điền sẵn cho khoản mới: nơi người này dùng gần nhất, chưa dùng thì tài khoản duy nhất của người đó. */
+export function defaultPlace(f, person) {
+  const acc = L(f.accounts).filter(ready), last = L(f.historyTx).filter(t => t.actor === person && (t.type === "Chi" || t.type === "Thu") && acc.some(a => a.id === t.accountId))
+    .sort((a, b) => String(b.createdAt || b.updatedAt || b.date).localeCompare(String(a.createdAt || a.updatedAt || a.date)))[0];
+  const own = acc.filter(a => a.owner === person); return last ? last.accountId : own.length === 1 ? own[0].id : "";
+}
+/** Khoản chi trừ Quỹ 1 là chi chung của hai người. */
+export const scopeFor = cat => (CAT_FUND[cat] === "fund_chung" ? "Chung" : "Cá nhân");
+/** Thu chi ghi sau khi khai báo tài khoản mà chưa chọn tài khoản: số dư chưa thay đổi theo. */
+export function noAccount(f) {
+  const start = L(f.accounts).filter(ready).map(a => a.openingDate || "").filter(Boolean).sort()[0]; if (!start) return [];
+  return L(f.historyTx).filter(t => (t.type === "Chi" || t.type === "Thu") && !isGift(t) && !t.accountId && t.date > start);
+}
+/** Lưu khoản t thì những số nào đổi: tài khoản, quỹ, ngân sách, khoản nợ. Dùng cho dòng xem trước và thông báo sau khi lưu. */
+export function effects(f, t) {
+  const g = { ...f, historyTx: [t, ...L(f.historyTx).filter(x => x.id !== t.id)] }, out = [], all = [...L(f.accounts), ...L(f.assets)];
+  [t.accountId, t.toAccountId].filter(Boolean).forEach(id => { const a = all.find(x => x.id === id); if (a) out.push({ name: a.name, value: L(f.accounts).includes(a) ? accountBalance(g, a) : assetValue(g, a), skip: !after({ ...t, createdAt: t.createdAt || t.updatedAt }, a) }); });
+  const x = L(f.funds).find(y => y.id === fundIdOf(t)); if (x) out.push({ name: x.name, value: fundBalance(g, x) });
+  if (t.type === "Chi") { const l = budgetLine(g, personOf(t), catOf(t), ymOf(t)); if (l.base) out.push({ name: `Ngân sách ${l.cat} (${l.person})`, value: l.left }); }
+  const d = L(f.debts).find(y => y.id === t.debtId); if (d) out.push({ name: `Nợ ${d.party}`, value: debtLeft(g, d) });
+  return out;
+}
+/** Tài sản và nợ của Hiếu, Vi, Chung. Khoản gửi tiết kiệm của quỹ tính cho người đã gửi. */
+export function byOwner(f) {
+  const mv = moves(f), acc = L(f.accounts).filter(ready), as = L(f.assets).filter(ready), dep = deposits(f).filter(o => o.k === "dep" && !o.c), own = p => a => (OWN.includes(a.owner) ? a.owner : "Chung") === p;
+  return OWN.map(p => { const money = sum(acc.filter(own(p)), a => accountBalance(f, a, mv)), saving = sum(as.filter(a => own(p)(a) && isSaving(a)), a => assetValue(f, a, mv)) + sum(dep.filter(o => (o.person === "Vi" ? "Vi" : "Hiếu") === p), o => o.p), other = sum(as.filter(a => own(p)(a) && !isSaving(a)), a => assetValue(f, a, mv));
+    return { p, money, saving, other, total: money + saving + other, debt: sum(L(f.debts).filter(ready).filter(own(p)), d => debtLeft(f, d)) }; });
+}
+const OWN = ["Hiếu", "Vi", "Chung"];
+/** Hai máy khai báo cùng một thứ trước khi bật đồng bộ: cùng loại, cùng chủ, cùng tên, cùng ngày mua hoặc gửi. */
+export function twins(f) {
+  const seen = new Map(), key = (k, a) => [k, a.type, a.owner, String(a.name || a.party || "").normalize("NFC").trim().toLowerCase(), a.buyDate || a.startDate || ""].join("|"), out = [];
+  [["account", f.accounts], ["asset", f.assets], ["debt", f.debts]].forEach(([k, list]) => L(list).filter(ready).forEach(a => { const q = key(k, a); if (seen.has(q)) out.push({ k, a, first: seen.get(q) }); else seen.set(q, a); }));
+  return out;
+}
+/** Vàng, bạc, đầu tư đã bán: lời lỗ thật và phần mỗi người chịu. */
+export const sales = f => L(f.assets).filter(a => a.soldDate && !isSaving(a)).map(a => { const diff = n(a.cost) ? n(a.soldPrice) - n(a.cost) : 0, loss = Math.max(0, -diff), hieu = Math.round(loss * n(a.shareHieu ?? LOSS_SHARE) / 100); return { a, diff, hieu, vi: loss - hieu }; });
+
+/* ---------- OVERVIEW ---------- */
+export const shiftMonth = (ym, k) => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + k, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`; };
+export const monthsBack = (ym, k) => Array.from({ length: k }, (_, i) => shiftMonth(ym, i - k + 1));
+const allPaid = (f, ym, p) => sum(L(f.fundLogs).filter(l => n(l.amount) > 0 && !isMove(l) && ymOf(l) === ym && l.person === p), l => l.amount);
+/** Số liệu k tháng tính đến tháng ym. Trung bình chỉ chia cho các tháng có ghi thu hoặc chi. */
+export function overview(f, ym, k) {
+  let run = 0;
+  const read = ms => ms.map(m => ({ ym: m, s: monthSummary(f, m) })), live = a => a.filter(o => o.s.inc.length + o.s.exp.length > 0).length;
+  const now = read(monthsBack(ym, k)), old = read(monthsBack(shiftMonth(ym, -k), k)), active = live(now), before = live(old);
+  const months = now.map(o => ({ ym: o.ym, income: o.s.income, expense: o.s.expense, left: o.s.left, sum: (run += o.s.left) }));
+  const income = sum(months, m => m.income), expense = sum(months, m => m.expense), exp = now.flatMap(o => o.s.exp), inc = now.flatMap(o => o.s.inc), prev = old.flatMap(o => o.s.exp), per = Math.max(1, active);
+  const people = ["Hiếu", "Vi"].map(p => { const own = sum(exp.filter(t => personOf(t) === p), amt), shared = sum(exp.filter(t => t.scope === "Chung" && (t.payer || t.actor) === p), amt);
+    return { p, income: sum(inc.filter(t => (t.actor === "Vi" ? "Vi" : "Hiếu") === p), amt), own, shared, spent: own + shared, avg: Math.round((own + shared) / per), fund: sum(now, o => allPaid(f, o.ym, p)) }; });
+  const by = (a, c) => sum(a.filter(t => catOf(t) === c), amt);
+  const cats = [...new Set([...exp, ...prev].map(catOf))].map(c => { const v = by(exp, c), avg = v / per, was = before ? by(prev, c) / before : null; return { c, v, pct: expense ? v / expense * 100 : 0, avg: Math.round(avg), diff: was === null ? null : Math.round(avg - was) }; }).filter(x => x.v || x.diff).sort((a, b) => b.v - a.v);
+  return { months, active, before, income, expense, left: income - expense, avgIncome: Math.round(income / per), avgExpense: Math.round(expense / per), rate: income ? (income - expense) / income * 100 : null, people, cats };
+}
+
+/* ---------- FORECAST ---------- */
+const planned = x => x.status !== "Hủy" && x.status !== "Hoãn";
+export const fcMonth = x => String(x.expectedDate || x.month || "").slice(0, 7);
+export const isIncomePlan = x => x.kind === "Thu nhập dự kiến";
+/** Một tháng cần bao nhiêu tiền. Khoản dự kiến nằm trong ngân sách cùng danh mục, lớn hơn ngân sách thì lấy số lớn hơn.
+ *  Chi lấy từ quỹ được đóng trong chính tháng đó chỉ tính một lần, ở phần đóng quỹ. */
+export function forecast(f, ym, today) {
+  const items = L(f.forecasts).filter(x => fcMonth(x) === ym && planned(x)), inc = items.filter(isIncomePlan), out = items.filter(x => !isIncomePlan(x));
+  const named = (x, p) => String(x.content || "").normalize("NFC").split(/[^\p{L}]+/u).includes(p), pay = inc.filter(x => x.category === "Lương");
+  // Lương dự kiến có tên ai thì thay mức chung của người đó; không ghi tên thì thay cả hai.
+  const usual = (p, v) => (pay.some(x => named(x, p) || !["Hiếu", "Vi"].some(q => named(x, q))) ? 0 : n(v)), refs = { "Hiếu": usual("Hiếu", f.config?.incomeHieu), Vi: usual("Vi", f.config?.incomeVi) }, ref = refs["Hiếu"] + refs.Vi, income = ref + sum(inc, amt);
+  const cats = GROUPS.flatMap(g => g.cats).map(c => { const budget = sum(OWN, p => budgetLine(f, p, c, ym).limit), plan = sum(out.filter(x => catOf(x) === c), amt); return { c, budget, plan, amount: Math.max(budget, plan) }; });
+  const funds = L(f.funds).filter(isOpen).map(x => ({ x, ...fundMonth(f, x, ym, today) })).filter(m => m.quota > 0);
+  const spend = sum(cats, c => c.amount), fund = sum(funds, m => m.quota), covered = sum(funds, m => Math.min(m.quota, sum(cats.filter(c => CAT_FUND[c.c] === m.x.id), c => c.amount)));
+  const need = spend - covered + fund, inMonth = d => String(d || "").slice(0, 7) === ym;
+  const due = [...L(f.debts).filter(d => ready(d) && inMonth(d.due) && debtLeft(f, d) > 0).map(d => ({ k: "debt", id: d.id, date: d.due, text: `Trả nợ ${d.party}`, amount: debtLeft(f, d) })),
+    ...deposits(f).filter(o => !o.c && inMonth(o.e)).map(o => ({ k: o.k, id: o.id, date: o.e, text: "Tiết kiệm đáo hạn", amount: interest(o.p, o.r, o.date, o.e, o.m).final }))];
+  return { ym, items, inc, out, ref, refs, income, cats, funds, spend, fund, covered, need, left: income - need, due };
 }

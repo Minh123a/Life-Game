@@ -1,19 +1,20 @@
 // FINANCE ACTIONS — Full CRUD, validation, duplicate protection, Forecast sync & Google Sheets sync
-import { state, save, commit, refresh } from "../store.js";
+import { state, save, commit, refresh, FIN_PRE_KEY } from "../store.js";
 import { download } from "../backup.js";
 import { todayStr } from "./engine.js";
-import { clearDraft, ownerOf, readBox } from "./finEntry.js";
+import { toast } from "../ui/ambient.js";
+import { buildTx, clearDraft, effectText, readBox } from "./finEntry.js";
 import {
-  uid, currentMonth, ensureFinanceSchema, detectPossibleDuplicate
+  uid, ensureFinanceSchema, detectPossibleDuplicate
 } from "./finData.js";
 import {
   setScriptUrl, testConnection, pullAllFromSheets, pushUpsert, pushDelete, flushPending,
-  setSheetPass, restoreRemoved, SNAPSHOT_KEY
+  setSheetPass, restoreRemoved, setSharing, SNAPSHOT_KEY
 } from "./finSheets.js";
 
 import { fundsUi } from "./finFunds.js";
 import { moneyAction, moneyUi, syncFund, afterTxRemoved } from "./finMoney.js";
-import { TX_TYPES, fundBalance, fundFor, fundIdOf, isGift, isGiftBack, gifts, GIFT_FUND } from "./finCalc.js";
+import { fundBalance, fundFor, fundIdOf, isGift, isGiftBack, gifts, GIFT_FUND, defaultPlace, scopeFor, effects } from "./finCalc.js";
 
 const $ = id => document.getElementById(id);
 const val = id => ($(id)?.value || "").trim();
@@ -27,25 +28,8 @@ export function finAction(a, t) {
   const f = state.finance;
   if (a.startsWith("hvm")) return moneyAction(a, t);
 
-  if (a === "hvToggleSide") {
-    f.sidebarCollapsed = !f.sidebarCollapsed;
-    return true;
-  }
-
-  if (a === "hvResetFilter") {
-    f.filters = {
-      month: currentMonth(),
-      year: String(new Date().getFullYear()),
-      periodMode: "month",
-      person: "all",
-      category: "",
-      search: "",
-      dateFrom: "",
-      dateTo: "",
-      sortBy: "date_desc"
-    };
-    return true;
-  }
+  if (a === "hvResetFilter") { Object.assign(f.filters, { person: "all", type: "", search: "" }); return true; }
+  if (a === "hvPerson") { f.ui.person = person(t); return true; }
 
   // --- MODULE 02: PLAN CHECKLIST ---
   if (a === "hvCheckToggle") {
@@ -64,113 +48,70 @@ export function finAction(a, t) {
     const box = readBox(t), v = box.v;
     const old = f.historyTx.find(x => x.id === box.key); // ô đang ở chế độ sửa
     if (!old && box.key !== box.person) { alert("Giao dịch này vừa bị xóa ở nơi khác."); return "handled"; }
-    const type = TX_TYPES.includes(v.type) ? v.type : "Chi", rawAmt = Math.abs(Number(v.amount) || 0);
+    const wasFund = old?.fundId || "", wasGift = !!old && isGift(old), tx = buildTx(v, box.person, old), type = tx.type, rawAmt = Math.abs(tx.amount);
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) { alert("Vui lòng chọn ngày giao dịch hợp lệ."); return "handled"; }
     if (!v.content) { alert("Vui lòng nhập nội dung giao dịch."); return "handled"; }
     if (!rawAmt) { alert("Số tiền phải lớn hơn 0."); return "handled"; }
-
-    if (type === "Chuyển" && (!v.accountId || !v.toAccountId || v.accountId === v.toAccountId)) { alert("Hãy chọn nơi chuyển đi và nơi nhận khác nhau. Chưa có thì khai báo số dư ở PRESENT."); return "handled"; }
-    if ((type === "Trả nợ" || type === "Vay") && !v.debtId) { alert("Hãy chọn khoản nợ. Chưa có thì thêm ở PRESENT, mục Tổng tài sản."); return "handled"; }
-    const fundId = type === "Chi" || type === "Trả nợ" ? v.fundId : "", fund = f.funds.find(x => x.id === fundId), wasFund = old?.fundId || "";
+    if (type === "Chuyển" && (!v.accountId || !v.toAccountId || v.accountId === v.toAccountId)) { alert("Hãy chọn nơi chuyển đi và nơi nhận khác nhau. Chưa có thì khai báo số dư ở ASSETS."); return "handled"; }
+    if ((type === "Trả nợ" || type === "Vay") && !v.debtId) { alert("Hãy chọn khoản nợ. Chưa có thì thêm ở ASSETS."); return "handled"; }
+    const fund = f.funds.find(x => x.id === tx.fundId);
     if (fund) {
-      const room = fundBalance(f, fund) + (wasFund === fundId ? Math.abs(old.amount) : 0);
+      const room = fundBalance(f, fund) + (wasFund === tx.fundId ? Math.abs(old.amount) : 0);
       if (rawAmt > room && !confirm(`${fund.name} chỉ còn ${room.toLocaleString("vi-VN")}đ. Vẫn lưu và để quỹ bị âm?`)) return "handled";
     }
-    const wasGift = !!old && isGift(old);
-    const plain = type === "Chi" || type === "Thu";
-
-    const tx = {
-      id: old ? old.id : uid("TX"),
-      date: v.date, actor: v.actor || box.person, payer: v.payer || box.person, scope: v.scope || "Cá nhân",
-      category: plain ? v.category || "Khác" : type === "Chuyển" ? "Chuyển tiền" : type, content: v.content,
-      amount: type === "Chi" || type === "Trả nợ" ? -rawAmt : rawAmt, type, note: v.note,
-      accountId: v.accountId || "", toAccountId: type === "Chuyển" ? v.toAccountId : "", fundId, debtId: type === "Trả nợ" || type === "Vay" ? v.debtId : "",
-      createdAt: old?.createdAt || old?.updatedAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
     const dup = detectPossibleDuplicate(tx);
-    if (dup && !confirm(`Phát hiện giao dịch có thể trùng (${dup.id}: ${dup.content} - ${dup.date}). Bạn vẫn muốn lưu?`)) {
-      return "handled";
-    }
+    if (dup && !confirm(`Đã có một khoản giống hệt: ${dup.content}, ${dup.date}. Vẫn lưu?`)) return "handled";
 
     lastSave = Date.now();
     if (old) {
-      Object.assign(old, tx);
-      f.editId = null;
+      Object.assign(old, tx, isGiftBack(old) ? { category: old.category } : {});
     } else {
       f.historyTx.unshift(tx);
-      if (f.filters.periodMode === "month") f.filters.month = tx.date.slice(0, 7);
+      f.filters.month = tx.date.slice(0, 7); f.ui.person = box.person;
     }
     clearDraft(box.key);
     pushUpsert("HISTORY", tx.id);
     syncFund(wasFund, fundIdOf(tx), wasGift ? GIFT_FUND : "");
+    if (moneyUi.modal?.k === "tx") moneyUi.modal = moneyUi.modal.back || null;
+    toast(`Đã lưu ${tx.content}. ${effectText(effects(f, tx))}`, "ok", 6000);
     return true;
   }
 
-  if (a === "hvEditTx") {
-    const g = f.historyTx.find(x => x.id === t.dataset.id);
-    if (g && isGift(g)) { moneyUi.modal = { k: "gift", id: g.id }; return true; }
-    if (g && isGiftBack(g)) { alert("Lần mừng lại không sửa trực tiếp. Hãy xóa rồi ghi lại trong FUNDS, mục Mừng cưới."); return "handled"; }
-    f.editId = t.dataset.id;
-    const who = ownerOf(f.historyTx.find(x => x.id === f.editId));
-    setTimeout(() => document.querySelector(`[data-person="${who}"]`)?.scrollIntoView({ block: "center" }), 0);
-    return true;
-  }
-  if (a === "hvCancelEdit") {
-    clearDraft(f.editId);
-    f.editId = null;
-    return true;
-  }
   if (a === "hvDelTx") {
     const id = t.dataset.id;
     const tx = f.historyTx.find(x => x.id === id);
     if (!tx) return false;
     if (isGift(tx) && gifts(f).find(g => g.t === tx)?.mine.length) { alert("Khoản này đã có lần mừng lại. Hãy xóa lần mừng lại trước."); return "handled"; }
-    if (!confirm(`Xác nhận xóa giao dịch "${tx.content}" (${tx.id})?`)) return "handled";
+    if (!confirm(`Xóa khoản "${tx.content}"? Số dư tài khoản và quỹ liên quan sẽ trở lại như trước.`)) return "handled";
     f.historyTx = f.historyTx.filter(x => x.id !== id);
     pushDelete("HISTORY", id);
-    afterTxRemoved(tx);
+    afterTxRemoved(tx); clearDraft(id);
+    if (moneyUi.modal?.k === "tx") moneyUi.modal = moneyUi.modal.back || null;
     return true;
   }
 
   // --- MODULE 05: FORECAST ---
-  if (a === "hvAddForecast") {
-    const expectedDate = val("fc-date");
-    const month = expectedDate ? expectedDate.slice(0, 7) : val("fc-month");
-    const kind = val("fc-kind") || "Chi cố định";
-    const category = val("fc-cat") || "Khác";
-    const content = val("fc-content");
-    const amount = Math.abs(num("fc-amt"));
-    const status = val("fc-status") || "Chưa thanh toán";
-
-    if (!content) { alert("Vui lòng nhập nội dung dự kiến."); return "handled"; }
-    if (!amount || amount <= 0) { alert("Số tiền dự kiến phải lớn hơn 0."); return "handled"; }
-
-    const fc = { id: uid("FC"), expectedDate, month, content, category, kind, amount, status, historyId: "", note: "" };
-    f.forecasts.push(fc);
-    pushUpsert("FORECAST", fc.id);
-    return true;
-  }
-
   if (a === "hvConfirmForecast") {
     const fc = f.forecasts.find(x => x.id === t.dataset.id);
     if (!fc) return false;
     if (fc.historyId) { alert(`Khoản này đã được đồng bộ sang HISTORY (${fc.historyId}).`); return "handled"; }
     const isInc = fc.kind === "Thu nhập dự kiến", fundId = isInc ? "" : fundFor(f, fc.category), fund = f.funds.find(x => x.id === fundId);
-    if (!confirm(`Xác nhận ${person(t)} ${fc.kind === "Thu nhập dự kiến" ? "đã nhận" : "đã trả"} "${fc.content}" và tạo giao dịch thực tế trong HISTORY?${fund ? `\n${fund.name} sẽ giảm ${Math.abs(fc.amount).toLocaleString("vi-VN")}đ.` : ""}`)) return "handled";
+    const accountId = defaultPlace(f, person(t)), acc = f.accounts.find(x => x.id === accountId);
+    if (!confirm(`Xác nhận ${person(t)} ${fc.kind === "Thu nhập dự kiến" ? "đã nhận" : "đã trả"} "${fc.content}" và ghi vào HISTORY hôm nay?${acc ? `\n${acc.name} sẽ ${isInc ? "tăng" : "giảm"} ${Math.abs(fc.amount).toLocaleString("vi-VN")}đ.` : ""}${fund ? `\n${fund.name} sẽ giảm ${Math.abs(fc.amount).toLocaleString("vi-VN")}đ.` : ""}`)) return "handled";
     const tx = {
       id: uid("TX"),
       date: todayStr(),
       actor: person(t),
       payer: person(t),
-      scope: "Chung",
+      scope: isInc ? "Cá nhân" : scopeFor(fc.category),
       category: fc.category || "Khác",
-      content: `[Dự kiến] ${fc.content}`,
+      content: fc.content,
       amount: isInc ? Math.abs(fc.amount) : -Math.abs(fc.amount),
       type: isInc ? "Thu" : "Chi",
-      note: `Đồng bộ từ FORECAST ${fc.id}`,
-      fundId,
+      note: "",
+      fundId, accountId, toAccountId: "", debtId: "",
+      createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
     f.historyTx.unshift(tx);
@@ -182,12 +123,10 @@ export function finAction(a, t) {
     return true;
   }
 
-  if (a === "hvDelForecast") {
-    const id = t.dataset.id;
-    if (!confirm("Xác nhận xóa khoản dự kiến này?")) return "handled";
-    f.forecasts = f.forecasts.filter(x => x.id !== id);
-    pushDelete("FORECAST", id);
-    return true;
+  if (a === "hvShare") {
+    const on = t.dataset.v === "1";
+    if (!confirm(on ? "Bật đồng bộ tài khoản, tài sản, nợ và ngân sách?\nSố dư sẽ được ghi vào tab CONFIG của Google Sheet. Ai mở được Sheet thì xem được, nên hãy tắt chia sẻ công khai của Sheet trước." : "Ngừng đồng bộ tài khoản, tài sản, nợ và ngân sách trên cả hai máy? Dữ liệu trên từng máy giữ nguyên, các dòng đã gửi vẫn còn trong Sheet.")) return "handled";
+    setSharing(on); return true;
   }
 
   // --- MODULE 06: FUNDS & CONFIG ---
@@ -224,6 +163,7 @@ export function finAction(a, t) {
     return "handled";
   }
   if (a === "hvRestore") { restoreRemoved(+t.dataset.i); return true; }
+  if (a === "hvDlPre") { download("finance-truoc-3.0.0.json", localStorage.getItem(FIN_PRE_KEY) || ""); return "handled"; }
   if (a === "hvDlSnapshot") { download("finance-truoc-dong-bo.json", localStorage.getItem(SNAPSHOT_KEY) || ""); return "handled"; }
   if (a === "hvExportJson") {
     const blob = new Blob([JSON.stringify(f, null, 2)], { type: "application/json" });

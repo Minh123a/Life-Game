@@ -77,7 +77,7 @@ document.addEventListener("click", e => {
   if (a === "openLog") logOpen = true;
   else if (a === "closeLog") logOpen = false;
   else if (a === "nav") { logOpen = false; devUi.modal = null; state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; if (state.experience?.ui) { state.experience.ui.modal = null; state.experience.ui.light = null; } }
-  else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; state.finance.editId = null; try { location.hash = `finance/${t.dataset.t}`; } catch {} }
+  else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; state.finance.editId = null; try { location.hash = `finance/${t.dataset.t}`; } catch {} window.scrollTo(0, 0); }
   else if (a === "finTheme") state.finance.settings.theme = state.finance.settings.theme === "dark" ? "light" : "dark";
   else if (a === "tab") state.tab = t.dataset.t;
   else if (a === "toggle") { const q = d.quests[+t.dataset.i]; q.done = !q.done; gain(m, q.done ? q.exp : -q.exp, "Hoàn thành: " + q.title); }
@@ -118,7 +118,7 @@ document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (
 // Mở link #finance/<tab> vào đúng tab; Finance luôn mở ở tháng hiện tại.
 const openHash = () => { const m = location.hash.match(/^#finance\/(\w+)$/); if (!m) return false; state.nav = "finance"; state.finance.tab = m[1]; return true; };
 openHash();
-if (state.finance.filters.periodMode === "month") state.finance.filters.month = currentMonth();
+Object.assign(state.finance.filters, { month: currentMonth(), periodMode: "month", search: "" });
 window.addEventListener("hashchange", () => { const was = state.nav + state.finance.tab; if (openHash() && was !== state.nav + state.finance.tab) commit(); });
 initAmbient();
 onChange(render);
