@@ -5,7 +5,9 @@ import { vnd, fmtDateVN } from "./finData.js";
 import { accountBalance, assetValue, fundBalance, isOpen, isSaving, kindOf, ready, wealth } from "./finCalc.js";
 import { assetParts } from "./finAssets.js";
 import { fundParts } from "./finFunds.js";
-import { bar, card, empty, num, seg } from "./finUi.js";
+import { renderBoard } from "./finBoard.js";
+import { moneyUi } from "./finMoney.js";
+import { bar, card, empty, fold, num, seg } from "./finUi.js";
 
 const PARTS = [["sum", "Tổng quan"], ["assets", "Tài sản"], ["funds", "Quỹ"], ["debts", "Nợ"], ["goals", "Mục tiêu"], ["flow", "Lịch sử"]];
 /** Link và nút cũ (#finance/assets, #finance/funds, …) mở đúng phần tương ứng. */
@@ -38,7 +40,7 @@ function trend(f) {
 export function renderWealth() {
   const f = state.finance, part = PARTS.some(p => p[0] === f.filters.part) ? f.filters.part : "sum", w = wealth(f), A = ["sum", "assets", "debts", "goals"].includes(part) && assetParts(), Q = ["funds", "goals", "flow"].includes(part) && fundParts(), two = (a, b) => `<div class="pm-two"><div class="pm-col">${a}</div><div class="pm-col">${b}</div></div>`;
   const body = {
-    sum: () => A.kpis + A.alerts + two(assetChart(f, w) + A.people, fundChart(f, w)) + trend(f),
+    sum: () => A.alerts + A.kpis + renderBoard(f) + fold(moneyUi.open, "bd_chart", "Biểu đồ tài sản", "", () => two(assetChart(f, w) + A.people, fundChart(f, w)) + trend(f)),
     assets: () => A.alerts + two(A.accCard + A.savCard, A.othCard + A.people),
     funds: () => Q.month + Q.kpis + Q.monthly,
     debts: () => A.alerts + A.debtCard,

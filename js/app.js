@@ -3,6 +3,7 @@ import { state, commit, onChange, gain, charLevel, modLevel, achPoints, streak, 
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { initSync } from "./finance/finSheets.js";
+import { initGold } from "./finance/finPrice.js";
 import { initBackup } from "./finance/finBackup.js";
 import { relAction, readAvatar } from "./relationships/relActions.js";
 import { renderRelationships } from "./relationships/relView.js";
@@ -128,6 +129,6 @@ Object.assign(state.finance.filters, { month: currentMonth(), periodMode: "month
 window.addEventListener("hashchange", () => { const was = state.nav + state.finance.tab; if (openHash() && was !== state.nav + state.finance.tab) commit(); });
 initAmbient();
 onChange(render);
-initSync();
+initSync(); initGold();
 initBackup();
 render();

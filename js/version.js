@@ -1,10 +1,14 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.7.0";
+export const VERSION = "3.9.0";
 export const RELEASE_DATE = "2027-01-01";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.9.0", date: "2027-01-01", title: "Trang tổng quát Finance", summary: "Một trang đủ sáu phần: hằng tháng, đầu tư, nợ, dự kiến 3 tháng, mục tiêu, dự án đã xong. Bấm từng dòng để xem chi tiết.",
+    added: ["Trang tổng quát trong Tài sản & Quỹ.", "Dán bảng tổng quát từ Google Sheets, xem trước rồi mới ghi, khoản đã có không ghi lại.", "Ngày trả cho tiền mừng cưới."], improved: [], fixed: ["Dự kiến dùng đúng quỹ đã chọn cho từng loại chi."], milestone: "" },
+  { v: "3.8.0", date: "2027-01-01", title: "Giá vàng, bạc theo số chỉ", summary: "Giá trị vàng bạc bằng số chỉ nhân giá mua lại. Vàng lấy giá mua vào tự động, bạc nhập tay.",
+    added: ["Số chỉ và giá mua lại mỗi chỉ của từng món.", "Giá vàng từ vang.today, có giờ của nguồn và nút Cập nhật giá."], improved: [], fixed: [], milestone: "" },
   { v: "3.7.0", date: "2027-01-01", title: "Dọn mục cũ của Finance", summary: "Danh sách mục cũ chưa cộng vào tổng: xác nhận từng mục, hoặc chọn nhiều rồi xóa một lần.",
     added: ["Chọn tất cả và xóa nhiều mục cũ.", "Hoàn tác và khôi phục tài khoản, tài sản, nợ đã xóa."], improved: [], fixed: [], milestone: "" },
   { v: "3.6.0", date: "2027-01-01", title: "Hai quỹ chi tiêu tự trừ", summary: "Khoản chi tự trừ vào Quỹ 1 – Sinh hoạt hoặc Quỹ 2 – Cá nhân theo danh mục, chỉnh được.",

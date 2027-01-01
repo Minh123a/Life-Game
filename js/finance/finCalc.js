@@ -124,6 +124,13 @@ export function kindOf(a) {
   const s = String(a.name || "").normalize("NFC").toLowerCase(), g = s.includes("vàng"), b = s.includes("bạc");
   return g === b ? a.type : g ? "Vàng" : "Bạc";
 }
+/** Số chỉ của món vàng, bạc. Món cũ chỉ có chữ như "1 lượng 2 chỉ" thì đọc từ chữ (1 lượng hoặc 1 cây = 10 chỉ). */
+export function chiOf(a) {
+  if (n(a.chi) > 0) return n(a.chi);
+  let t = 0; for (const m of String(a.qty || "").normalize("NFC").toLowerCase().matchAll(/(\d+(?:[.,]\d+)?)\s*(chỉ|lượng|cây|phân)/g)) t += parseFloat(m[1].replace(",", ".")) * (m[2] === "chỉ" ? 1 : m[2] === "phân" ? 0.1 : 10);
+  return Math.round(t * 1e4) / 1e4;
+}
+export const isMetal = a => ["Vàng", "Bạc"].includes(kindOf(a));
 /** Tiết kiệm: tiền gốc. Tài sản khác: giá trị lần cập nhật gần nhất + tiền góp thêm − rút ra sau đó. */
 export const assetValue = (f, a, mv) => n(isSaving(a) ? a.openingPrincipal : a.value) + net(f, a, mv);
 export const debtLeft = (f, d) => n(d.opening) + L(f.historyTx).filter(t => t.debtId === d.id && after({ ...t, createdAt: t.createdAt || t.updatedAt }, d))
@@ -374,7 +381,7 @@ export function forecast(f, ym, today) {
   const usual = (p, v) => (pay.some(x => named(x, p) || !["Hiếu", "Vi"].some(q => named(x, q))) ? 0 : n(v)), refs = { "Hiếu": usual("Hiếu", f.config?.incomeHieu), Vi: usual("Vi", f.config?.incomeVi) }, ref = refs["Hiếu"] + refs.Vi, income = ref + sum(inc, amt);
   const cats = GROUPS.flatMap(g => g.cats).map(c => { const budget = sum(OWN, p => budgetLine(f, p, c, ym).limit), plan = sum(out.filter(x => catOf(x) === c), amt); return { c, budget, plan, amount: Math.max(budget, plan) }; });
   const funds = L(f.funds).filter(isOpen).map(x => ({ x, ...fundMonth(f, x, ym, today) })).filter(m => m.quota > 0);
-  const spend = sum(cats, c => c.amount), fund = sum(funds, m => m.quota), covered = sum(funds, m => Math.min(m.quota, sum(cats.filter(c => CAT_FUND[c.c] === m.x.id), c => c.amount)));
+  const spend = sum(cats, c => c.amount), fund = sum(funds, m => m.quota), covered = sum(funds, m => Math.min(m.quota, sum(cats.filter(c => fundFor(f, c.c) === m.x.id), c => c.amount)));
   const need = spend - covered + fund, inMonth = d => String(d || "").slice(0, 7) === ym;
   const due = [...L(f.debts).filter(d => ready(d) && inMonth(d.due) && debtLeft(f, d) > 0).map(d => ({ k: "debt", id: d.id, date: d.due, text: `Trả nợ ${d.party}`, amount: debtLeft(f, d) })),
     ...deposits(f).filter(o => !o.c && inMonth(o.e)).map(o => ({ k: o.k, id: o.id, date: o.e, text: "Tiết kiệm đáo hạn", amount: interest(o.p, o.r, o.date, o.e, o.m).final }))];
