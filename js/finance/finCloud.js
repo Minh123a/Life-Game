@@ -10,9 +10,11 @@ import { fundsCustom } from "./finSheets.js";
 export const BEFORE_KEY = "LIFE_GAME_FIN_BEFORE_CLOUD"; // Finance của máy ngay trước lần nối kho chung đầu tiên
 const COLS = [...LISTS, "settings"];
 /** mode: off chưa có Firebase · load · out chưa đăng nhập · denied · first chờ đối chiếu lần đầu · on. */
-export const cloud = { mode: configured() ? "load" : "off", status: "", message: "", me: "", email: "", waiting: 0, conflicts: [], big: null, plan: null, choice: {}, busy: false, at: "", recent: [] };
+export const cloud = { mode: configured() ? "load" : "off", status: "", message: "", me: "", email: "", waiting: 0, conflicts: [], big: null, plan: null, choice: {}, busy: false, at: "", recent: [], bare: false, count: {}, open: null };
 let sdk = null, auth = null, db = null, remote = new Map(), loaded = new Set(), stops = [], running = false, again = false, timer = 0, allowBig = false;
 const set = o => { const before = JSON.stringify([cloud.mode, cloud.status, cloud.message, cloud.waiting, cloud.conflicts.length, !!cloud.big, cloud.busy]); Object.assign(cloud, o); if (JSON.stringify([cloud.mode, cloud.status, cloud.message, cloud.waiting, cloud.conflicts.length, !!cloud.big, cloud.busy]) !== before) refresh(); };
+let asked = false; // vừa bấm đăng nhập: mở cửa sổ để thấy ngay kết quả
+const show = () => { if (asked) { asked = false; cloud.open?.(); refresh(); } };
 const fam = () => sdk.doc(db, "families", FAMILY), ref = (col, id) => sdk.doc(db, "families", FAMILY, col, encodeURIComponent(id));
 const offline = e => ["unavailable", "deadline-exceeded"].includes(e?.code) || navigator.onLine === false;
 const why = e => (offline(e) ? "Đang mất mạng. Thay đổi đã lưu trên máy, có mạng sẽ tự gửi." : e?.code === "resource-exhausted" ? "Kho chung đã hết lượt dùng miễn phí hôm nay, mai sẽ tự gửi tiếp." : `Kho chung báo lỗi: ${e?.code || e?.message || e}. Dữ liệu vẫn an toàn trên máy.`);
@@ -26,7 +28,7 @@ export async function initCloud() {
     if (FIREBASE_CONFIG.emulator) { sdk.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true }); sdk.connectFirestoreEmulator(db, "127.0.0.1", 8080); }
   } catch (e) { set({ mode: "out", status: "error", message: "Chưa tải được phần đăng nhập. Hãy tải lại trang." }); return; }
   sdk.onAuthStateChanged(auth, u => (u ? enter(u) : leave()));
-  afterSave(() => poke(600));
+  afterSave(() => { if (cloud.mode === "first" && !cloud.busy) { clearTimeout(timer); timer = setTimeout(() => cloud.mode === "first" && !cloud.busy && first(), 600); } else poke(600); });
   window.addEventListener("online", () => (cloud.mode === "load" && auth.currentUser ? enter(auth.currentUser) : poke(0)));
   window.addEventListener("offline", () => cloud.mode === "on" && set({ status: "offline", message: why({ code: "unavailable" }) }));
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && poke(300));
@@ -36,6 +38,7 @@ export async function initCloud() {
 export function login() {
   if (!auth) return;
   const g = new sdk.GoogleAuthProvider(); g.setCustomParameters({ prompt: "select_account" });
+  asked = true;
   sdk.signInWithPopup(auth, g).catch(e => {
     if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e.code)) return;
     set({ status: "error", message: e.code === "auth/popup-blocked" ? "Trình duyệt đang chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi bấm lại." : e.code === "auth/unauthorized-domain" ? "Firebase chưa cho phép tên miền của trang này (Authorized domains)." : `Chưa đăng nhập được: ${e.code || e.message}` });
@@ -48,9 +51,9 @@ async function enter(u) {
   halt(); set({ mode: "load", status: "loading", message: "Đang mở kho chung...", email: u.email || "" });
   let members;
   try { members = (await sdk.getDoc(fam())).data()?.members; }
-  catch (e) { if (auth.currentUser?.uid !== u.uid) return; set(e.code === "permission-denied" ? { mode: "denied", status: "error", message: `Gmail ${u.email} chưa có trong danh sách của hai bạn.` } : { status: offline(e) ? "offline" : "error", message: why(e) }); if (e.code !== "permission-denied") setTimeout(() => cloud.mode === "load" && auth.currentUser?.uid === u.uid && enter(u), 15000); return; }
+  catch (e) { if (auth.currentUser?.uid !== u.uid) return; set(e.code === "permission-denied" ? { mode: "denied", status: "error", message: `Gmail ${u.email} chưa có trong danh sách của hai bạn.` } : { status: offline(e) ? "offline" : "error", message: why(e) }); if (e.code === "permission-denied") show(); else setTimeout(() => cloud.mode === "load" && auth.currentUser?.uid === u.uid && enter(u), 15000); return; }
   if (auth.currentUser?.uid !== u.uid) return;
-  const me = members?.[u.email]; if (!me) { set({ mode: "denied", status: "error", message: `Gmail ${u.email} chưa có trong danh sách của hai bạn.` }); return; }
+  const me = members?.[u.email]; if (!me) { set({ mode: "denied", status: "error", message: `Gmail ${u.email} chưa có trong danh sách của hai bạn.` }); show(); return; }
   cloud.me = me;
   COLS.forEach(col => stops.push(sdk.onSnapshot(sdk.collection(db, "families", FAMILY, col), { includeMetadataChanges: true }, s => {
     if (s.metadata.fromCache || s.metadata.hasPendingWrites) return; // chỉ tin bản của máy chủ
@@ -59,26 +62,31 @@ async function enter(u) {
   }, e => set({ status: "error", message: why(e) }))));
 }
 function ready() {
+  cloud.bare = hollow(); cloud.count = Object.fromEntries(LISTS.map(k => [k, 0])); remote.forEach(r => { if (!r.deleted && r.col in cloud.count) cloud.count[r.col]++; });
   cloud.recent = [...remote.values()].filter(r => r.col !== "settings").sort((a, b) => b.at - a.at).slice(0, 8);
-  if (readMeta().linked) { if (cloud.mode !== "on") set({ mode: "on", plan: null }); poke(0); } else if (!cloud.busy) first();
+  if (readMeta().linked) { if (cloud.mode !== "on") { set({ mode: "on", plan: null }); show(); } poke(0); } else if (!cloud.busy) first();
 }
 
 /* ---------- lần đầu trên máy này ---------- */
-const empty = f => LISTS.every(k => k === "funds" || !(f[k] || []).length) && !fundsCustom() && !Number(f.config?.incomeHieu) && !Number(f.config?.incomeVi);
+const empty = f => LISTS.every(k => k === "funds" || !(f[k] || []).length) && !fundsCustom(f) && !Number(f.config?.incomeHieu) && !Number(f.config?.incomeVi);
+/** Kho chưa có số liệu thật: trống hẳn, hoặc mới chỉ có mười quỹ mặc định do một máy trống đưa lên. */
+const hollow = () => { const r = [...remote.values()].filter(x => !x.deleted); return empty({ ...Object.fromEntries(LISTS.map(k => [k, r.filter(x => x.col === k).map(x => x.row)])), config: r.find(x => x.col === "settings" && x.id === "config")?.row }); };
 const sig = () => JSON.stringify(split(state.finance));
 /** Ghi nhận ngay dòng vừa gửi, không đợi máy chủ báo lại. */
 const know = (x, rev, deleted = false) => { const k = `${x.col}/${x.id}`, c = remote.get(k); if (!c || c.rev < rev) remote.set(k, { ...(c || {}), col: x.col, id: x.id, row: x.row, rev, deleted, by: cloud.me, at: Date.now() }); };
 function first() {
   save();
-  const f = state.finance, there = [...remote.values()], plan = compare(f, there), broken = new Set(plan.bad);
+  const f = state.finance, bare = hollow();
+  if (bare && empty(f)) { set({ mode: "first", status: "ask", message: "Kho chung chưa có dữ liệu", plan: null, bare }); show(); return; } // không đưa bản trống lên kho
+  const there = [...remote.values()], plan = compare(f, there), broken = new Set(plan.bad);
   // Dòng thiếu mã hoặc trùng mã không gửi được: giữ trên máy như mục chưa xác nhận.
   ["add", "same", "conflict", "twin", "gone"].forEach(k => { plan[k] = plan[k].filter(r => ![...broken].some(b => b.row === r.row)); }); plan.held = [...plan.held, ...plan.bad]; plan.broken = plan.bad.length; plan.bad = [];
-  const auto = {}; plan.conflict.forEach(r => { const c = fuller(r.row, r.cloud.row); if (c) auto[keyOf(r)] = c; });
-  if (!there.length) plan.fresh = true;
+  const auto = {}; plan.conflict.forEach(r => { const raw = x => r.col === "funds" && !fundsCustom({ funds: [x], fundLogs: [] }), c = fuller(r.row, r.cloud.row) || (raw(r.row) ? "cloud" : raw(r.cloud.row) ? "local" : ""); /* quỹ còn nguyên mức mặc định thì nhường bản đã khai báo */ if (c) auto[keyOf(r)] = c; });
+  if (bare) { plan.fresh = true; plan.conflict.forEach(r => { auto[keyOf(r)] = "local"; }); } // trên kho chỉ là mức mặc định nên lấy bản đã khai báo
   const choice = { ...auto, ...Object.fromEntries(Object.entries(cloud.choice).filter(([k]) => !auto[k])) };
   plan.ask = needChoice(plan, auto); plan.sig = sig();
-  if (there.length && empty(f)) { plan.conflict.forEach(r => { choice[keyOf(r)] = "cloud"; }); plan.gone.forEach(r => { choice[keyOf(r)] = "drop"; }); plan.twin.forEach(r => { choice[keyOf(r)] = "one"; }); set({ plan, choice }); link(); return; } // máy trắng: không có gì để ghi đè nên lấy về luôn
-  cloud.plan = plan; cloud.choice = choice; set({ mode: "first", status: "ask", message: plan.fresh ? "Kho chung đang trống" : "Cần đối chiếu một lần trước khi dùng chung" }); refresh();
+  if (!bare && empty(f)) { plan.conflict.forEach(r => { choice[keyOf(r)] = "cloud"; }); plan.gone.forEach(r => { choice[keyOf(r)] = "drop"; }); plan.twin.forEach(r => { choice[keyOf(r)] = "one"; }); set({ plan, choice }); link(); return; } // máy trắng: không có gì để ghi đè nên lấy về luôn
+  cloud.plan = plan; cloud.choice = choice; set({ mode: "first", status: "ask", message: plan.fresh ? "Kho chung chưa có dữ liệu" : "Cần đối chiếu một lần trước khi dùng chung" }); show(); refresh();
 }
 /** Số liệu trước và sau khi gộp theo các lựa chọn hiện tại. */
 export function preview() {

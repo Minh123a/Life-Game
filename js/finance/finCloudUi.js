@@ -42,11 +42,18 @@ function body() {
   if (cloud.mode === "first") return first();
   return live();
 }
+const LATER = `Hãy mở Life Game trên máy và trình duyệt đang có dữ liệu, đăng nhập Gmail của Hiếu hoặc Vi, rồi bấm <b>Đưa lên kho chung</b>. Máy này sẽ tự nhận.`;
+/** Dải nhắc trên mọi tab Finance khi đã đăng nhập mà chưa dùng chung được. */
+export function cloudBanner() {
+  const t = cloud.mode === "denied" ? cloud.message : cloud.mode === "first" ? (cloud.plan ? "Dữ liệu máy này chưa đưa lên kho chung, máy khác chưa thấy" : "Kho chung chưa có dữ liệu, cần đưa lên từ máy đang có dữ liệu") : cloud.mode === "on" && cloud.bare && cloud.status === "ok" ? "Kho chung chưa có khoản nào" : "";
+  return t ? `<div class="fhv-alert warn cl-ban"><span>${esc(t)}</span>${openBtn("cloud", "", cloud.mode === "first" && cloud.plan ? "Nối ngay" : "Xem")}</div>` : "";
+}
 function first() {
-  const p = cloud.plan; if (!p) return `<p>Đang đối chiếu...</p>`;
+  const p = cloud.plan; if (!p && cloud.bare && !cloud.busy) return `<p><b>Kho chung chưa có dữ liệu</b>, và máy này cũng chưa có dữ liệu để đưa lên.</p><p>${LATER}</p><div class="pm-btns">${outBtn}</div>`;
+  if (!p) return `<p>Đang đối chiếu...</p>`;
   const open = openChoices().length, v = preview(), held = p.held.length ? `<p class="pm-note">${p.held.length} mục cũ chưa xác nhận vẫn nằm trên máy này, không đưa lên.</p>` : "", err = cloud.status === "error" ? warn() : "";
   const go = t => `<button type="button" class="fhv-btn pri" data-a="hvcLink" ${open || cloud.busy ? "disabled" : ""}>${cloud.busy ? "Đang nối..." : t}</button>`;
-  if (p.fresh) return `${err}<p>Kho chung đang trống. Đưa <b>${p.add.length} dòng</b> Finance của máy này lên để người kia cùng thấy.</p><div class="cl-sum">${Object.keys(NAMES).filter(c => c !== "settings").map(c => [NAMES[c], p.add.filter(r => r.col === c).length]).filter(x => x[1]).map(([t, n]) => `<span>${t} <b>${n}</b></span>`).join("")}</div>${held}<div class="pm-btns">${go("Đưa lên kho chung")}${outBtn}</div><p class="pm-note">Chỉ bấm trên máy đang có dữ liệu đúng nhất. Dữ liệu trên máy giữ nguyên.</p>`;
+  if (p.fresh) return `${err}<p>Kho chung chưa có dữ liệu. Đưa <b>${p.add.length} dòng</b> Finance của máy này lên để người kia cùng thấy.</p><div class="cl-sum">${Object.keys(NAMES).filter(c => c !== "settings").map(c => [NAMES[c], p.add.filter(r => r.col === c).length]).filter(x => x[1]).map(([t, n]) => `<span>${t} <b>${n}</b></span>`).join("")}</div>${held}<div class="pm-btns">${go("Đưa lên kho chung")}${outBtn}</div><p class="pm-note">Chỉ bấm trên máy đang có dữ liệu đúng nhất. Dữ liệu trên máy giữ nguyên.</p>`;
   const list = p.ask.map(r => { const k = keyOf(r), c = cloud.choice[k], who = `${r.cloud?.by || ""} ${when(r.cloud?.at)}`;
     if (p.conflict.includes(r)) { const d = diff(r.row, r.cloud.row); return row(r, k, side(k, "local", c, "Máy này", d(r.row)), side(k, "cloud", c, `Kho chung, ${esc(who)}`, d(r.cloud.row))); }
     if (p.twin.includes(r)) return row(r, k, side(k, "one", c, "Là một", "Giữ một dòng"), side(k, "both", c, "Hai khoản khác nhau", "Giữ cả hai"));
@@ -61,6 +68,7 @@ function live() {
   const b = cloud.big;
   return `<p class="cl-me"><span>${esc(cloud.me)}<small>${esc(cloud.email)}</small></span>${outBtn}</p>
     <div class="fhv-alert ${cloud.status === "ok" ? "ok" : cloud.status === "error" ? "bad" : cloud.status === "ask" ? "warn" : "info"}"><span>${esc(cloud.message || "Đang đồng bộ")}${cloud.waiting ? `, còn ${cloud.waiting} dòng chờ gửi` : ""}</span>${["error", "offline"].includes(cloud.status) ? `<button type="button" class="fhv-btn sm" data-a="hvcRetry">Thử lại</button>` : ""}</div>
+    ${cloud.bare ? `<p><b>Kho chung chưa có khoản nào.</b> ${LATER}</p>` : `<div class="cl-sum">${["historyTx", "accounts", "assets", "debts", "fundLogs"].filter(k => cloud.count[k]).map(k => `<span>${NAMES[k]} <b>${cloud.count[k]}</b></span>`).join("")}</div>`}
     ${b ? `<p>Máy này vừa xóa <b>${b.dels}</b> dòng và sửa <b>${b.edits}</b> dòng cùng lúc. Nếu không phải bạn cố ý, hãy lấy lại bản chung.</p><div class="pm-btns"><button type="button" class="fhv-btn pri" data-a="hvcBig" data-v="0">Lấy lại bản chung</button><button type="button" class="fhv-btn bad" data-a="hvcBig" data-v="1">Đúng, gửi cho cả hai</button></div>` : ""}
     ${cloud.conflicts.length ? `<div class="cl-list">${cloud.conflicts.map(c => { const d = diff(c.local, c.cloud.row), x = { ...c, row: c.local }; return row(x, c.key, side(c.key, "local", "", "Máy này", c.cloud.deleted ? "Giữ lại dòng này" : d(c.local)), side(c.key, "cloud", "", `${esc(c.cloud.by || "")} ${when(c.cloud.at)}`, c.cloud.deleted ? "Đã xóa dòng này" : d(c.cloud.row))); }).join("")}</div>` : ""}
     ${cloud.recent.length ? `<details style="margin-top:14px"><summary>Thay đổi gần đây</summary>${cloud.recent.map(r => `<div class="fx-line"><span>${esc(title(r.col, r.id, r.row))}<small> ${NAMES[r.col]}</small></span><small>${r.deleted ? "Xóa: " : ""}${esc(r.by)}, ${when(r.at)}</small></div>`).join("")}</details>` : ""}`;

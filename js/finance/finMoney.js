@@ -8,6 +8,7 @@ import { pushUpsert, pushDelete, pushData, pushFlags } from "./finSheets.js";
 import { GOLD } from "./finGold.js";
 import { isBoard, parseBoard } from "./finBoardData.js";
 import { cloudModal } from "./finCloudUi.js";
+import { cloud } from "./finCloud.js";
 import { applyPlan, isPlanTable, parsePlan } from "./finPlanPaste.js";
 import { goldQuote, refreshGold, whenText } from "./finPrice.js";
 import { drill } from "./finDrill.js";
@@ -233,6 +234,7 @@ V.sell = m => { // bán vàng, bạc, đầu tư hoặc rút sổ tiết kiệm
     <p class="pm-note">${s ? "Phần nhiều hơn tiền gốc được ghi là khoản Thu, danh mục Lãi." : `Lời hay lỗ được lưu trong Tài sản & Quỹ, không ghi vào chi.${n(a.cost) ? ` Nếu lỗ: Hiếu chịu ${n(a.shareHieu ?? LOSS_SHARE)}%.` : ""}`}</p>`, null, s ? "Đã rút" : "Đã bán"];
 };
 V.cloud = () => cloudModal();
+cloud.open = () => { if (!moneyUi.modal || moneyUi.modal.k === "cloud") moneyUi.modal = { k: "cloud" }; };
 V.plan = m => { // bảng dự kiến dán vào: xem trước từng tháng, chọn giữ hay thay khoản đang có
   const f = F(), today = todayStr(), r = parsePlan(f, m.text, today);
   return ["Kiểm tra trước khi ghi", `<div class="fc-prev">${r.months.map((o, i) => { const fresh = o.rows.some(x => !x.has), only = Object.fromEntries(r.months.map(z => [z.ym, "skip"])), at = how => { const g = { ...f, forecasts: f.forecasts.map(x => ({ ...x })) }; applyPlan(g, r, { ...only, [o.ym]: how }, () => "x"); return forecast(g, o.ym, today); }, a = at("keep"), b = at("replace");

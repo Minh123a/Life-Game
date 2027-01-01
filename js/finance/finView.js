@@ -11,7 +11,7 @@ import { recordNet } from "./finCalc.js";
 import { todayStr } from "./engine.js";
 import { moneyUi, renderMoneyModal } from "./finMoney.js";
 import { getSyncCfg } from "./finSheets.js";
-import { cloudButton } from "./finCloudUi.js";
+import { cloudBanner, cloudButton } from "./finCloudUi.js";
 
 const VIEW = { present: renderPresent, history: renderHistory, overview: renderOverview, money: renderWealth, settings: renderFinSettings };
 const SYNC = { ok: "Đã đồng bộ", loading: "Đang đồng bộ", error: "Lỗi đồng bộ" };
@@ -38,6 +38,7 @@ export function renderFinance() {
         <button type="button" class="fhv-btn ${tab === "settings" ? "on" : ""}" data-a="finTab" data-t="settings" aria-label="Cài đặt" title="Cài đặt, sao lưu, Google Sheet">${icon("settings", 16)}</button></div></header>
     <div class="fhv-main">
       <div class="fx-title"><h2>${cur ? esc(cur.name) : "CÀI ĐẶT"}</h2></div>
+      ${cloudBanner()}
       ${st === "error" ? `<div class="fhv-alert bad"><span>${esc(f.sync.message)}</span></div>` : ""}
       ${VIEW[tab]()}
       ${renderMoneyModal()}

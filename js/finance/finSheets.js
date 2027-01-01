@@ -290,8 +290,8 @@ function mergeTable(sheet, rows) {
   s.removed.length = Math.min(s.removed.length, REMOVED_MAX);
   return res;
 }
-export function fundsCustom() {
-  const f = state.finance, def = new Map(DEFAULT_FUNDS().map(x => [x.id, x]));
+export function fundsCustom(f = state.finance) {
+  const def = new Map(DEFAULT_FUNDS().map(x => [x.id, x]));
   return f.fundLogs.length > 0 || f.funds.some(x => { const d = def.get(x.id); return !d || n(x.saved) || n(x.opening) || x.archived || ["fixHieu", "fixVi", "dueDay"].some(k => x[k] !== undefined && x[k] !== "") || ["name", "ratioHieu", "ratioVi", "target"].some(k => x[k] !== d[k]); });
 }
 /** Giữ bản đầu tiên trong ngày, và bản ngay trước lần gộp có gỡ bớt dữ liệu. App tự đồng bộ thường xuyên nên không chụp mỗi lần. */
