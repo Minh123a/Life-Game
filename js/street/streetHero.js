@@ -1,4 +1,4 @@
-// KHU PHỐ TRÊN DASHBOARD — nối cảnh 3D với giờ, thời tiết và số liệu Finance. Khối này là DOM bền vững như nền trời cũ:
+// KHU PHỐ TRONG FINANCE PRESENT — nối cảnh 3D với giờ, thời tiết và số liệu Finance. Khối này là DOM bền vững như nền trời cũ:
 // app vẽ lại bằng innerHTML thì chỉ gắn lại, không dựng lại cảnh. Không có WebGL thì dùng nền trời cũ (weather/sky.js).
 import { state, commit } from "../store.js";
 import { vnd, fmtDateVN } from "../finance/finData.js";

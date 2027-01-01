@@ -105,6 +105,12 @@ export function moves(f) {
 const net = (f, a, mv = moves(f)) => mv.filter(m => (m.from === a.id || m.to === a.id) && after(m, a)).reduce((s, m) => s + (m.to === a.id ? m.amount : 0) - (m.from === a.id ? m.amount : 0), 0);
 export const accountBalance = (f, a, mv) => n(a.balance) + net(f, a, mv);
 export const isSaving = a => a.type === "Tiết kiệm";
+/** Vàng hay bạc. Nút "+ Tài sản" từng chọn sẵn loại Vàng nên món tên "Bạc…" có thể đã lưu nhầm loại: tên chỉ nhắc một thứ thì theo tên. */
+export function kindOf(a) {
+  if (a.type !== "Vàng" && a.type !== "Bạc") return a.type;
+  const s = String(a.name || "").normalize("NFC").toLowerCase(), g = s.includes("vàng"), b = s.includes("bạc");
+  return g === b ? a.type : g ? "Vàng" : "Bạc";
+}
 /** Tiết kiệm: tiền gốc. Tài sản khác: giá trị lần cập nhật gần nhất + tiền góp thêm − rút ra sau đó. */
 export const assetValue = (f, a, mv) => n(isSaving(a) ? a.openingPrincipal : a.value) + net(f, a, mv);
 export const debtLeft = (f, d) => n(d.opening) + L(f.historyTx).filter(t => t.debtId === d.id && after({ ...t, createdAt: t.createdAt || t.updatedAt }, d))
@@ -221,7 +227,7 @@ export function parseAssets(text, term = 0) {
   return { rows, skipped, months };
 }
 /** Tài sản này đã có trên máy chưa, để dán lại không bị trùng. */
-export const hasAsset = (f, r) => L(f.assets).some(a => a.type === r.type && a.owner === r.owner && (a.buyDate || a.startDate) === r.date && n(a.cost) === r.cost);
+export const hasAsset = (f, r) => L(f.assets).some(a => kindOf(a) === r.type && a.owner === r.owner && (a.buyDate || a.startDate) === r.date && n(a.cost) === r.cost);
 
 /* ---------- thu chi, ngân sách ---------- */
 export function monthSummary(f, ym) {

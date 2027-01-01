@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { streetData, workOf, savingOf, metalOf } from "../js/street/streetData.js";
+import { kindOf } from "../js/finance/finCalc.js";
 import { skyLight } from "../js/street/skyLight.js";
 
 const T = "2026-12-20", pay = (id, actor, date, amount, category = "Lương") => ({ id, actor, date, amount, category, type: "Thu" });
@@ -30,6 +31,11 @@ test("vàng bạc: lời lỗ tạm tính, chưa ghi giá mua thì không đoán
   const g = metalOf(f, "Vàng"); assert.deepEqual([g.diff, g.value, g.noCost], [-1, 14, 1]);
   assert.equal(metalOf(f, "Bạc").diff, null); assert.equal(metalOf(fin({}), "Bạc").has, false);
   assert.equal(streetData(f, T).work.has, false);
+});
+test("món tên Bạc lưu nhầm loại Vàng vẫn tính vào bạc, không cộng vào vàng", () => {
+  const f = fin({ assets: [{ id: "1", type: "Vàng", name: "Vàng 2 chỉ", owner: "Hiếu", value: 9, cost: 10 }, { id: "2", type: "Vàng", name: "Bạc 10 lượng", owner: "Vi", value: 5, cost: 8 }, { id: "3", type: "Vàng", name: "Nhẫn cưới", owner: "Vi", value: 4, cost: 4 }] });
+  assert.deepEqual([metalOf(f, "Vàng").value, metalOf(f, "Vàng").diff], [13, -1]); assert.deepEqual([metalOf(f, "Bạc").value, metalOf(f, "Bạc").diff], [5, -3]);
+  assert.equal(kindOf({ type: "Khác", name: "Khay bạc" }), "Khác");
 });
 test("ánh sáng: mọi phút trong ngày và mọi thời tiết đều ra số hợp lệ", () => {
   for (const kind of ["clear", "cloud", "rain"]) for (let m = 0; m < 1440; m += 7) { const s = skyLight(m, { kind, sunrise: 385, sunset: 1040 });

@@ -1,14 +1,15 @@
-// SKY HERO — đồng hồ + thời tiết cho Hero của Dashboard; nền là khu phố 3D (js/street/) chạy theo giờ và thời tiết này.
-// Khối thông tin và khu phố là DOM node bền vững: app vẽ lại bằng innerHTML sau mỗi thao tác, mountSky() chỉ "gắn lại" chúng
+// SKY HERO — nền động + đồng hồ + thời tiết cho Hero của Dashboard.
+// Nền và khối thông tin là DOM node bền vững: app vẽ lại bằng innerHTML sau mỗi thao tác, mountSky() chỉ "gắn lại" chúng
 // vào ô giữ chỗ nên animation không bị giật/khởi động lại.
+// Khu phố 3D ở Finance PRESENT (js/street/) dùng chung đồng hồ và thời tiết này, qua viên nhỏ chipEl.
 import { vnNow, startClock } from "./clock.js";
 import { createWeather, getLocation, searchPlaces, DEFAULT_LOC } from "./weatherService.js";
-import { scene, PHASE_LABEL } from "./sky.js";
+import { bgHtml, scene, PHASE_LABEL } from "./sky.js";
 import { mountStreet, setStreetSky } from "../street/streetHero.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hm = ts => vnNow(new Date(ts)).time.slice(0, 5);
-let infoEl, timeEl, dateEl, tagEl, wxEl, chipEl, svc, stopClock = null, wx = { status: "loading", data: null }, lastMin = -1, lastNow = null;
+let chipEl, bgEl, infoEl, timeEl, dateEl, tagEl, wxEl, svc, stopClock = null, wx = { status: "loading", data: null }, lastMin = -1, lastNow = null;
 
 export function weatherHtml(m) { // thuần: nhận model → HTML thẻ thời tiết
   const loc = esc(m.loc?.name || ""), head = `<div class="sk-loc"><span>📍 ${loc}</span><button type="button" data-sk="loc" title="Đổi địa điểm" aria-label="Đổi địa điểm">⚙</button></div>`;
@@ -21,31 +22,40 @@ export function weatherHtml(m) { // thuần: nhận model → HTML thẻ thời 
 }
 
 function applyScene() {
-  if (!lastNow) return;
-  setStreetSky(lastNow.minutes, wx.data); if (tagEl) tagEl.textContent = PHASE_LABEL[scene(lastNow.minutes, wx.data).phase];
+  if (!bgEl || !lastNow) return;
+  const s = scene(lastNow.minutes, wx.data); setStreetSky(lastNow.minutes, wx.data); chipEl.querySelector(".sk-tag").textContent = PHASE_LABEL[s.phase];
+  bgEl.className = `sk-bg ph-${s.phase} wx-${s.kind}`; if (tagEl) tagEl.textContent = PHASE_LABEL[s.phase];
 }
-const paintWeather = () => { if (wxEl) { wxEl.innerHTML = weatherHtml(wx); chipEl.textContent = wx.data ? `${wx.data.icon} ${Math.round(wx.data.temp)}°` : ""; } };
+const paintWeather = () => { if (!wxEl) return; wxEl.innerHTML = weatherHtml(wx); chipEl.querySelector(".sk-wx").innerHTML = weatherHtml(wx); chipEl.querySelector(".sk-chip").textContent = wx.data ? `${wx.data.icon} ${Math.round(wx.data.temp)}°` : ""; };
+const live = () => !!(infoEl?.isConnected || chipEl?.isConnected);
+const paintTime = n => { timeEl.textContent = n.time; if (dateEl.textContent !== n.date) dateEl.textContent = n.date; chipEl.querySelector(".sk-time").textContent = n.time.slice(0, 5); chipEl.querySelector(".sk-date").textContent = n.date; };
+function syncAnim(root) { // giữ animation liền mạch khi gắn lại node: lệch pha theo đồng hồ thật
+  root.querySelectorAll("[data-dur]").forEach(e => { const d = +e.dataset.dur; if (d > 0) e.style.animationDelay = `-${((Date.now() / 1000) % d).toFixed(2)}s`; });
+}
 function build() {
+  bgEl = document.createElement("div"); bgEl.className = "sk-bg ph-morning wx-clear"; bgEl.innerHTML = bgHtml();
   infoEl = document.createElement("div"); infoEl.className = "sk-info";
-  infoEl.innerHTML = `<details><summary aria-label="Giờ và thời tiết, bấm để xem chi tiết"><b class="sk-time">--:--</b><span class="sk-chip"></span></summary><div class="sk-pop"><div class="sk-tag"></div><div class="sk-date"></div><div class="sk-wx"></div></div></details>`;
-  [timeEl, dateEl, tagEl, wxEl, chipEl] = [".sk-time", ".sk-date", ".sk-tag", ".sk-wx", ".sk-chip"].map(q => infoEl.querySelector(q));
-  infoEl.addEventListener("click", e => { const b = e.target.closest("[data-sk]"); if (!b) return; if (b.dataset.sk === "retry") svc.retry(); else openLocationModal(); });
-  svc = createWeather(m => { wx = m; paintWeather(); applyScene(); }, { isActive: () => !!infoEl?.isConnected && !document.hidden });
+  infoEl.innerHTML = `<div class="sk-clock"><div class="sk-tag"></div><div class="sk-time" aria-live="off">--:--:--</div><div class="sk-date"></div></div><div class="sk-wx"></div>`;
+  [timeEl, dateEl, tagEl, wxEl] = [".sk-time", ".sk-date", ".sk-tag", ".sk-wx"].map(q => infoEl.querySelector(q));
+  chipEl = document.createElement("div"); chipEl.className = "sk-info st-info";
+  chipEl.innerHTML = `<details><summary aria-label="Giờ và thời tiết, bấm để xem chi tiết"><b class="sk-time">--:--</b><span class="sk-chip"></span></summary><div class="sk-pop"><div class="sk-tag"></div><div class="sk-date"></div><div class="sk-wx"></div></div></details>`;
+  [infoEl, chipEl].forEach(el => el.addEventListener("click", e => { const b = e.target.closest("[data-sk]"); if (!b) return; if (b.dataset.sk === "retry") svc.retry(); else openLocationModal(); }));
+  svc = createWeather(m => { wx = m; paintWeather(); applyScene(); }, { isActive: () => live() && !document.hidden });
   svc.start();
 }
 function tick(n) {
-  if (!infoEl.isConnected) { stopClock = null; return false; } // không ở Dashboard → dừng đồng hồ, tiết kiệm
-  lastNow = n; timeEl.textContent = n.time.slice(0, 5); if (dateEl.textContent !== n.date) dateEl.textContent = n.date;
+  if (!live()) { stopClock = null; return false; } // không ở Dashboard hay PRESENT → dừng đồng hồ, tiết kiệm
+  lastNow = n; paintTime(n);
   if (n.minutes !== lastMin) { lastMin = n.minutes; applyScene(); }
 }
 
-// Gọi sau mỗi lần app vẽ lại. Chỉ làm việc khi Dashboard có ô giữ chỗ.
+// Gọi sau mỗi lần app vẽ lại. Chỉ làm việc khi trang có ô giữ chỗ: nền trời ở Dashboard, khu phố ở Finance PRESENT.
 export function mountSky() {
-  const a = document.getElementById("sky-bg-slot"), b = document.getElementById("sky-info-slot"); if (!a || !b) return;
-  if (!infoEl) build();
-  mountStreet(a); b.appendChild(infoEl);
+  const a = document.getElementById("sky-bg-slot"), b = document.getElementById("sky-info-slot"), st = document.getElementById("street-slot"); if (!(a && b) && !st) return;
+  if (!bgEl) build();
+  if (st) { mountStreet(st); st.appendChild(chipEl); } else { a.appendChild(bgEl); b.appendChild(infoEl); syncAnim(bgEl); }
   if (!stopClock) { lastMin = -1; stopClock = startClock(tick); }
-  else if (lastNow) { timeEl.textContent = lastNow.time.slice(0, 5); dateEl.textContent = lastNow.date; }
+  else if (lastNow) paintTime(lastNow);
   paintWeather(); applyScene(); svc.wake(); // chỉ gọi mạng nếu dữ liệu đã quá 15 phút
 }
 

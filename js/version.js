@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.2.0";
-export const RELEASE_DATE = "2026-12-31";
+export const VERSION = "3.3.0";
+export const RELEASE_DATE = "2027-01-01";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.3.0", date: "2027-01-01", title: "Khu phố 3D chuyển sang PRESENT", summary: "Khu phố nằm ở đầu Finance PRESENT; Dashboard trở lại nền trời theo giờ và thời tiết.",
+    added: ["Sửa được loại Vàng, Bạc của món đã lưu."], improved: [], fixed: ["Bạc nhập bằng nút + Tài sản bị lưu là Vàng nên cộng dồn vào vàng."], milestone: "" },
   { v: "3.2.0", date: "2026-12-31", title: "Dashboard: khu phố sống", summary: "Nền Dashboard là khu phố 3D chạy theo giờ và thời tiết thật, có Vàng, Bạc, Tiết kiệm đang làm việc cùng Hiếu và Vi.",
     added: ["Tiền Hiếu và Vi kiếm mỗi ngày, mỗi tháng.", "Lãi tiết kiệm dự kiến và lời lỗ tạm tính của vàng, bạc, ấn vào mới hiện chi tiết.", "Lấy thời tiết theo vị trí của máy, chỉ hỏi khi bấm."],
     improved: ["Giờ và thời tiết gọn thành một nút, ấn vào mới mở."], fixed: [], milestone: "" },

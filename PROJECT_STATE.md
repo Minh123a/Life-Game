@@ -1,10 +1,10 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-31 · Phiên bản code: **v3.2.0** (v3.2.0: khu phố 3D trên Dashboard · v3.1.0: Finance tối giản, ấn vào mới hiện chi tiết · v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+> Cập nhật: 2026-12-31 · Phiên bản code: **v3.3.0** (v3.3.0: khu phố 3D sang PRESENT, sửa loại vàng bạc · v3.2.0: khu phố 3D trên Dashboard · v3.1.0: Finance tối giản, ấn vào mới hiện chi tiết · v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
 **Knowledge (2026-12-31):** `js/knowledge/` + `css/knowledge.css`; dữ liệu `modules.knowledge.items` (link cũ vẫn ở `links`), ảnh trong IndexedDB `lifegame-experience-media`. Chưa giải quyết: chưa đồng bộ hai máy, chưa thử phát video thật. Bước tiếp: thử trên điện thoại.
 
 ## 1. Kiến trúc hiện tại
-Web tĩnh, JS ES modules, thư viện ngoài duy nhất là Three.js (`js/vendor/`, chỉ Dashboard dùng), không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
+Web tĩnh, JS ES modules, thư viện ngoài duy nhất là Three.js (`js/vendor/`, chỉ Finance PRESENT dùng), không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
 ```
 index.html         nạp css/style.css, css/ui-system.css, js/app.js
 css/style.css      style nền tảng + các module cũ
@@ -112,8 +112,8 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 - Mỗi nâng cấp: (1) đổi VERSION/RELEASE_DATE, (2) thêm bản mới vào `RELEASES` trong `js/version.js`, (3) nếu có hạng mục roadmap/nhiệm vụ mẫu mới thì thêm vào `devSeed.js` với key MỚI, (4) cập nhật CHANGELOG.md và file này. Người dùng sửa trong app không bị ghi đè.
 - Hạng mục Completed chỉ được đặt khi đã triển khai thật (xác nhận thủ công). Chưa kiểm thử trên Vercel/điện thoại thật.
 
-## 6b0. Dashboard — khu phố 3D (v3.2.0, thay nền ở mục 6b)
-- Nền cũ (`sky.js`) chỉ còn dùng khi máy không có WebGL. Chỉnh nhân vật, nhà cửa ở `street3d.js`; không tính tiền ở đó.
+## 6b0. Khu phố 3D (v3.2.0; từ v3.3.0 nằm ở đầu Finance PRESENT)
+- Dashboard dùng nền trời cũ (`sky.js`, mục 6b); khu phố cũng dùng nền đó khi máy không có WebGL. Chỉnh nhân vật, nhà cửa ở `street3d.js`; không tính tiền ở đó.
 - Chưa giải quyết: chưa thử Safari và điện thoại thật; chưa có lịch sử giá nên vàng bạc không có số lời lỗ theo ngày.
 - Bước tiếp theo: Minh dùng thử, góp ý hình dáng nhân vật và độ mượt trên điện thoại.
 

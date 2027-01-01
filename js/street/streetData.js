@@ -1,6 +1,6 @@
 // SỐ LIỆU CỦA KHU PHỐ — hàm thuần, chỉ đọc Finance qua finCalc.js, không lưu gì và không có công thức tiền riêng.
 // Ba loại tiền được tách hẳn: tiền công (thu nhập đã ghi), lãi tiết kiệm (dự kiến), lời lỗ vàng bạc (tạm tính, chưa bán).
-import { monthSummary, shiftMonth, deposits, interest, unrealised, assetValue, ready, isSaving, amt } from "../finance/finCalc.js";
+import { monthSummary, shiftMonth, deposits, interest, unrealised, assetValue, ready, isSaving, kindOf, amt } from "../finance/finCalc.js";
 
 const n = x => Number(x) || 0, sum = (a, fn) => a.reduce((s, x) => s + n(fn(x)), 0);
 const WORK = ["Lương", "Thưởng"];
@@ -24,7 +24,7 @@ export function savingOf(f, today) {
 }
 /** Vàng hoặc bạc đang giữ. diff chỉ tính trên món có ghi giá mua; chưa món nào có thì diff = null. */
 export function metalOf(f, type) {
-  const own = (f.assets || []).filter(a => ready(a) && !isSaving(a) && a.type === type), items = unrealised(f).items.filter(i => i.a.type === type);
+  const own = (f.assets || []).filter(a => ready(a) && !isSaving(a) && kindOf(a) === type), items = unrealised(f).items.filter(i => kindOf(i.a) === type);
   return { type, has: own.length > 0, count: own.length, value: sum(own, a => assetValue(f, a)), cost: sum(items, i => i.cost), diff: items.length ? sum(items, i => i.diff) : null, noCost: own.length - items.length };
 }
 export function streetData(f, today) {
