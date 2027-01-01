@@ -30,3 +30,4 @@ html[data-theme=light] :is([class^="xp"],[class*=" xp"]) :is(button,small,span,l
 html[data-theme=light] :is([class^="xp"],[class*=" xp"]) :is(button.on,button.pri,button.on span,button.pri span){color:var(--ds-text)}
 html[data-theme=light] :is([class^="xp"],[class*=" xp"]) button.pri{color:#fff}
 html[data-theme=light] :is(.attr .k,.attr b.k){color:#3b2a8c}
+html[data-theme=light] .sky-hero :is(.kpi,.kpi b,.kpi b *){color:#f3f4f6}
