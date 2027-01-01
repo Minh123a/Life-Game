@@ -3,6 +3,7 @@ import { defaultRel } from "./relationships/relData.js";
 import { defaultDev, syncDev } from "./dev/devData.js";
 import { defaultGoals } from "./goals/goalsData.js";
 import { defaultExp } from "./experience/expData.js";
+import { merge3 } from "./utils/merge.js";
 import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
 const seededDev = () => { const x = defaultDev(); syncDev(x); return x; };
@@ -90,16 +91,30 @@ function load() {
   return fromOld() || defaultState();
 }
 
+let seen = null; try { seen = localStorage.getItem(KEY); } catch { /* trình duyệt chặn bộ nhớ */ }
 export const state = load();
 ensureFinanceSchema(state.finance);
+let base = JSON.stringify(state); // seen: nội dung bộ nhớ lúc tab này đọc hoặc ghi lần cuối · base: dữ liệu của tab này lúc đó
 if (syncDev(state.dev)) save();
 let listener = () => {};
 export const onChange = fn => (listener = fn);
+/** Tab khác đã lưu thứ tab này chưa biết (trình duyệt cho tab nằm nền ngủ nên không báo): gộp vào trước, không ghi đè lên. */
+function catchUp() {
+  if (health.blocked) return false;
+  try {
+    const cur = localStorage.getItem(KEY); if (!cur || cur === seen) return false;
+    const { nav, tab } = state, fin = state.finance.tab, edit = state.finance.editId;
+    replaceState(merge3(JSON.parse(base), JSON.parse(JSON.stringify(state)), JSON.parse(cur)));
+    Object.assign(state, { nav, tab }); Object.assign(state.finance, { tab: fin, editId: edit });
+    seen = base = cur; return true;
+  } catch { return false; }
+}
 export function save() {
   if (health.blocked) return false;
-  const txt = JSON.stringify(state);
-  try { localStorage.setItem(KEY, txt); health.saveError = ""; return true; } catch { /* thử lại bên dưới */ }
-  try { localStorage.removeItem("LIFE_GAME_FIN_BEFORE_SYNC"); localStorage.setItem(KEY, txt); health.saveError = ""; return true; } // nhường chỗ của bản chụp tạm
+  catchUp();
+  const txt = JSON.stringify(state), put = () => { localStorage.setItem(KEY, txt); seen = base = txt; health.saveError = ""; return true; };
+  try { return put(); } catch { /* thử lại bên dưới */ }
+  try { localStorage.removeItem("LIFE_GAME_FIN_BEFORE_SYNC"); return put(); } // nhường chỗ của bản chụp tạm
   catch (e) { health.saveError = e?.message || "Lỗi lưu"; return false; }
 }
 export function commit() { save(); listener(); }
@@ -126,16 +141,11 @@ export function replaceState(o) {
   Object.assign(state, s);
   syncDev(state.dev);
 }
-// Hai tab cùng mở: nhận thay đổi của tab kia thay vì ghi đè lên nó bằng dữ liệu cũ. Giữ nguyên trang đang xem.
-window.addEventListener("storage", e => {
-  if (e.key !== KEY || !e.newValue || health.blocked) return;
-  try {
-    const { nav, tab } = state, fin = state.finance.tab, edit = state.finance.editId;
-    replaceState(JSON.parse(e.newValue));
-    Object.assign(state, { nav, tab }); Object.assign(state.finance, { tab: fin, editId: edit });
-  } catch { return; }
-  refresh();
-});
+// Hai tab cùng mở: nhận thay đổi của tab kia ngay khi có tin, và kiểm tra lại mỗi khi quay về tab này. Giữ nguyên trang đang xem.
+const sync = () => { if (catchUp()) refresh(); };
+window.addEventListener("storage", e => { if (e.key === KEY) sync(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
+["pageshow", "focus"].forEach(k => window.addEventListener(k, sync));
 
 export function gain(modId, amt, text) {
   const c = state.character, m = state.modules[modId];

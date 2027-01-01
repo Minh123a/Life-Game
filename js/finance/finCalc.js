@@ -23,7 +23,7 @@ export const FUND_ORDER = ["fund_chung", "fund_rieng", "fund_trano", "fund_dautu
 /** Quỹ gom nhiều món: mỗi món là một mục tiêu nằm bên trong, tiền góp chung vào quỹ. */
 export const GROUP_FUNDS = ["fund_sinhcon", "fund_nhacua", "fund_giadinh", "fund_nangcap"];
 /** Quỹ mang đi gửi tiết kiệm, luôn hiện danh sách khoản gửi. */
-export const SAVING_FUNDS = ["fund_trano", "fund_tietkiem", GIFT_FUND];
+export const SAVING_FUNDS = ["fund_trano", "fund_dautu", "fund_tietkiem", GIFT_FUND];
 /** Hai quỹ chi tiêu thường xuyên. Các quỹ còn lại là tiền để dành, không tự trừ. */
 export const SPEND_FUNDS = ["fund_chung", "fund_rieng"];
 /** Khoản chi mới tự chọn quỹ theo danh mục. f.catFund là phần tự chỉnh, "" là để người ghi tự chọn. Khoản đã lưu giữ quỹ của nó. */
@@ -86,6 +86,9 @@ const allItems = f => KINDS.flatMap(([k, list]) => L(f[list]).map(x => ({ k, lis
 export const oldItems = f => allItems(f).filter(o => !o.x.owner && !o.x.archived);
 /** Mục đã xóa hoặc ẩn, mới nhất ở trên. Món đã bán, sổ đã rút có chỗ riêng nên không nằm ở đây. */
 export const binItems = f => allItems(f).filter(o => o.x.archived && !o.x.soldDate).sort((a, b) => String(b.x.deletedAt || "").localeCompare(String(a.x.deletedAt || "")));
+
+/** Dòng bị gỡ khi đồng bộ vì không còn trên Google Sheet, kể từ lần xem gần nhất. Dữ liệu vẫn nằm trong sync.removed. */
+export const goneItems = f => L(f.sync?.removed).filter(r => String(r.at || "") > String(f.sync.seenGone || ""));
 
 /** Khoản x có xảy ra sau lúc chốt số dư của a không. Cùng ngày thì so giờ ghi. */
 export function after(x, a) {

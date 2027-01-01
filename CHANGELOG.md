@@ -1,6 +1,15 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.10.0] — 2027-01-01 · Một trang Tài sản & Quỹ, sửa lỗi mất dữ liệu
+**Fixed (mất dữ liệu):**
+- Tab APP_FUNDS thiếu dòng của một trong mười quỹ gốc thì app gỡ quỹ đó khỏi máy, nên Quỹ 2 và Quỹ 4 không còn chỗ nhập. Nay quỹ gốc luôn được giữ, quỹ đã bị gỡ tự trở lại với mức đóng cũ và được gửi lại lên Sheet (`setupFunds`, `mergeTable`).
+- Hai tab cùng mở: tab nằm nền không nhận được tin, khi lưu thì ghi đè dữ liệu tab kia vừa nhập. Nay gộp ba bản trước khi lưu (`js/utils/merge.js`, `catchUp` trong `store.js`).
+- Ô Đóng quỹ luôn có đủ quỹ hằng tháng, kể cả quỹ chưa đặt mức góp.
+
+**Added:** cảnh báo và cửa sổ "Dòng bị gỡ khi đồng bộ", khôi phục từng dòng.
+**Changed:** Tài sản & Quỹ chỉ còn trang tổng quát. Các khung cũ chuyển vào cửa sổ chi tiết: `fundDetail`, `fundSetup`, `fundHistory` (finFunds.js), `ownBtns`, `ownMore` (finAssets.js). Link cũ vẫn mở đúng trang. Dữ liệu không đổi.
+
 ## [3.9.0] — 2027-01-01 · Trang tổng quát Finance
 **Added:** phần "Tổng quan" của tab Tài sản & Quỹ thành trang tổng quát (`js/finance/finBoard.js`, số liệu ở `finBoardData.js`): Hằng tháng, Đầu tư và phát triển, Nợ, Dự kiến chi tiêu 3 tháng, Mục tiêu, Dự án đã xong. Bấm từng dòng mở chi tiết trong `finDrill.js`. Dán bảng tổng quát từ Google Sheets, có xem trước, dòng đã có bị khóa, dòng có thể trùng bỏ chọn sẵn. Ngày trả cho tiền mừng cưới (`deadline` của Quỹ 10).
 **Changed:** biểu đồ tài sản chuyển xuống cuối trang, bấm mới mở.

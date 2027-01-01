@@ -2,7 +2,7 @@
 // kéo dữ liệu về thì GỘP theo id, không bao giờ thay cả danh sách.
 // Không ghi mật khẩu dạng văn bản hoặc API secret vào frontend.
 import { state, save, refresh } from "../store.js";
-import { TX_TYPES, ensureOpening, fundBalance, isSaving } from "./finCalc.js";
+import { FUND_ORDER, TX_TYPES, ensureOpening, fundBalance, isSaving } from "./finCalc.js";
 import { DEFAULT_FUNDS, migrateWishlist, setupFunds } from "./finData.js";
 
 const SYNC_CFG_KEY = "FIN_HV_SYNC_CFG";
@@ -257,7 +257,7 @@ export function pushDelete(sheet, id) { enqueue("delete", sheet, id); setTimeout
 
 /* ---------- kéo về và gộp ---------- */
 /** Quy tắc: mục đang chờ gửi → giữ bản trên máy; có trên Sheet → lấy từ Sheet; chưa từng lên Sheet → giữ và gửi lên;
- *  từng có trên Sheet mà nay mất → máy kia đã xóa: gỡ khỏi danh sách nhưng cất vào "Đã gỡ" để khôi phục được. */
+ *  mười quỹ gốc → luôn giữ; từng có trên Sheet mà nay mất → máy kia đã xóa: gỡ khỏi danh sách nhưng cất vào "Đã gỡ" để khôi phục được. */
 function mergeTable(sheet, rows) {
   const s = S(), t = TABLES[sheet], local = listOf(sheet), res = { removed: 0, kept: 0 };
   if (!Array.isArray(rows)) return res;
@@ -277,10 +277,11 @@ function mergeTable(sheet, rows) {
     const id = String(l.id); ids.add(id);
     if (remote.has(id)) out.push(pend.get(id) === "upsert" ? l : t.from(remote.get(id), l));
     else if (pend.has(id)) out.push(l);
+    else if (sheet === "FUNDS" && FUND_ORDER.includes(id)) { out.push(l); enqueue("upsert", sheet, id); } // mười quỹ gốc không có nút xóa: thiếu trên Sheet là do xóa dòng bằng tay, giữ lại và gửi lên
     else if (wasThere(l)) {
       if (suspicious) { out.push(l); next[id] = 1; res.kept++; }
       else { s.removed.unshift({ sheet, row: l, at: new Date().toISOString() }); res.removed++; }
-    } else if (sheet !== "FUNDS" || !DEFAULT_IDS.has(id) || n(l.saved) > 0 || state.finance.fundLogs.some(x => x.fundId === id)) { out.push(l); enqueue("upsert", sheet, id); } // quỹ mặc định chưa dùng thì theo Sheet
+    } else { out.push(l); enqueue("upsert", sheet, id); }
   });
   remote.forEach((x, id) => { if (!ids.has(id) && pend.get(id) !== "delete") out.push(t.from(x)); });
   state.finance[t.list] = out;
@@ -288,7 +289,6 @@ function mergeTable(sheet, rows) {
   s.removed.length = Math.min(s.removed.length, REMOVED_MAX);
   return res;
 }
-const DEFAULT_IDS = new Set(DEFAULT_FUNDS().map(x => x.id));
 function fundsCustom() {
   const f = state.finance, def = new Map(DEFAULT_FUNDS().map(x => [x.id, x]));
   return f.fundLogs.length > 0 || f.funds.some(x => { const d = def.get(x.id); return !d || n(x.saved) || n(x.opening) || x.archived || ["fixHieu", "fixVi", "dueDay"].some(k => x[k] !== undefined && x[k] !== "") || ["name", "ratioHieu", "ratioVi", "target"].some(k => x[k] !== d[k]); });

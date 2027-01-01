@@ -6,7 +6,7 @@ import { icon } from "./finIcons.js";
 import { renderOverview } from "./hvModulesA.js";
 import { renderHistory, renderForecast, renderFinSettings } from "./hvModulesB.js";
 import { renderPresent } from "./finPresent.js";
-import { PART_OF, renderWealth } from "./finWealth.js";
+import { OLD_TABS, renderWealth } from "./finWealth.js";
 import { recordNet } from "./finCalc.js";
 import { todayStr } from "./engine.js";
 import { moneyUi, renderMoneyModal } from "./finMoney.js";
@@ -24,7 +24,7 @@ document.addEventListener("keydown", e => {
 
 export function renderFinance() {
   ensureFinanceSchema(state.finance);
-  if (PART_OF[state.finance.tab]) { state.finance.filters.part = PART_OF[state.finance.tab]; state.finance.tab = "money"; }
+  if (OLD_TABS.includes(state.finance.tab)) state.finance.tab = "money";
   if (recordNet(state.finance, todayStr())) save();
   const f = state.finance, tab = normalizeFinTab(f.tab), cur = FIN_MODULES.find(m => m.id === tab), st = f.sync?.status || "idle", linked = !!getSyncCfg().scriptUrl;
   if (f.tab === "plan") moneyUi.open.plan = true; // link PLAN cũ mở đúng phần thu gọn trong OVERVIEW

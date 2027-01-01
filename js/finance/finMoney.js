@@ -9,6 +9,7 @@ import { GOLD } from "./finGold.js";
 import { isBoard, parseBoard } from "./finBoardData.js";
 import { goldQuote, refreshGold, whenText } from "./finPrice.js";
 import { drill } from "./finDrill.js";
+import { fundHistory, fundSetup } from "./finFunds.js";
 import { txModal, presetDraft, clearDraft } from "./finEntry.js";
 import { openBtn, readMoney, showMoney } from "./finUi.js";
 
@@ -99,6 +100,12 @@ const V = {
       ${s ? select("m-fund", "Tiền này thuộc quỹ", funds, a.fundId) : ""}${input("m-note", "Ghi chú", a.note)}
       ${s ? `<p class="pm-note">Nếu tiền này lấy từ một tài khoản đã khai báo: để gốc bằng 0, lưu lại, rồi ghi một giao dịch Chuyển ở HISTORY.</p>` : ""}`, m.id];
   },
+  setup() { return ["Thiết lập quỹ", fundSetup(F()), null]; },
+  flow() { return ["Lịch sử đóng góp", fundHistory(F()), null]; },
+  gone() { // dòng bị gỡ khi đồng bộ: khôi phục thì gửi lại lên Sheet
+    const a = (F().sync?.removed || []).map((r, i) => ({ r, i })).slice(0, 50), kind = { FUNDS: "Quỹ, mục tiêu", FUND_LOGS: "Đóng quỹ", HISTORY: "Thu chi", FORECAST: "Dự kiến", ACCOUNTS: "Tài khoản", ASSETS: "Tài sản", DEBTS: "Nợ", BUDGETS: "Ngân sách", WISHLIST: "Mua sắm" };
+    return ["Dòng bị gỡ khi đồng bộ", `<p class="pm-note">Các dòng này không còn trên Google Sheet, hoặc đã bị xóa ở máy khác. Khôi phục thì dòng hiện lại và được gửi lên Sheet.</p>${a.map(({ r, i }) => { const x = r.row || {}, v = x.amount ?? x.balance ?? x.value ?? x.openingPrincipal ?? x.opening ?? x.saved ?? x.limit; return `<div class="pm-line"><span><b>${esc(x.content || x.name || x.party || x.category || find("funds", x.fundId)?.name || "Không có tên")}</b><small>${[kind[r.sheet] || "", esc(x.person || x.actor || x.owner || ""), x.date ? fmtDateVN(x.date) : ""].filter(Boolean).join(", ")}</small></span><b>${vnd(v)}</b><button type="button" class="fhv-btn sm" data-a="hvRestore" data-i="${i}">Khôi phục</button></div>`; }).join("") || `<p class="pm-note">Không có dòng nào.</p>`}`, null];
+  },
   giftdue() { return ["Ngày trả tiền mừng cưới", input("m-date", "Dự kiến mừng lại xong trước ngày", find("funds", GIFT_FUND)?.deadline, { type: "date" }), null]; },
   board(m) { // bảng tổng quát dán từ Google Sheets: xem trước, chọn dòng rồi mới ghi
     const r = parseBoard(F(), m.text, todayStr().slice(0, 4)), pl = [["", "Không ghi"], ...places(false)];
@@ -161,7 +168,7 @@ const V = {
       <p class="pm-note">${gift ? "Tiền lấy từ quỹ Mừng cưới, số dư quỹ không đổi." : "Tiền mới đóng thì quỹ tăng thêm và tính là đã đóng tháng đó."} Lãi chỉ là dự kiến, khi nhận hãy ghi một khoản Thu với danh mục Lãi.</p>`, m.id];
   },
   batch(m) { // đầu tháng đóng một lần cho mọi quỹ
-    const f = F(), ym = f.filters.month, today = todayStr(), rows = f.funds.filter(isOpen).sort(byOrder).map(x => ({ x, m: fundMonth(f, x, ym, today) })).filter(o => o.m.quota);
+    const f = F(), ym = f.filters.month, today = todayStr(), rows = f.funds.filter(isOpen).sort(byOrder).map(x => ({ x, m: fundMonth(f, x, ym, today) })).filter(o => o.m.quota || cardFunds(false).includes(o.x)); // quỹ hằng tháng luôn có ô, kể cả khi chưa đặt mức góp
     return [`Đóng tiền tháng ${+ym.slice(5)}`, rows.length ? `${input("m-date", "Ngày đóng", ym === today.slice(0, 7) ? today : `${ym}-01`, { type: "date" })}
       <div class="fd-form">${rows.map(({ x, m: q }) => USERS.map(u => money(`m-b-${u === "Vi" ? "v" : "h"}-${x.id}`, `${u}: ${esc(x.name)}`, Math.max(0, u === "Vi" ? q.qv - q.v : q.qh - q.h) || "")).join("")).join("")}</div>
       <p class="pm-note">Số điền sẵn là phần còn thiếu theo mức góp. Ô nào chưa đóng thì xóa trống.</p>` : `<p>Chưa quỹ nào có mức góp hằng tháng. Bấm vào từng quỹ, chọn Sửa để đặt.</p>`, null, "Ghi đã đóng"];
@@ -238,12 +245,12 @@ V.project = m => { // hồ sơ một việc lớn đã xong: sửa nhà, cưới
 const FC_CATS = ["Lương", "Thưởng", "Lãi", ...GROUPS.flatMap(g => g.cats)];
 /** Chi thật của một việc đã xong: số đã nhập, không có thì cộng các khoản chi gắn với nó. */
 export const projectCost = (f, x) => (x.spent !== undefined && x.spent !== "" ? n(x.spent) : f.historyTx.filter(t => String(x.historyId || "").split(",").includes(t.id)).reduce((s, t) => s + amt(t), 0));
-const VIEWS = ["wealth", "old", "drill", "over"], NO_ACT = ["wealth", "drill", "over", "tx"];
+const VIEWS = ["wealth", "old", "drill", "over", "setup", "flow", "gone"], NO_ACT = ["wealth", "drill", "over", "tx", "setup", "flow", "gone"];
 const DELETABLE = { fc: "Xóa", project: "Ẩn", logview: "Xóa", account: "Xóa", asset: "Xóa", debt: "Xóa", log: "Xóa", dep: "Xóa", gift: "Xóa", fund: "Ẩn" };
 export function renderMoneyModal() {
   const m = moneyUi.modal; if (!m || !V[m.k]) return "";
   const [title, body, id, save = "Lưu"] = V[m.k](m), act = !NO_ACT.includes(m.k);
-  return `<div class="fd-modal pm-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="fhv-card ${["wealth", "old", "budget", "batch", "apply", "paste", "board", "drill", "tx"].includes(m.k) ? "pm-wide" : ""}"><h3 class="fhv-card-title">${esc(title)}<button type="button" class="fhv-btn sm" data-a="hvmClose" aria-label="${m.back ? "Quay lại" : "Đóng"}">${m.back ? "‹ Quay lại" : "✕"}</button></h3>${body}
+  return `<div class="fd-modal pm-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="fhv-card ${["wealth", "old", "budget", "batch", "apply", "paste", "board", "drill", "tx", "setup", "flow", "gone"].includes(m.k) ? "pm-wide" : ""}"><h3 class="fhv-card-title">${esc(title)}<button type="button" class="fhv-btn sm" data-a="hvmClose" aria-label="${m.back ? "Quay lại" : "Đóng"}">${m.back ? "‹ Quay lại" : "✕"}</button></h3>${body}
     ${!act ? "" : `<div class="pm-act">${m.k === "logview" || !save ? "" : `<button type="button" class="fhv-btn ${m.k === "old" ? "bad" : "pri"}" data-a="hvmSave">${esc(save)}</button>`}<button type="button" class="fhv-btn" data-a="hvmClose">${m.k === "logview" || m.k === "old" ? "Đóng" : "Hủy"}</button>${id && DELETABLE[m.k] ? `<button type="button" class="fhv-btn bad" data-a="hvmDel">${DELETABLE[m.k]}</button>` : ""}</div>`}</div></div>`;
 }
 
@@ -496,7 +503,7 @@ function remove(m) {
 }
 export function moneyAction(a, t) {
   const f = F(), d = t.dataset;
-  if (a === "hvmClose") { const m = moneyUi.modal; if (m?.k === "tx" && (m.id || m.t)) clearDraft(m.id || m.p); moneyUi.modal = moneyUi.modal?.back || null; return true; }
+  if (a === "hvmClose") { const m = moneyUi.modal; if (m?.k === "gone" && f.sync?.removed?.[0]) f.sync.seenGone = f.sync.removed[0].at; if (m?.k === "tx" && (m.id || m.t)) clearDraft(m.id || m.p); moneyUi.modal = moneyUi.modal?.back || null; return true; }
   if (a === "hvmOpen") {
     const cur = moneyUi.modal, back = VIEWS.includes(cur?.k) ? cur : cur?.k === d.k ? cur.back : undefined; // từ cửa sổ chỉ để xem thì đóng lại sẽ quay về đó
     if (d.k === "tx" && d.id) { const x = find("historyTx", d.id); if (x && isGift(x)) { moneyUi.modal = { k: "gift", id: d.id, back }; return true; } }

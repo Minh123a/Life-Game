@@ -1,7 +1,7 @@
 // FINANCE MANAGEMENT SYSTEM – HIẾU & VI
 // Single Source of Truth schema & shared calculation helpers (7 modules).
 import { state } from "../store.js";
-import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, fundBalance } from "./finCalc.js";
+import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, FUND_ORDER, fundBalance } from "./finCalc.js";
 
 export const FIN_MODULES = [
   { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tiền đang có và việc cần làm trong tháng" },
@@ -112,7 +112,13 @@ export function setupFunds(f) {
     x.v = 1; out.push(id);
   });
   Object.entries(SPEND_NAMES).forEach(([id, old]) => { const x = f.funds.find(y => y.id === id); if (x && flat(x.name) === flat(old)) { x.name = def.find(y => y.id === id).name; out.push(id); } });
-  [...GROUP_FUNDS, GIFT_FUND].forEach(id => { if (!f.funds.some(x => x.id === id)) { f.funds.push(def.find(x => x.id === id)); out.push(id); } });
+  // Mười quỹ gốc luôn có mặt: bị gỡ thì lấy lại đúng bản đã gỡ (mức đóng, số dư ban đầu), không có thì dùng bản mặc định, rồi xếp hàng gửi lên Sheet.
+  FUND_ORDER.forEach(id => {
+    if (f.funds.some(x => x.id === id)) return;
+    const gone = f.sync?.removed || [], i = gone.findIndex(r => r.sheet === "FUNDS" && r.row?.id === id), x = i >= 0 ? gone.splice(i, 1)[0].row : def.find(y => y.id === id);
+    f.funds.push(x); out.push(id);
+    if (i >= 0 && Array.isArray(f.sync.pending)) f.sync.pending.push({ op: "upsert", sheet: "FUNDS", id, at: `${new Date().toISOString()}#${id}` });
+  });
   // "Mua nhà" trong quỹ Tiết kiệm được ẩn đi, bấm "Hiện lại" ở FUNDS để lấy lại (keep). Đang có tiền thì không ẩn.
   const tk = f.funds.find(x => x.id === "fund_tietkiem"), raw = [].concat(tk?.details || []).find(d => /^mua nhà:/i.test(d));
   if (raw) {

@@ -1,17 +1,15 @@
-// TAB TÀI SẢN & QUỸ: gộp ASSETS và FUNDS cũ. Chỉ sắp xếp các khung có sẵn, không tính lại tiền (công thức ở finCalc.js).
+// TAB TÀI SẢN & QUỸ: một trang tổng quát duy nhất. Bấm vào từng dòng để xem và sửa. Không tính lại tiền (công thức ở finCalc.js).
 import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, fmtDateVN } from "./finData.js";
 import { accountBalance, assetValue, fundBalance, isOpen, isSaving, kindOf, ready, wealth } from "./finCalc.js";
 import { assetParts } from "./finAssets.js";
-import { fundParts } from "./finFunds.js";
 import { renderBoard } from "./finBoard.js";
 import { moneyUi } from "./finMoney.js";
-import { bar, card, empty, fold, num, seg } from "./finUi.js";
+import { bar, card, empty, fold, num } from "./finUi.js";
 
-const PARTS = [["sum", "Tổng quan"], ["assets", "Tài sản"], ["funds", "Quỹ"], ["debts", "Nợ"], ["goals", "Mục tiêu"], ["flow", "Lịch sử"]];
-/** Link và nút cũ (#finance/assets, #finance/funds, …) mở đúng phần tương ứng. */
-export const PART_OF = { assets: "assets", accounts: "assets", debts: "debts", funds: "funds", vaults: "funds", wishlist: "goals", plans: "goals" };
+/** Link và nút cũ (#finance/assets, #finance/funds, …) đều mở trang tổng quát. */
+export const OLD_TABS = ["assets", "accounts", "debts", "funds", "vaults", "wishlist", "plans"];
 
 const sum = (a, fn) => a.reduce((s, x) => s + fn(x), 0);
 /** Tài sản chia theo loại. Tổng các phần luôn bằng wealth().total. */
@@ -38,14 +36,6 @@ function trend(f) {
     <div class="fx-line"><span>Tài sản ròng từ ${fmtDateVN(a[0].d)}</span><b class="${d < 0 ? "fhv-neg" : "fhv-pos"}">${d > 0 ? "+" : ""}${vnd(d)}</b></div>`);
 }
 export function renderWealth() {
-  const f = state.finance, part = PARTS.some(p => p[0] === f.filters.part) ? f.filters.part : "sum", w = wealth(f), A = ["sum", "assets", "debts", "goals"].includes(part) && assetParts(), Q = ["funds", "goals", "flow"].includes(part) && fundParts(), two = (a, b) => `<div class="pm-two"><div class="pm-col">${a}</div><div class="pm-col">${b}</div></div>`;
-  const body = {
-    sum: () => A.alerts + A.kpis + renderBoard(f) + fold(moneyUi.open, "bd_chart", "Biểu đồ tài sản", "", () => two(assetChart(f, w) + A.people, fundChart(f, w)) + trend(f)),
-    assets: () => A.alerts + two(A.accCard + A.savCard, A.othCard + A.people),
-    funds: () => Q.month + Q.kpis + Q.monthly,
-    debts: () => A.alerts + A.debtCard,
-    goals: () => Q.goals + A.projects + Q.hidden,
-    flow: () => Q.paid + Q.ledger
-  }[part]();
-  return `<div class="fd pm"><div class="fx-month fx-parts">${seg("part", PARTS, part)}</div>${body}</div>`;
+  const f = state.finance, w = wealth(f), A = assetParts();
+  return `<div class="fd pm">${A.alerts}${A.kpis}${renderBoard(f)}${fold(moneyUi.open, "bd_chart", "Biểu đồ", "", () => `<div class="pm-two"><div class="pm-col">${assetChart(f, w)}${A.people}</div><div class="pm-col">${fundChart(f, w)}</div></div>${trend(f)}`)}</div>`;
 }
