@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { fundBalance, amt, wealth, monthSummary, groupSummary, budgetLines, fundMonth, isOpen, unrealised, noAccount, twins, deposits, debtLeft, ready, isIncomePlan } from "./finCalc.js";
+import { isFundPlan, fundBalance, amt, wealth, monthSummary, groupSummary, budgetLines, fundMonth, isOpen, unrealised, noAccount, twins, deposits, debtLeft, ready, isIncomePlan } from "./finCalc.js";
 import { icon } from "./finIcons.js";
 import { byOrder, moneyUi } from "./finMoney.js";
 import { bar, empty, fold, goBtn, monthBar, num, openBtn, who } from "./finUi.js";
@@ -23,7 +23,7 @@ function todos(f, w, lines, ym) {
   if (!w.debtKnown) add("warn", `Nợ Hiếu ${vnd(f.config.debtHieu)}, Vi ${vnd(f.config.debtVi)}, đúng chưa?`, `<button type="button" class="fhv-btn sm" data-a="hvmDebtOk" data-v="use">Đúng</button>${openBtn("debt", "", "Nhập số khác")}<button type="button" class="fhv-btn sm" data-a="hvmDebtOk" data-v="none">Không còn nợ</button>`);
   if (w.hasAccounts && w.free < 0) add("bad", `Tài khoản thiếu <b>${vnd(-w.free)}</b> so với quỹ`, openBtn("drill", "", "Kiểm tra", "sm", `data-t="free"`));
   lines.filter(l => l.open > 0).forEach(l => add("bad", `${who(l.person)} vượt ${esc(l.cat)} <b>${vnd(l.open)}</b>`, openBtn("over", "", "Xử lý", "sm", `data-p="${l.person}" data-c="${esc(l.cat)}" data-ym="${ym}"`)));
-  f.forecasts.filter(x => x.status === "Chưa thanh toán" && inDays(x.expectedDate, 7)).sort((p, q) => String(p.expectedDate).localeCompare(q.expectedDate)).forEach(x => add(x.expectedDate < today ? "bad" : "warn", `${esc(x.content)} <b>${vnd(amt(x))}</b>, ${fmtDateVN(x.expectedDate).slice(0, 5)}`, openBtn("fc", x.id, "Mở")));
+  f.forecasts.filter(x => x.status === "Chưa thanh toán" && !isFundPlan(x) && inDays(x.expectedDate, 7)).sort((p, q) => String(p.expectedDate).localeCompare(q.expectedDate)).forEach(x => add(x.expectedDate < today ? "bad" : "warn", `${esc(x.content)} <b>${vnd(amt(x))}</b>, ${fmtDateVN(x.expectedDate).slice(0, 5)}`, openBtn("fc", x.id, "Mở")));
   f.debts.filter(d => ready(d) && inDays(d.due, 30) && debtLeft(f, d) > 0).forEach(d => add(d.due < today ? "bad" : "warn", `Nợ ${esc(d.party)} <b>${vnd(debtLeft(f, d))}</b>, hạn ${fmtDateVN(d.due)}`, openBtn("drill", d.id, "Xem", "sm", `data-t="debt"`)));
   deposits(f).filter(o => !o.c && inDays(o.e, 14)).forEach(o => add("warn", `Tiết kiệm <b>${vnd(o.p)}</b> ${o.e < today ? "đã đáo hạn" : "sắp đáo hạn"} ${fmtDateVN(o.e)}`, o.k === "asset" ? openBtn("sell", o.id, "Rút tiền") : openBtn("dep", o.id, "Mở")));
   // Quỹ đã chi quá số đang có: luôn báo, không phải ấn mới thấy

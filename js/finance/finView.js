@@ -1,10 +1,10 @@
-// KHUNG FINANCE – HIẾU & VI: một hàng 6 mục, một nút ghi thu chi có ở mọi nơi, cửa sổ dùng chung.
+// KHUNG FINANCE – HIẾU & VI: một hàng 4 mục, một nút ghi thu chi có ở mọi nơi, cửa sổ dùng chung.
 import { state, save } from "../store.js";
 import { esc } from "../views.js";
 import { FIN_MODULES, normalizeFinTab, ensureFinanceSchema } from "./finData.js";
 import { icon } from "./finIcons.js";
 import { renderOverview } from "./hvModulesA.js";
-import { renderHistory, renderForecast, renderFinSettings } from "./hvModulesB.js";
+import { renderHistory, renderFinSettings } from "./hvModulesB.js";
 import { renderPresent } from "./finPresent.js";
 import { OLD_TABS, renderWealth } from "./finWealth.js";
 import { recordNet } from "./finCalc.js";
@@ -12,7 +12,7 @@ import { todayStr } from "./engine.js";
 import { moneyUi, renderMoneyModal } from "./finMoney.js";
 import { getSyncCfg } from "./finSheets.js";
 
-const VIEW = { present: renderPresent, history: renderHistory, overview: renderOverview, forecast: renderForecast, money: renderWealth, settings: renderFinSettings };
+const VIEW = { present: renderPresent, history: renderHistory, overview: renderOverview, money: renderWealth, settings: renderFinSettings };
 const SYNC = { ok: "Đã đồng bộ", loading: "Đang đồng bộ", error: "Lỗi đồng bộ" };
 let shown = "";
 // Gõ phím trên các dòng bấm được (không phải nút thật) và Esc để đóng cửa sổ.
