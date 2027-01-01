@@ -1,0 +1,32 @@
+/* GIAO DIỆN SÁNG toàn trang, cùng tông với Finance (nền xám nhạt, thẻ trắng). Bật bằng <html data-theme="light">. */
+html[data-theme=light]{
+  --ds-bg:#f3f3f5;--ds-surface:#fff;--ds-card:#fff;--ds-card-hi:#f5f5f7;--ds-border:rgba(23,23,28,.08);--ds-border-hi:rgba(23,23,28,.16);
+  --ds-primary:#3b5bdb;--ds-accent:#6d4fd1;--ds-success:#14804a;--ds-danger:#d5314a;--ds-warn:#a35c00;--ds-text:#17171c;--ds-muted:#66666f;
+  --ds-shadow:0 1px 3px rgba(23,23,28,.06);--ds-shadow-hi:0 6px 24px rgba(23,23,28,.10);--ds-glow:0 0 0 3px rgba(59,91,219,.18);
+  --bg:#f3f3f5;--panel:#fff;--card:#f5f5f7;--line:rgba(23,23,28,.10);--text:#17171c;--mute:#66666f;--gold:#3b5bdb;--gold2:#2f47a8;--purple:#6d4fd1;--green:#14804a;--red:#d5314a;
+  color-scheme:light;
+}
+html[data-theme=light] body{background:#f3f3f5;color:var(--ds-text)}
+html[data-theme=light] body::before,html[data-theme=light] body::after{display:none}
+html[data-theme=light] #side,html[data-theme=light] #ds-bnav,html[data-theme=light] .top{background:rgba(255,255,255,.92);box-shadow:none;border-color:var(--ds-border)}
+html[data-theme=light] :is(.in,input:not([type=checkbox]):not([type=radio]),select,textarea):not(.fhv *,.crr *,.kn *,.hl *,#kn-modal *){background:#fff;color:var(--ds-text);border-color:var(--ds-border-hi)}
+html[data-theme=light] :is(.stage .panel,details.panel){background:#fff;border-color:var(--ds-border)}
+html[data-theme=light] :is(.btn,.ds-btn):not(.pri){background:#fff;color:var(--ds-text);border-color:var(--ds-border-hi)}
+html[data-theme=light] :is(.btn,.ds-btn).pri{color:#fff}
+html[data-theme=light] :is(.ds-menu,.ds-toast,[data-tip]::after,.lg-box,.ds-modal-box){background:#fff;color:var(--ds-text)}
+html[data-theme=light] .bar,html[data-theme=light] .ds-bar{background:#e8e8ec}
+html[data-theme=light] .sky-hero{--ds-text:#f3f4f6;--ds-muted:#c3cbe0;--text:#f3f4f6;--mute:#c3cbe0;color:#f3f4f6}
+html[data-theme=light] .sky-hero h1{color:#f3f4f6}
+html[data-theme=light] .art{--text:#f3f4f6;--mute:#c3cbe0;color:#f3f4f6}
+html[data-theme=light] #side .nav{color:#33333c}
+html[data-theme=light] #side .nav:hover{background:#f0f0f3;color:var(--ds-text)}
+html[data-theme=light] #side .nav.on{background:#eaeefc;border-color:rgba(59,91,219,.3);color:#1f318a}
+html[data-theme=light] #side .nav.on small{color:#3b5bdb}
+html[data-theme=light] .top .pill{background:#fff;border-color:var(--ds-border-hi);color:#33333c}
+html[data-theme=light] #ds-bnav button{color:#55555f}
+html[data-theme=light] #ds-bnav button.on{color:#1f318a;background:#eaeefc}
+@media (max-width:480px){html .top .pill:not(.lg-cloud):nth-of-type(n){display:none}html .top button.pill.lg-cloud{display:inline-flex}}
+html[data-theme=light] :is([class^="xp"],[class*=" xp"]) :is(button,small,span,label,p){color:var(--ds-muted)}
+html[data-theme=light] :is([class^="xp"],[class*=" xp"]) :is(button.on,button.pri,button.on span,button.pri span){color:var(--ds-text)}
+html[data-theme=light] :is([class^="xp"],[class*=" xp"]) button.pri{color:#fff}
+html[data-theme=light] :is(.attr .k,.attr b.k){color:#3b2a8c}

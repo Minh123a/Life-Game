@@ -50,6 +50,8 @@ export const BADGES = [
   { name: "Chủ ngân sách", desc: "10 quest Finance", kind: "quests", mod: "finance", n: 10, pts: 80 }
 ];
 
+/** Assets và Journal mới là khung: chỉ hiện khi đã có dữ liệu, để menu gọn. */
+export const shown = (state, id) => !["assets", "journal"].includes(id) || ["quests", "notes", "links"].some(k => state.modules[id]?.[k]?.length) || state.nav === id;
 export function defaultState() {
   const modules = {};
   MODULES.forEach(m => (modules[m.id] = { exp: 0, quests: [], notes: [], links: [] }));
