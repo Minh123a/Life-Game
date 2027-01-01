@@ -92,6 +92,7 @@ export function renderCharacter() {
   <details class="panel"><summary style="cursor:pointer;color:var(--gold)">Cách tính (chỉnh trong js/data.js)</summary>
     <div class="mute" style="line-height:1.8;margin-top:8px">
       Level nhân vật = tổng EXP ÷ ${EXP_PER_LEVEL} · Level module = EXP module ÷ ${EXP_PER_MOD_LEVEL} · Quest hoàn thành cộng EXP cho module và nhân vật.<br>
+      Hoạt động đã ghi ở các mục cũng được EXP (bảng điểm ở "Cách nhận EXP" trên Dashboard), cộng thêm EXP từ rương.<br>
       ${ATTRS.map(a => `<b>${a.key}</b> = ${Object.entries(a.from).map(([m, w]) => `${m}×${w}`).join(" + ")} (Level module)`).join("<br>")}<br>
       Power = Level×${POWER.perLevel} + tổng Attributes×${POWER.perAttr} + Điểm thành tựu×${POWER.perAchievementPt}<br>
       HP = ${STATUS.hpBase} + ${STATUS.hpPerVit}×VIT (thanh = % quest xong của ${STATUS.hpMods.join(", ")}) · MP = ${STATUS.mpBase} + ${STATUS.mpPerInt}×INT (thanh = % quest xong của ${STATUS.mpMods.join(", ")})<br>

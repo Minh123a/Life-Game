@@ -1,5 +1,5 @@
 import { MODULES, shown } from "./data.js";
-import { state, commit, onChange, gain, charLevel, modLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
+import { state, commit, onChange, gain, claimIdle, charLevel, modLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { initSync } from "./finance/finSheets.js";
@@ -92,6 +92,7 @@ document.addEventListener("click", e => {
   else if (a === "finTheme") state.finance.settings.theme = state.finance.settings.theme === "dark" ? "light" : "dark";
   else if (a === "tab") state.tab = t.dataset.t;
   else if (a === "toggle") { const q = d.quests[+t.dataset.i]; q.done = !q.done; gain(m, q.done ? q.exp : -q.exp, "Hoàn thành: " + q.title); }
+  else if (a === "claimIdle") { if (!claimIdle()) return; }
   else if (a === "addQuest") { if (!v("q-t")) return; d.quests.push({ title: v("q-t"), exp: Math.max(1, parseInt(v("q-e"), 10) || 10), done: false }); }
   else if (a === "addNote") { if (!v("n-t")) return; d.notes.unshift({ date: today(), text: v("n-t") }); }
   else if (a === "addLink") { if (!v("l-t") || !v("l-u")) return; const u = /^https?:\/\//i.test(v("l-u")) ? v("l-u") : "https://" + v("l-u"); d.links.push({ title: v("l-t"), url: u }); }
