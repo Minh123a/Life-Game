@@ -1,0 +1,2 @@
+Nhân vật 3D: "Mini Characters 1.0" của Kenney (https://kenney.nl/assets/mini-characters), giấy phép CC0 1.0 (public domain).
+Lấy từ gói npm @netforge/asset-library-files 0.2.0; đã giải nén meshopt và chỉ giữ 5 động tác: idle, walk, sit, holding-both, attack-melee-right.

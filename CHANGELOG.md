@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.15.0] — 2027-01-01 · Khu phố 3D sinh động hơn
+**Added:** bấm cửa hàng hoặc nhà cho thuê thì máy quay tiến lại gần, nhãn khác tạm ẩn (giảm chuyển động thì nhảy thẳng, không trượt). Nhà cho thuê cao dần theo ngày (`rentOf`), đủ ngày thì hoàn thiện, bỏ giàn giáo và cần cẩu.
+**Changed:** nhân vật dùng Kenney Mini Characters (CC0) ở `assets/characters-3d/`, khoảng 640 KB, chỉ tải khi mở khu phố (`js/street/people3d.js`). Thêm `GLTFLoader` của Three.js r170 ở `js/vendor/three/`.
+**Cách tính:** tiến độ xây tính từ 1/12/2026 đến 1/3/2027. Ngày khởi công là giả định, sửa ở `RENT` trong `streetData.js`.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px bằng dữ liệu thử. Chưa thử Safari và điện thoại thật.
+
 ## [3.14.1] — 2027-01-01 · Nói rõ khi kho chung chưa có dữ liệu
 **Fixed:** đăng nhập trên máy trống khi kho chung cũng trống chỉ thấy nút "Đưa lên kho chung", không nói vì sao chưa có dữ liệu, và có thể đưa bản trống lên. Nay app nói cần mở máy đang có dữ liệu, không cho đưa bản trống.
 **Added:** cửa sổ Dữ liệu chung tự mở sau khi đăng nhập, dải nhắc trên mọi tab Finance (`cloudBanner`), số dòng trên kho.
