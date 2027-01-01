@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.7.0] — 2027-01-01 · Dọn mục cũ của Finance (Phase 6)
+**Added:** cửa sổ "Mục cũ chưa cộng vào tổng" (`V.old` trong `finMoney.js`): xác nhận từng mục, chọn nhiều, chọn tất cả, xóa có hỏi lại, hoàn tác, danh sách "Đã xóa" để khôi phục.
+**Changed:** nút "Ẩn" của tài khoản, tài sản, nợ đổi thành "Xóa", khôi phục được. Quỹ và dự án vẫn là "Ẩn".
+**Data:** xóa chỉ đánh dấu `archived` và `deletedAt`, không bỏ dòng nào khỏi máy. Không tự xóa, không tự cộng mục nào.
+**Testing:** `node --test tests/*.mjs` (60 đạt); Chromium 1360px và 390px với 16 mục thử, tổng tài sản và nợ không đổi khi xóa, hoàn tác, khôi phục. Chưa thử đồng bộ hai máy cho phần này.
+
 ## [3.6.0] — 2027-01-01 · Hai quỹ chi tiêu tự trừ (Phase 4)
 **Added:** cửa sổ "Loại chi nào trừ quỹ nào" (Tài sản & Quỹ, Quỹ, nút ⋯), lưu ở `finance.catFund`, đồng bộ trong dòng `app.share` của tab CONFIG khi đã bật đồng bộ. Danh mục "Du lịch" (Quỹ 2).
 **Changed:** Di chuyển, Sức khỏe mặc định trừ Quỹ 1; "Khác" để người ghi tự chọn. Sửa danh mục thì quỹ đổi theo, trừ khi quỹ đã được chọn tay. Tên mặc định đổi thành "Quỹ 1 – Sinh hoạt", "Quỹ 2 – Cá nhân"; tên tự đặt giữ nguyên. Bảng trước và sau của khoản chi cũ tính lại ngay khi chọn.

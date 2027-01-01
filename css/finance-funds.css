@@ -84,3 +84,5 @@
 .gf-quota tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--fhv-border)}.pm .gf-quota td{border:0}.gf-quota td:first-child{grid-column:1/-1;font-weight:600}.gf-quota th:first-child{display:none}}
 .pm-loss{margin-top:10px;padding:10px 12px;border:1px solid var(--fhv-border);border-radius:8px;font-size:14px}.pm-loss p{margin:4px 0 0}
 .gf-step .fhv-btn{min-width:40px;font-size:16px}.gf-body .fd-tx small{display:block}
+.gf-all{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:600;font-size:14px}
+.gf-old{max-height:46vh}.gf-old>div{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--fhv-border)}.gf-old>div>label{flex:1;min-width:0;border:0;min-height:44px}

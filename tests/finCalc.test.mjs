@@ -218,3 +218,10 @@ test("sửa khoản: đổi danh mục thì quỹ tự đổi theo, quỹ chọn
   assert.equal(C.autoFund(f, "Chi", "Mua sắm", old({ fundId: "" })), ""); assert.equal(C.autoFund(f, "Chi", "Sinh hoạt", old({ fundId: "" })), "");
   assert.equal(C.autoFund(f, "Chi", "Sinh hoạt", old({ type: "Thu", category: "Lương", fundId: "" })), "fund_chung"); assert.equal(C.autoFund(f, "Chi", "Du lịch"), "fund_rieng");
 });
+
+test("mục cũ: xóa và khôi phục không đổi tổng; món đã bán không nằm trong phần đã xóa", () => {
+  const f = base(); f.accounts.push({ id: "o1", name: "Cũ", balance: 7e6 }); f.debts.push({ id: "o2", party: "Cũ", principal: 9e6, paid: 2e6 }); f.assets.push({ id: "s", type: "Vàng", owner: "Vi", value: 1, archived: true, soldDate: D });
+  const w = C.wealth(f); assert.deepEqual(C.oldItems(f).map(o => [o.k, o.x.id, o.v]), [["account", "o1", 7e6], ["debt", "o2", 7e6]]); assert.equal(C.binItems(f).length, 0);
+  f.accounts.at(-1).archived = true; f.debts.at(-1).archived = true;
+  assert.equal(C.oldItems(f).length, 0); assert.deepEqual(C.binItems(f).map(o => o.x.id), ["o1", "o2"]); assert.deepEqual([C.wealth(f).total, C.wealth(f).debt], [w.total, w.debt]);
+});

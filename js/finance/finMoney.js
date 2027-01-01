@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, uid, fmtDateVN, USERS, PRIORITIES } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { accountBalance, assetValue, debtLeft, isSaving, kindOf, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundFor, SPEND_FUNDS, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE, defaultPlace, noAccount, addMonths, shiftMonth } from "./finCalc.js";
+import { accountBalance, assetValue, debtLeft, isSaving, kindOf, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundFor, SPEND_FUNDS, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE, defaultPlace, noAccount, oldItems, binItems, addMonths, shiftMonth } from "./finCalc.js";
 import { pushUpsert, pushDelete, pushData, pushFlags } from "./finSheets.js";
 import { drill } from "./finDrill.js";
 import { txModal, presetDraft, clearDraft } from "./finEntry.js";
@@ -51,22 +51,33 @@ const CAT_HINT = { "Sinh hoạt": "ăn uống, thực phẩm, điện nước", 
 /** Bảng trước và sau khi trừ các khoản chi cũ đang được chọn. */
 const applyRows = (rows, on) => [...new Set(rows.map(r => r.fundId))].map(id => { const x = find("funds", id), b = fundBalance(F(), x), v = on.filter(r => r.fundId === id).reduce((s, r) => s + amt(r.t), 0); return `<tr><td>${esc(x.name)}</td><td class="num">${vnd(b)}</td><td class="num">${vnd(v)}</td><td class="num ${b < v ? "fhv-neg" : ""}">${vnd(b - v)}</td></tr>`; }).join("");
 document.addEventListener("change", e => {
+  const pick = [...document.querySelectorAll(".gf-old input")], all = document.getElementById("m-all");
+  if (e.target === all) pick.forEach(i => { i.checked = all.checked; }); else if (all && pick.includes(e.target)) all.checked = pick.every(i => i.checked);
   const box = e.target.closest?.(".gf-apply"), t = document.getElementById("m-apply"); if (!box || !t) return;
   const on = new Set([...box.querySelectorAll("input:checked")].map(i => i.value)), rows = unassigned(F()); t.innerHTML = applyRows(rows, rows.filter(r => on.has(r.t.id)));
 });
 const V = {
   wealth() {
-    const f = F(), w = wealth(f), old = [...f.accounts, ...f.assets, ...f.debts].filter(x => !x.owner && !x.archived).length;
+    const f = F(), w = wealth(f), old = oldItems(f).length, bin = binItems(f).length;
     const line = (k, x, v, sub) => `<div class="pm-line"><span><b>${esc(x.name || x.party || "Chưa đặt tên")}</b><small>${sub}</small></span><b>${ready(x) ? vnd(v) : `<span class="fhv-warn">Chưa xác nhận</span>`}</b>${btn(k, x.id, ready(x) ? "Sửa" : "Xác nhận")}</div>`;
     const sec = (t, k, rows, add) => `<h4>${t}</h4>${rows || `<p class="pm-note">Chưa có.</p>`}${btn(k, "", add)}`;
     return ["Tài khoản, tài sản và nợ", `
-      ${old ? `<div class="fhv-alert warn"><span>Có ${old} mục từ bản Finance cũ chưa được cộng vào tổng. Bấm Xác nhận để kiểm tra số rồi dùng, hoặc ẩn nếu không cần.</span></div>` : ""}
+      ${old ? `<div class="fhv-alert warn"><span>${old} mục cũ chưa cộng vào tổng</span>${btn("old", "", "Kiểm tra")}</div>` : ""}
       ${sec("Tiền mặt và ngân hàng", "account", f.accounts.filter(a => !a.archived).map(a => line("account", a, accountBalance(f, a), `${a.type === "cash" ? "Tiền mặt" : "Ngân hàng"} · ${esc(a.owner || "từ bản cũ")}`)).join(""), "+ Tài khoản")}
       ${sec("Tiết kiệm và tài sản khác", "asset", f.assets.filter(a => !a.archived).map(a => line("asset", a, assetValue(f, a), `${esc(kindOf(a) || "Khác")} · ${esc(a.owner || "từ bản cũ")}${a.qty ? ` · ${esc(a.qty)}` : ""}${!isSaving(a) && n(a.cost) ? ` · mua ${vnd(a.cost)}, ${gainText(assetValue(f, a) - n(a.cost))}` : ""}`)).join(""), "+ Tài sản")}
       ${btn("paste", "", "Dán từ bảng")}
       ${sec("Nợ phải trả", "debt", f.debts.filter(d => !d.archived && d.kind !== "lend").map(d => line("debt", d, debtLeft(f, d), `${esc(d.owner || "từ bản cũ")}${d.due ? ` · hạn ${fmtDateVN(d.due)}` : ""}`)).join(""), "+ Khoản nợ")}
       ${w.giftDebt ? `<div class="pm-line"><span><b>Tiền mừng cưới phải mừng lại</b><small>Xem từng người ở phần Mục tiêu</small></span><b>${vnd(w.giftDebt)}</b></div>` : ""}
-      <div class="pm-line pm-total"><span>Tổng tài sản − nợ</span><b>${vnd(w.net)}</b></div>`, null];
+      <div class="pm-line pm-total"><span>Tổng tài sản − nợ</span><b>${vnd(w.net)}</b></div>${!old && bin ? btn("old", "", `Mục đã xóa (${bin})`) : ""}`, null];
+  },
+  old(m) { // mục của bản cũ: xác nhận từng mục để cộng vào tổng, hoặc chọn nhiều rồi xóa; đã xóa thì khôi phục được
+    const f = F(), rows = oldItems(f), bin = binItems(f), name = o => esc(o.x.name || o.x.party || "Chưa đặt tên"), kind = o => (o.k === "account" ? (o.x.type === "cash" ? "Tiền mặt" : "Ngân hàng") : o.k === "debt" ? "Nợ phải trả" : esc(kindOf(o.x) || "Khác"));
+    const undo = [].concat(m.undo || []).filter(id => bin.some(o => o.x.id === id));
+    return ["Mục cũ chưa cộng vào tổng", `${undo.length ? `<div class="fhv-alert info" role="status"><span>Đã xóa ${undo.length} mục</span><button type="button" class="fhv-btn sm pri" data-a="hvmBack" data-id="*">Hoàn tác</button></div>` : ""}
+      ${rows.length ? `<label class="gf-all"><input type="checkbox" id="m-all"/> Chọn tất cả ${rows.length} mục</label>
+      <div class="gf-apply gf-old">${rows.map(o => `<div><label><input type="checkbox" value="${esc(o.x.id)}"/><span>${name(o)}<small>${kind(o)}</small></span><b>${vnd(o.v)}</b></label>${btn(o.k, o.x.id, "Xác nhận")}</div>`).join("")}</div>
+      <p class="pm-note">Xác nhận: kiểm tra số rồi cộng vào tổng. Xóa: bỏ khỏi danh sách, khôi phục được.</p>` : `<p class="pm-note">Không còn mục nào chờ kiểm tra.</p>`}
+      ${bin.length ? `<details ${m.bin ? "open" : ""}><summary>Đã xóa (${bin.length})</summary>${bin.map(o => `<div class="pm-line"><span><b>${name(o)}</b><small>${kind(o)}${o.x.owner ? `, ${esc(o.x.owner)}` : ""}</small></span><b>${vnd(o.v)}</b><button type="button" class="fhv-btn sm" data-a="hvmBack" data-id="${esc(o.x.id)}">Khôi phục</button></div>`).join("")}</details>` : ""}`, null, rows.length ? "Xóa mục đã chọn" : ""];
   },
   account(m) {
     const a = find("accounts", m.id) || {}, cur = a.owner ? accountBalance(F(), a) : a.balance;
@@ -208,13 +219,13 @@ V.project = m => { // hồ sơ một việc lớn đã xong: sửa nhà, cưới
 const FC_CATS = ["Lương", "Thưởng", "Lãi", ...GROUPS.flatMap(g => g.cats)];
 /** Chi thật của một việc đã xong: số đã nhập, không có thì cộng các khoản chi gắn với nó. */
 export const projectCost = (f, x) => (x.spent !== undefined && x.spent !== "" ? n(x.spent) : f.historyTx.filter(t => String(x.historyId || "").split(",").includes(t.id)).reduce((s, t) => s + amt(t), 0));
-const VIEWS = ["wealth", "drill", "over"], NO_ACT = ["wealth", "drill", "over", "tx"];
-const DELETABLE = { fc: "Xóa", project: "Ẩn", logview: "Xóa", account: "Ẩn", asset: "Ẩn", debt: "Ẩn", log: "Xóa", dep: "Xóa", gift: "Xóa", fund: "Ẩn" };
+const VIEWS = ["wealth", "old", "drill", "over"], NO_ACT = ["wealth", "drill", "over", "tx"];
+const DELETABLE = { fc: "Xóa", project: "Ẩn", logview: "Xóa", account: "Xóa", asset: "Xóa", debt: "Xóa", log: "Xóa", dep: "Xóa", gift: "Xóa", fund: "Ẩn" };
 export function renderMoneyModal() {
   const m = moneyUi.modal; if (!m || !V[m.k]) return "";
   const [title, body, id, save = "Lưu"] = V[m.k](m), act = !NO_ACT.includes(m.k);
-  return `<div class="fd-modal pm-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="fhv-card ${["wealth", "budget", "batch", "apply", "paste", "drill", "tx"].includes(m.k) ? "pm-wide" : ""}"><h3 class="fhv-card-title">${esc(title)}<button type="button" class="fhv-btn sm" data-a="hvmClose" aria-label="${m.back ? "Quay lại" : "Đóng"}">${m.back ? "‹ Quay lại" : "✕"}</button></h3>${body}
-    ${!act ? "" : `<div class="pm-act">${m.k === "logview" ? "" : `<button type="button" class="fhv-btn pri" data-a="hvmSave">${esc(save)}</button>`}<button type="button" class="fhv-btn" data-a="hvmClose">${m.k === "logview" ? "Đóng" : "Hủy"}</button>${id && DELETABLE[m.k] ? `<button type="button" class="fhv-btn bad" data-a="hvmDel">${DELETABLE[m.k]}</button>` : ""}</div>`}</div></div>`;
+  return `<div class="fd-modal pm-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="fhv-card ${["wealth", "old", "budget", "batch", "apply", "paste", "drill", "tx"].includes(m.k) ? "pm-wide" : ""}"><h3 class="fhv-card-title">${esc(title)}<button type="button" class="fhv-btn sm" data-a="hvmClose" aria-label="${m.back ? "Quay lại" : "Đóng"}">${m.back ? "‹ Quay lại" : "✕"}</button></h3>${body}
+    ${!act ? "" : `<div class="pm-act">${m.k === "logview" || !save ? "" : `<button type="button" class="fhv-btn ${m.k === "old" ? "bad" : "pri"}" data-a="hvmSave">${esc(save)}</button>`}<button type="button" class="fhv-btn" data-a="hvmClose">${m.k === "logview" || m.k === "old" ? "Đóng" : "Hủy"}</button>${id && DELETABLE[m.k] ? `<button type="button" class="fhv-btn bad" data-a="hvmDel">${DELETABLE[m.k]}</button>` : ""}</div>`}</div></div>`;
 }
 
 /* ---------- hành động ---------- */
@@ -300,6 +311,11 @@ function save(m) {
     if (!date || !list.length) return err("Chọn ngày và nhập ít nhất một số tiền.");
     list.forEach(o => addLog(o.x.id, o.v, "", { person: o.u, date, month: date.slice(0, 7) }));
     syncFund(...list.map(o => o.x.id)); return back();
+  }
+  if (m.k === "old") {
+    const on = new Set([...document.querySelectorAll(".gf-old input:checked")].map(i => i.value)), rows = oldItems(f).filter(o => on.has(o.x.id)); if (!rows.length) return err("Chưa chọn mục nào.");
+    if (!confirm(`Xóa ${rows.length} mục đã chọn? Các mục này chưa cộng vào tổng nên tổng tài sản và nợ không đổi. Khôi phục được trong "Đã xóa".`)) return "handled";
+    rows.forEach(o => drop(o.list, o.x)); moneyUi.modal = { ...m, undo: rows.map(o => o.x.id) }; return true;
   }
   if (m.k === "catfund") {
     f.catFund = Object.fromEntries(SPEND_CATS.map((c, i) => [c, val(`m-c${i}`)])); pushFlags(); return back();
@@ -402,6 +418,8 @@ function dropLog(id) {
   f.fundLogs = f.fundLogs.filter(x => x !== l); f.budgets.filter(b => b.fundLogId === id).forEach(b => { f.budgets = f.budgets.filter(y => y !== b); pushData("budgets", b.id); });
   pushDelete("FUND_LOGS", id); syncFund(l.fundId);
 }
+/** Đánh dấu đã xóa. Dòng vẫn còn trên máy và trên Sheet nên khôi phục được. */
+function drop(list, x) { x.archived = true; x.deletedAt = new Date().toISOString(); pushData(list, x.id); }
 function remove(m) {
   const f = F();
   if (m.k === "gift") {
@@ -413,8 +431,13 @@ function remove(m) {
   else {
     const x = find({ account: "accounts", asset: "assets", debt: "debts", fund: "funds", project: "funds" }[m.k], m.id); if (!x) return "handled";
     if ((m.k === "fund" || m.k === "project") && Math.round(fundBalance(f, x)) !== 0) return err(`${x.name} còn ${vnd(fundBalance(f, x))}. Hãy rút hết trước khi ẩn.`);
+    const data = { account: "accounts", asset: "assets", debt: "debts" }[m.k];
+    if (data) {
+      if (!confirm(`Xóa "${x.name || x.party}"?${x.owner ? " Mục này không còn được tính vào tổng." : ""} Khôi phục được trong "Đã xóa".`)) return "handled";
+      drop(data, x); moneyUi.modal = m.back?.k === "old" ? { ...m.back, undo: [x.id] } : m.back || null; return true;
+    }
     if (!confirm(`Ẩn "${x.name || x.party}"? Mục này không còn được tính vào tổng. Dữ liệu và lịch sử vẫn được giữ.`)) return "handled";
-    x.archived = true; if (m.k === "fund" || m.k === "project") pushUpsert("FUNDS", x.id); else pushData({ account: "accounts", asset: "assets", debt: "debts" }[m.k], x.id);
+    x.archived = true; pushUpsert("FUNDS", x.id);
   }
   moneyUi.modal = m.back || null; return true;
 }
@@ -434,6 +457,11 @@ export function moneyAction(a, t) {
     const x = find("funds", d.id), goal = !!x && (isGoal(x) || x.id === GIFT_FUND), list = cardFunds(goal), i = list.indexOf(x), j = i + n(d.d); if (i < 0 || !list[j]) return "handled";
     [list[i], list[j]] = [list[j], list[i]];
     list.forEach((y, k) => { const o = (goal ? 100 : 0) + k + 1; if (y.order !== o) { y.order = o; pushUpsert("FUNDS", y.id); } }); return true;
+  }
+  if (a === "hvmBack") { // khôi phục mục đã xóa; "*" là hoàn tác lần xóa vừa rồi
+    const m = moneyUi.modal || {}, ids = d.id === "*" ? [].concat(m.undo || []) : [d.id];
+    binItems(f).filter(o => ids.includes(o.x.id)).forEach(o => { o.x.archived = false; delete o.x.deletedAt; pushData(o.list, o.x.id); });
+    moneyUi.modal = { ...m, undo: [].concat(m.undo || []).filter(id => !ids.includes(id)), bin: d.id !== "*" }; return true;
   }
   if (a === "hvmShow") { const x = find("funds", d.id); if (!x) return "handled"; x.archived = false; x.keep = "x"; pushUpsert("FUNDS", x.id); return true; }
   if (a === "hvmReopen") { const x = find("funds", d.id); if (!x || !confirm(`Mở lại mục tiêu "${x.name}"? Khoản chi trong HISTORY vẫn giữ nguyên.`)) return "handled"; x.done = ""; x.historyId = ""; pushUpsert("FUNDS", x.id); return true; }
