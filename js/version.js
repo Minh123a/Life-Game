@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.5.0";
+export const VERSION = "3.6.0";
 export const RELEASE_DATE = "2027-01-01";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.6.0", date: "2027-01-01", title: "Hai quỹ chi tiêu tự trừ", summary: "Khoản chi tự trừ vào Quỹ 1 – Sinh hoạt hoặc Quỹ 2 – Cá nhân theo danh mục, chỉnh được.",
+    added: ["Chọn loại chi nào trừ quỹ nào.", "Danh mục Du lịch."], improved: ["Di chuyển và Sức khỏe tự trừ Quỹ 1.", "Sửa danh mục thì quỹ đổi theo.", "Bảng trước và sau khi trừ khoản chi cũ tính lại ngay khi chọn."], fixed: [], milestone: "" },
   { v: "3.5.0", date: "2027-01-01", title: "Sao lưu Finance ra Google Sheet mới", summary: "Một nút trong Cài đặt tạo Google Sheet riêng chứa toàn bộ dữ liệu Finance.",
     added: ["Sao lưu ra Google Sheet, chỉ người bấm mở được.", "Tải dữ liệu Finance thành file Excel."], improved: [], fixed: [], milestone: "" },
   { v: "3.4.0", date: "2027-01-01", title: "Gộp ASSETS và FUNDS", summary: "Một tab Tài sản & Quỹ: tổng quan, tài sản, quỹ, nợ, mục tiêu, lịch sử.",

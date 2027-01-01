@@ -55,3 +55,8 @@ test("dòng thiếu mã thì dừng; danh sách bản cũ được báo ra", () 
 test("lệch số thì diffTotals chỉ ra chỗ lệch", () => {
   const f = base(), g = copy(f); g.assets[0].value += 1; assert.ok(P.diffTotals(P.totals(f), P.totals(g)).some(x => x.at === "assets.v"));
 });
+
+test("cấu hình loại chi trừ quỹ nào đi theo lên cloud và về lại", () => {
+  const f = base(); f.catFund = { "Di chuyển": "" };
+  assert.deepEqual(P.build(base(), up(f)).catFund, { "Di chuyển": "" });
+});

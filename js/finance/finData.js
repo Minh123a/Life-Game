@@ -33,7 +33,7 @@ export const normalizeFinTab = t => (t === "settings" ? "settings" : TAB_MAP[t] 
 
 export const PRESENT_CATEGORIES = [
   "Lương", "Thưởng", "Nhà ở", "Quỹ chung", "Sức khỏe",
-  "Sinh hoạt", "Mua sắm", "Giải trí", "Di chuyển", "Gia đình", "Khác", "Mừng cưới", "Lãi"
+  "Sinh hoạt", "Mua sắm", "Giải trí", "Du lịch", "Di chuyển", "Gia đình", "Khác", "Mừng cưới", "Lãi"
 ];
 // "Quỹ chung" chỉ còn để đọc giao dịch cũ: đóng quỹ ghi ở FUNDS, ghi thêm ở đây sẽ bị tính hai lần.
 export const ENTRY_CATEGORIES = PRESENT_CATEGORIES.filter(c => c !== "Quỹ chung");
@@ -72,7 +72,7 @@ export const DEFAULT_PLAN = () => ({
 
 export const DEFAULT_FUNDS = () => ([
   {
-    id: "fund_chung", name: "Quỹ 1 – Chi tiêu chung", ratio: 20, ratioHieu: 20, ratioVi: 20, target: 0, saved: 0,
+    id: "fund_chung", name: "Quỹ 1 – Sinh hoạt", ratio: 20, ratioHieu: 20, ratioVi: 20, target: 0, saved: 0,
     details: ["Tiền nhà", "Điện nước", "Đi chợ", "Mạng, rác"]
   },
   {
@@ -80,7 +80,7 @@ export const DEFAULT_FUNDS = () => ([
     details: ["Đám cưới", "Dự phòng ốm đau: 20tr", "Sinh con: 100tr", "Mua đồ gia đình: 100tr", "Mua xe: 200tr"]
   },
   {
-    id: "fund_rieng", name: "Quỹ 2 – Chi tiêu riêng", v: 1, ratio: 15, ratioHieu: 15, ratioVi: 10, target: 0, saved: 0,
+    id: "fund_rieng", name: "Quỹ 2 – Cá nhân", v: 1, ratio: 15, ratioHieu: 15, ratioVi: 10, target: 0, saved: 0,
     details: ["Hiếu", "Vi", "Không xin phép / Không báo cáo"]
   },
   {
@@ -97,6 +97,8 @@ export const DEFAULT_FUNDS = () => ([
   { id: GIFT_FUND, name: "Quỹ 10 – Mừng cưới", v: 1, kind: "gift", ratio: 0, ratioHieu: 0, ratioVi: 0, target: 0, saved: 0, details: [] }
 ]);
 const OLD_NAMES = { fund_rieng: "Quỹ 3 – Tài khoản riêng", fund_trano: "Quỹ 5 – Trả nợ riêng", fund_tietkiem: "Quỹ 2 – Tiết kiệm", [GIFT_FUND]: "Mừng cưới" };
+/** Tên mặc định cũ của hai quỹ chi tiêu, đổi ở 3.6.0. Tên đã tự sửa thì giữ nguyên. */
+const SPEND_NAMES = { fund_chung: "Quỹ 1 – Chi tiêu chung", fund_rieng: "Quỹ 2 – Chi tiêu riêng" };
 const flat = s => String(s || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 /** Đánh số lại quỹ và thêm Quỹ 6 đến 9. Mã quỹ giữ nguyên nên số dư, lần đóng, khoản chi không đổi. Mỗi quỹ làm một lần (v = 1);
  *  tên đã tự sửa thì không đụng vào. Trả về mã các quỹ vừa đổi để gửi lên Sheet. */
@@ -109,6 +111,7 @@ export function setupFunds(f) {
     if (d.afterId) x.afterId = d.afterId;
     x.v = 1; out.push(id);
   });
+  Object.entries(SPEND_NAMES).forEach(([id, old]) => { const x = f.funds.find(y => y.id === id); if (x && flat(x.name) === flat(old)) { x.name = def.find(y => y.id === id).name; out.push(id); } });
   [...GROUP_FUNDS, GIFT_FUND].forEach(id => { if (!f.funds.some(x => x.id === id)) { f.funds.push(def.find(x => x.id === id)); out.push(id); } });
   // "Mua nhà" trong quỹ Tiết kiệm được ẩn đi, bấm "Hiện lại" ở FUNDS để lấy lại (keep). Đang có tiền thì không ẩn.
   const tk = f.funds.find(x => x.id === "fund_tietkiem"), raw = [].concat(tk?.details || []).find(d => /^mua nhà:/i.test(d));

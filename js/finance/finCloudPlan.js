@@ -4,7 +4,7 @@ import { accountBalance, assetValue, debtLeft, fundBalance, kindOf, wealth } fro
 
 export const LISTS = ["accounts", "assets", "debts", "budgets", "historyTx", "forecasts", "wishlist", "funds", "fundLogs"];
 const OWNED = ["accounts", "assets", "debts"]; // thiếu chủ nghĩa là chưa xác nhận
-const SHARED = { config: f => f.config, plan: f => f.plan, flags: f => ({ debtNone: !!f.debtNone }) };
+const SHARED = { config: f => f.config, plan: f => f.plan, flags: f => ({ debtNone: !!f.debtNone, catFund: f.catFund || {} }) };
 const SKIP = ["synced", "updatedAt", "saved"]; // trạng thái riêng của máy hoặc số tính lại được, không coi là khác nhau
 // Mỗi trường mã trỏ tới danh sách nào. Khi hai dòng trùng được gộp, mã cũ phải đổi theo.
 const REFS = { accountId: ["accounts", "assets"], toAccountId: ["accounts", "assets"], debtId: ["debts"], fundId: ["funds"], afterId: ["funds"], parent: ["funds"], historyId: ["historyTx"], giftId: ["historyTx"], fundLogId: ["fundLogs"] };
@@ -89,7 +89,7 @@ export function build(f, rows, held = []) {
   const set = id => rows.find(r => r.col === "settings" && r.id === id)?.row;
   if (set("config")) out.config = clone(set("config"));
   if (set("plan")) out.plan = clone(set("plan"));
-  if (set("flags")) out.debtNone = !!set("flags").debtNone;
+  if (set("flags")) { out.debtNone = !!set("flags").debtNone; out.catFund = clone(set("flags").catFund || {}); }
   return out;
 }
 

@@ -3,13 +3,12 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, short, fullMoney, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { fundTotals, fundMonth, fundBalance, goalPlan, gifts, paidIn, ymOf, amt, isFundSpend, fundIdOf, isGoal, isOpen, interest, isOldPay, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, PARENT_FUNDS, targetOf, itemsOf, SAVING_FUNDS, waitingFor, depositOf, deposits, unassigned } from "./finCalc.js";
+import { fundTotals, fundMonth, fundBalance, goalPlan, gifts, paidIn, ymOf, amt, isFundSpend, fundIdOf, isGoal, isOpen, interest, isOldPay, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, PARENT_FUNDS, targetOf, itemsOf, SAVING_FUNDS, SPEND_FUNDS, waitingFor, depositOf, deposits, unassigned } from "./finCalc.js";
 import { moneyUi, placeName, plannedIn, fundOptions, byOrder, cardFunds } from "./finMoney.js";
 import { bar, card, empty, fold as foldUi, kpi, monthBar, num, openBtn, txRow, who } from "./finUi.js";
 import { logRow } from "./finDrill.js";
 
 const n = x => Number(x) || 0;
-const SPEND_FUNDS = ["fund_chung", "fund_rieng"]; // hai quỹ chi tiêu thường xuyên
 const cell = x => (x ? short(x) : "—");
 const sum = a => a.reduce((s, x) => s + n(x), 0);
 export const fundsUi = { month: "" };
@@ -103,7 +102,7 @@ export function fundParts() {
   return {
     month: monthBar(ym),
     kpis: `<div class="fx-kpis k3">${kpi("Đang để dành", vnd(saved), { t: "funds" })}${kpi("Đã đóng", vnd(all("paid")), { t: "paid", ym })}${kpi("Mục tiêu", need ? `${Math.floor(have / need * 100)}%` : "—")}</div>`,
-    monthly: card("Quỹ", `${more("fm1", `${sortBtn}${openBtn("fund", "", "+ Quỹ")}`)}<div class="gf-list ${sorting}">${monthly.length ? (sorting ? monthly.map(monthlyRow).join("") : group("Chi tiêu thường xuyên", spend) + group("Để dành hằng tháng", keep)) : empty("Chưa có quỹ nào.")}</div>${loose ? `<p class="pm-note gf-loose">${loose} khoản chi chưa trừ quỹ ${openBtn("apply", "", "Xem")}</p>` : ""}`, `${openBtn("batch", "", "Đóng quỹ", "sm pri")}${dots("fm1")}`),
+    monthly: card("Quỹ", `${more("fm1", `${sortBtn}${openBtn("fund", "", "+ Quỹ")}${openBtn("catfund", "", "Loại chi nào trừ quỹ nào")}`)}<div class="gf-list ${sorting}">${monthly.length ? (sorting ? monthly.map(monthlyRow).join("") : group("Chi tiêu thường xuyên", spend) + group("Để dành hằng tháng", keep)) : empty("Chưa có quỹ nào.")}</div>${loose ? `<p class="pm-note gf-loose">${loose} khoản chi chưa trừ quỹ ${openBtn("apply", "", "Xem")}</p>` : ""}`, `${openBtn("batch", "", "Đóng quỹ", "sm pri")}${dots("fm1")}`),
     goals: card("Mục tiêu", `${more("fm2", `${sortBtn}${openBtn("fund", "", "+ Mục tiêu", "sm", `data-t="goal"`)}`)}<div class="gf-list ${sorting}">${goalCard.map(x => (x.id === GIFT_FUND ? giftRow : goalRow(x))).join("")}</div>`, dots("fm2")),
     paid: fold("s_month", "Ai đã góp", `<b>${short(sum(list.map(m => paid(m))))}</b>`, () => `<div class="gf-tables">${monthCard()}</div>`),
     ledger: card("Đóng, rút và chi từ quỹ", ledger()),

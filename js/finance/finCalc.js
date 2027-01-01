@@ -3,7 +3,7 @@
 export const TX_TYPES = ["Chi", "Thu", "Chuyển", "Trả nợ", "Vay"];
 export const GROUPS = [
   { id: "fixed", name: "Cố định", cats: ["Sinh hoạt", "Nhà ở", "Di chuyển"] },
-  { id: "extra", name: "Phát sinh", cats: ["Mua sắm", "Giải trí", "Gia đình", "Sức khỏe", "Khác"] },
+  { id: "extra", name: "Phát sinh", cats: ["Mua sắm", "Giải trí", "Du lịch", "Gia đình", "Sức khỏe", "Khác"] },
   { id: "goal", name: "Nợ và mục tiêu", cats: ["Mừng cưới"] }
 ];
 const n = x => Number(x) || 0;
@@ -24,9 +24,16 @@ export const FUND_ORDER = ["fund_chung", "fund_rieng", "fund_trano", "fund_dautu
 export const GROUP_FUNDS = ["fund_sinhcon", "fund_nhacua", "fund_giadinh", "fund_nangcap"];
 /** Quỹ mang đi gửi tiết kiệm, luôn hiện danh sách khoản gửi. */
 export const SAVING_FUNDS = ["fund_trano", "fund_tietkiem", GIFT_FUND];
-/** Khoản chi mới tự chọn quỹ theo danh mục. Danh mục khác thì người nhập tự chọn. */
-const CAT_FUND = { "Sinh hoạt": "fund_chung", "Nhà ở": "fund_chung", "Gia đình": "fund_chung", "Mua sắm": "fund_rieng", "Giải trí": "fund_rieng" };
-export const fundFor = (f, cat) => (L(f.funds).some(x => x.id === CAT_FUND[cat] && isOpen(x)) ? CAT_FUND[cat] : "");
+/** Hai quỹ chi tiêu thường xuyên. Các quỹ còn lại là tiền để dành, không tự trừ. */
+export const SPEND_FUNDS = ["fund_chung", "fund_rieng"];
+/** Khoản chi mới tự chọn quỹ theo danh mục. f.catFund là phần tự chỉnh, "" là để người ghi tự chọn. Khoản đã lưu giữ quỹ của nó. */
+const CAT_FUND = { "Sinh hoạt": "fund_chung", "Nhà ở": "fund_chung", "Gia đình": "fund_chung", "Di chuyển": "fund_chung", "Sức khỏe": "fund_chung", "Mua sắm": "fund_rieng", "Giải trí": "fund_rieng", "Du lịch": "fund_rieng" };
+export const fundFor = (f, cat) => { const id = f.catFund?.[cat] ?? CAT_FUND[cat]; return id && L(f.funds).some(x => x.id === id && isOpen(x)) ? id : ""; };
+/** Quỹ điền sẵn khi ghi hoặc sửa. Đang sửa: đổi danh mục thì quỹ đổi theo, trừ khi khoản đó đã được chọn quỹ khác bằng tay. */
+export function autoFund(f, type, cat, old) {
+  const auto = (ty, c) => (ty === "Chi" ? fundFor(f, c) : "");
+  return old && ((old.type === type && old.category === cat) || (old.fundId || "") !== auto(old.type, old.category)) ? old.fundId || "" : auto(type, cat);
+}
 /** Món thuộc quỹ nào: theo lựa chọn đã lưu, chưa chọn thì đoán theo tên. "none" là đứng riêng. */
 const GUESS = [["fund_tietkiem", ["ốm đau"]], ["fund_sinhcon", ["sinh con", "hôn nhân", "em bé"]], ["fund_nhacua", ["sửa", "thấm", "cổng", "nhà cửa"]],
   ["fund_nangcap", ["máy tính", "pc", "laptop", "bằng lái", "ô tô", "oto", "xe", "điện thoại"]],
@@ -298,8 +305,8 @@ export function defaultPlace(f, person) {
     .sort((a, b) => String(b.createdAt || b.updatedAt || b.date).localeCompare(String(a.createdAt || a.updatedAt || a.date)))[0];
   const own = acc.filter(a => a.owner === person); return last ? last.accountId : own.length === 1 ? own[0].id : "";
 }
-/** Khoản chi trừ Quỹ 1 là chi chung của hai người. */
-export const scopeFor = cat => (CAT_FUND[cat] === "fund_chung" ? "Chung" : "Cá nhân");
+/** Khoản chi của cả hai hay của riêng ai. Không phụ thuộc quỹ nào trả, nên đổi cấu hình quỹ không làm đổi phần này. */
+export const scopeFor = cat => (["Sinh hoạt", "Nhà ở", "Gia đình"].includes(cat) ? "Chung" : "Cá nhân");
 /** Thu chi ghi sau khi khai báo tài khoản mà chưa chọn tài khoản: số dư chưa thay đổi theo. */
 export function noAccount(f) {
   const start = L(f.accounts).filter(ready).map(a => a.openingDate || "").filter(Boolean).sort()[0]; if (!start) return [];

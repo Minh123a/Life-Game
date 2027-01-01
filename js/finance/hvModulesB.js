@@ -12,7 +12,7 @@ import { bar, card, empty, fold, kpi, monthBar, mShort, num, openBtn, seg, txRow
 
 const F = () => { ensureFinanceSchema(state.finance); return state.finance; };
 const sum = (a, fn) => a.reduce((s, x) => s + (Number(fn(x)) || 0), 0);
-const ORDER = ["Thu nhập", "Sinh hoạt", "Mua sắm", "Gia đình", "Giải trí", "Sức khỏe", "Nhà ở", "Di chuyển", "Khác", "Nợ", "Mừng cưới", "Chuyển tiền"];
+const ORDER = ["Thu nhập", "Sinh hoạt", "Mua sắm", "Gia đình", "Giải trí", "Du lịch", "Sức khỏe", "Nhà ở", "Di chuyển", "Khác", "Nợ", "Mừng cưới", "Chuyển tiền"];
 const groupOf = t => (isGift(t) || isGiftBack(t) ? "Mừng cưới" : typeOf(t) === "Thu" ? "Thu nhập" : t.type === "Chi" ? catOf(t) : t.type === "Chuyển" ? "Chuyển tiền" : "Nợ");
 
 export function renderHistory() {

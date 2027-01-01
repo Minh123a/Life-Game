@@ -143,7 +143,7 @@ const findRow = (sheet, id) => listOf(sheet).find(x => String(x.id) === id);
 /** Dòng gửi lên Sheet luôn dựng từ dữ liệu HIỆN TẠI, nên một mục chờ lâu không bao giờ ghi đè bằng số cũ. */
 function rowFor(sheet, id) {
   const f = state.finance;
-  if (sheet === "SHARE") return { key: SHARE_KEY, value: JSON.stringify({ on: !!S().share, debtNone: !!f.debtNone }), note: "Đồng bộ tài khoản, tài sản, nợ, ngân sách giữa hai máy" };
+  if (sheet === "SHARE") return { key: SHARE_KEY, value: JSON.stringify({ on: !!S().share, debtNone: !!f.debtNone, ...(f.catFund ? { catFund: f.catFund } : {}) }), note: "Đồng bộ tài khoản, tài sản, nợ, ngân sách giữa hai máy" };
   if (sheet === "CONFIG") return CONFIG[id] ? { key: id, value: f.config[CONFIG[id]], note: CONFIG_NOTE[id] } : null;
   if (sheet === "PLAN") {
     const c = f.plan.checklist.find(x => x.id === id);
@@ -311,7 +311,7 @@ export function pullAllFromSheets() {
       });
       // Máy kia đã bật đồng bộ tài khoản, tài sản thì máy này bật theo.
       const share = cfg.find(c => c.key === SHARE_KEY);
-      if (share && !S().pending.some(q => q.sheet === "SHARE")) try { const v = JSON.parse(share.value); S().share = !!v.on; if (v.on) state.finance.debtNone = !!v.debtNone || !!state.finance.debtNone; } catch { /* ô bị sửa hỏng: giữ như cũ */ }
+      if (share && !S().pending.some(q => q.sheet === "SHARE")) try { const v = JSON.parse(share.value); S().share = !!v.on; if (v.on) { state.finance.debtNone = !!v.debtNone || !!state.finance.debtNone; if (v.catFund && typeof v.catFund === "object") state.finance.catFund = v.catFund; } } catch { /* ô bị sửa hỏng: giữ như cũ */ }
       if (S().share && Array.isArray(d.config)) Object.keys(APP).forEach(sheet => { const x = mergeTable(sheet, appRows(cfg, sheet)); tot.removed += x.removed; tot.kept += x.kept; });
       snapshot(before, tot.removed > 0);
       // Cột "note" vừa có trên Sheet: đưa ghi chú và mã quỹ đang có trên máy này lên.

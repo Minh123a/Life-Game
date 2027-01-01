@@ -136,7 +136,7 @@ test("món tự vào đúng quỹ; quỹ gom cộng giá món", () => {
 });
 test("quỹ mặc định theo danh mục; khoản cũ chỉ được liệt kê", () => {
   const f = { funds: [{ id: "fund_chung" }, { id: "fund_rieng" }], historyTx: [] };
-  assert.deepEqual(["Sinh hoạt", "Nhà ở", "Gia đình", "Mua sắm", "Giải trí", "Di chuyển"].map(c => C.fundFor(f, c)), ["fund_chung", "fund_chung", "fund_chung", "fund_rieng", "fund_rieng", ""]);
+  assert.deepEqual(["Sinh hoạt", "Nhà ở", "Gia đình", "Mua sắm", "Giải trí", "Du lịch", "Di chuyển", "Sức khỏe", "Khác"].map(c => C.fundFor(f, c)), ["fund_chung", "fund_chung", "fund_chung", "fund_rieng", "fund_rieng", "fund_rieng", "fund_chung", "fund_chung", ""]);
   tx(f, { type: "Chi", amount: -5e5, category: "Sinh hoạt" }); tx(f, { type: "Chi", amount: -5e5, category: "Sinh hoạt" }); tx(f, { type: "Chi", amount: -1, category: "Quỹ chung" });
   assert.deepEqual(C.unassigned(f).map(r => r.dup), [false, true]); assert.equal(C.fundBalance(f, f.funds[0]), 0);
 });
@@ -193,4 +193,28 @@ test("lịch sử tài sản: mỗi ngày một dòng, chưa đủ khai báo th�
   tx(f, { type: "Chi", amount: -1e6, accountId: "bank" }); assert.equal(C.recordNet(f, "2026-01-15"), true); assert.equal(f.netLog.length, 1);
   C.recordNet(f, "2026-01-16"); assert.deepEqual(f.netLog.map(x => x.d), ["2026-01-15", "2026-01-16"]); assert.equal(f.netLog[1].t, C.wealth(f).total);
   assert.equal(C.recordNet({ accounts: [], assets: [], debts: [], funds: [], config: {} }, "2026-01-15"), false);
+});
+
+/* ---------- hai quỹ chi tiêu (3.6.0) ---------- */
+const two = () => ({ funds: [{ id: "fund_chung", opening: 10e6 }, { id: "fund_rieng", opening: 5e6 }, { id: "fund_dautu", opening: 1e6 }], fundLogs: [], historyTx: [] });
+const left = f => f.funds.map(x => C.fundBalance(f, x));
+test("cấu hình loại chi: đè lên mặc định, để trống là tự chọn, không đổi khoản đã lưu và phạm vi", () => {
+  const f = two(); tx(f, { type: "Chi", amount: -1e6, category: "Mua sắm", fundId: C.fundFor(f, "Mua sắm") });
+  const before = left(f); f.catFund = { "Mua sắm": "fund_chung", "Sinh hoạt": "", "Giải trí": "khong_co" };
+  assert.deepEqual(["Mua sắm", "Sinh hoạt", "Giải trí", "Nhà ở"].map(c => C.fundFor(f, c)), ["fund_chung", "", "", "fund_chung"]);
+  assert.deepEqual(left(f), before); assert.equal(C.scopeFor("Mua sắm"), "Cá nhân"); assert.equal(C.scopeFor("Sinh hoạt"), "Chung");
+});
+test("ghi, sửa tiền, đổi quỹ, đổi loại, xóa: số dư quỹ luôn bằng đã phân bổ trừ chi", () => {
+  const f = two(), t = tx(f, { type: "Chi", amount: -2e6, category: "Sinh hoạt", fundId: "fund_chung" }); assert.deepEqual(left(f), [8e6, 5e6, 1e6]);
+  t.amount = -3e6; assert.deepEqual(left(f), [7e6, 5e6, 1e6]);
+  t.fundId = "fund_rieng"; assert.deepEqual(left(f), [10e6, 2e6, 1e6]);
+  t.type = "Thu"; t.amount = 3e6; t.fundId = ""; assert.deepEqual(left(f), [10e6, 5e6, 1e6]);
+  f.historyTx = []; assert.deepEqual(left(f), [10e6, 5e6, 1e6]);
+});
+test("sửa khoản: đổi danh mục thì quỹ tự đổi theo, quỹ chọn tay và khoản cũ chưa trừ thì giữ nguyên", () => {
+  const f = two(), old = o => ({ type: "Chi", category: "Sinh hoạt", fundId: "fund_chung", ...o });
+  assert.equal(C.autoFund(f, "Chi", "Mua sắm", old()), "fund_rieng"); assert.equal(C.autoFund(f, "Thu", "Lương", old()), "");
+  assert.equal(C.autoFund(f, "Chi", "Mua sắm", old({ fundId: "fund_dautu" })), "fund_dautu");
+  assert.equal(C.autoFund(f, "Chi", "Mua sắm", old({ fundId: "" })), ""); assert.equal(C.autoFund(f, "Chi", "Sinh hoạt", old({ fundId: "" })), "");
+  assert.equal(C.autoFund(f, "Chi", "Sinh hoạt", old({ type: "Thu", category: "Lương", fundId: "" })), "fund_chung"); assert.equal(C.autoFund(f, "Chi", "Du lịch"), "fund_rieng");
 });

@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.6.0] — 2027-01-01 · Hai quỹ chi tiêu tự trừ (Phase 4)
+**Added:** cửa sổ "Loại chi nào trừ quỹ nào" (Tài sản & Quỹ, Quỹ, nút ⋯), lưu ở `finance.catFund`, đồng bộ trong dòng `app.share` của tab CONFIG khi đã bật đồng bộ. Danh mục "Du lịch" (Quỹ 2).
+**Changed:** Di chuyển, Sức khỏe mặc định trừ Quỹ 1; "Khác" để người ghi tự chọn. Sửa danh mục thì quỹ đổi theo, trừ khi quỹ đã được chọn tay. Tên mặc định đổi thành "Quỹ 1 – Sinh hoạt", "Quỹ 2 – Cá nhân"; tên tự đặt giữ nguyên. Bảng trước và sau của khoản chi cũ tính lại ngay khi chọn.
+**Data:** không đổi quỹ của giao dịch đã lưu. Khoản cũ chưa trừ quỹ chỉ bị trừ khi bấm xác nhận trong "Khoản chi cũ chưa trừ quỹ".
+**Testing:** `node --test tests/*.mjs` (59 đạt); Chromium 1360px và 390px: ghi, sửa, đổi quỹ, xóa, hai máy qua Apps Script giả, số dư khớp. Chưa thử với Sheet thật.
+**Notes:** quay lại bản trước: commit `b111bed`.
+
 ## [3.5.0] — 2027-01-01 · Sao lưu Finance ra Google Sheet mới
 **Added:** nút "Sao lưu ra Google Sheet" và "Tải file Excel" trong Cài đặt Finance (`js/finance/finBackup.js`, `finXlsx.js`, `saveSheet` trong `driveApi.js`). Dùng kết nối Google Drive của Experience, quyền `drive.file`. Sheet nằm trong Drive của người bấm, mỗi máy một Sheet, mỗi ngày tự cập nhật một lần khi phiên Google còn hạn.
 **An toàn:** ghi xong đọc lại mã kiểm tra; dữ liệu hụt quá nửa thì hỏi trước khi ghi đè. Sheet cũ và cách đồng bộ cũ giữ nguyên.
