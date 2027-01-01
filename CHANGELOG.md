@@ -1,6 +1,11 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [Chưa đánh số] — 2027-01-01 · Finance lên cloud, Phase 2: thiết kế dữ liệu
+**Added:** quy tắc truy cập Firestore chỉ cho hai Gmail (`firebase/firestore.rules`), hướng dẫn tạo dự án, phần so sánh và gộp dữ liệu máy với cloud (`js/finance/finCloudPlan.js`).
+**Changed:** không có gì thay đổi trong app, file mới chưa được nối vào.
+**Testing:** `node --test tests/*.mjs`; quy tắc chạy trên Firestore emulator: người ngoài bị chặn, bản cũ bị từ chối, không xóa hẳn được, chuyển 300 dòng lên và đọc về khớp tổng. Chưa thử với Firebase thật và dữ liệu thật.
+
 ## [3.3.0] — 2027-01-01 · Khu phố 3D sang PRESENT, bạc không cộng vào vàng
 **Changed:** khu phố 3D nằm ở đầu Finance PRESENT (`#street-slot` trong `finPresent.js`); Dashboard trở lại nền trời, đồng hồ, thời tiết như trước 3.2.0.
 **Fixed:** nút "+ Tài sản" chọn sẵn loại Vàng, gõ tên "Bạc…" mà không đổi loại thì món đó bị lưu là Vàng và không sửa được loại. Giờ `kindOf()` trong `finCalc.js` nhận loại theo tên khi tên chỉ nhắc một thứ; cửa sổ sửa có ô Loại.

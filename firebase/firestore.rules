@@ -1,0 +1,43 @@
+rules_version = '2';
+// Chỉ các Gmail có trong families/{fid}.members được đọc và ghi.
+// Danh sách Gmail nhập tay trong Firebase Console, không nằm trong code vì repo công khai.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /families/{fid} {
+      function members() { return get(/databases/$(db)/documents/families/$(fid)).data.members; }
+      function isMember() {
+        return request.auth != null && request.auth.token.email_verified == true
+          && request.auth.token.email in members();
+      }
+      // Người sửa phải là chính người đang đăng nhập, giờ sửa là giờ máy chủ.
+      function signed(x) {
+        return x.updatedBy == members()[request.auth.token.email] && x.updatedAt == request.time;
+      }
+      function shape(x) {
+        return x.keys().hasOnly(['d', 'rev', 'deleted', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+          && x.d is map && x.rev is int && x.deleted is bool;
+      }
+
+      allow get: if isMember();
+      allow list, write: if false;
+
+      match /{col}/{id} {
+        function known() {
+          return col in ['accounts', 'assets', 'debts', 'budgets', 'historyTx', 'forecasts', 'wishlist', 'funds', 'fundLogs', 'settings'];
+        }
+        allow read: if known() && isMember();
+        allow create: if known() && isMember() && shape(request.resource.data) && signed(request.resource.data)
+          && request.resource.data.rev == 1
+          && request.resource.data.createdBy == request.resource.data.updatedBy
+          && request.resource.data.createdAt == request.time;
+        // rev phải tăng đúng 1: máy giữ bản cũ sẽ bị từ chối thay vì ghi đè.
+        allow update: if known() && isMember() && shape(request.resource.data) && signed(request.resource.data)
+          && request.resource.data.rev == resource.data.rev + 1
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.createdAt == resource.data.createdAt;
+        // Xóa là đặt deleted = true để còn khôi phục được.
+        allow delete: if false;
+      }
+    }
+  }
+}

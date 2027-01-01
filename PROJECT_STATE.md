@@ -3,6 +3,8 @@
 
 **Knowledge (2026-12-31):** `js/knowledge/` + `css/knowledge.css`; dữ liệu `modules.knowledge.items` (link cũ vẫn ở `links`), ảnh trong IndexedDB `lifegame-experience-media`. Chưa giải quyết: chưa đồng bộ hai máy, chưa thử phát video thật. Bước tiếp: thử trên điện thoại.
 
+**Finance lên cloud, Phase 2 (2027-01-01):** Minh chọn Firebase. Đã có `firebase/firestore.rules`, `firebase/HUONG_DAN_FIREBASE.md` và `js/finance/finCloudPlan.js` (so sánh, gộp dữ liệu; **chưa nối vào app**). Chưa giải quyết: chưa có dự án Firebase, chưa thử với tệp sao lưu thật, 43 mục `plans` của bản cũ chưa nằm trong phần chuyển. Bước tiếp: Phase 3, gộp ASSETS và FUNDS thành một tab.
+
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, thư viện ngoài duy nhất là Three.js (`js/vendor/`, chỉ Finance PRESENT dùng), không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
 ```
