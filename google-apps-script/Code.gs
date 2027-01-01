@@ -64,7 +64,7 @@ function sheetToObjects(name) {
       const obj = {};
       headers.forEach((h, i) => {
         const v = row[i];
-        obj[h] = (v instanceof Date) ? Utilities.formatDate(v, "Asia/Ho_Chi_Minh", "yyyy-MM-dd") : v;
+        obj[h] = (Object.prototype.toString.call(v) === "[object Date]") ? Utilities.formatDate(v, "Asia/Ho_Chi_Minh", "yyyy-MM-dd") : v;
       });
       return obj;
     });

@@ -1,7 +1,7 @@
 // FINANCE MANAGEMENT SYSTEM – HIẾU & VI
 // Single Source of Truth schema & shared calculation helpers (7 modules).
 import { state } from "../store.js";
-import { ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, FUND_ORDER, fundBalance } from "./finCalc.js";
+import { dayOf, ensureOpening, wealth, ymOf, accountBalance, typeOf, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, FUND_ORDER, fundBalance } from "./finCalc.js";
 
 export const FIN_MODULES = [
   { id: "present", icon: "calendar-range", name: "PRESENT", vn: "Hiện tại", desc: "Tiền đang có và việc cần làm trong tháng" },
@@ -215,6 +215,8 @@ export function ensureFinanceSchema(f) {
   if (!f.settings) f.settings = d.settings;
   if (!f.ui) f.ui = d.ui;
   ["accounts", "assets", "debts", "budgets"].forEach(k => { if (!Array.isArray(f[k])) f[k] = []; });
+  // Dòng đã nhận ngày sai dạng từ Sheet (trước 3.10.1): đưa về đúng ngày Việt Nam
+  [["historyTx", "date"], ["fundLogs", "date"], ["forecasts", "expectedDate"]].forEach(([list, k]) => f[list].forEach(x => { if (String(x?.[k] || "").includes("T")) { x[k] = dayOf(x[k]); if (list !== "historyTx") x.month = x[k].slice(0, 7); } }));
   setupFunds(f);
   migrateWishlist(f);
   ensureOpening(f);

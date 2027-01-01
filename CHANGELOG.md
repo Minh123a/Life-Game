@@ -1,6 +1,9 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.10.1] — 2027-01-01 · Sửa ngày bị lùi một ngày
+**Fixed:** Apps Script trả ô ngày dạng ISO theo UTC (`2026-12-31T17:00:00.000Z` là 01/01 ở Việt Nam), app lấy 10 ký tự đầu nên lùi một ngày, ngày 01 rơi về tháng trước. `dayOf` đổi về ngày Việt Nam khi đồng bộ (thu chi, đóng quỹ, dự kiến, wishlist, kế hoạch) và sửa dòng đang sai trên máy. `Code.gs` nhận ra ô ngày chắc chắn hơn, không bắt buộc dán lại.
+
 ## [3.10.0] — 2027-01-01 · Một trang Tài sản & Quỹ, sửa lỗi mất dữ liệu
 **Fixed (mất dữ liệu):**
 - Tab APP_FUNDS thiếu dòng của một trong mười quỹ gốc thì app gỡ quỹ đó khỏi máy, nên Quỹ 2 và Quỹ 4 không còn chỗ nhập. Nay quỹ gốc luôn được giữ, quỹ đã bị gỡ tự trở lại với mức đóng cũ và được gửi lại lên Sheet (`setupFunds`, `mergeTable`).

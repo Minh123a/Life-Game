@@ -2,7 +2,7 @@
 // kéo dữ liệu về thì GỘP theo id, không bao giờ thay cả danh sách.
 // Không ghi mật khẩu dạng văn bản hoặc API secret vào frontend.
 import { state, save, refresh } from "../store.js";
-import { FUND_ORDER, TX_TYPES, ensureOpening, fundBalance, isSaving } from "./finCalc.js";
+import { dayOf, FUND_ORDER, TX_TYPES, ensureOpening, fundBalance, isSaving } from "./finCalc.js";
 import { DEFAULT_FUNDS, migrateWishlist, setupFunds } from "./finData.js";
 
 const SYNC_CFG_KEY = "FIN_HV_SYNC_CFG";
@@ -97,16 +97,16 @@ const optNum = v => (v === undefined || v === null || v === "" ? undefined : Num
 /* ---------- ánh xạ sheet ↔ danh sách trong state.finance ---------- */
 const TABLES = {
   HISTORY: { list: "historyTx", from: (x, o) => ({ ...keep(x, o, ["accountId", "toAccountId", "debtId", "createdAt"]),
-    id: String(x.id), date: String(x.date || ""), actor: x.actor || "Hiếu", payer: x.payer || x.actor || "Hiếu", scope: x.scope || "Cá nhân",
+    id: String(x.id), date: dayOf(x.date), actor: x.actor || "Hiếu", payer: x.payer || x.actor || "Hiếu", scope: x.scope || "Cá nhân",
     category: x.category || "Khác", content: String(x.content ?? ""), amount: n(x.amount), type: TX_TYPES.includes(x.type) ? x.type : "Chi", ...noteOf(x, o), updatedAt: x.updatedAt || "" }) },
   FORECAST: { list: "forecasts", from: x => ({
-    id: String(x.id), expectedDate: String(x.expectedDate || ""), month: String(x.month || "").slice(0, 7), content: String(x.content ?? ""), category: x.category || "Khác",
+    id: String(x.id), expectedDate: dayOf(x.expectedDate), month: dayOf(x.month || x.expectedDate).slice(0, 7), content: String(x.content ?? ""), category: x.category || "Khác",
     kind: x.kind || "Chi cố định", amount: n(x.amount), status: x.status || "Chưa thanh toán", historyId: x.historyId || "", note: String(x.note ?? "") }) },
   WISHLIST: { list: "wishlist", from: x => ({
     id: String(x.id), name: String(x.name ?? ""), group: x.group || "Cần thiết", estimatedPrice: n(x.estimatedPrice), priority: x.priority || "Trung bình",
-    deadline: String(x.deadline || ""), status: x.status || "Chưa mua", historyId: x.historyId || "", note: String(x.note ?? "") }) },
+    deadline: dayOf(x.deadline), status: x.status || "Chưa mua", historyId: x.historyId || "", note: String(x.note ?? "") }) },
   FUND_LOGS: { list: "fundLogs", from: (x, o) => ({ ...keep(x, o, ["accountId", "toAccountId", "createdAt"]),
-    id: String(x.id), date: String(x.date || ""), month: String(x.date || x.month || "").slice(0, 7), person: x.person, fundId: x.fundId, amount: n(x.amount), note: String(x.note ?? ""), synced: true }) },
+    id: String(x.id), date: dayOf(x.date), month: dayOf(x.date || x.month).slice(0, 7), person: x.person, fundId: x.fundId, amount: n(x.amount), note: String(x.note ?? ""), synced: true }) },
   FUNDS: { list: "funds", from: (x, o = {}) => ({
     ...o,
     opening: optNum(x.opening) ?? o.opening,
@@ -335,7 +335,7 @@ export function pullAllFromSheets() {
       (Array.isArray(d.config) ? d.config : []).forEach(c => { if (CONFIG[c.key] && !waiting("CONFIG", c.key)) f.config[CONFIG[c.key]] = n(c.value); });
       (Array.isArray(d.plan) ? d.plan : []).filter(p => p.section === "checklist").forEach(p => {
         const item = f.plan.checklist.find(x => x.id === String(p.id));
-        if (item && !waiting("PLAN", item.id)) { item.done = String(p.done).toUpperCase() === "TRUE"; item.completedDate = p.completedDate || ""; }
+        if (item && !waiting("PLAN", item.id)) { item.done = String(p.done).toUpperCase() === "TRUE"; item.completedDate = dayOf(p.completedDate); }
       });
       save();
       sendErr = null;
