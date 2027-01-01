@@ -1,4 +1,5 @@
 // FINANCE ACTIONS — Full CRUD, validation, duplicate protection, Forecast sync & Google Sheets sync
+import { backupNow, downloadXlsx } from "./finBackup.js";
 import { state, save, commit, refresh, FIN_PRE_KEY } from "../store.js";
 import { download } from "../backup.js";
 import { todayStr } from "./engine.js";
@@ -165,6 +166,8 @@ export function finAction(a, t) {
   if (a === "hvRestore") { restoreRemoved(+t.dataset.i); return true; }
   if (a === "hvDlPre") { download("finance-truoc-3.0.0.json", localStorage.getItem(FIN_PRE_KEY) || ""); return "handled"; }
   if (a === "hvDlSnapshot") { download("finance-truoc-dong-bo.json", localStorage.getItem(SNAPSHOT_KEY) || ""); return "handled"; }
+  if (a === "hvBackupSheet") { backupNow(); return "handled"; }
+  if (a === "hvBackupXlsx") { downloadXlsx(); return "handled"; }
   if (a === "hvExportJson") {
     const blob = new Blob([JSON.stringify(f, null, 2)], { type: "application/json" });
     const aEl = document.createElement("a");

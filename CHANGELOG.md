@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.5.0] — 2027-01-01 · Sao lưu Finance ra Google Sheet mới
+**Added:** nút "Sao lưu ra Google Sheet" và "Tải file Excel" trong Cài đặt Finance (`js/finance/finBackup.js`, `finXlsx.js`, `saveSheet` trong `driveApi.js`). Dùng kết nối Google Drive của Experience, quyền `drive.file`. Sheet nằm trong Drive của người bấm, mỗi máy một Sheet, mỗi ngày tự cập nhật một lần khi phiên Google còn hạn.
+**An toàn:** ghi xong đọc lại mã kiểm tra; dữ liệu hụt quá nửa thì hỏi trước khi ghi đè. Sheet cũ và cách đồng bộ cũ giữ nguyên.
+**Testing:** `node --test tests/*.mjs`; file Excel mở bằng openpyxl; luồng Google chạy với máy chủ giả. **Chưa thử với Google thật.**
+**Chưa có:** nhập lại dữ liệu từ Sheet (tab DATA giữ nguyên dữ liệu gốc để làm sau).
+
 ## [3.4.0] — 2027-01-01 · Gộp ASSETS và FUNDS (Phase 3)
 **Changed:** hai tab thành một tab "Tài sản & Quỹ" (`js/finance/finWealth.js`) có sáu phần: Tổng quan, Tài sản, Quỹ, Nợ, Mục tiêu, Lịch sử. `finAssets.js`, `finFunds.js` chỉ còn trả về các khung, cửa sổ và công thức giữ nguyên. Link `#finance/assets`, `#finance/funds` mở đúng phần.
 **Added:** biểu đồ phân bổ tài sản và quỹ, biến động tài sản theo ngày, lịch sử chung của mọi quỹ.

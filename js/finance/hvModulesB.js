@@ -1,4 +1,5 @@
 // HISTORY, FORECAST và Cài đặt
+import { backupInfo } from "./finBackup.js";
 import { state, PRE_KEY, PRE_VERSION, FIN_PRE_KEY } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, fmtDateVN, USERS, ensureFinanceSchema } from "./finData.js";
@@ -53,7 +54,7 @@ export function renderForecast() {
 
 export function renderFinSettings() {
   const f = F();
-  const cfg = getSyncCfg();
+  const cfg = getSyncCfg(), bk = backupInfo();
   const pendingCount = (f.sync?.pending || []).length, removed = f.sync?.removed || [];
   return `<div class="fhv-grid-2">
     <div class="fhv-card">
@@ -75,10 +76,13 @@ export function renderFinSettings() {
     </div>
 
     <div class="fhv-card">
-      <h3 class="fhv-card-title">Sao lưu</h3>
+      <h3 class="fhv-card-title"><span>Sao lưu</span>${bk.link ? `<span class="pm-btns"><a class="fhv-btn sm" href="${esc(bk.link)}" target="_blank" rel="noopener">Mở Sheet</a></span>` : ""}</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="fhv-btn pri" data-a="exportFull">Sao lưu đầy đủ</button></div>
+        ${bk.ready ? `<button class="fhv-btn pri" data-a="hvBackupSheet">Sao lưu ra Google Sheet</button>` : ""}
+        <button class="fhv-btn ${bk.ready ? "" : "pri"}" data-a="exportFull">Sao lưu đầy đủ</button></div>
+      <p class="pm-note">${bk.at ? `Google Sheet lần cuối: ${new Date(bk.at).toLocaleString("vi-VN")}, ${bk.rows} dòng.` : bk.ready ? "Chưa sao lưu ra Google Sheet lần nào." : "Muốn sao lưu ra Google Sheet, hãy kết nối Google Drive ở Experience trước."}</p>
       <details style="margin-top:14px"><summary>Bản khác</summary><div class="pm-btns" style="margin-top:10px">
+        <button class="fhv-btn" data-a="hvBackupXlsx">Tải file Excel</button>
         <button class="fhv-btn" data-a="hvExportJson">Xuất JSON Finance</button>
         ${localStorage.getItem(FIN_PRE_KEY) ? `<button class="fhv-btn" data-a="hvDlPre">Tải Finance trước bản 3.0.0</button>` : ""}
         ${localStorage.getItem(PRE_KEY) ? `<button class="fhv-btn" data-a="sfPre">Tải dữ liệu trước bản ${PRE_VERSION}</button>` : ""}
