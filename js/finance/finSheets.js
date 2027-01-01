@@ -3,6 +3,7 @@
 // Không ghi mật khẩu dạng văn bản hoặc API secret vào frontend.
 import { state, save, refresh } from "../store.js";
 import { dayOf, FUND_ORDER, TX_TYPES, ensureOpening, fundBalance, isSaving } from "./finCalc.js";
+import { cloudLinked } from "./finCloudState.js";
 import { DEFAULT_FUNDS, migrateWishlist, setupFunds } from "./finData.js";
 
 const SYNC_CFG_KEY = "FIN_HV_SYNC_CFG";
@@ -289,7 +290,7 @@ function mergeTable(sheet, rows) {
   s.removed.length = Math.min(s.removed.length, REMOVED_MAX);
   return res;
 }
-function fundsCustom() {
+export function fundsCustom() {
   const f = state.finance, def = new Map(DEFAULT_FUNDS().map(x => [x.id, x]));
   return f.fundLogs.length > 0 || f.funds.some(x => { const d = def.get(x.id); return !d || n(x.saved) || n(x.opening) || x.archived || ["fixHieu", "fixVi", "dueDay"].some(k => x[k] !== undefined && x[k] !== "") || ["name", "ratioHieu", "ratioVi", "target"].some(k => x[k] !== d[k]); });
 }
@@ -298,6 +299,7 @@ function snapshot(finance, force) {
   try { const at = new Date().toISOString(), old = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "{}").at || ""; if (force || old.slice(0, 10) !== at.slice(0, 10)) localStorage.setItem(SNAPSHOT_KEY, `{"at":"${at}","finance":${finance}}`); } catch { /* đầy bộ nhớ: phép gộp vẫn không xóa dữ liệu */ }
 }
 export function pullAllFromSheets() {
+  if (cloudLinked()) return flushPending(); // đã có kho chung: Sheet chỉ nhận bản sao, không ghi ngược vào app
   return serial(async () => {
     try {
       say("loading", "Đang đồng bộ với Google Sheets...");

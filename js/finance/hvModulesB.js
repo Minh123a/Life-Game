@@ -5,6 +5,8 @@ import { esc } from "../views.js";
 import { vnd, fmtDateVN, USERS, ensureFinanceSchema } from "./finData.js";
 import { todayStr } from "./engine.js";
 import { getSyncCfg, SPREADSHEET_URL, SNAPSHOT_KEY, hasSheetPass, sheetPassUser, sharing } from "./finSheets.js";
+import { cloudCard } from "./finCloudUi.js";
+import { cloudLinked } from "./finCloudState.js";
 import { renderEntryBoxes } from "./finEntry.js";
 import { moneyUi } from "./finMoney.js";
 import { amt, catOf, isGift, isGiftBack, monthSummary, typeOf, ymOf } from "./finCalc.js";
@@ -36,13 +38,14 @@ export function renderHistory() {
 
 export function renderFinSettings() {
   const f = F();
-  const cfg = getSyncCfg(), bk = backupInfo();
+  const linked = cloudLinked(), cfg = getSyncCfg(), bk = backupInfo();
   const pendingCount = (f.sync?.pending || []).length, removed = f.sync?.removed || [];
   return `<div class="fhv-grid-2">
+    ${cloudCard()}
     <div class="fhv-card">
       <h3 class="fhv-card-title"><span>Google Sheet</span><span class="pm-btns"><a class="fhv-btn sm" href="${SPREADSHEET_URL}" target="_blank" rel="noopener">Mở</a></span></h3>
       ${f.sync?.oldScript ? `<div class="fhv-alert warn"><span><b>Apps Script đang là bản cũ</b>, quỹ chưa sang máy kia.</span></div><details style="margin-bottom:12px"><summary>Cách cập nhật</summary><p class="pm-note">Mở Sheet, Tiện ích mở rộng, Apps Script, dán <a href="https://raw.githubusercontent.com/Minh123a/Life-Game/main/google-apps-script/Code.gs" target="_blank" rel="noopener">Code.gs mới</a>, lưu, rồi Deploy, Manage deployments, bút chì, New version, Deploy.</p></details>` : ""}
-      <button class="fhv-btn pri" data-a="hvPullSheets">Đồng bộ ngay</button>
+      ${linked ? `<p class="pm-note">Đã có dữ liệu chung, nên Sheet chỉ nhận bản sao. Sửa hoặc xóa trên Sheet không đổi trong app.</p>` : ""}<button class="fhv-btn pri" data-a="hvPullSheets">${linked ? "Gửi bản sao ngay" : "Đồng bộ ngay"}</button>
       <details style="margin-top:14px" ${cfg.scriptUrl ? "" : "open"}><summary>Kết nối</summary>
       <label class="fhv-field" style="margin:10px 0">URL Google Apps Script Web App
         <input id="sync-url" class="fhv-in" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(cfg.scriptUrl || "")}"/>
@@ -54,7 +57,7 @@ export function renderFinSettings() {
       <div class="fhv-alert ${f.sync?.status === "error" ? "bad" : f.sync?.status === "ok" ? "ok" : "info"}" style="margin-top:12px;margin-bottom:0">
         <span>${esc(f.sync?.message || "Sẵn sàng.")}${pendingCount ? ` (${pendingCount} mục chờ gửi)` : ""}</span>
       </div>
-      ${cfg.scriptUrl ? `<p class="pm-note">Số dư: ${sharing() ? "đang đồng bộ" : "chỉ trên máy này"} <button type="button" class="fhv-btn sm" data-a="hvShare" data-v="${sharing() ? 0 : 1}">${sharing() ? "Ngừng" : "Bật đồng bộ"}</button></p>` : ""}
+      ${cfg.scriptUrl && !linked ? `<p class="pm-note">Số dư: ${sharing() ? "đang đồng bộ" : "chỉ trên máy này"} <button type="button" class="fhv-btn sm" data-a="hvShare" data-v="${sharing() ? 0 : 1}">${sharing() ? "Ngừng" : "Bật đồng bộ"}</button></p>` : ""}
     </div>
 
     <div class="fhv-card">

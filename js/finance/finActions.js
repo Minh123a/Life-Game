@@ -13,6 +13,8 @@ import {
   setSheetPass, restoreRemoved, setSharing, SNAPSHOT_KEY
 } from "./finSheets.js";
 
+import { cloudAction } from "./finCloudUi.js";
+import { BEFORE_KEY } from "./finCloud.js";
 import { fundsUi } from "./finFunds.js";
 import { moneyAction, moneyUi, syncFund, afterTxRemoved } from "./finMoney.js";
 import { OUT_TAG, isFundPlan, isOutside, fundBalance, fundFor, fundIdOf, isGift, isGiftBack, gifts, GIFT_FUND, defaultPlace, scopeFor, effects } from "./finCalc.js";
@@ -28,6 +30,8 @@ export function finAction(a, t) {
   ensureFinanceSchema(state.finance);
   const f = state.finance;
   if (a.startsWith("hvm")) return moneyAction(a, t);
+  if (a === "hvcBefore") { download("life-game-finance-truoc-kho-chung.json", localStorage.getItem(BEFORE_KEY)); return "handled"; }
+  if (a.startsWith("hvc")) return cloudAction(a, t);
 
   if (a === "hvResetFilter") { Object.assign(f.filters, { person: "all", type: "", search: "" }); return true; }
   if (a === "hvPerson") { f.ui.person = person(t); return true; }

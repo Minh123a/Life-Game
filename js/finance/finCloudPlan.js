@@ -1,6 +1,6 @@
 // CHUYỂN FINANCE LÊN CLOUD: so sánh và gộp dữ liệu. Chỉ tính toán, không gọi mạng, không đọc ghi state.
 // Nguyên tắc: không tự ghi đè, không tự bỏ dòng nào. Chỗ nào không chắc thì trả về để người dùng chọn.
-import { accountBalance, assetValue, debtLeft, fundBalance, kindOf, wealth } from "./finCalc.js";
+import { FUND_ORDER, accountBalance, assetValue, debtLeft, fundBalance, kindOf, wealth } from "./finCalc.js";
 
 export const LISTS = ["accounts", "assets", "debts", "budgets", "historyTx", "forecasts", "wishlist", "funds", "fundLogs"];
 const OWNED = ["accounts", "assets", "debts"]; // thiếu chủ nghĩa là chưa xác nhận
@@ -85,7 +85,12 @@ function relink(row, alias) {
 /** Ghép các dòng thành dữ liệu Finance mới. Mục chưa xác nhận và phần riêng của máy lấy từ bản gốc, bản gốc không bị sửa. */
 export function build(f, rows, held = []) {
   const out = clone(f);
-  LISTS.forEach(col => { out[col] = [...rows, ...held].filter(r => r.col === col).map(r => clone(r.row)); });
+  // Giữ thứ tự đang có trên máy; quỹ theo số quỹ; thu chi và đóng quỹ tải về máy mới thì mới nhất nằm trên.
+  const last = 1e9, rank = (list, id) => { const i = list.indexOf(id); return i < 0 ? last : i; };
+  LISTS.forEach(col => {
+    const had = (f[col] || []).map(x => x.id);
+    out[col] = [...rows, ...held].filter(r => r.col === col).map(r => clone(r.row)).sort((a, b) => (col === "funds" ? rank(FUND_ORDER, a.id) - rank(FUND_ORDER, b.id) : 0) || rank(had, a.id) - rank(had, b.id) || (["historyTx", "fundLogs"].includes(col) && !had.length ? String(b.date).localeCompare(String(a.date)) : 0));
+  });
   const set = id => rows.find(r => r.col === "settings" && r.id === id)?.row;
   if (set("config")) out.config = clone(set("config"));
   if (set("plan")) out.plan = clone(set("plan"));

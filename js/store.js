@@ -91,6 +91,9 @@ function load() {
   return fromOld() || defaultState();
 }
 
+const savers = new Set();
+/** Báo sau mỗi lần nội dung lưu có thay đổi, cho phần đồng bộ. */
+export const afterSave = fn => savers.add(fn);
 let seen = null; try { seen = localStorage.getItem(KEY); } catch { /* trình duyệt chặn bộ nhớ */ }
 export const state = load();
 ensureFinanceSchema(state.finance);
@@ -112,7 +115,7 @@ function catchUp() {
 export function save() {
   if (health.blocked) return false;
   catchUp();
-  const txt = JSON.stringify(state), put = () => { localStorage.setItem(KEY, txt); seen = base = txt; health.saveError = ""; return true; };
+  const txt = JSON.stringify(state), changed = txt !== seen, put = () => { localStorage.setItem(KEY, txt); seen = base = txt; health.saveError = ""; if (changed) savers.forEach(f => f()); return true; };
   try { return put(); } catch { /* thử lại bên dưới */ }
   try { localStorage.removeItem("LIFE_GAME_FIN_BEFORE_SYNC"); return put(); } // nhường chỗ của bản chụp tạm
   catch (e) { health.saveError = e?.message || "Lỗi lưu"; return false; }

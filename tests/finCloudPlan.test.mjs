@@ -60,3 +60,8 @@ test("cấu hình loại chi trừ quỹ nào đi theo lên cloud và về lại
   const f = base(); f.catFund = { "Di chuyển": "" };
   assert.deepEqual(P.build(base(), up(f)).catFund, { "Di chuyển": "" });
 });
+
+test("máy trắng tải về: quỹ đúng số thứ tự, khoản mới nhất nằm trên", () => {
+  const R = (col, row) => ({ col, id: row.id, row }), g = P.build({ funds: [], historyTx: [] }, [R("funds", { id: "fund_muncuoi" }), R("funds", { id: "pjx" }), R("funds", { id: "fund_chung" }), R("historyTx", { id: "a", date: "2026-01-01" }), R("historyTx", { id: "b", date: "2026-02-01" })]);
+  assert.deepEqual(g.funds.map(x => x.id), ["fund_chung", "fund_muncuoi", "pjx"]); assert.deepEqual(g.historyTx.map(x => x.id), ["b", "a"]);
+});
