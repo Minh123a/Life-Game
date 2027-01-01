@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.13.0] — 2027-01-01 · Khu phố đông vui hơn
+**Added:** gian Cho thuê đang xây (dự kiến 3/2027, không có số tiền); tổng lãi tiết kiệm đến hôm nay; hàng Thu, Chi, Còn lại của tháng đang xem; khách mua hàng, Quỹ 1 và Quỹ 2 đến thu tiền; mưa nhiều mức, sương mù, tia nắng, lá bay theo gió, sét (`js/street/streetLife.js`).
+**Changed:** tiền công mỗi ngày chia 26 ngày công (`WORKDAYS`) thay cho số ngày của tháng.
+**Cách tính:** tổng lãi cộng từ ngày gửi từng khoản đến hôm nay, dừng ở ngày đáo hạn, bỏ khoản đã rút. Đây là lãi dự kiến. Nhân vật chỉ là hình ảnh, không ghi giao dịch.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px: nắng, mưa, sương mù, tối, mở thẻ, dữ liệu không đổi. Chưa thử Safari và điện thoại thật.
+
 ## [3.12.0] — 2027-01-01 · Giao diện mới cho Tài sản & Quỹ
 **Changed:** trang tổng quát (`finBoard.js`, `finWealth.js`) từ bảng sang ô có biểu tượng, số lớn, thanh và vòng tiến độ. Đầu trang là ô tài sản ròng có đường biến động và biểu đồ "Tài sản đang ở đâu". Kiểu dáng ở `css/finance-board.css`. Số nào bằng 0 thì ẩn bớt dòng phụ. Cách tính, dữ liệu, sáu phần và thứ tự giữ nguyên.
 

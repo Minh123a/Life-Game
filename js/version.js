@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.12.0";
+export const VERSION = "3.13.0";
 export const RELEASE_DATE = "2027-01-01";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.13.0", date: "2027-01-01", title: "Khu phố đông vui hơn", summary: "Tiền công chia 26 ngày, tổng lãi tiết kiệm đến hôm nay, nhà cho thuê đang xây, khách mua hàng, Quỹ 1 và Quỹ 2 đến thu tiền.",
+    added: ["Gian Cho thuê đang xây, dự kiến tháng 3/2027.", "Tổng lãi tiết kiệm dự kiến tính đến hôm nay.", "Thu, Chi, Còn lại của tháng ngay trên khu phố.", "Khách vào mua hàng, Quỹ 1 và Quỹ 2 thỉnh thoảng đến thu tiền.", "Mưa phùn đến mưa to, sương mù, nắng, gió, sét theo thời tiết thật."], improved: ["Tiền công mỗi ngày chia 26 ngày công."], fixed: [], milestone: "" },
   { v: "3.12.0", date: "2027-01-01", title: "Giao diện mới cho Tài sản & Quỹ", summary: "Bảng chữ thành ô có biểu tượng, số lớn, thanh và vòng tiến độ. Cách tính và dữ liệu giữ nguyên.",
     added: ["Ô tài sản ròng có đường biến động, biểu đồ tài sản nằm ngay đầu trang."], improved: ["Sáu phần của trang tổng quát trên máy tính và điện thoại."], fixed: [], milestone: "" },
   { v: "3.11.0", date: "2027-01-01", title: "Dự kiến 3 tháng có Thu, Chi, Còn lại", summary: "Bỏ tab FORECAST. Dự kiến nằm trong Tài sản & Quỹ, bấm từng tháng để xem từng khoản.",

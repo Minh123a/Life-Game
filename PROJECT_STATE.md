@@ -1,5 +1,5 @@
 # PROJECT_STATE — LIFE GAME
-> Cập nhật: 2026-12-31 · Phiên bản code: **v3.12.0** (v3.12.0: giao diện mới cho Tài sản & Quỹ · v3.11.0: bỏ tab FORECAST, dự kiến 3 tháng có Thu, Chi, Còn lại · v3.10.1: sửa ngày bị lùi khi đồng bộ · v3.10.0: một trang Tài sản & Quỹ, sửa lỗi mất dữ liệu · v3.9.0: trang tổng quát · v3.8.0: giá vàng bạc theo số chỉ · v3.7.0: dọn mục cũ, xóa nhiều và khôi phục · v3.6.0: hai quỹ chi tiêu tự trừ theo danh mục · v3.5.0: sao lưu Finance ra Google Sheet mới · v3.4.0: gộp ASSETS và FUNDS thành tab Tài sản & Quỹ · v3.3.0: khu phố 3D sang PRESENT, sửa loại vàng bạc · v3.2.0: khu phố 3D trên Dashboard · v3.1.0: Finance tối giản, ấn vào mới hiện chi tiết · v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
+> Cập nhật: 2026-12-31 · Phiên bản code: **v3.13.0** (v3.13.0: khu phố có nhà cho thuê, khách, Quỹ 1 và Quỹ 2, tiền công chia 26 ngày · v3.12.0: giao diện mới cho Tài sản & Quỹ · v3.11.0: bỏ tab FORECAST, dự kiến 3 tháng có Thu, Chi, Còn lại · v3.10.1: sửa ngày bị lùi khi đồng bộ · v3.10.0: một trang Tài sản & Quỹ, sửa lỗi mất dữ liệu · v3.9.0: trang tổng quát · v3.8.0: giá vàng bạc theo số chỉ · v3.7.0: dọn mục cũ, xóa nhiều và khôi phục · v3.6.0: hai quỹ chi tiêu tự trừ theo danh mục · v3.5.0: sao lưu Finance ra Google Sheet mới · v3.4.0: gộp ASSETS và FUNDS thành tab Tài sản & Quỹ · v3.3.0: khu phố 3D sang PRESENT, sửa loại vàng bạc · v3.2.0: khu phố 3D trên Dashboard · v3.1.0: Finance tối giản, ấn vào mới hiện chi tiết · v3.0.0: Finance nối 6 mục, giao diện mới · v2.22.0: gộp Quỹ và Mục tiêu, sổ Mừng cưới · v2.21.0: Finance PRESENT và FUNDS mới · v2.20.0: Bảo vệ dữ liệu + hai ô nhập Hiếu/Vi · v2.18.0: Experience Google Drive · v2.17.0: Experience v1.0 · v2.15–2.16.1: Goals Planner v3 + Weekly Table + 3-Month Calendar · v2.11–2.14.0: Premium UI GĐ1–GĐ4 · v2.10.0: Development Center · v2.9.0: Sky/Weather Hero · v2.3–2.8.0: Finance lõi + Accounts/Transactions + Plans/Debts · v2.7.0: Relationships · v2.1–2.2.0: Hero Profile + Command Dashboard)
 
 **Knowledge (2026-12-31):** `js/knowledge/` + `css/knowledge.css`; dữ liệu `modules.knowledge.items` (link cũ vẫn ở `links`), ảnh trong IndexedDB `lifegame-experience-media`. Chưa giải quyết: chưa đồng bộ hai máy, chưa thử phát video thật. Bước tiếp: thử trên điện thoại.
 
@@ -35,7 +35,7 @@ js/goals/          goalsData.js, goalsActions.js, goalsView.js, goalsStyle.js
 js/experience/     expData.js, expMedia.js, expCloud.js, expActions.js, expView.js, expStyle.js
 js/relationships/  relData.js, relActions.js, relView.js
 js/dev/            devData.js, devSeed.js, devActions.js, devView.js
-js/street/         streetData.js (số liệu), skyLight.js (ánh sáng), street3d.js (cảnh), streetHero.js (nhãn, thẻ)
+js/street/         streetData.js (số liệu), skyLight.js (ánh sáng), street3d.js (cảnh), streetLife.js (người qua lại, nhà đang xây, thời tiết), streetHero.js (nhãn, thẻ)
 js/weather/        clock.js, sky.js, skyHero.js, weatherService.js
 js/cloud/          driveApi.js (OAuth Google Drive độc lập app)
 ```
@@ -128,6 +128,7 @@ Gửi: ZIP repo mới nhất + 4 file tài liệu, và nói: *"Đọc AI_INSTRUC
 
 ## 6b0. Khu phố 3D (v3.2.0; từ v3.3.0 nằm ở đầu Finance PRESENT)
 - Dashboard dùng nền trời cũ (`sky.js`, mục 6b); khu phố cũng dùng nền đó khi máy không có WebGL. Chỉnh nhân vật, nhà cửa ở `street3d.js`; không tính tiền ở đó.
+- v3.13.0: số ngày công `WORKDAYS` và tháng dự kiến cho thuê `RENT` nằm trong `streetData.js`. Có tiền thuê thật thì sửa gian Cho thuê để đọc từ thu chi.
 - Chưa giải quyết: chưa thử Safari và điện thoại thật; chưa có lịch sử giá nên vàng bạc không có số lời lỗ theo ngày.
 - Bước tiếp theo: Minh dùng thử, góp ý hình dáng nhân vật và độ mượt trên điện thoại.
 

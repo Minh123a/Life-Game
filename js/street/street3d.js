@@ -2,6 +2,7 @@
 // Nhà cửa đứng yên được gộp thành vài khối lớn để điện thoại chạy nhẹ; chỉ nhân vật, xe, mây, mưa là chuyển động.
 import * as T from "../vendor/three.module.min.js";
 import { mix } from "./skyLight.js";
+import { makeCollectors, makeCustomers, makeRent, makeWeather } from "./streetLife.js";
 
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const rng = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(20261);
@@ -30,7 +31,7 @@ class Batch {
 }
 function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
 const glowTex = () => canvasTex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.25, "rgba(255,255,255,.45)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, w); });
-const signTex = (text, bg, fg) => canvasTex(512, 128, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = fg; g.font = `800 ${text.length > 6 ? 66 : 80}px "Segoe UI",system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, w / 2, h / 2 + 5); });
+const signTex = (text, bg, fg, W = 512, px = 0) => canvasTex(W, 128, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = fg; g.font = `800 ${px || (text.length > 6 ? 66 : 80)}px "Segoe UI",system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, w / 2, h / 2 + 5); });
 
 export function createStreet(canvas, { small = false } = {}) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
@@ -64,14 +65,15 @@ export function createStreet(canvas, { small = false } = {}) {
     }
     if (k % 3 === 0) S.add(G.cyl(.34, .34, .7), "#c7d0d8", x + w * .15, h + .6, z); else if (k % 3 === 1) S.box(w * .5, .6, 1.4, mix(c, "#000000", .12), x - w * .1, h + .4, z - .4);
   }
-  let x0 = 7.35; [[2.3, 4], [2.6, 3], [2, 5], [2.5, 3], [2.2, 4], [2.6, 5], [2.4, 3], [2.2, 4]].forEach(([w, f], i) => { tube(x0 + w / 2, w, f, -2.6, i); tube(-x0 - w / 2, w, ((f + i) % 3) + 3, -2.6, i + 3); x0 += w; });
+  let x0 = 9.6; [[2.3, 4], [2.6, 3], [2, 5], [2.5, 3], [2.2, 4], [2.6, 5], [2.4, 3], [2.2, 4]].forEach(([w, f], i) => { tube(x0 + w / 2, w, f, -2.6, i); tube(-x0 - w / 2, w, ((f + i) % 3) + 3, -2.6, i + 3); x0 += w; });
   // dãy phố phía sau và nhà cao tầng xa
   const far = new Batch(), farWin = new Batch();
   for (let i = 0, x = -34; x < 34; i++) { const w = 2.4 + rng() * 2.4, h = 4.6 + rng() * 2.6; far.box(w, h, 3, mix(PAL[i % 8], "#8fa3b8", .45), x + w / 2, h / 2, -9 - rng() * 2); for (let y = 4.2; y < h - .5; y += 1.1) for (let q = x + .5; q < x + w - .3; q += .8) if (rng() < .4) farWin.box(.34, .5, .06, "#ffe2a8", q, y, -7.4); x += w + .15; }
   for (let i = 0; i < 12; i++) { const x = -52 + i * 9.4 + rng() * 4, w = 2.6 + rng() * 2, h = 8 + rng() * 6.5; far.box(w, h, 4, "#8ba0bb", x, h / 2, -26 - rng() * 5); for (let y = 6; y < h - 1; y += 1.3) for (let q = -w / 2 + .5; q < w / 2 - .3; q += .8) if (rng() < .42) farWin.box(.36, .56, .06, "#ffd998", x + q, y, -23.5); }
   scene.add(far.mesh(mat, 0)); const farWinM = farWin.mesh(new T.MeshBasicMaterial({ vertexColors: true, transparent: true }), 0); scene.add(farWinM);
 
-  /* ---------- ba cửa hàng ---------- */
+  /* ---------- ba cửa hàng và nhà cho thuê đang xây ---------- */
+  const SX = { gold: -7.05, silver: -2.35, saving: 2.35, rent: 7.05 };
   const shops = {}, signs = [];
   function shop(id, x, o) {
     const w = 4.5, d = 4.6, z = -2.7, f = z + d / 2;
@@ -85,18 +87,19 @@ export function createStreet(canvas, { small = false } = {}) {
     const sh = shut.mesh(mat); sh.visible = false; scene.add(sh); shops[id] = { shut: sh, x };
     for (const s of [-1, 1]) S.add(G.cyl(.2, .15, .34), "#b9633f", x + s * 2, .28, f + .4).add(G.ball(.3, 1), "#4f9a56", x + s * 2, .66, f + .4);
   }
-  shop("gold", -4.8, { wall: "#fbe3ae", trim: "#b9791f", awn: "#e0a02c", text: "VÀNG", sbg: "#7a2418", sfg: "#ffd874" });
-  shop("silver", 0, { wall: "#dbe4ee", trim: "#64748b", awn: "#5f7fa8", text: "BẠC", sbg: "#22324a", sfg: "#eaf2ff" });
-  shop("saving", 4.8, { wall: "#f7dfe0", trim: "#c0697d", awn: "#e2798f", text: "TIẾT KIỆM", sbg: "#5c2140", sfg: "#ffd9e4" });
+  shop("gold", SX.gold, { wall: "#fbe3ae", trim: "#b9791f", awn: "#e0a02c", text: "VÀNG", sbg: "#7a2418", sfg: "#ffd874" });
+  shop("silver", SX.silver, { wall: "#dbe4ee", trim: "#64748b", awn: "#5f7fa8", text: "BẠC", sbg: "#22324a", sfg: "#eaf2ff" });
+  shop("saving", SX.saving, { wall: "#f7dfe0", trim: "#c0697d", awn: "#e2798f", text: "TIẾT KIỆM", sbg: "#5c2140", sfg: "#ffd9e4" });
+  const kit = { T, G, Batch, scene, mat, S, signTex, signs, rng, small }, rentFrame = makeRent(kit, SX.rent);
 
   /* ---------- cây, đèn, dây điện, đồ trên phố ---------- */
   const tree = (x, z, k = 1) => { S.add(G.cyl(.1 * k, .15 * k, 1.5 * k, 7), "#7b5b43", x, .8 * k, z); [[0, 2.1, 0, .85], [-.5, 1.75, .15, .6], [.52, 1.8, -.1, .62], [.1, 2.6, -.1, .55]].forEach(([a, b, c, r], i) => S.add(G.ball(r * k, 1), ["#5fa659", "#4d9150", "#6db562", "#7cc06c"][i], x + a * k, b * k, z + c * k, i, i * 2)); };
-  [[-2.4, 2.05], [2.4, 2.05], [-7.5, 2.05], [7.5, 2.05], [12.6, 2.05], [-12.6, 2.05], [17.5, 2.05], [-17.5, 2.05]].forEach(([x, z], i) => tree(x, z, .82 + (i % 3) * .08));
+  [[-4.7, 2.05], [0, 2.05], [-9.6, 2.05], [9.9, 2.05], [14.2, 2.05], [-14.2, 2.05], [18.5, 2.05], [-18.5, 2.05]].forEach(([x, z], i) => tree(x, z, .82 + (i % 3) * .08));
   [[-9.4, 11.6, 1.1], [9.6, 11.8, 1.15], [-15, 11.4, 1.2], [15.4, 11.4, 1.1]].forEach(a => tree(...a));
   for (let i = 0; i < 26; i++) S.add(G.ball(.32, 0), i % 4 ? "#5b9f57" : ["#f08aa0", "#ffd166"][i % 2], -19 + i * 1.52, .2, 11.5 + (i % 2) * .3, i);
-  const LAMPS = [-7.4, 7.4], pools = [], halos = [], points = [];
+  const LAMPS = [-9.3, 9.3], pools = [], halos = [], points = [];
   const pool = new T.MeshBasicMaterial({ map: glow, color: "#ffb866", transparent: true, depthWrite: false, blending: T.AdditiveBlending });
-  [...LAMPS, -14.8, 14.8].forEach((x, i) => {
+  [...LAMPS, -16, 16].forEach((x, i) => {
     S.add(G.cyl(.06, .09, 3.9, 8), "#33404f", x, 2, 8.35).box(.08, .08, 1.1, "#33404f", x, 3.95, 7.85).box(.34, .1, .5, "#33404f", x, 3.92, 7.35); LB.box(.26, .06, .4, "#ffffff", x, 3.85, 7.35);
     const p = new T.Mesh(new T.PlaneGeometry(7, 4.6), pool); p.rotation.x = -PI / 2; p.position.set(x, .16, 7); scene.add(p); pools.push(p);
     const h = new T.Sprite(glowMat("#ffc27a")); h.scale.set(2.6, 2.6, 1); h.position.set(x, 3.8, 7.35); scene.add(h); halos.push(h);
@@ -104,12 +107,12 @@ export function createStreet(canvas, { small = false } = {}) {
   });
   { const l = new T.PointLight("#ffb46a", 0, 11, 1.6); l.position.set(0, 3.6, 6.4); scene.add(l); points.push(l); } // ánh đèn lồng giữa phố
   const shopGlow = Object.values(shops).map(s => { const l = new T.Mesh(new T.PlaneGeometry(5.4, 4), pool.clone()); l.material.color.set("#ffc98a"); l.rotation.x = -PI / 2; l.position.set(s.x, .14, 1.1); scene.add(l); s.glow = l; return l; });
-  for (const x of [-10, 10]) { S.box(.2, 6, .2, "#8b8f94", x, 3, 2.2).box(1.5, .1, .1, "#6b7280", x, 5.5, 2.2).box(1.1, .1, .1, "#6b7280", x, 5.1, 2.2); }
-  const wires = []; for (let k = 0; k < 4; k++) for (const [a, b] of [[-30, -10], [-10, 10], [10, 30]]) for (let i = 0; i < 14; i++) { const at = u => [a + (b - a) * u, (k < 2 ? 5.55 : 5.15) - Math.sin(PI * u) * (.8 + k * .13), 2.2 + (k % 2 - .5) * .7]; wires.push(...at(i / 14), ...at((i + 1) / 14)); }
+  for (const x of [-11.8, 11.8]) { S.box(.2, 6, .2, "#8b8f94", x, 3, 2.2).box(1.5, .1, .1, "#6b7280", x, 5.5, 2.2).box(1.1, .1, .1, "#6b7280", x, 5.1, 2.2); }
+  const wires = []; for (let k = 0; k < 4; k++) for (const [a, b] of [[-32, -11.8], [-11.8, 11.8], [11.8, 32]]) for (let i = 0; i < 14; i++) { const at = u => [a + (b - a) * u, (k < 2 ? 5.55 : 5.15) - Math.sin(PI * u) * (.8 + k * .13), 2.2 + (k % 2 - .5) * .7]; wires.push(...at(i / 14), ...at((i + 1) / 14)); }
   const wg = new T.BufferGeometry(); wg.setAttribute("position", new T.Float32BufferAttribute(wires, 3)); scene.add(new T.LineSegments(wg, new T.LineBasicMaterial({ color: "#39414d", transparent: true, opacity: .55 })));
   // đèn lồng căng ngang phố
   const LANT = ["#e5533d", "#f0a33a", "#e5533d", "#d94f7a"];
-  for (let i = 0; i < 9; i++) { const u = i / 8, x = -7 + u * 14, y = 4.75 - Math.sin(PI * u) * .55; LB.add(G.ball(.17, 1), LANT[i % 4], x, y, .7, 0, 0, 0, 1, 1.15, 1); S.box(.1, .05, .1, "#c9973b", x, y + .2, .7); }
+  for (let i = 0; i < 9; i++) { const u = i / 8, x = -9 + u * 18, y = 4.75 - Math.sin(PI * u) * .55; LB.add(G.ball(.17, 1), LANT[i % 4], x, y, .7, 0, 0, 0, 1, 1.15, 1); S.box(.1, .05, .1, "#c9973b", x, y + .2, .7); }
   // ghế, chỗ làm của Hiếu và Vi
   S.box(2.3, .1, .6, "#a56f45", 0, .62, 9.5).box(2.3, .55, .08, "#a56f45", 0, 1.02, 9.19, -.14); for (const s of [-1, 1]) S.box(.1, .5, .5, "#3e4754", s * .95, .36, 9.45);
   const HX = -2.95, VX = 2.95, PZ = 9.3;
@@ -151,14 +154,14 @@ export function createStreet(canvas, { small = false } = {}) {
     const limb = (lx, ly, len, r) => part(b => b.add(G.cyl(r, r, len, 6), c, 0, -len / 2).add(G.ball(r * 1.6, 1), "#ffffff", 0, -len), body, lx, ly, 0);
     scene.add(g); return { g, body, face, limb };
   }
-  const gold = buddy(-4.8, 1.25, b => { b.add(new T.CylinderGeometry(.44, .66, .86, 4, 1), "#ffc832", 0, .48, 0, 0, PI / 4, 0, 1.12, 1, .72).box(.68, .06, .4, "#ffe58c", 0, .93, 0).add(G.cyl(.25, .3, .2, 12), "#ffffff", 0, 1.04).add(G.ball(.3, 1), "#ffffff", 0, 1.22, 0, 0, 0, 0, 1, .7, 1); }, "#e2a51c");
+  const gold = buddy(SX.gold, 1.25, b => { b.add(new T.CylinderGeometry(.44, .66, .86, 4, 1), "#ffc832", 0, .48, 0, 0, PI / 4, 0, 1.12, 1, .72).box(.68, .06, .4, "#ffe58c", 0, .93, 0).add(G.cyl(.25, .3, .2, 12), "#ffffff", 0, 1.04).add(G.ball(.3, 1), "#ffffff", 0, 1.22, 0, 0, 0, 0, 1, .7, 1); }, "#e2a51c");
   gold.f = gold.face(.62, .37); gold.aL = gold.limb(.55, .6, .36, .06); gold.aR = gold.limb(-.55, .6, .36, .06); gold.limb(.22, .08, .36, .07); gold.limb(-.22, .08, .36, .07);
   part(b => b.add(G.cyl(.035, .035, .55, 6), "#8a5a34", 0, 0, .2, PI / 2).box(.16, .18, .32, "#64748b", 0, 0, .46, PI / 2), gold.aR, 0, -.38, 0);
-  const anvil = part(b => b.box(.34, .4, .4, "#475569", 0, .3).box(.86, .2, .44, "#64748b", 0, .58).box(.42, .1, .22, "#ffd45c", 0, .72), scene, -5.95, .1, 1.75);
-  const silver = buddy(0, 1.25, b => { b.add(G.cyl(.56, .56, .24, 24), "#dfe7f0", 0, .6, 0, PI / 2).add(G.ring(.52, .06), "#b4c0ce", 0, .6, .11).add(G.ring(.52, .06), "#b4c0ce", 0, .6, -.11).box(.7, .12, .32, "#3f5f8a", 0, 1.08, 0).box(.8, .05, .5, "#3f5f8a", 0, 1.02, .1); }, "#9fb0c3");
+  const anvil = part(b => b.box(.34, .4, .4, "#475569", 0, .3).box(.86, .2, .44, "#64748b", 0, .58).box(.42, .1, .22, "#ffd45c", 0, .72), scene, SX.gold - 1.15, .1, 1.75);
+  const silver = buddy(SX.silver, 1.25, b => { b.add(G.cyl(.56, .56, .24, 24), "#dfe7f0", 0, .6, 0, PI / 2).add(G.ring(.52, .06), "#b4c0ce", 0, .6, .11).add(G.ring(.52, .06), "#b4c0ce", 0, .6, -.11).box(.7, .12, .32, "#3f5f8a", 0, 1.08, 0).box(.8, .05, .5, "#3f5f8a", 0, 1.02, .1); }, "#9fb0c3");
   silver.f = silver.face(.66, .14); silver.aL = silver.limb(.58, .6, .36, .06); silver.aR = silver.limb(-.58, .6, .36, .06); silver.limb(.2, .1, .38, .07); silver.limb(-.2, .1, .38, .07);
-  const pot = part(b => b.add(G.cyl(.42, .36, .46, 14), "#8d9aab", 0, .72).add(G.cyl(.37, .37, .04, 14), "#fff4d8", 0, .95).box(.9, .4, .7, "#a56f45", 0, .28).add(G.cyl(.03, .03, .7, 6), "#d9a066", .1, 1.15, 0, 0, 0, -.35), scene, -.98, .1, 1.7);
-  const pig = buddy(4.8, 1.35, b => { b.add(G.ball(.62, 2), "#f79ab0", 0, .56, 0, 0, 0, 0, 1.08, .92, 1).add(G.cyl(.2, .22, .16, 14), "#f27f9a", 0, .5, .62, PI / 2).box(.34, .05, .1, "#7c2f45", 0, 1.13, 0); for (const s of [-1, 1]) b.add(G.ball(.035, 1), "#7c2f45", s * .075, .5, .71).add(G.cone(.17, .28, 4), "#f27f9a", s * .36, 1.08, .12, .2, 0, s * -.4); }, "#f27f9a");
+  const pot = part(b => b.add(G.cyl(.42, .36, .46, 14), "#8d9aab", 0, .72).add(G.cyl(.37, .37, .04, 14), "#fff4d8", 0, .95).box(.9, .4, .7, "#a56f45", 0, .28).add(G.cyl(.03, .03, .7, 6), "#d9a066", .1, 1.15, 0, 0, 0, -.35), scene, SX.silver - .98, .1, 1.7);
+  const pig = buddy(SX.saving, 1.35, b => { b.add(G.ball(.62, 2), "#f79ab0", 0, .56, 0, 0, 0, 0, 1.08, .92, 1).add(G.cyl(.2, .22, .16, 14), "#f27f9a", 0, .5, .62, PI / 2).box(.34, .05, .1, "#7c2f45", 0, 1.13, 0); for (const s of [-1, 1]) b.add(G.ball(.035, 1), "#7c2f45", s * .075, .5, .71).add(G.cone(.17, .28, 4), "#f27f9a", s * .36, 1.08, .12, .2, 0, s * -.4); }, "#f27f9a");
   pig.f = pig.face(.72, .56, .22); pig.limb(.3, .12, .3, .11); pig.limb(-.3, .12, .3, .11); pig.aL = pig.limb(.62, .6, .28, .07); pig.aR = pig.limb(-.62, .6, .28, .07);
 
   /* ---------- xe máy chạy ngang ---------- */
@@ -176,10 +179,9 @@ export function createStreet(canvas, { small = false } = {}) {
   const sp = []; for (let i = 0; i < 170; i++) sp.push(-75 + rng() * 150, 9 + rng() * 48, -70); const sg = new T.BufferGeometry(); sg.setAttribute("position", new T.Float32BufferAttribute(sp, 3)); const stars = new T.Points(sg, new T.PointsMaterial({ color: "#fff", size: 2.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false })); stars.renderOrder = -11; scene.add(stars);
   const cloudMat = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, fog: false }), clouds = [];
   for (let i = 0; i < 13; i++) { const b = new Batch(), k = 4 + Math.floor(rng() * 3); for (let j = 0; j < k; j++) b.add(G.ball(1.5 + rng() * 1.1, 2), "#ffffff", (j - k / 2) * 1.8, rng() * .8, rng(), 0, 0, 0, 1.15, .72, .8); const m = b.mesh(cloudMat, 0); m.scale.setScalar(.75 + rng() * .7); m.position.set(-50 + i * 8, 17.5 + (i % 4) * 3.1, -38 - (i % 3) * 4); scene.add(m); clouds.push({ m, v: .16 + rng() * .22 }); }
-  const rp = [], H = 14; for (let i = 0; i < (small ? 330 : 620); i++) { const x = -20 + rng() * 40, y = rng() * H, z = -4 + rng() * 20; for (const o of [0, H]) rp.push(x, y + o, z, x - .06, y + o + .5, z); }
-  const rg = new T.BufferGeometry(); rg.setAttribute("position", new T.Float32BufferAttribute(rp, 3)); const rain = new T.LineSegments(rg, new T.LineBasicMaterial({ color: "#dcecff", transparent: true, opacity: .5 })); rain.visible = false; rain.frustumCulled = false; scene.add(rain);
   const coinB = new Batch().add(G.cyl(.17, .17, .05, 16), "#ffcf3f", 0, 0, 0, PI / 2).add(G.cyl(.11, .11, .07, 4), "#fff0ae", 0, 0, 0, PI / 2), coinG = coinB.mesh(mat, 0).geometry, coins = { hieu: [], vi: [], saving: [] };
   for (const k in coins) for (let i = 0; i < 2; i++) { const m = new T.Mesh(coinG, lampMat.clone()); m.material.vertexColors = true; m.visible = false; scene.add(m); coins[k].push(m); }
+  const customers = makeCustomers(kit, SX), collect = makeCollectors(kit, coinG, Object.assign(lampMat.clone(), { vertexColors: true })), weather = makeWeather(kit, glow); let guest = ""; const guestAt = new T.Vector3();
   const steam = [0, 1, 2].map(() => { const s = new T.Sprite(new T.SpriteMaterial({ map: glow, color: "#fff", transparent: true, opacity: .4, depthWrite: false })); scene.add(s); return s; });
 
   const hemi = new T.HemisphereLight("#fff", "#8a7f70", 1), sun = new T.DirectionalLight("#fff", 2); sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; sun.shadow.radius = 4;
@@ -187,29 +189,30 @@ export function createStreet(canvas, { small = false } = {}) {
 
   /* ---------- vùng bấm ---------- */
   const spot = new T.MeshBasicMaterial({ visible: false }), hit = (id, w, h, d, x, y, z, parent = scene) => { const m = new T.Mesh(G.box(w, h, d), spot); m.position.set(x, y, z); m.userData.id = id; parent.add(m); return m; };
-  const hits = [hit("gold", 4.6, 4, 6.6, -4.8, 2, -1), hit("silver", 4.6, 4, 6.6, 0, 2, -1), hit("saving", 4.6, 4, 6.6, 4.8, 2, -1), hit("hieu", 1.6, 2.3, 1.4, 0, 1.1, 0, hieu.g), hit("vi", 1.6, 2.3, 1.4, 0, 1.1, 0, vi.g)];
+  const hits = [...Object.keys(SX).map(id => hit(id, 4.6, 4, 6.6, SX[id], 2, -1)), hit("hieu", 1.6, 2.3, 1.4, 0, 1.1, 0, hieu.g), hit("vi", 1.6, 2.3, 1.4, 0, 1.1, 0, vi.g)];
 
+  const guestHit = hit("", 1.3, 2.4, 1, 0, -50, 0); hits.push(guestHit);
   let W = 0, Hh = 0, env = null, data = null, hot = "", px = 0, cx = 0, dpr = 1, tNow = 0, mode = "work", baseY = 0, dist = 30, look = new T.Vector3(), dir = new T.Vector3(), slow = 0, seen = 0, lastFlash = 0, far0 = 17, expo = 1.2;
-  const pop = { gold: 0, silver: 0, saving: 0, hieu: 0, vi: 0 }, v3 = new T.Vector3(), ray = new T.Raycaster();
+  const pop = { gold: 0, silver: 0, saving: 0, hieu: 0, vi: 0, f1: 0, f2: 0 }, v3 = new T.Vector3(), ray = new T.Raycaster();
 
   function resize(w, h) {
     W = w; Hh = h; const wide = w / h, tall = clamp((1.5 - wide) / .7); dpr = Math.min(window.devicePixelRatio || 1, slow ? 1 : small ? 1.75 : 2);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = wide;
-    const v = Math.tan(cam.fov * PI / 360), pitch = .2 + tall * .07, needW = 7.15 / v / wide - 4, needH = 6.2 / v; dist = Math.max(needW, needH);
-    look.set(0, 3.05 + tall * 1.75, 3.6); far0 = Math.min(17, (dist + 64) * v * wide * .72); dir.set(0, Math.sin(pitch), Math.cos(pitch)); baseY = pitch; cam.updateProjectionMatrix(); placeOrb();
+    const v = Math.tan(cam.fov * PI / 360), pitch = .2 + tall * .07, needW = 8.9 / v / wide - 4, needH = 6.2 / v; dist = Math.max(needW, needH);
+    look.set(0, 3.05 + tall * 1.75, 3.6); far0 = Math.min(17, (dist + 64) * v * wide * .72); dir.set(0, Math.sin(pitch), Math.cos(pitch)); baseY = pitch; cam.updateProjectionMatrix(); placeOrb(); haze();
   }
   function setEnv(e) { // e: kết quả skyLight() + { mode, storm }
     env = e; mode = e.mode; const d = e.dark, wet = e.kind === "rain";
     sun.color.set(e.sun); sun.intensity = e.sunI; hemi.color.set(e.amb); hemi.groundColor.set(mix("#a08e78", "#2b2f52", clamp(d))); hemi.intensity = e.ambI; fill.intensity = clamp(d) * .7;
     const u = e.isDay ? e.day : e.moon, a = (u - .5) * 2; sun.position.set(a * 20, 9 + 15 * Math.sin(PI * u), 15); if (!e.isDay) sun.position.set(a * 12, 20, 14);
-    scene.fog.color.set(mix(e.hor, e.mid, .25)); scene.fog.near = wet ? 30 : 42; scene.fog.far = wet ? 72 : 100;
+    scene.fog.color.set(mix(e.hor, e.mid, .25)); haze();
     const veil = e.kind === "rain" ? 0 : e.kind === "cloud" ? .35 : 1, arc = Math.sin(PI * u); orbAt = [a, 12 + arc * 11]; placeOrb();
     orb.material.color.set(e.isDay ? mix("#ff9a52", "#fff7d2", clamp(e.e * 1.6)) : "#eef2ff"); orb.scale.setScalar(e.isDay ? 4.4 : 3.2); orb.material.opacity = veil; aura.material.color.set(e.isDay ? "#ffcf8a" : "#8fa4e8"); aura.scale.setScalar(e.isDay ? 26 : 15); aura.material.opacity = (e.isDay ? .75 : .5) * veil;
     stars.material.opacity = clamp(-e.e * 1.3 - .15) * veil;
     winLit.color.set(mix("#7fa6bf", "#ffce7a", clamp(d * 1.3))); winDark.color.set(mix("#86aec6", "#27304f", clamp(d * 1.2))); farWinM.material.opacity = clamp(d * 1.1 - .1); farWinM.visible = d > .1;
     lampMat.color.set(mix("#d8cfc0", "#fff1cf", clamp(d * 1.5))); signs.forEach(m => m.color.set(mix("#c9c9c9", "#ffffff", d)));
     points.forEach(p => (p.intensity = d * 26)); pool.opacity = clamp(d) * .42; pools.forEach(p => (p.visible = d > .05)); halos.forEach(h => { h.material.opacity = clamp(d) * .8; h.visible = d > .05; }); shopGlow.forEach(g => (g.material.opacity = clamp(d) * .5)); bikes.forEach(b => (b.l.material.opacity = clamp(d * 1.3)));
-    road.roughness = wet ? .32 : .95; road.metalness = wet ? .25 : 0; road.color.set(wet ? "#7d8796" : "#ffffff"); rain.visible = wet;
+    road.roughness = wet ? .32 : .95; road.metalness = 0; road.color.set(wet ? "#a3adbd" : "#ffffff"); weather.set(e);
     const n = wet ? 13 : e.kind === "cloud" ? 12 : 5; clouds.forEach((c, i) => (c.m.visible = i < n || (i * 5) % 13 < n)); cloudMat.color.set(mix(wet ? "#7c8898" : e.kind === "cloud" ? "#dfe5ec" : "#ffffff", "#39406b", clamp(-e.e * 1.4 + .1) * .85)); cloudMat.opacity = e.isDay ? .95 : .75;
     applyData(); seen = 0;
   }
@@ -219,6 +222,8 @@ export function createStreet(canvas, { small = false } = {}) {
     for (const [k, b] of [["gold", gold], ["silver", silver], ["saving", pig]]) { const s = data[k]; b.g.visible = s.has; shops[k].shut.visible = !s.has; shops[k].glow.visible = s.has && env.dark > .05; b.f.sad.visible = s.mood < 0; b.f.ok.visible = s.mood >= 0; }
     anvil.visible = data.gold.has; pot.visible = data.silver.has; steam.forEach(s => (s.visible = data.silver.has));
   }
+  /** Sương: độ xa tính theo khoảng cách máy quay để điện thoại (đứng xa hơn) không bị mờ. */
+  function haze() { if (!env) return; const c = +env.code, [a, b] = c === 45 || c === 48 ? [-5, 24] : env.kind === "rain" ? [5, 46] : [16, 74]; scene.fog.near = dist + a; scene.fog.far = dist + b; }
   const swing = (p, a) => { p.legL.rotation.x = a; p.legR.rotation.x = -a; p.armL.rotation.set(-a * .8, 0, 0); p.armR.rotation.set(a * .8, 0, 0); };
   function people(t) {
     const wet = env.kind === "rain", m = wet && mode === "work" ? "stroll" : mode;
@@ -240,14 +245,16 @@ export function createStreet(canvas, { small = false } = {}) {
     gold.aR.rotation.set(-.75 - s * 1.2, -.75, 0); gold.aL.rotation.x = -.5; gold.g.rotation.y = -.3; gold.body.position.y = .34 + s * .03;
     const c = night ? 0 : t * 2.6; silver.aR.rotation.set(-1.2 + Math.sin(c) * .22, .45 + Math.cos(c) * .25, 0); silver.aL.rotation.x = -.3; silver.g.rotation.y = -.35; silver.body.rotation.z = Math.sin(c) * .04; pot.rotation.y = c * .4;
     const j = night ? 0 : Math.max(0, Math.sin(t * 2.2)); pig.body.position.y = .34 + j * .12; pig.aL.rotation.z = .5 + j * .9; pig.aR.rotation.z = -.5 - j * .9; pig.g.rotation.y = Math.sin(t * .7) * .15; pig.body.scale.set(1, night ? 1 + Math.sin(t * 1.4) * .02 : 1, 1);
-    steam.forEach((q, i) => { const u = (t * .35 + i / 3) % 1; q.position.set(-.98 + Math.sin(u * 5 + i) * .12, 1.15 + u * 1.3, 1.7); q.scale.setScalar(.35 + u * .7); q.material.opacity = (1 - u) * .38; });
+    steam.forEach((q, i) => { const u = (t * .35 + i / 3) % 1; q.position.set(SX.silver - .98 + Math.sin(u * 5 + i) * .12, 1.15 + u * 1.3, 1.7); q.scale.setScalar(.35 + u * .7); q.material.opacity = (1 - u) * .38; });
     const rainWork = mode === "work" && env.kind !== "rain";
-    for (const [id, x, z, y, on] of [["hieu", hieu.g.position.x + .1, PZ - .35, 2.75, rainWork && data?.hieu.has], ["vi", vi.g.position.x, PZ - .3, 2.65, rainWork && data?.vi.has], ["saving", 4.8, 1.35, 0, data?.saving.earn && !night]])
+    for (const [id, x, z, y, on] of [["hieu", hieu.g.position.x + .1, PZ - .35, 2.75, rainWork && data?.hieu.has], ["vi", vi.g.position.x, PZ - .3, 2.65, rainWork && data?.vi.has], ["saving", SX.saving, 1.35, 0, data?.saving.earn && !night]])
       coins[id].forEach((m, i) => { const u = (t * .32 + i / 2) % 1; m.visible = !!on; if (!on) return; m.rotation.y = t * 4; if (id === "saving") { m.position.set(x, 3 - u * u * 1.45, z); m.material.opacity = 1; m.visible = u < .97; } else { m.position.set(x, y + u * .8, z); m.material.transparent = true; m.material.opacity = Math.sin(PI * u); } });
     bikes.forEach(b => { const x = ((t * b.speed + b.off) % 52) - 26; b.g.position.set(b.dir * x, -.05 + Math.abs(Math.sin(t * 9 + b.off)) * .015, b.z); });
     clouds.forEach(q => { q.m.position.x += q.v * Math.min(dt, .1); if (q.m.position.x > 54) q.m.position.x = -54; });
-    if (rain.visible) rain.position.y = -((t * 17) % H);
-    renderer.toneMappingExposure = expo; if (env.storm && t - lastFlash > 7) { lastFlash = t + Math.random() * 6; } if (env.storm && lastFlash - t > -.18 && lastFlash - t < 0) renderer.toneMappingExposure = 2.1;
+    const out = mode !== "rest", wet = env.kind === "rain", flash = env.storm && lastFlash - t > -.18 && lastFlash - t < 0;
+    customers(t, data ? ["gold", "silver", "saving"].filter(id => data[id].has) : [], out, wet); rentFrame(t, mode === "work", wet); weather.frame(t, flash);
+    guest = collect(t, data?.funds || {}, out, wet, [hieu.g, vi.g], guestAt); guestHit.userData.id = guest; guestHit.position.set(guestAt.x, guest ? 1.2 : -50, guestAt.z);
+    renderer.toneMappingExposure = expo; if (env.storm && t - lastFlash > 7) { lastFlash = t + Math.random() * 6; } if (flash) renderer.toneMappingExposure = 2.1;
     for (const id in pop) { const to = hot === id ? 1 : 0; pop[id] += (to - pop[id]) * Math.min(1, dt * 9); }
     [["gold", gold.g], ["silver", silver.g], ["saving", pig.g], ["hieu", hieu.g], ["vi", vi.g]].forEach(([id, g]) => g.scale.setScalar((id === "hieu" || id === "vi" ? 1.18 : 1.12) * (1 + pop[id] * .14)));
     cx += (px - cx) * Math.min(1, dt * 3); const yaw = cx * .2 + Math.sin(t * .12) * .035, y = Math.sin(baseY) * dist, r = Math.cos(baseY) * dist;
@@ -256,12 +263,14 @@ export function createStreet(canvas, { small = false } = {}) {
   }
   /** Máy yếu: hạ độ nét rồi tắt bóng đổ. Trả về true nếu vừa hạ. */
   function lighter() { slow++; if (slow === 1) resize(W, Hh); else if (slow === 2) { sun.castShadow = false; } return slow <= 2; }
-  const AT = { gold: () => v3.set(-4.8, 4.5, -.4), silver: () => v3.set(0, 4.5, -.4), saving: () => v3.set(4.8, 4.5, -.4), hieu: () => v3.copy(hieu.g.position).add({ x: 0, y: -.15, z: 1.25 }), vi: () => v3.copy(vi.g.position).add({ x: 0, y: -.15, z: 1.25 }) };
+  const shopAt = id => () => v3.set(SX[id], 4.5, -.4), guestTop = () => v3.copy(guestAt).add({ x: 0, y: 2.65, z: 0 });
+  const AT = { gold: shopAt("gold"), silver: shopAt("silver"), saving: shopAt("saving"), rent: shopAt("rent"), f1: guestTop, f2: guestTop, hieu: () => v3.copy(hieu.g.position).add({ x: 0, y: -.15, z: 1.25 }), vi: () => v3.copy(vi.g.position).add({ x: 0, y: -.15, z: 1.25 }) };
   return {
     resize, setEnv, frame, lighter, renderer,
     setData(d) { data = d; applyData(); }, setHot(id) { hot = id; }, look(x) { px = clamp(x, -1, 1); },
     at(id) { const p = AT[id]().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * Hh }; },
     pick(x, y) { ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / Hh * 2 }, cam); return ray.intersectObjects(hits)[0]?.object.userData.id || ""; },
+    guest: () => guest,
     dispose() { renderer.dispose(); renderer.forceContextLoss(); }
   };
 }

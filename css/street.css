@@ -7,6 +7,9 @@
 .st-sum{position:absolute;left:20px;top:16px;color:#fff;text-shadow:0 1px 10px rgba(6,10,28,.55);display:grid;gap:1px;justify-items:start;pointer-events:none}
 .st-sum small{font-size:13px;opacity:.92}.st-sum b{font-size:clamp(26px,3.2vw,40px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}.st-sum b.none{font-size:22px}
 .st-sum i{font-style:normal;font-size:.45em;font-weight:600;opacity:.9;margin-left:3px;letter-spacing:0}.st-sum span{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.st-sum button{pointer-events:auto;margin-top:6px}
+.st-month{position:absolute;left:300px;top:16px;display:flex;gap:22px;padding:7px 15px 8px;border-radius:13px;background:rgba(14,19,42,.72);border:1px solid rgba(255,255,255,.18);color:#fff;font-variant-numeric:tabular-nums}.st-month>div{display:grid}.st-month span{font-size:12.5px;opacity:.85}.st-month b{font-size:14px;font-weight:700}.st-plain>.st-month{z-index:2}.st-plain>:is(.st-f1,.st-f2){display:none}
+.st-narrow>.st-month{left:8px;right:8px;top:auto;bottom:8px;justify-content:space-between;gap:6px;padding:6px 11px 7px}.st-narrow>.st-month span{font-size:11px}.st-narrow>.st-month b{font-size:13px}.st-narrow.st-plain{padding-bottom:66px}
+.st-tag[hidden]{display:none}.st-tag small{font-size:10.5px;opacity:.8;margin-top:1px}.st-tag .st-soon{color:#ffd98a}
 .st-tag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:0;padding:5px 11px 6px;min-height:40px;border:1px solid rgba(255,255,255,.22);border-radius:13px;background:rgba(14,19,42,.78);color:#fff;font:inherit;line-height:1.25;white-space:nowrap;cursor:pointer;will-change:transform;opacity:0;transition:opacity .5s,background .15s,border-color .15s}
 .on>.st-tag,.st-plain>.st-tag{opacity:1}
 .st-tag:hover,.st-tag[aria-expanded=true]{background:rgba(14,19,42,.94);border-color:rgba(255,255,255,.6)}
@@ -31,5 +34,6 @@
 @media(max-width:700px){.st-stage{height:450px;border-radius:22px}.st-sum{left:14px;top:14px}.st-stage .sk-info{right:12px;top:12px}.st-stage .sk-info summary{padding:0 12px;gap:8px}.st-tag{padding:4px 8px 5px;border-radius:11px}.st-tag em{font-size:12.5px}.st-tag i{font-size:10px}.st-card{left:12px;right:12px;bottom:12px;width:auto}}
 html[data-fx=reduced] :is(.st-canvas,.st-root,.st-tag){transition:none}html[data-fx=reduced] .st-card{animation:none}
 @media(prefers-reduced-motion:reduce){.st-canvas,.st-root,.st-tag{transition:none}.st-card{animation:none}}
-.fhv .st-stage :is(small,p,span,em,i,b:not(.up,.down)){color:inherit}.fhv .st-stage :is(em,b).up,.fhv .st-stage .up i{color:#7ff0b8}.fhv .st-stage :is(em,b).down{color:#ffa9a4}.fhv .st-tag .st-add{color:#cdd6ff}
+.fhv .st-stage :is(small,p,span,em,i,b:not(.up,.down)){color:inherit}.fhv .st-stage :is(em,b).up,.fhv .st-stage .up i{color:#7ff0b8}.fhv .st-stage :is(em,b).down{color:#ffa9a4}.fhv .st-tag .st-add{color:#cdd6ff}.fhv .st-tag .st-soon{color:#ffd98a}
+.fhv .st-tag small{font-size:10.5px}
 .fhv .st-stage .st-go{color:#141a38}
