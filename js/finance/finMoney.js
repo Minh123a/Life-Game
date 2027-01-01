@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, uid, fmtDateVN, USERS, PRIORITIES } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { accountBalance, assetValue, debtLeft, isSaving, kindOf, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE, defaultPlace, noAccount, addMonths, shiftMonth } from "./finCalc.js";
+import { accountBalance, assetValue, debtLeft, isSaving, kindOf, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundFor, SPEND_FUNDS, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE, defaultPlace, noAccount, addMonths, shiftMonth } from "./finCalc.js";
 import { pushUpsert, pushDelete, pushData, pushFlags } from "./finSheets.js";
 import { drill } from "./finDrill.js";
 import { txModal, presetDraft, clearDraft } from "./finEntry.js";
@@ -46,6 +46,14 @@ const payState = r => { const a = F().fundLogs.filter(l => ymOf(l) === r.month &
 const gainText = d => (d < 0 ? `đang lỗ ${vnd(-d)}` : d > 0 ? `đang lời ${vnd(d)}` : "hòa vốn");
 
 /* ---------- từng cửa sổ ---------- */
+const SPEND_CATS = GROUPS.flatMap(g => g.cats).filter(c => c !== GIFT_CAT);
+const CAT_HINT = { "Sinh hoạt": "ăn uống, thực phẩm, điện nước", "Gia đình": "con cái", "Mua sắm": "quần áo, mỹ phẩm", "Giải trí": "game, sở thích" };
+/** Bảng trước và sau khi trừ các khoản chi cũ đang được chọn. */
+const applyRows = (rows, on) => [...new Set(rows.map(r => r.fundId))].map(id => { const x = find("funds", id), b = fundBalance(F(), x), v = on.filter(r => r.fundId === id).reduce((s, r) => s + amt(r.t), 0); return `<tr><td>${esc(x.name)}</td><td class="num">${vnd(b)}</td><td class="num">${vnd(v)}</td><td class="num ${b < v ? "fhv-neg" : ""}">${vnd(b - v)}</td></tr>`; }).join("");
+document.addEventListener("change", e => {
+  const box = e.target.closest?.(".gf-apply"), t = document.getElementById("m-apply"); if (!box || !t) return;
+  const on = new Set([...box.querySelectorAll("input:checked")].map(i => i.value)), rows = unassigned(F()); t.innerHTML = applyRows(rows, rows.filter(r => on.has(r.t.id)));
+});
 const V = {
   wealth() {
     const f = F(), w = wealth(f), old = [...f.accounts, ...f.assets, ...f.debts].filter(x => !x.owner && !x.archived).length;
@@ -128,9 +136,14 @@ const V = {
       <div class="fd-form">${rows.map(({ x, m: q }) => USERS.map(u => money(`m-b-${u === "Vi" ? "v" : "h"}-${x.id}`, `${u}: ${esc(x.name)}`, Math.max(0, u === "Vi" ? q.qv - q.v : q.qh - q.h) || "")).join("")).join("")}</div>
       <p class="pm-note">Số điền sẵn là phần còn thiếu theo mức góp. Ô nào chưa đóng thì xóa trống.</p>` : `<p>Chưa quỹ nào có mức góp hằng tháng. Bấm vào từng quỹ, chọn Sửa để đặt.</p>`, null, "Ghi đã đóng"];
   },
+  catfund() { // loại chi nào tự trừ quỹ nào
+    const f = F(), opts = [...f.funds.filter(x => SPEND_FUNDS.includes(x.id) && isOpen(x)).map(x => [x.id, x.name]), ["", "Tự chọn khi ghi"]];
+    return ["Loại chi nào trừ quỹ nào", `<div class="fd-form">${SPEND_CATS.map((c, i) => select(`m-c${i}`, CAT_HINT[c] ? `${c} (${CAT_HINT[c]})` : c, opts, fundFor(f, c))).join("")}</div>
+      <p class="pm-note">Chỉ áp dụng cho khoản ghi từ bây giờ. Khoản đã trừ quỹ giữ nguyên.</p>`, null, "Lưu"];
+  },
   apply() { // khoản chi cũ chưa trừ quỹ: xem trước rồi mới áp dụng
-    const f = F(), rows = unassigned(f), ids = [...new Set(rows.map(r => r.fundId))], on = rows.filter(r => !r.dup);
-    return ["Khoản chi cũ chưa trừ quỹ", `<table class="fhv-tbl pm-tbl"><thead><tr><th>Quỹ</th><th class="num">Đang có</th><th class="num">Sẽ trừ</th><th class="num">Còn</th></tr></thead><tbody>${ids.map(id => { const x = find("funds", id), b = fundBalance(f, x), v = on.filter(r => r.fundId === id).reduce((s, r) => s + amt(r.t), 0); return `<tr><td>${esc(x.name)}</td><td class="num">${vnd(b)}</td><td class="num">${vnd(v)}</td><td class="num ${b < v ? "fhv-neg" : ""}">${vnd(b - v)}</td></tr>`; }).join("")}</tbody></table>
+    const rows = unassigned(F());
+    return ["Khoản chi cũ chưa trừ quỹ", `<table class="fhv-tbl pm-tbl"><thead><tr><th>Quỹ</th><th class="num">Đang có</th><th class="num">Sẽ trừ</th><th class="num">Còn</th></tr></thead><tbody id="m-apply">${applyRows(rows, rows.filter(r => !r.dup))}</tbody></table>
       <p class="pm-note">Nếu số dư quỹ đang ghi đã trừ các khoản này rồi thì đừng áp dụng, sẽ bị trừ hai lần. Khoản giống hệt nhau trong cùng tháng được bỏ chọn sẵn vì có thể ghi trùng.</p>
       <div class="gf-apply">${rows.map(({ t, fundId, dup }) => `<label><input type="checkbox" value="${esc(t.id)}" ${dup ? "" : "checked"}/><span>${fmtDateVN(t.date)} · ${esc(t.content)}<small>${esc(t.category)} → ${esc(find("funds", fundId).name)}${dup ? " · có thể trùng" : ""}</small></span><b>${vnd(amt(t))}</b></label>`).join("")}</div>`, null, "Trừ các khoản đã chọn"];
   },
@@ -287,6 +300,9 @@ function save(m) {
     if (!date || !list.length) return err("Chọn ngày và nhập ít nhất một số tiền.");
     list.forEach(o => addLog(o.x.id, o.v, "", { person: o.u, date, month: date.slice(0, 7) }));
     syncFund(...list.map(o => o.x.id)); return back();
+  }
+  if (m.k === "catfund") {
+    f.catFund = Object.fromEntries(SPEND_CATS.map((c, i) => [c, val(`m-c${i}`)])); pushFlags(); return back();
   }
   if (m.k === "apply") {
     const on = new Set([...document.querySelectorAll(".gf-apply input:checked")].map(i => i.value)), rows = unassigned(f).filter(r => on.has(r.t.id)), ids = [...new Set(rows.map(r => r.fundId))];

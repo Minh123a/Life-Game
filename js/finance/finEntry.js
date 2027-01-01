@@ -3,7 +3,7 @@
 import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, uid, fmtDateVN, ENTRY_CATEGORIES, USERS, SCOPES } from "./finData.js";
-import { TX_TYPES, ready, debtLeft, fundFor, scopeFor, defaultPlace, effects, amt, isGiftBack } from "./finCalc.js";
+import { TX_TYPES, ready, debtLeft, autoFund, scopeFor, defaultPlace, effects, amt, isGiftBack } from "./finCalc.js";
 import { places, placeName, fundOptions } from "./finMoney.js";
 import { readMoney, showMoney, who } from "./finUi.js";
 import { todayStr } from "./engine.js";
@@ -28,7 +28,7 @@ function hint(v, person, old) {
   const e = effects(f, t); return e.length ? `Lưu xong: ${effectText(e)}` : "";
 }
 /** Dòng tóm tắt các ô đang gấp lại: vẫn thấy tiền trừ ở đâu mà không cần mở. */
-const moreText = v => [v.date === todayStr() ? "Hôm nay" : fmtDateVN(v.date), v.accountId ? placeName(v.accountId) : "Không ghi tài khoản", ["Chi", "Trả nợ"].includes(v.type) && v.fundId ? String(state.finance.funds.find(x => x.id === v.fundId)?.name || "").split(" – ")[0] : ""].filter(Boolean).join(", ");
+const moreText = v => [v.date === todayStr() ? "Hôm nay" : fmtDateVN(v.date), v.accountId ? placeName(v.accountId) : "Không ghi tài khoản", ["Chi", "Trả nợ"].includes(v.type) && v.fundId ? String(state.finance.funds.find(x => x.id === v.fundId)?.name || "").split(" – ")[0] : v.type === "Chi" ? "Không trừ quỹ" : ""].filter(Boolean).join(", ");
 const valuesOf = box => { const v = {}; box.querySelectorAll("[data-draft]").forEach(el => { v[el.dataset.draft] = el.value.trim(); }); return v; };
 
 document.addEventListener("input", e => {
@@ -41,13 +41,14 @@ document.addEventListener("input", e => {
     box.querySelector("[data-acc]").textContent = ACC_LABEL[el.value];
     if (!["Chi", "Thu"].includes(el.value)) box.querySelector("details").open = true;
   }
-  // Khoản mới: danh mục tự chọn quỹ và phạm vi, trừ khi người nhập đã tự chọn. Khoản đang sửa thì giữ nguyên.
-  if (fresh && (k === "type" || k === "category")) {
+  const old = fresh ? null : state.finance.historyTx.find(t => t.id === box.dataset.box);
+  // Danh mục tự chọn quỹ và phạm vi, trừ khi người nhập đã tự chọn. Khoản đang sửa giữ nguyên phạm vi.
+  if (k === "type" || k === "category") {
     const chi = at("type").value === "Chi", cat = at("category").value;
-    if (d.fundId === undefined) at("fundId").value = chi ? fundFor(state.finance, cat) : "";
-    if (d.scope === undefined) at("scope").value = chi ? scopeFor(cat) : "Cá nhân";
+    if (d.fundId === undefined) at("fundId").value = autoFund(state.finance, at("type").value, cat, old);
+    if (fresh && d.scope === undefined) at("scope").value = chi ? scopeFor(cat) : "Cá nhân";
   }
-  const h = box.querySelector("[data-hint]"), old = fresh ? null : state.finance.historyTx.find(t => t.id === box.dataset.box); h.textContent = hint(valuesOf(box), box.dataset.person, old);
+  const h = box.querySelector("[data-hint]"); h.textContent = hint(valuesOf(box), box.dataset.person, old);
   box.querySelector("[data-more]").textContent = moreText(valuesOf(box));
 });
 /** Đọc toàn bộ giá trị trong ô chứa nút vừa bấm. */
@@ -58,7 +59,7 @@ export function entryBox(person, ed) {
   const f = state.finance, key = ed ? ed.id : person, d = drafts[key] || {}, type = d.type ?? ed?.type ?? "Chi", chi = type === "Chi";
   const g = (k, def) => d[k] ?? ed?.[k] ?? def, cat = g("category", type === "Thu" ? "Lương" : "Sinh hoạt");
   const v = { type, amount: d.amount ?? (ed ? showMoney(Math.abs(ed.amount)) : ""), content: g("content", ""), category: cat, date: g("date", todayStr()), accountId: g("accountId", ed ? "" : defaultPlace(f, person)), toAccountId: g("toAccountId", ""), debtId: g("debtId", ""),
-    fundId: g("fundId", ed || !chi ? "" : fundFor(f, cat)), scope: g("scope", chi ? scopeFor(cat) : "Cá nhân"), actor: g("actor", person), payer: g("payer", person), note: g("note", "") };
+    fundId: d.fundId ?? autoFund(f, type, cat, ed), scope: g("scope", chi ? scopeFor(cat) : "Cá nhân"), actor: g("actor", person), payer: g("payer", person), note: g("note", "") };
   const pair = (k, list) => `<select class="fhv-in" data-draft="${k}">${list.map(x => { const [a, b] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(a)}" ${a === v[k] ? "selected" : ""}>${esc(b)}</option>`; }).join("")}</select>`;
   const only = types => `data-for="${types}" ${types.split(",").includes(type) ? "" : "hidden"}`, cats = !ed?.category || ENTRY_CATEGORIES.includes(ed.category) || !["Chi", "Thu"].includes(ed.type) ? ENTRY_CATEGORIES : [ed.category, ...ENTRY_CATEGORIES];
   const debts = f.debts.filter(ready), acc = places(type === "Chuyển" || !!ed);
