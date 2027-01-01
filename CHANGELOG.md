@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.9.0] — 2027-01-01 · Trang tổng quát Finance
+**Added:** phần "Tổng quan" của tab Tài sản & Quỹ thành trang tổng quát (`js/finance/finBoard.js`, số liệu ở `finBoardData.js`): Hằng tháng, Đầu tư và phát triển, Nợ, Dự kiến chi tiêu 3 tháng, Mục tiêu, Dự án đã xong. Bấm từng dòng mở chi tiết trong `finDrill.js`. Dán bảng tổng quát từ Google Sheets, có xem trước, dòng đã có bị khóa, dòng có thể trùng bỏ chọn sẵn. Ngày trả cho tiền mừng cưới (`deadline` của Quỹ 10).
+**Changed:** biểu đồ tài sản chuyển xuống cuối trang, bấm mới mở.
+**Fixed:** FORECAST tính phần "Đã có trong quỹ" theo đúng cấu hình loại chi của 3.6.0.
+**Cách tính:** "Còn lại" là của riêng tháng. Lãi đơn, 1 tháng bằng một phần mười hai của lãi năm. Tiền Quỹ 3 tính lần lượt cho từng khoản nợ theo thứ tự danh sách.
+**Testing:** `node --test tests/*.mjs` (67 đạt); Chromium 1360px và 390px bằng dữ liệu thử: dán, dán lại không ghi trùng, mở mọi dòng.
+
 ## [3.8.0] — 2027-01-01 · Giá vàng, bạc theo số chỉ (Phase 5)
 **Added:** số chỉ, giá mua lại mỗi chỉ, loại vàng cho từng món; giá trị = số chỉ × giá mua lại. Giá mua vào của vàng lấy từ vang.today (`js/finance/finPrice.js`, `finGold.js`), kèm giờ của nguồn, nút "Cập nhật giá", tự cập nhật khi mở trang, cách nhau ít nhất 6 giờ.
 **An toàn:** chỉ món đã chọn loại vàng mới tự đổi giá. Không lấy được giá, sai đơn vị hoặc lệch quá một nửa thì giữ giá cũ. Giá trị cũ lưu trong `valueHistory`.

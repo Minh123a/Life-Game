@@ -86,3 +86,4 @@
 .gf-step .fhv-btn{min-width:40px;font-size:16px}.gf-body .fd-tx small{display:block}
 .gf-all{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:600;font-size:14px}
 .gf-old{max-height:46vh}.gf-old>div{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--fhv-border)}.gf-old>div>label{flex:1;min-width:0;border:0;min-height:44px}
+.gf-board h4{margin:14px 0 2px}.gf-board{max-height:52vh}.gf-board select{width:auto;min-width:104px}
