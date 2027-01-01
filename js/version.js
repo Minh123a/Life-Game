@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.16.0";
-export const RELEASE_DATE = "2027-01-01";
+export const VERSION = "3.17.0";
+export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.17.0", date: "2027-01-02", title: "EXP từ hoạt động thật, Dashboard kiểu game idle", summary: "Ghi việc thật ở các mục là có EXP. Nhân vật tự đi, rương EXP tích dần để bấm nhận.",
+    added: ["Thẻ hồ sơ anh hùng kiểu RPG trên Dashboard.", "EXP tính từ thu chi, sức khỏe, sự nghiệp, kiến thức, gặp gỡ, kỷ niệm, ghi chú.", "Rương EXP tích tối đa 24 giờ.", "Nhiệm vụ hôm nay trên Dashboard."], improved: ["Các ô số liệu cũ gom vào mục Chi tiết."], fixed: ["Ngày của lịch sử EXP tính theo giờ Việt Nam."] },
   { v: "3.16.0", date: "2027-01-02", title: "Dùng chung cả trang, Hôm nay, giao diện đồng bộ, Chốt tháng", summary: "Hiếu và Vi thấy cùng dữ liệu ở mọi mục, Dashboard gom việc trong ngày, cài được lên điện thoại.",
     added: ["Đồng bộ các mục ngoài Finance qua Firebase.", "Khung Hôm nay ở Dashboard.", "Chốt tháng: lương, đóng quỹ, trả nợ trên một màn.", "Cài lên màn hình điện thoại như app, mở được khi mất mạng."], improved: ["Giao diện sáng đồng bộ, có nút đổi lại tối.", "Ẩn Assets và Journal khi chưa có gì."], fixed: [], milestone: "" },
   { v: "3.15.0", date: "2027-01-01", title: "Khu phố 3D sinh động hơn", summary: "Bấm cửa hàng thì máy quay tiến lại gần, nhà cho thuê cao dần theo ngày, nhân vật dùng mẫu 3D dựng sẵn.",

@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.17.0] — 2027-01-02 · EXP từ hoạt động thật, Dashboard kiểu game idle
+**Added:** thẻ hồ sơ anh hùng kiểu RPG trên Dashboard, `js/game/expData.js` (luật EXP, rương), `js/game/idleView.js` (thẻ, sân khấu, nhiệm vụ hôm nay), `css/game.css`, `tests/exp.test.mjs`.
+**Changed:** level nhân vật và module = EXP quest đã lưu + EXP tính lại từ dữ liệu (kể cả dữ liệu đã có từ trước). Dashboard cũ gom vào "Chi tiết".
+**Fixed:** ngày trong lịch sử EXP theo giờ máy thay vì UTC.
+**Notes:** chỉ lần mở rương được lưu (một dòng trong `history`). Hai máy cùng mở rương lúc mất mạng có thể được cộng hai lần. Bước sự nghiệp không có ngày nên không tính vào "hôm nay". `history` giữ 100 dòng, dòng cũ hơn bị bỏ nhưng tổng EXP quest vẫn còn.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px bằng dữ liệu thử. Chưa thử Safari và điện thoại thật.
+
 ## [3.16.0] — 2027-01-02 · Dùng chung cả trang, Hôm nay, giao diện sáng, Chốt tháng
 **Added:** đồng bộ mọi mục ngoài Finance ở `families/nha/life` (`js/life/`), khung "Hôm nay" ở Dashboard (`js/home/`), "Chốt tháng" (`finClose.js`, thưởng 30 EXP Finance mỗi tháng), cài lên điện thoại (`manifest.webmanifest`, `sw.js`, ưu tiên mạng).
 **Changed:** mặc định giao diện sáng (`css/theme-light.css`), nút "Giao diện tối" ở chân menu; Assets và Journal ẩn khi trống, dữ liệu giữ nguyên.

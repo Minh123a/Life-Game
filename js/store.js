@@ -3,6 +3,7 @@ import { defaultRel } from "./relationships/relData.js";
 import { defaultDev, syncDev } from "./dev/devData.js";
 import { defaultGoals } from "./goals/goalsData.js";
 import { defaultExp } from "./experience/expData.js";
+import { activity, totals, chest, dayKey } from "./game/expData.js";
 import { merge3 } from "./utils/merge.js";
 import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
@@ -154,12 +155,25 @@ export function gain(modId, amt, text) {
   const c = state.character, m = state.modules[modId];
   c.totalExp = Math.max(0, c.totalExp + amt);
   if (m) m.exp = Math.max(0, m.exp + amt);
-  if (amt > 0) { state.history.unshift({ date: new Date().toISOString().slice(0, 10), text, exp: amt }); state.history.length = Math.min(state.history.length, 100); }
+  if (amt > 0) { state.history.unshift({ date: dayKey(new Date()), text, exp: amt }); state.history.length = Math.min(state.history.length, 100); }
 }
 
-export const charLevel = () => Math.floor(state.character.totalExp / EXP_PER_LEVEL) + 1;
-export const charExp = () => state.character.totalExp % EXP_PER_LEVEL;
-export const modLevel = id => Math.floor((state.modules[id]?.exp || 0) / EXP_PER_MOD_LEVEL) + 1;
+// Tổng EXP = EXP quest đã lưu + EXP hoạt động tính từ dữ liệu thật (js/game/expData.js).
+const bonus = () => totals(activity(state));
+export const totalExp = () => state.character.totalExp + bonus().total;
+export const charLevel = () => Math.floor(totalExp() / EXP_PER_LEVEL) + 1;
+export const charExp = () => totalExp() % EXP_PER_LEVEL;
+const modExp = id => (state.modules[id]?.exp || 0) + (bonus().mods[id] || 0);
+export const modLevel = id => Math.floor(modExp(id) / EXP_PER_MOD_LEVEL) + 1;
+/** Mọi lần được EXP (quest, rương, hoạt động), mới nhất trước. */
+export const expEvents = () => [...state.history.filter(h => h.exp > 0), ...activity(state)].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+export const idleChest = () => chest(activity(state), state.history);
+export function claimIdle() {
+  const { exp } = idleChest(); if (!exp) return 0;
+  gain("character", exp, "Mở rương");
+  Object.assign(state.history[0], { idle: true, at: Date.now() });
+  return exp;
+}
 const all = k => Object.values(state.modules).flatMap(m => m[k] || []);
 export const questsDone = () => all("quests").filter(q => q.done).length;
 export const attrs = () => ATTRS.map(a => ({ ...a, value: Object.entries(a.from).reduce((n, [id, w]) => n + w * modLevel(id), 0) }));
@@ -177,10 +191,9 @@ export function status() {
   return { hp: STATUS.hpBase + STATUS.hpPerVit * v.VIT, hpR: ratio(STATUS.hpMods), mp: STATUS.mpBase + STATUS.mpPerInt * v.INT, mpR: ratio(STATUS.mpMods), prog: ratio(Object.keys(state.modules)) };
 }
 
-const dayKey = d => d.toISOString().slice(0, 10);
-export const todayExp = () => state.history.filter(h => h.date === dayKey(new Date())).reduce((n, h) => n + (h.exp || 0), 0);
+export const todayExp = () => expEvents().filter(h => h.date === dayKey(new Date())).reduce((n, h) => n + h.exp, 0);
 export function streak() {
-  const days = new Set(state.history.filter(h => h.exp > 0).map(h => h.date));
+  const days = new Set(expEvents().filter(h => !h.idle).map(h => h.date)); // mở rương không giữ chuỗi
   const d = new Date(); let n = 0;
   if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
   while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
