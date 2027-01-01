@@ -160,7 +160,7 @@ function cloudModal() {
   const i = cloudInfo(), st = !i.flag ? ["off", "Chưa kết nối"] : i.token ? ["on", "Đã kết nối"] : ["warn", "Phiên đã hết hạn — bấm “Kết nối lại”"];
   setTimeout(refreshQuota, 0);
   return `<div class="xp-modal" role="dialog" aria-modal="true"><div class="xp-mh"><h3>Lưu trữ Google Drive</h3><button class="xp-ico" data-a="xpClose" aria-label="Đóng">✕</button></div>
-    <p class="xp-mu" style="margin:0;line-height:1.55">Ảnh/video luôn được lưu <b>trên máy trước</b> (dùng được khi offline), rồi sao chép lên Drive của bạn. App chỉ <b>sao chép</b>, không xóa bản trên máy.</p>
+    <p class="xp-mu" style="margin:0;line-height:1.55">Ảnh/video luôn được lưu <b>trên máy trước</b> (dùng được khi offline), rồi sao chép lên Drive của bạn. App chỉ <b>sao chép</b>, không xóa bản trên máy. Gmail ở đây <b>chỉ để chép ảnh, video</b>, không mang dữ liệu Finance hay mục khác sang máy khác.</p>
     <div class="xp-cst"><i class="xp-sdot ${st[0]}"></i><b>${st[1]}</b></div>
     <label class="xp-fl">Google OAuth Client ID <span class="xp-mu">(công khai, không phải mật khẩu — xem HUONG_DAN_GOOGLE_DRIVE.md)</span><div class="xp-row" style="flex-wrap:nowrap"><input class="xp-in" id="xp-c-id" style="flex:1" value="${esc(i.clientId)}" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"/><button class="xp-btn sm" data-a="xpCloudSaveId">Lưu</button></div></label>
     <div class="xp-row">${i.configured ? `<button class="xp-btn pri" data-a="xpCloudConnect">${i.flag ? "Kết nối lại" : "Kết nối Google Drive"}</button>` : `<span class="xp-mu">Nhập và lưu Client ID để bắt đầu.</span>`}${i.flag ? `<button class="xp-btn" data-a="xpCloudDisconnect">Ngắt kết nối</button>` : ""}</div>

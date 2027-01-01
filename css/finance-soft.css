@@ -87,3 +87,9 @@
 .fhv .fhv-bar i.fund{background:#6d5cf0}
 /* Cửa sổ dự kiến */
 .fc-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.fc-prev{max-height:56vh;overflow-y:auto}.fc-plan{margin-bottom:16px}.fc-plan h4{margin:0 0 4px}.fc-plan .fx-line b.fhv-pos{color:var(--fhv-green)}
+/* Kho chung */
+.cl-sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.cl-sum span{background:var(--wash);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--ink-2)}.cl-sum b{color:var(--ink);font-weight:600;margin-left:4px}
+.cl-list{max-height:46vh;overflow-y:auto;margin:10px 0}.cl-row{padding:12px 0;border-bottom:1px solid var(--rule)}.cl-row p{display:flex;justify-content:space-between;gap:10px;margin:0 0 8px}.cl-row>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cl-side{all:unset;box-sizing:border-box;cursor:pointer;background:var(--wash);border-radius:14px;padding:10px 12px;border:2px solid transparent;min-width:0}.cl-side:hover{background:#eaeaee}.cl-side.on{border-color:var(--ink);background:#fff}.cl-side:focus-visible{outline:2px solid var(--ink)}.cl-side b{display:block;font-weight:600;font-size:14px}.cl-side small{overflow-wrap:anywhere}
+.cl-me{display:flex;justify-content:space-between;align-items:center;gap:10px}.cl-me small{display:block}.fhv-btn:disabled{opacity:.45;cursor:default}
+@media(max-width:760px){.fhv .fx-act .fx-cloud{display:grid;place-items:center}.fhv .fx-act .fx-cloud.need{display:flex;width:auto;padding:0 14px;gap:8px}.fhv .fx-act .fx-cloud.need span{display:inline}.fhv .fx-bar:has(.need){padding-bottom:58px}.fhv .fx-bar:has(.need) .fx-act{margin-top:-48px}}

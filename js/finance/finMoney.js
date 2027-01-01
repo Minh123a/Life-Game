@@ -7,6 +7,7 @@ import { OUT_TAG, fcMonth, forecast, isFundPlan, isIncomePlan, isOutside, accoun
 import { pushUpsert, pushDelete, pushData, pushFlags } from "./finSheets.js";
 import { GOLD } from "./finGold.js";
 import { isBoard, parseBoard } from "./finBoardData.js";
+import { cloudModal } from "./finCloudUi.js";
 import { applyPlan, isPlanTable, parsePlan } from "./finPlanPaste.js";
 import { goldQuote, refreshGold, whenText } from "./finPrice.js";
 import { drill } from "./finDrill.js";
@@ -231,6 +232,7 @@ V.sell = m => { // bán vàng, bạc, đầu tư hoặc rút sổ tiết kiệm
     <div class="fd-form">${money("m-val", s ? "Nhận về cả gốc và lãi" : "Bán được bao nhiêu", s ? (a.maturityDate && a.maturityDate <= todayStr() ? i.final : v) : v)}${input("m-date", "Ngày", todayStr(), { type: "date" })}${select("m-to", "Tiền về đâu", [["", "Không ghi"], ...places(false)], defaultPlace(f, who))}${select("m-person", "Người nhận", USERS, who)}</div>
     <p class="pm-note">${s ? "Phần nhiều hơn tiền gốc được ghi là khoản Thu, danh mục Lãi." : `Lời hay lỗ được lưu trong Tài sản & Quỹ, không ghi vào chi.${n(a.cost) ? ` Nếu lỗ: Hiếu chịu ${n(a.shareHieu ?? LOSS_SHARE)}%.` : ""}`}</p>`, null, s ? "Đã rút" : "Đã bán"];
 };
+V.cloud = () => cloudModal();
 V.plan = m => { // bảng dự kiến dán vào: xem trước từng tháng, chọn giữ hay thay khoản đang có
   const f = F(), today = todayStr(), r = parsePlan(f, m.text, today);
   return ["Kiểm tra trước khi ghi", `<div class="fc-prev">${r.months.map((o, i) => { const fresh = o.rows.some(x => !x.has), only = Object.fromEntries(r.months.map(z => [z.ym, "skip"])), at = how => { const g = { ...f, forecasts: f.forecasts.map(x => ({ ...x })) }; applyPlan(g, r, { ...only, [o.ym]: how }, () => "x"); return forecast(g, o.ym, today); }, a = at("keep"), b = at("replace");
@@ -256,12 +258,12 @@ V.project = m => { // hồ sơ một việc lớn đã xong: sửa nhà, cưới
 const FC_CATS = ["Lương", "Thưởng", "Lãi", ...GROUPS.flatMap(g => g.cats)];
 /** Chi thật của một việc đã xong: số đã nhập, không có thì cộng các khoản chi gắn với nó. */
 export const projectCost = (f, x) => (x.spent !== undefined && x.spent !== "" ? n(x.spent) : f.historyTx.filter(t => String(x.historyId || "").split(",").includes(t.id)).reduce((s, t) => s + amt(t), 0));
-const VIEWS = ["wealth", "old", "drill", "over", "setup", "flow", "gone"], NO_ACT = ["wealth", "drill", "over", "tx", "setup", "flow", "gone"];
+const VIEWS = ["wealth", "old", "drill", "over", "setup", "flow", "gone"], NO_ACT = ["cloud", "wealth", "drill", "over", "tx", "setup", "flow", "gone"];
 const DELETABLE = { fc: "Xóa", project: "Ẩn", logview: "Xóa", account: "Xóa", asset: "Xóa", debt: "Xóa", log: "Xóa", dep: "Xóa", gift: "Xóa", fund: "Ẩn" };
 export function renderMoneyModal() {
   const m = moneyUi.modal; if (!m || !V[m.k]) return "";
   const [title, body, id, save = "Lưu"] = V[m.k](m), act = !NO_ACT.includes(m.k);
-  return `<div class="fd-modal pm-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="fhv-card ${["wealth", "old", "budget", "batch", "apply", "paste", "board", "plan", "drill", "tx", "setup", "flow", "gone"].includes(m.k) ? "pm-wide" : ""}"><h3 class="fhv-card-title">${esc(title)}<button type="button" class="fhv-btn sm" data-a="hvmClose" aria-label="${m.back ? "Quay lại" : "Đóng"}">${m.back ? "‹ Quay lại" : "✕"}</button></h3>${body}
+  return `<div class="fd-modal pm-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="fhv-card ${["wealth", "old", "budget", "batch", "apply", "paste", "board", "plan", "cloud", "drill", "tx", "setup", "flow", "gone"].includes(m.k) ? "pm-wide" : ""}"><h3 class="fhv-card-title">${esc(title)}<button type="button" class="fhv-btn sm" data-a="hvmClose" aria-label="${m.back ? "Quay lại" : "Đóng"}">${m.back ? "‹ Quay lại" : "✕"}</button></h3>${body}
     ${!act ? "" : `<div class="pm-act">${m.k === "logview" || !save ? "" : `<button type="button" class="fhv-btn ${m.k === "old" ? "bad" : "pri"}" data-a="hvmSave">${esc(save)}</button>`}<button type="button" class="fhv-btn" data-a="hvmClose">${m.k === "logview" || m.k === "old" ? "Đóng" : "Hủy"}</button>${id && DELETABLE[m.k] ? `<button type="button" class="fhv-btn bad" data-a="hvmDel">${DELETABLE[m.k]}</button>` : ""}</div>`}</div></div>`;
 }
 

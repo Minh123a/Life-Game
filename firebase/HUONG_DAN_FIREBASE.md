@@ -1,5 +1,5 @@
 # Tạo dự án Firebase cho Life Game (làm một lần)
-Chưa cần làm gì trên Life Game. App chưa gửi dữ liệu nào lên Firebase cho tới Phase 7.
+App chỉ gửi dữ liệu lên Firebase sau khi có `firebaseConfig` và bạn bấm "Đưa lên kho chung".
 
 1. Vào https://console.firebase.google.com, tạo dự án tên `life-game`. Tắt Google Analytics. Giữ gói miễn phí Spark, không thêm thẻ.
 2. Menu **Security** → **Authentication** → tab **Sign-in method** → bật **Google** → **Save**.
