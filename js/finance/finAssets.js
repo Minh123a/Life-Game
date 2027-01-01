@@ -8,14 +8,13 @@ import { GOLD } from "./finGold.js";
 import { whenText } from "./finPrice.js";
 import { lossBox } from "./finPresent.js";
 import { getSyncCfg, sharing } from "./finSheets.js";
-import { fold, kpi, num, openBtn, who } from "./finUi.js";
+import { fold, num, openBtn, who } from "./finUi.js";
 
 export function assetParts() {
-  const f = state.finance, w = wealth(f), own = byOwner(f), old = oldItems(f).length, dup = twins(f), gone = goneItems(f).length, NA = `<span class="fx-na">Chưa khai báo</span>`;
+  const f = state.finance, w = wealth(f), own = byOwner(f), old = oldItems(f).length, dup = twins(f), gone = goneItems(f).length;
   const share = !sharing() && getSyncCfg().scriptUrl ? `<div class="fhv-alert info"><span>Số dư chỉ có trên máy này</span><button type="button" class="fhv-btn sm pri" data-a="hvShare" data-v="1">Bật đồng bộ</button></div>` : "";
   const people = fold(moneyUi.open, "a_own", "Của ai", "", () => `<table class="fhv-tbl fx-tbl fx-own"><thead><tr><th></th><th class="num">Tài khoản</th><th class="num">Tiết kiệm</th><th class="num">Vàng, bạc, khác</th><th class="num">Tổng</th></tr></thead><tbody>${own.map(o => `<tr><td>${o.p === "Chung" ? "<b>Cả hai</b>" : who(o.p)}</td>${[["money", o.money, "Tài khoản"], ["saving", o.saving, "Tiết kiệm"], ["other", o.other, "Vàng, bạc, khác"], ["", o.total, "Tổng"]].map(([c, v, l]) => `<td class="num" data-l="${l}">${v ? num(vnd(v), { t: "own", p: o.p, c }) : "0đ"}</td>`).join("")}</tr>`).join("")}</tbody></table>`, false, "", `<div class="fx-mons">${own.map(o => `<span>${o.p === "Chung" ? "Cả hai" : who(o.p)}<b>${vnd(o.total)}</b></span>`).join("")}</div>`);
   return {
-    kpis: `<div class="fx-kpis k3">${kpi("Tổng tài sản", w.known ? vnd(w.total) : NA, w.known && { t: "own" })}${kpi("Nợ", w.debtKnown ? vnd(w.debt) : `<span class="fx-na">Chưa xác nhận</span>`, w.debtKnown && { t: "owe" }, "fhv-neg")}${kpi("Tài sản ròng", w.known && w.debtKnown ? vnd(w.net) : NA, w.known && w.debtKnown && { t: "net" }, w.net < 0 ? "fhv-neg" : "")}</div>`,
     alerts: `${gone ? `<div class="fhv-alert bad"><span>${gone} dòng vừa bị gỡ vì không còn trên Google Sheet</span>${openBtn("gone", "", "Xem, khôi phục")}</div>` : ""}${share}${old ? `<div class="fhv-alert warn"><span>${old} mục cũ chưa cộng vào tổng</span>${openBtn("old", "", "Kiểm tra")}</div>` : ""}
     ${dup.map(x => `<div class="fhv-alert warn"><span>"${esc(x.a.name || x.a.party)}" bị cộng đôi</span>${openBtn(x.k, x.a.id, "Mở")}</div>`).join("")}`,
     people: w.known ? people : ""

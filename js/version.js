@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.11.0";
+export const VERSION = "3.12.0";
 export const RELEASE_DATE = "2027-01-01";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.12.0", date: "2027-01-01", title: "Giao diện mới cho Tài sản & Quỹ", summary: "Bảng chữ thành ô có biểu tượng, số lớn, thanh và vòng tiến độ. Cách tính và dữ liệu giữ nguyên.",
+    added: ["Ô tài sản ròng có đường biến động, biểu đồ tài sản nằm ngay đầu trang."], improved: ["Sáu phần của trang tổng quát trên máy tính và điện thoại."], fixed: [], milestone: "" },
   { v: "3.11.0", date: "2027-01-01", title: "Dự kiến 3 tháng có Thu, Chi, Còn lại", summary: "Bỏ tab FORECAST. Dự kiến nằm trong Tài sản & Quỹ, bấm từng tháng để xem từng khoản.",
     added: ["Thu, Chi, Còn lại của 3 tháng.", "Dán bảng dự kiến nhiều tháng, xem trước, chọn giữ hoặc thay khoản đang có.", "Chọn khoản chi dự kiến lấy từ quỹ hay ngoài quỹ."], improved: ["Nút đã nhận, đã trả nằm trong từng khoản dự kiến."], fixed: [], milestone: "" },
   { v: "3.10.1", date: "2027-01-01", title: "Sửa ngày bị lùi một ngày", summary: "Khoản ghi ngày 01/01 không còn nhảy về tháng 12 sau khi đồng bộ.", added: [], improved: [], fixed: ["Ngày nhận từ Google Sheet bị đọc theo giờ quốc tế nên lùi một ngày. Các dòng đang hiện sai tự về đúng ngày."], milestone: "" },

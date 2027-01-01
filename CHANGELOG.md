@@ -1,6 +1,9 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.12.0] — 2027-01-01 · Giao diện mới cho Tài sản & Quỹ
+**Changed:** trang tổng quát (`finBoard.js`, `finWealth.js`) từ bảng sang ô có biểu tượng, số lớn, thanh và vòng tiến độ. Đầu trang là ô tài sản ròng có đường biến động và biểu đồ "Tài sản đang ở đâu". Kiểu dáng ở `css/finance-board.css`. Số nào bằng 0 thì ẩn bớt dòng phụ. Cách tính, dữ liệu, sáu phần và thứ tự giữ nguyên.
+
 ## [3.11.0] — 2027-01-01 · Dự kiến 3 tháng có Thu, Chi, Còn lại
 **Removed:** tab FORECAST khỏi menu. Dữ liệu `forecasts` giữ nguyên, link cũ mở Tài sản & Quỹ.
 **Added:** mỗi tháng hiện Thu, Chi, Còn lại; bấm vào xem từng khoản (`monthPlan` trong `finDrill.js`). Dán bảng nhiều tháng cạnh nhau (`finPlanPaste.js`), xem trước, chọn giữ hoặc thay khoản đang có; khoản bị thay chuyển sang Hủy, không xóa.
