@@ -2,7 +2,7 @@
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
 ## [3.17.0] — 2027-01-02 · EXP từ hoạt động thật, Dashboard kiểu game idle
-**Added:** `js/game/expData.js` (luật EXP, rương), `js/game/idleView.js` (sân khấu, nhiệm vụ hôm nay), `css/game.css`, `tests/exp.test.mjs`.
+**Added:** thẻ hồ sơ anh hùng kiểu RPG trên Dashboard, `js/game/expData.js` (luật EXP, rương), `js/game/idleView.js` (thẻ, sân khấu, nhiệm vụ hôm nay), `css/game.css`, `tests/exp.test.mjs`.
 **Changed:** level nhân vật và module = EXP quest đã lưu + EXP tính lại từ dữ liệu (kể cả dữ liệu đã có từ trước). Dashboard cũ gom vào "Chi tiết".
 **Fixed:** ngày trong lịch sử EXP theo giờ máy thay vì UTC.
 **Notes:** chỉ lần mở rương được lưu (một dòng trong `history`). Hai máy cùng mở rương lúc mất mạng có thể được cộng hai lần. Bước sự nghiệp không có ngày nên không tính vào "hôm nay". `history` giữ 100 dòng, dòng cũ hơn bị bỏ nhưng tổng EXP quest vẫn còn.

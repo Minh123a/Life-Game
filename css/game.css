@@ -1,12 +1,7 @@
 /* DASHBOARD KIỂU GAME IDLE */
 .ds-home .hero2.ig{display:flex;flex-direction:column;align-items:stretch;gap:10px}
 .ig>:not(#sky-bg-slot){position:relative;z-index:1}
-.ig-top{display:flex;gap:14px;align-items:center}
-.ig-lv{width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-content:center;text-align:center;cursor:pointer;background:rgba(10,16,34,.55);border:3px solid #ffd76a;line-height:1}
-.ig-lv b{font-size:22px}.ig-lv small{font-size:10px}
-.ig-who{flex:1;min-width:0}.ig-who .bar{margin:6px 0 4px;height:12px}
-.ds-home .ig .bar,html[data-theme=light] .ig .bar{background:rgba(255,255,255,.2)}
-.ig .bar i{background:linear-gradient(90deg,#ffd76a,#ff9f43);transition:width .6s}
+.ig-today{font-weight:700}
 .ig-road{height:130px;position:relative;overflow:hidden}
 .ig-far{position:absolute;bottom:26px;left:0;white-space:nowrap;font-size:34px;width:max-content;animation:ig-scroll 30s linear infinite;text-shadow:none}
 .ig-ground{position:absolute;left:0;right:0;bottom:0;height:28px;border-radius:10px;background:repeating-linear-gradient(90deg,#4c8a3f 0 24px,#437c38 24px 48px);border-top:5px solid #79c25a;animation:ig-ground 1.2s linear infinite}
@@ -31,3 +26,24 @@
 @keyframes ig-rise{0%{opacity:0;transform:translateY(0)}15%{opacity:1}60%{opacity:0;transform:translateY(-55px)}}
 @media(prefers-reduced-motion:reduce){.ig *{animation:none!important}}
 html[data-fx="reduced"] .ig *{animation:none!important}
+
+/* THẺ HỒ SƠ ANH HÙNG (kiểu RPG), luôn nền tối ở cả hai giao diện */
+.rpg{position:relative;isolation:isolate;overflow:hidden;min-height:430px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:28px;margin-bottom:14px;cursor:pointer;color:#f4efff;border:1px solid rgba(178,132,255,.55);box-shadow:0 12px 40px rgba(40,12,80,.35),inset 0 0 0 4px rgba(20,8,38,.6);background:radial-gradient(120% 90% at 75% 10%,#5b2f9e,#25104a 45%,#120822);font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif}
+.rpg-art{position:absolute;z-index:-2;top:0;right:0;height:100%;width:62%;object-fit:cover;object-position:top center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.rpg-emoji{display:grid;place-items:center;font-size:140px}
+.rpg::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 35%,rgba(18,8,34,.75) 65%,#120822)}
+.rpg-pill{position:absolute;top:20px;padding:7px 16px;border-radius:99px;font-weight:700;letter-spacing:.06em;font-size:17px;background:rgba(72,38,130,.82);border:1px solid rgba(190,150,255,.55)}
+.rpg-lv{left:20px}.rpg-pw{right:20px;background:rgba(30,16,48,.75)}
+.rpg-flag{position:absolute;right:22px;top:76px;width:64px;height:86px;display:grid;place-items:center;padding-bottom:12px;background:linear-gradient(#f0cf7a,#a9772a);clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%)}
+.rpg-flag::before{content:"";position:absolute;inset:3px;background:linear-gradient(#6a33b8,#2b1155);clip-path:inherit}
+.rpg-flag b{position:relative;font:700 34px Georgia,serif;color:#f6d98b}
+.rpg-body{padding:20px 22px 20px}
+.rpg-sub{text-transform:uppercase;letter-spacing:.2em;font-size:13px;color:#cbbbe8}
+.rpg h1{margin:2px 0 12px;font-size:58px;font-weight:700;line-height:1.05;font-family:inherit;text-transform:uppercase;color:#f1e9ff;text-shadow:0 3px 14px #000}
+.rpg-xp{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:16px;color:#cbbbe8}.rpg-xp b{color:#fff}
+.rpg-bar{height:9px;margin:6px 0 16px;border-radius:9px;background:rgba(255,255,255,.14)}
+.rpg-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8b3ff0,#c47bff);box-shadow:0 0 12px #a855f7;transition:width .6s}
+.rpg-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:10px 8px;border-radius:22px;background:rgba(12,6,26,.72);border:1px solid rgba(190,150,255,.2)}
+.rpg-stats div{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:8px;align-items:center}
+.rpg-stats i{grid-row:span 2;font-style:normal;font-size:24px}.rpg-stats small{font-size:13px;color:#b9abd4}.rpg-stats b{font-size:24px;line-height:1}
+@media(max-width:600px){.rpg{min-height:440px}.rpg-art{width:85%}.rpg h1{font-size:46px}.rpg-body{padding:16px 14px}.rpg-stats{padding:10px 2px}.rpg-stats div{grid-template-columns:1fr;justify-items:center;text-align:center}.rpg-stats i{grid-row:auto;font-size:20px}.rpg-stats small{font-size:11px}}

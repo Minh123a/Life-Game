@@ -1,8 +1,27 @@
 // SÂN KHẤU KIỂU GAME IDLE trên Dashboard: nhân vật tự đi, thanh level, rương EXP, nhiệm vụ hôm nay.
-import { state, charLevel, charExp, rank, streak, todayExp, expEvents, idleChest } from "../store.js";
+import { state, charLevel, charExp, rank, streak, todayExp, expEvents, idleChest, attrs, power } from "../store.js";
 import { EXP_PER_LEVEL } from "../data.js";
 import { esc } from "../views.js";
 import { RULES, dayKey } from "./expData.js";
+
+const STAT = { STR: ["🗡️", "Sức mạnh"], INT: ["📘", "Trí tuệ"], VIT: ["💜", "Thể chất"], AGI: ["⚡", "Nhanh nhẹn"], WIS: ["✴️", "Trí khôn"] };
+
+/** Thẻ hồ sơ anh hùng kiểu RPG: chân dung, cấp, thanh EXP, 5 chỉ số. Bấm để mở trang nhân vật. */
+function heroCard(c, lv, ex) {
+  const rk = rank(), img = c.image || c.fallbackImageUrl;
+  return `<section class="rpg" data-a="nav" data-n="character" role="button" tabindex="0" title="Xem nhân vật">
+    ${img ? `<img class="rpg-art" src="${esc(img)}" alt="" onerror="this.remove()">` : `<span class="rpg-art rpg-emoji">${esc(c.avatar)}</span>`}
+    <span class="rpg-pill rpg-lv">LEVEL ${lv}</span><span class="rpg-pill rpg-pw">⚡ ${power().toLocaleString("vi-VN")}</span>
+    <span class="rpg-flag" title="Hạng ${rk.rank}"><b>${rk.rank}</b></span>
+    <div class="rpg-body">
+      <div class="rpg-sub">${esc(c.className)} · ${esc(rk.title)}</div>
+      <h1>${esc(c.name)}</h1>
+      <div class="rpg-xp"><span><b>${ex}</b> / ${EXP_PER_LEVEL} EXP</span><span>còn ${EXP_PER_LEVEL - ex} EXP lên cấp ${lv + 1}</span></div>
+      <div class="rpg-bar"><i style="width:${Math.min(100, ex / EXP_PER_LEVEL * 100)}%"></i></div>
+      <div class="rpg-stats">${attrs().map(a => `<div><i>${STAT[a.key]?.[0] || "✦"}</i><small>${STAT[a.key]?.[1] || a.name}</small><b>${a.value}</b></div>`).join("")}</div>
+    </div>
+  </section>`;
+}
 
 const DAILY = [["money", "finance", "💰"], ["learn", "knowledge", "📚"], ["meet", "family", "🤝"], ["memory", "experience", "🧭"]];
 
@@ -11,14 +30,9 @@ export function renderStage() {
   const ev = expEvents(), gained = todayExp();
   const recent = ev.filter(e => e.date === today).slice(0, 3);
   const pops = recent.map((e, i) => `<i class="ig-pop" style="--i:${i}">+${e.exp} EXP</i>`).join("");
-  return `<section class="panel hero2 sky-hero ig">
+  return `${heroCard(c, lv, ex)}<section class="panel hero2 sky-hero ig">
     <div id="sky-bg-slot"></div>
-    <div class="ig-top">
-      <div class="ig-lv" data-a="nav" data-n="character" role="button" tabindex="0" title="Xem nhân vật"><b>${lv}</b><small>LV</small></div>
-      <div class="ig-who"><b>${esc(c.name)} · ${rank().title}</b>
-        <div class="bar"><i style="width:${Math.min(100, ex / EXP_PER_LEVEL * 100)}%"></i></div>
-        <small>${ex}/${EXP_PER_LEVEL} EXP · hôm nay +${gained} · 🔥 ${streak()} ngày</small></div>
-    </div>
+    <small class="ig-today">Hôm nay +${gained} EXP · 🔥 ${streak()} ngày</small>
     <div class="ig-road" aria-hidden="true">
       <div class="ig-far">🌳　　🏡　　　🌲　　🌳　　　⛰️　　🌲　　　🌳　　🏡　　　🌲　　🌳　　　⛰️　　🌲　　　</div>
       <div class="ig-hero"><span>🚶‍♂️</span><span>🚶‍♀️</span>${pops}</div>
