@@ -32,16 +32,16 @@ export function renderHome() {
   const kpi = (l, v) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`;
   const vit = (l, v, r, ok) => `<div class="ds-vit"><div class="ds-vit-h"><span>${l}</span><b>${v}</b></div>${progressBar(r * 100, { ok })}</div>`;
 
-  const hero = `<div class="panel hero2 sky-hero st-hero">
-    <div class="st-stage"><div id="sky-bg-slot"></div><div id="sky-info-slot"></div></div>
-    <div class="st-me"><div class="av" data-a="nav" data-n="character">${c.image ? `<img src="${esc(c.image)}" alt="" onerror="this.remove()"/>` : esc(c.avatar)}<span class="lvb">${lv}</span></div>
+  const hero = `<div class="panel hero2 sky-hero">
+    <div id="sky-bg-slot"></div><div id="sky-info-slot"></div>
+    <div class="av" data-a="nav" data-n="character">${c.image ? `<img src="${esc(c.image)}" alt="" onerror="this.remove()"/>` : esc(c.avatar)}<span class="lvb">${lv}</span></div>
     <div style="flex:1;min-width:230px">
       <div class="ds-eyebrow">${gi} ${gt}</div>
       <h1 style="margin:0">${esc(c.name)} <span class="rk">${rk.title}</span></h1>
       <div class="mute">Rank ${rk.rank} · ${esc(c.className)} · ${esc(c.chapter)}</div>
       <div class="mute" style="display:flex;justify-content:space-between;margin-top:14px"><span>TIẾN TRÌNH LEVEL</span><span>${ex}/${EXP_PER_LEVEL} EXP</span></div><div class="bar"><i style="width:${Math.min(100, ex / EXP_PER_LEVEL * 100)}%"></i></div>
     </div>
-    <div class="kpis">${kpi("POWER", animatedNumber(power(), { key: "h-power" }))}${kpi("STREAK", animatedNumber(streak(), { key: "h-streak", suffix: " ngày" }))}${kpi("KỶ LUẬT", animatedNumber(pc(st.prog), { key: "h-disc", suffix: "%" }))}${kpi("THÀNH TỰU", animatedNumber(achPoints(), { key: "h-pts", suffix: " pts" }))}</div></div>
+    <div class="kpis">${kpi("POWER", animatedNumber(power(), { key: "h-power" }))}${kpi("STREAK", animatedNumber(streak(), { key: "h-streak", suffix: " ngày" }))}${kpi("KỶ LUẬT", animatedNumber(pc(st.prog), { key: "h-disc", suffix: "%" }))}${kpi("THÀNH TỰU", animatedNumber(achPoints(), { key: "h-pts", suffix: " pts" }))}</div>
   </div>`;
 
   const stats = `${sectionHeader("Tổng quan", "Số liệu tính từ dữ liệu thật của các module")}<div class="ds-stats ds-stagger">

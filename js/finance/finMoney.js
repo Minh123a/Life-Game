@@ -3,7 +3,7 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, uid, fmtDateVN, USERS, PRIORITIES } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { accountBalance, assetValue, debtLeft, isSaving, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE, defaultPlace, noAccount, addMonths, shiftMonth } from "./finCalc.js";
+import { accountBalance, assetValue, debtLeft, isSaving, kindOf, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE, defaultPlace, noAccount, addMonths, shiftMonth } from "./finCalc.js";
 import { pushUpsert, pushDelete, pushData, pushFlags } from "./finSheets.js";
 import { drill } from "./finDrill.js";
 import { txModal, presetDraft, clearDraft } from "./finEntry.js";
@@ -54,7 +54,7 @@ const V = {
     return ["Tài khoản, tài sản và nợ", `
       ${old ? `<div class="fhv-alert warn"><span>Có ${old} mục từ bản Finance cũ chưa được cộng vào tổng. Bấm Xác nhận để kiểm tra số rồi dùng, hoặc ẩn nếu không cần.</span></div>` : ""}
       ${sec("Tiền mặt và ngân hàng", "account", f.accounts.filter(a => !a.archived).map(a => line("account", a, accountBalance(f, a), `${a.type === "cash" ? "Tiền mặt" : "Ngân hàng"} · ${esc(a.owner || "từ bản cũ")}`)).join(""), "+ Tài khoản")}
-      ${sec("Tiết kiệm và tài sản khác", "asset", f.assets.filter(a => !a.archived).map(a => line("asset", a, assetValue(f, a), `${esc(a.type || "Khác")} · ${esc(a.owner || "từ bản cũ")}${a.qty ? ` · ${esc(a.qty)}` : ""}${!isSaving(a) && n(a.cost) ? ` · mua ${vnd(a.cost)}, ${gainText(assetValue(f, a) - n(a.cost))}` : ""}`)).join(""), "+ Tài sản")}
+      ${sec("Tiết kiệm và tài sản khác", "asset", f.assets.filter(a => !a.archived).map(a => line("asset", a, assetValue(f, a), `${esc(kindOf(a) || "Khác")} · ${esc(a.owner || "từ bản cũ")}${a.qty ? ` · ${esc(a.qty)}` : ""}${!isSaving(a) && n(a.cost) ? ` · mua ${vnd(a.cost)}, ${gainText(assetValue(f, a) - n(a.cost))}` : ""}`)).join(""), "+ Tài sản")}
       ${btn("paste", "", "Dán từ bảng")}
       ${sec("Nợ phải trả", "debt", f.debts.filter(d => !d.archived && d.kind !== "lend").map(d => line("debt", d, debtLeft(f, d), `${esc(d.owner || "từ bản cũ")}${d.due ? ` · hạn ${fmtDateVN(d.due)}` : ""}`)).join(""), "+ Khoản nợ")}
       ${w.giftDebt ? `<div class="pm-line"><span><b>Tiền mừng cưới phải mừng lại</b><small>Xem từng người ở FUNDS</small></span><b>${vnd(w.giftDebt)}</b></div>` : ""}
@@ -69,7 +69,7 @@ const V = {
     const a = find("assets", m.id) || { type: m.t || "Tiết kiệm", fundId: m.f }, s = isSaving(a), cur = a.owner ? assetValue(F(), a) : s ? a.openingPrincipal : a.value;
     const funds = [["", "Không thuộc quỹ nào"], ...F().funds.filter(x => !x.archived && (!parentOf(x) || x.id === a.fundId)).sort(byOrder).map(x => [x.id, x.name])];
     return [m.id ? "Tài sản" : "Thêm tài sản", `${m.id ? "" : `<div class="pm-seg">${ASSET_TYPES.map(t => `<button type="button" class="fhv-btn sm ${t === a.type ? "pri" : ""}" data-a="hvmOpen" data-k="asset" data-t="${t}">${t}</button>`).join("")}</div>`}
-      <input type="hidden" id="m-type" value="${esc(a.type || "Khác")}"/>${input("m-name", "Tên", a.name, { ph: s ? "VD: Sổ tiết kiệm trả nợ" : "VD: Nhẫn vàng" })}
+      ${m.id && !s ? select("m-type", "Loại", [...new Set([...ASSET_TYPES.filter(t => t !== "Tiết kiệm"), a.type || "Khác"])].map(t => [t, t]), kindOf({ ...a, type: a.type || "Khác" })) : `<input type="hidden" id="m-type" value="${esc(a.type || "Khác")}"/>`}${input("m-name", "Tên", a.name, { ph: s ? "VD: Sổ tiết kiệm trả nợ" : "VD: Nhẫn vàng" })}
       <div class="fd-form">${select("m-owner", "Của ai", OWNERS, a.owner || "Chung")}${money("m-val", s ? "Tiền gốc đang gửi" : "Giá trị hiện tại", cur)}
       ${s ? input("m-rate", "Lãi suất (%/năm)", a.rate, { type: "number", ph: "VD: 8.9" }) + select("m-method", "Cách tính lãi", [["simple", "Lãi đơn"], ["compound", "Nhập lãi vào gốc hằng tháng"]], a.method) + input("m-start", "Ngày gửi", a.startDate || todayStr(), { type: "date" }) + input("m-end", "Ngày đáo hạn", a.maturityDate, { type: "date" })
         : input("m-qty", "Số lượng", a.qty, { ph: "VD: 2 chỉ" }) + money("m-cost", "Giá mua (VND, nếu nhớ)", a.cost || "") + input("m-buy", "Ngày mua", a.buyDate, { type: "date" }) + input("m-share", "Nếu lỗ, Hiếu chịu (%)", a.shareHieu ?? LOSS_SHARE, { type: "number" })}</div>
@@ -222,7 +222,7 @@ function save(m) {
     put("accounts", a, { name, type: val("m-type"), owner: val("m-owner"), ...(changed ? { balance: bal, ...stamp() } : {}) }, "AC"); return back();
   }
   if (m.k === "asset") {
-    const a = find("assets", m.id), type = val("m-type"), v = Math.round(num("m-val")), s = type === "Tiết kiệm";
+    const a = find("assets", m.id), type = kindOf({ type: val("m-type"), name }), v = Math.round(num("m-val")), s = type === "Tiết kiệm";
     if (val("m-val") === "") return err(s ? "Hãy nhập tiền gốc (có thể là 0)." : "Hãy nhập giá trị hiện tại.");
     if (s && val("m-end") && val("m-end") <= val("m-start")) return err("Ngày đáo hạn phải sau ngày gửi.");
     const owner = val("m-owner"), changed = !a?.owner || v !== Math.round(assetValue(f, a)), log = [...(a?.valueHistory || [])];

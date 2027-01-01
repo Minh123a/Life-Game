@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.3.0] — 2027-01-01 · Khu phố 3D sang PRESENT, bạc không cộng vào vàng
+**Changed:** khu phố 3D nằm ở đầu Finance PRESENT (`#street-slot` trong `finPresent.js`); Dashboard trở lại nền trời, đồng hồ, thời tiết như trước 3.2.0.
+**Fixed:** nút "+ Tài sản" chọn sẵn loại Vàng, gõ tên "Bạc…" mà không đổi loại thì món đó bị lưu là Vàng và không sửa được loại. Giờ `kindOf()` trong `finCalc.js` nhận loại theo tên khi tên chỉ nhắc một thứ; cửa sổ sửa có ô Loại.
+**Data:** không tự sửa dữ liệu đã lưu, chỉ đọc đúng loại. Tổng tài sản không đổi. Món chỉ đổi loại khi người dùng bấm Lưu.
+**Testing:** `node --test tests/*.mjs`; Chromium 1100px, 1360px và 390px: lặp lại lỗi, sửa loại, mở thẻ, thời tiết, chuyển trang. **Chưa thử Safari, điện thoại thật.**
+**Notes:** quay lại bản trước: commit `f70179d`.
+
 ## [Chưa đánh số] — 2026-12-31 · Career: roadmap công việc
 **Added:** roadmap ở trang Career: việc chính Shopdrawing (bộ ISO chuẩn, DCE, Lisp, Base) và ba việc thêm; ấn trạng thái để đổi Chưa làm → Đang làm → Xong; ấn tên việc để sửa, thêm bước, ghi chú (`js/career/`, `css/career.css`).
 **Changed:** Quest, Ghi chú, Link của Career nằm trong phần thu gọn (dữ liệu giữ nguyên).

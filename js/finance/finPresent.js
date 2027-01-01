@@ -66,6 +66,7 @@ export function renderPresent() {
   const tile = (cls, ic, label, value) => `<div class="sf-tile ${cls}"><div><span>${label}</span><i>${icon(ic, 18)}</i></div>${value}</div>`;
   const tiles = `<section class="fhv-card sf-tiles">${tile("hero", "wallet", "Tài sản ròng", w.known && w.debtKnown ? num(vnd(w.net), { t: "net" }) : NA)}${tile("out", "shopping-bag", "Chi", num(vnd(s.expense), { t: "out", ym }))}${tile("t-in", "trending-up", "Thu", num(vnd(s.income), { t: "in", ym }))}${tile("left", "piggy-bank", "Còn lại", `<b class="${s.left < 0 ? "fhv-neg" : ""}">${vnd(s.left)}</b>`)}</section>`;
   return `<div class="pm sf"><div class="sf-top">${monthBar(ym)}</div>
+    <section id="street-slot" class="st-stage" aria-label="Khu phố tài chính"></section>
     <div class="pm-two">${mainCard}${tiles}</div>${alerts}
     <div class="pm-two"><div class="pm-col">${budgetCard}${todoCard}</div><div class="pm-col">${fundCard}${moneyCard}</div></div></div>`;
 }
