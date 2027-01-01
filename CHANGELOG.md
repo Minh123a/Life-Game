@@ -1,11 +1,11 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
-## [3.14.0] — 2027-01-01 · Dữ liệu Finance dùng chung (chờ Firebase)
+## [3.14.0] — 2027-01-01 · Dữ liệu Finance dùng chung
 **Added:** đăng nhập Google, đồng bộ hai chiều qua Firestore (`finCloud.js`, `finCloudSync.js`, `finCloudUi.js`, `finCloudState.js`, `js/vendor/firebase.js`). Lần đầu đối chiếu máy này với kho chung, cất bản trước khi nối ở `LIFE_GAME_FIN_BEFORE_CLOUD`. Hai bên sửa khác ô thì gộp, cùng ô thì hỏi. Xóa hoặc sửa hàng loạt thì dừng chờ xác nhận.
 **Changed:** khi đã dùng kho chung, Google Sheet chỉ nhận bản sao, không ghi ngược vào app. Cửa sổ Google Drive ở Experience ghi rõ chỉ chép ảnh, video.
-**Notes:** `js/cloud/fireConfig.js` đang để `null` nên app chạy như cũ. Chỉ Finance dùng chung, các mục khác vẫn theo từng máy. Lịch sử biến động tài sản và mục cũ chưa xác nhận nằm lại trên máy.
-**Testing:** `node --test tests/*.mjs`; Firebase giả lập với rules thật: Hiếu, Vi, Gmail lạ, mất mạng, hai tab, xóa hàng loạt. Chưa thử Firebase thật và cửa sổ đăng nhập Google thật.
+**Notes:** `js/cloud/fireConfig.js` đã có cấu hình dự án `life-game-35389`. Chỉ Finance dùng chung, các mục khác vẫn theo từng máy. Lịch sử biến động tài sản và mục cũ chưa xác nhận nằm lại trên máy.
+**Testing:** `node --test tests/*.mjs`; Firebase giả lập với rules thật: Hiếu, Vi, Gmail lạ, mất mạng, hai tab, xóa hàng loạt. Với dự án thật: tên miền đã cấp phép, người chưa đăng nhập không đọc được. Chưa thử đăng nhập Google thật.
 
 ## [3.13.0] — 2027-01-01 · Khu phố đông vui hơn
 **Added:** gian Cho thuê đang xây (dự kiến 3/2027, không có số tiền); tổng lãi tiết kiệm đến hôm nay; hàng Thu, Chi, Còn lại của tháng đang xem; khách mua hàng, Quỹ 1 và Quỹ 2 đến thu tiền; mưa nhiều mức, sương mù, tia nắng, lá bay theo gió, sét (`js/street/streetLife.js`).

@@ -27,7 +27,7 @@ const row = (c, key, a, b) => `<div class="cl-row"><p><b>${esc(title(c.col, c.id
 export function cloudButton() {
   if (cloud.mode === "off") return "";
   const t = cloud.mode === "out" ? "Đăng nhập" : cloud.mode === "denied" ? "Chưa có quyền" : cloud.mode === "first" ? "Nối dữ liệu" : cloud.status === "ask" ? "Cần chọn" : cloud.status === "ok" ? "Đã đồng bộ" : cloud.status === "offline" ? "Mất mạng" : cloud.status === "error" ? "Lỗi đồng bộ" : "Đang đồng bộ";
-  return `<button type="button" class="fhv-btn fx-sync fx-cloud" data-a="hvmOpen" data-k="cloud" title="${esc(cloud.message || t)}"><i class="fhv-sync-dot ${DOT[cloud.status] || "idle"}"></i><span>${t}</span></button>`;
+  return `<button type="button" class="fhv-btn fx-sync fx-cloud ${["out", "first", "denied"].includes(cloud.mode) || cloud.status === "ask" ? "need" : ""}" data-a="hvmOpen" data-k="cloud" title="${esc(cloud.message || t)}"><i class="fhv-sync-dot ${DOT[cloud.status] || "idle"}"></i><span>${t}</span></button>`;
 }
 export function cloudCard() {
   return `<div class="fhv-card"><h3 class="fhv-card-title"><span>Dữ liệu chung của Hiếu và Vi</span></h3>${cloud.mode === "off" ? `<p class="pm-note">Finance đang chỉ lưu trên máy này, nên đăng nhập Gmail ở nơi khác chưa thấy dữ liệu. Phần dùng chung đang chờ nối Firebase.</p>` : body()}
