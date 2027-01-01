@@ -48,5 +48,7 @@ test("ánh sáng: mọi phút trong ngày và mọi thời tiết đều ra số
 test("tháng đang xem: thu, chi, còn lại; Quỹ 1 và Quỹ 2 đọc từ quỹ; cho thuê không có số tiền", () => {
   const f = fin({ historyTx: [pay("1", "Hiếu", "2026-12-05", 5000), { id: "2", date: "2026-12-06", type: "Chi", category: "Mua sắm", actor: "Vi", amount: 1200 }], funds: [{ id: "fund_chung", name: "Quỹ 1" }, { id: "fund_rieng", name: "Quỹ 2", archived: true }], fundLogs: [{ id: "l", fundId: "fund_chung", person: "Vi", date: "2026-12-02", amount: 700 }] });
   const d = streetData(f, T); assert.deepEqual(d.total, { ym: "2026-12", income: 5000, expense: 1200, left: 3800 });
-  assert.deepEqual([d.f1.has, d.f1.paid, d.f1.balance, d.f2.has], [true, 700, 700, false]); assert.deepEqual(d.rent, { from: "2027-03" });
+  assert.deepEqual([d.f1.has, d.f1.paid, d.f1.balance, d.f2.has], [true, 700, 700, false]); assert.deepEqual([d.rent.from, Object.keys(d.rent).sort()], ["2027-03", ["from", "left", "progress", "start"]]);
+  // tiến độ xây chỉ theo ngày: 1/12 là 0, 1/3 là xong
+  assert.deepEqual(["2026-11-01", "2026-12-01", "2027-03-01", "2027-05-01"].map(x => streetData(f, x).rent.progress), [0, 0, 1, 1]);
 });

@@ -7,7 +7,12 @@ const WORK = ["Lương", "Thưởng"];
 /** Số ngày công một tháng, Hiếu và Vi tính như nhau. */
 export const WORKDAYS = 26;
 /** Nhà cho thuê đang xây, chưa có tiền thuê nên không có con số nào. */
-export const RENT = { from: "2027-03" };
+export const RENT = { start: "2026-12", from: "2027-03" };
+/** Tiến độ xây (0 đến 1) tính theo ngày, từ đầu tháng khởi công đến đầu tháng dự kiến cho thuê. */
+export function rentOf(today) {
+  const day = s => Date.parse(`${s}T00:00:00Z`) / 864e5, a = day(`${RENT.start}-01`), b = day(`${RENT.from}-01`);
+  return { ...RENT, progress: Math.max(0, Math.min(1, (day(today) - a) / (b - a))), left: Math.max(0, Math.round(b - day(today))) };
+}
 
 /** Tiền công của một người: tháng gần nhất có ghi Lương (trong 3 tháng), chưa ghi thì dùng mức tham chiếu ở Finance.
  *  Chia 26 ngày công. src: "tx" đã ghi · "ref" mức tham chiếu · "" chưa có gì. */
@@ -40,5 +45,5 @@ export function fundOf(f, id, ym, today) {
 export function streetData(f, today) {
   const ym = f.filters?.month || today.slice(0, 7), s = monthSummary(f, ym);
   const hieu = workOf(f, "Hiếu", today), vi = workOf(f, "Vi", today);
-  return { hieu, vi, f1: fundOf(f, "fund_chung", ym, today), f2: fundOf(f, "fund_rieng", ym, today), rent: RENT, total: { ym, income: s.income, expense: s.expense, left: s.left }, gold: metalOf(f, "Vàng"), silver: metalOf(f, "Bạc"), saving: savingOf(f, today), work: { has: !!(hieu.src || vi.src), day: hieu.day + vi.day, month: hieu.month + vi.month } };
+  return { hieu, vi, f1: fundOf(f, "fund_chung", ym, today), f2: fundOf(f, "fund_rieng", ym, today), rent: rentOf(today), total: { ym, income: s.income, expense: s.expense, left: s.left }, gold: metalOf(f, "Vàng"), silver: metalOf(f, "Bạc"), saving: savingOf(f, today), work: { has: !!(hieu.src || vi.src), day: hieu.day + vi.day, month: hieu.month + vi.month } };
 }

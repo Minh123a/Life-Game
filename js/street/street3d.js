@@ -2,6 +2,7 @@
 // Nhà cửa đứng yên được gộp thành vài khối lớn để điện thoại chạy nhẹ; chỉ nhân vật, xe, mây, mưa là chuyển động.
 import * as T from "../vendor/three.module.min.js";
 import { mix } from "./skyLight.js";
+import { loadCast, actor } from "./people3d.js";
 import { makeCollectors, makeCustomers, makeRent, makeWeather } from "./streetLife.js";
 
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -33,7 +34,8 @@ function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.w
 const glowTex = () => canvasTex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.25, "rgba(255,255,255,.45)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, w); });
 const signTex = (text, bg, fg, W = 512, px = 0) => canvasTex(W, 128, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = fg; g.font = `800 ${px || (text.length > 6 ? 66 : 80)}px "Segoe UI",system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, w / 2, h / 2 + 5); });
 
-export function createStreet(canvas, { small = false } = {}) {
+export async function createStreet(canvas, { small = false } = {}) {
+  const cast = await loadCast();
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 2, 1, 160); scene.fog = new T.Fog("#ffffff", 42, 95);
@@ -90,7 +92,7 @@ export function createStreet(canvas, { small = false } = {}) {
   shop("gold", SX.gold, { wall: "#fbe3ae", trim: "#b9791f", awn: "#e0a02c", text: "VÀNG", sbg: "#7a2418", sfg: "#ffd874" });
   shop("silver", SX.silver, { wall: "#dbe4ee", trim: "#64748b", awn: "#5f7fa8", text: "BẠC", sbg: "#22324a", sfg: "#eaf2ff" });
   shop("saving", SX.saving, { wall: "#f7dfe0", trim: "#c0697d", awn: "#e2798f", text: "TIẾT KIỆM", sbg: "#5c2140", sfg: "#ffd9e4" });
-  const kit = { T, G, Batch, scene, mat, S, signTex, signs, rng, small }, rentFrame = makeRent(kit, SX.rent);
+  const kit = { T, G, Batch, scene, mat, S, signTex, signs, rng, small, cast }, rent = makeRent(kit, SX.rent);
 
   /* ---------- cây, đèn, dây điện, đồ trên phố ---------- */
   const tree = (x, z, k = 1) => { S.add(G.cyl(.1 * k, .15 * k, 1.5 * k, 7), "#7b5b43", x, .8 * k, z); [[0, 2.1, 0, .85], [-.5, 1.75, .15, .6], [.52, 1.8, -.1, .62], [.1, 2.6, -.1, .55]].forEach(([a, b, c, r], i) => S.add(G.ball(r * k, 1), ["#5fa659", "#4d9150", "#6db562", "#7cc06c"][i], x + a * k, b * k, z + c * k, i, i * 2)); };
@@ -125,27 +127,15 @@ export function createStreet(canvas, { small = false } = {}) {
 
   /* ---------- nhân vật ---------- */
   const part = (draw, parent, x = 0, y = 0, z = 0) => { const b = new Batch(); draw(b); const m = b.mesh(mat); m.position.set(x, y, z); parent.add(m); return m; };
-  function person(o) {
-    const g = new T.Group(), body = new T.Group(); g.add(body); body.position.y = .62;
-    part(b => { b.add(G.cyl(.25, .33, .72, 12), o.top, 0, .34); if (o.vest) b.add(G.cyl(.262, .338, .1, 12), "#fff3a6", 0, .22).add(G.cyl(.27, .28, .07, 12), "#fff3a6", 0, .5); if (o.skirt) b.add(G.cyl(.32, .46, .34, 12), o.pants, 0, -.04); else b.add(G.cyl(.33, .31, .18, 12), o.pants, 0, -.02); b.add(G.cyl(.1, .1, .1, 8), o.skin, 0, .72); }, body);
-    const head = part(b => {
-      b.add(G.ball(.4, 3), o.skin, 0, .36).add(G.ball(.07, 1), o.skin, -.4, .34).add(G.ball(.07, 1), o.skin, .4, .34);
-      for (const s of [-1, 1]) b.add(G.ball(.055, 2), "#2b2230", s * .15, .36, .365, 0, 0, 0, 1, 1.35, .6).add(G.ball(.016, 1), "#ffffff", s * .15 + .018, .395, .405).add(G.ball(.06, 1), "#f39a90", s * .24, .25, .31, 0, 0, 0, 1, .6, .4).add(G.box(.12, .022, .02), o.hair, s * .15, .485, .365, -.2, 0, s * -.12);
-      b.add(G.ring(.065, .014, PI), "#a4483f", 0, .255, .378, .1, 0, PI);
-      b.add(G.ball(.43, 2), o.hair, 0, .45, -.07, 0, 0, 0, 1, .92, .94);
-      if (o.long) { b.add(G.ball(.4, 2), o.hair, 0, .2, -.17, 0, 0, 0, 1.02, 1.3, .62); for (const s of [-1, 1]) b.add(G.ball(.12, 1), o.hair, s * .36, .2, .08, 0, 0, 0, .8, 2.3, 1); for (let i = 0; i < 4; i++) b.add(G.ball(.15, 1), o.hair, -.24 + i * .16, .64, .27, 0, 0, 0, 1.1, .7, .6); b.add(G.cone(.1, .18, 6), "#ef7f94", .28, .76, .16, 0, 0, 1.2).add(G.cone(.1, .18, 6), "#ef7f94", .42, .7, .16, 0, 0, -1.9); }
-      if (o.hat) b.add(new T.SphereGeometry(.47, 14, 8, 0, PI * 2, 0, PI / 2), "#ffc93c", 0, .5, -.02).add(G.cyl(.5, .52, .05, 16), "#f2b21f", 0, .5, .03).box(.1, .1, .8, "#ffe08a", 0, .95, -.02, 0, 0, 0);
-      else if (!o.long) for (let i = 0; i < 4; i++) b.add(G.ball(.14, 1), o.hair, -.21 + i * .14, .64, .25);
-    }, body, 0, .74);
-    const limb = (x, y, len, c1, c2, r, foot) => part(b => { b.add(G.cyl(r, r * .9, len, 8), c1, 0, -len / 2); foot ? b.box(.19, .12, .3, c2, 0, -len - .02, .05) : b.add(G.ball(r * 1.15, 1), c2, 0, -len - .03); }, body, x, y);
-    const armL = limb(.32, .62, .4, o.sleeve || o.top, o.skin, .085), armR = limb(-.32, .62, .4, o.sleeve || o.top, o.skin, .085), legL = limb(.15, -.05, .44, o.skirt ? o.skin : o.pants, o.shoe, .105, 1), legR = limb(-.15, -.05, .44, o.skirt ? o.skin : o.pants, o.shoe, .105, 1);
-    armL.rotation.order = armR.rotation.order = "YXZ";
-    const tool = o.hat ? part(b => b.add(G.cyl(.03, .03, .5, 6), "#a56f45", 0, 0, .2, PI / 2).box(.13, .16, .3, "#5b6675", 0, .02, .44, PI / 2), armR, 0, -.44, 0) : null;
-    const umb = part(b => { b.add(G.cyl(.02, .02, 1.25, 6), "#4b5563", 0, .5); for (let i = 0; i < 8; i++) b.add(new T.ConeGeometry(.92, .42, 1, 1, true, i / 8 * PI * 2, PI / 4), i % 2 ? o.umb : mix(o.umb, "#ffffff", .35), 0, 1.25); }, body, .34, .9, .12); umb.visible = false; umb.material = mat.clone(); umb.material.side = T.DoubleSide;
-    scene.add(g); return { g, body, head, armL, armR, legL, legR, tool, umb };
+  // Hiếu đội mũ bảo hộ, cầm búa; Vi cầm ô hồng khi mưa
+  function person(role, o) {
+    const a = actor(cast[role], .84);
+    const hat = o.hat ? a.wear("head", (b => { b.add(G.ball(.2, 2), "#ffc93c", 0, .67, -.01, 0, 0, 0, 1, .65, 1).add(G.cyl(.215, .225, .018, 14), "#f2b21f", 0, .665, .01).box(.04, .04, .34, "#ffe08a", 0, .8, -.01); return b.mesh(mat); })(new Batch())) : null;
+    const tool = o.hat ? a.wear("arm-right", new Batch().add(G.cyl(.01, .01, .16, 6), "#a56f45", -.24, .2, .07, PI / 2).box(.05, .06, .1, "#5b6675", -.24, .2, .15).mesh(mat)) : null;
+    const umb = part(b => { b.add(G.cyl(.02, .02, 1.25, 6), "#4b5563", 0, .5); for (let i = 0; i < 8; i++) b.add(new T.ConeGeometry(.92, .42, 1, 1, true, i / 8 * PI * 2, PI / 4), i % 2 ? o.umb : mix(o.umb, "#ffffff", .35), 0, 1.25); }, a.g, .34, 1.4, .12); umb.visible = false; umb.material = mat.clone(); umb.material.side = T.DoubleSide;
+    scene.add(a.g); return { ...a, hat, tool, umb };
   }
-  const hieu = person({ skin: "#f3c19b", hair: "#2a2026", top: "#ff8a3c", sleeve: "#3f6fb5", vest: true, pants: "#34496b", shoe: "#6b4a33", hat: true, umb: "#3b82c4" });
-  const vi = person({ skin: "#fbd3b4", hair: "#4a2c28", top: "#fdf3ea", pants: "#7ea6e0", shoe: "#ef7f94", skirt: true, long: true, umb: "#ef7f94" });
+  const hieu = person("hieu", { hat: true, umb: "#3b82c4" }), vi = person("vi", { umb: "#ef7f94" });
 
   // Vàng, Bạc, Tiết kiệm có tay chân và biết làm việc
   function buddy(x, z, draw, c) {
@@ -224,21 +214,20 @@ export function createStreet(canvas, { small = false } = {}) {
   }
   /** Sương: độ xa tính theo khoảng cách máy quay để điện thoại (đứng xa hơn) không bị mờ. */
   function haze() { if (!env) return; const c = +env.code, [a, b] = c === 45 || c === 48 ? [-5, 24] : env.kind === "rain" ? [5, 46] : [16, 74]; scene.fog.near = dist + a; scene.fog.far = dist + b; }
-  const swing = (p, a) => { p.legL.rotation.x = a; p.legR.rotation.x = -a; p.armL.rotation.set(-a * .8, 0, 0); p.armR.rotation.set(a * .8, 0, 0); };
   function people(t) {
     const wet = env.kind === "rain", m = wet && mode === "work" ? "stroll" : mode;
-    for (const p of [hieu, vi]) { p.umb.visible = wet; p.body.position.y = .62; p.body.rotation.set(0, 0, 0); p.head.rotation.set(0, 0, 0); if (p.tool) p.tool.visible = m === "work"; }
+    for (const p of [hieu, vi]) { p.umb.visible = wet; if (p.tool) p.tool.visible = m === "work"; }
     if (m === "work") {
-      hieu.g.position.set(HX, .13, PZ - .35); vi.g.position.set(VX - .1, .13, PZ - .3); hieu.g.rotation.y = .5; vi.g.rotation.y = 0; swing(hieu, 0); swing(vi, 0);
-      const k = (t * 1.5) % 1, s = k < .6 ? k / .6 : 1 - (k - .6) / .4; hieu.armR.rotation.set(-1.05 - s * 1.25, -.1, 0); hieu.armL.rotation.set(-1, .35, 0); hieu.body.rotation.x = .12 - s * .1; hieu.head.rotation.x = .16;
-      vi.armL.rotation.set(-1.2 + Math.sin(t * 11) * .07, -.3, 0); vi.armR.rotation.set(-1.2 + Math.cos(t * 12) * .07, .3, 0); vi.head.rotation.set(.12 + Math.sin(t * .9) * .04, Math.sin(t * .6) * .18, 0);
+      hieu.g.position.set(HX, .13, PZ - .35); vi.g.position.set(VX - .1, .13, PZ - .3); hieu.g.rotation.y = .5; vi.g.rotation.y = 0;
+      hieu.pose("attack-melee-right", t * .9); vi.pose("holding-both", t);
     } else if (m === "stroll") {
-      const L = 9, u = (t * .55) % (L * 2), f = u < L ? 1 : -1, x = (u < L ? u : L * 2 - u) - L / 2, a = Math.sin(t * 5.2) * .5;
-      [[hieu, -.72, 0], [vi, .72, .5]].forEach(([p, o, h]) => { p.g.position.set(x + o, .13, PZ - .75); p.g.rotation.y = f * 1.05; swing(p, Math.sin(t * 5.2 + h) * .5); p.body.position.y = .62 + Math.abs(Math.sin(t * 5.2 + h)) * .04; p.head.rotation.y = -f * .45; if (wet) p.armL.rotation.set(-1.1, 0, 0); });
+      const L = 9, u = (t * .55) % (L * 2), f = u < L ? 1 : -1, x = (u < L ? u : L * 2 - u) - L / 2;
+      [[hieu, -.72, 0], [vi, .72, .2]].forEach(([p, o, h]) => { p.g.position.set(x + o, .13, PZ - .75); p.g.rotation.y = f * 1.05; p.pose("walk", t * .75 + h); });
     } else {
-      [[hieu, -.55], [vi, .55]].forEach(([p, o]) => { p.g.position.set(o, .2, 9.5); p.g.rotation.y = 0; p.body.position.y = .6; swing(p, 0); p.legL.rotation.x = p.legR.rotation.x = -1.35; p.armL.rotation.x = p.armR.rotation.x = -.5; p.head.rotation.set(Math.sin(t * 1.1) * .03 + .06, 0, o < 0 ? -.1 : .16); if (wet) p.armL.rotation.x = -1.1; });
+      [[hieu, -.68], [vi, .68]].forEach(([p, o]) => { p.g.position.set(o, .5, 9.55); p.g.rotation.y = 0; p.pose("sit", t); });
     }
   }
+  let zoomId = "", zoomX = 0, zoomK = 0; const eye = new T.Vector3();
   function frame(t, dt) {
     if (!env || !W) return; tNow = t; people(t);
     const night = mode === "rest", k = t * 1.3 % 1, s = night ? 0 : k < .6 ? k / .6 : 1 - (k - .6) / .4;
@@ -252,13 +241,17 @@ export function createStreet(canvas, { small = false } = {}) {
     bikes.forEach(b => { const x = ((t * b.speed + b.off) % 52) - 26; b.g.position.set(b.dir * x, -.05 + Math.abs(Math.sin(t * 9 + b.off)) * .015, b.z); });
     clouds.forEach(q => { q.m.position.x += q.v * Math.min(dt, .1); if (q.m.position.x > 54) q.m.position.x = -54; });
     const out = mode !== "rest", wet = env.kind === "rain", flash = env.storm && lastFlash - t > -.18 && lastFlash - t < 0;
-    customers(t, data ? ["gold", "silver", "saving"].filter(id => data[id].has) : [], out, wet); rentFrame(t, mode === "work", wet); weather.frame(t, flash);
+    customers(t, data ? ["gold", "silver", "saving"].filter(id => data[id].has) : [], out, wet); rent.frame(t, mode === "work", wet); weather.frame(t, flash);
     guest = collect(t, data?.funds || {}, out, wet, [hieu.g, vi.g], guestAt); guestHit.userData.id = guest; guestHit.position.set(guestAt.x, guest ? 1.2 : -50, guestAt.z);
     renderer.toneMappingExposure = expo; if (env.storm && t - lastFlash > 7) { lastFlash = t + Math.random() * 6; } if (flash) renderer.toneMappingExposure = 2.1;
     for (const id in pop) { const to = hot === id ? 1 : 0; pop[id] += (to - pop[id]) * Math.min(1, dt * 9); }
     [["gold", gold.g], ["silver", silver.g], ["saving", pig.g], ["hieu", hieu.g], ["vi", vi.g]].forEach(([id, g]) => g.scale.setScalar((id === "hieu" || id === "vi" ? 1.18 : 1.12) * (1 + pop[id] * .14)));
-    cx += (px - cx) * Math.min(1, dt * 3); const yaw = cx * .2 + Math.sin(t * .12) * .035, y = Math.sin(baseY) * dist, r = Math.cos(baseY) * dist;
-    cam.position.set(look.x + Math.sin(yaw) * r, look.y + y, look.z + Math.cos(yaw) * r); cam.lookAt(look);
+    cx += (px - cx) * Math.min(1, dt * 3); zoomK += ((zoomId ? 1 : 0) - zoomK) * Math.min(1, dt * 5);
+    // khi phóng gần: màn rộng chừa chỗ bên phải cho thẻ, màn hẹp đẩy cửa hàng lên trên thẻ ở đáy
+    const v = Math.tan(cam.fov * PI / 360), narrow = W < 700, near = Math.max(3.1 / v / (W / Hh), (narrow ? 6.7 : 3.1) / v);
+    eye.set(zoomX + (narrow ? 0 : 1.3), narrow ? -.8 : 2.3, -.4).lerp(look, 1 - zoomK);
+    const d = dist + (Math.min(near, dist) - dist) * zoomK, yaw = (cx * .2 + Math.sin(t * .12) * .035) * (1 - zoomK * .8), y = Math.sin(baseY) * d, r = Math.cos(baseY) * d;
+    cam.position.set(eye.x + Math.sin(yaw) * r, eye.y + y, eye.z + Math.cos(yaw) * r); cam.lookAt(eye);
     renderer.render(scene, cam);
   }
   /** Máy yếu: hạ độ nét rồi tắt bóng đổ. Trả về true nếu vừa hạ. */
@@ -267,7 +260,8 @@ export function createStreet(canvas, { small = false } = {}) {
   const AT = { gold: shopAt("gold"), silver: shopAt("silver"), saving: shopAt("saving"), rent: shopAt("rent"), f1: guestTop, f2: guestTop, hieu: () => v3.copy(hieu.g.position).add({ x: 0, y: -.15, z: 1.25 }), vi: () => v3.copy(vi.g.position).add({ x: 0, y: -.15, z: 1.25 }) };
   return {
     resize, setEnv, frame, lighter, renderer,
-    setData(d) { data = d; applyData(); }, setHot(id) { hot = id; }, look(x) { px = clamp(x, -1, 1); },
+    setData(d) { data = d; applyData(); rent.progress(d.rent.progress); },
+    focus(id, snap) { zoomId = id in SX ? id : ""; if (zoomId) zoomX = SX[zoomId]; if (snap) zoomK = zoomId ? 1 : 0; }, setHot(id) { hot = id; }, look(x) { px = clamp(x, -1, 1); },
     at(id) { const p = AT[id]().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * Hh }; },
     pick(x, y) { ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / Hh * 2 }, cam); return ray.intersectObjects(hits)[0]?.object.userData.id || ""; },
     guest: () => guest,

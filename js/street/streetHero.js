@@ -20,7 +20,7 @@ const mon = ym => `${+ym.slice(5, 7)}/${ym.slice(0, 4)}`;
 function tagHtml(id) {
   const d = data[id], add = `<em class="st-add">Chưa có</em>`, u = `<i>/ngày</i>`;
   if (id === "hieu" || id === "vi") return d.src ? `<em class="up">${sign(d.day)}${u}</em>` : add;
-  if (id === "rent") return `<em class="st-soon">Đang xây</em>`;
+  if (id === "rent") return `<em class="st-soon">${d.left ? "Đang xây" : "Xây xong"}</em>`;
   if (FUNDS.includes(id)) return `<em class="st-soon">Thu tiền</em>`;
   if (id === "saving") return !d.has ? add : (d.day ? `<em class="up">${sign(d.day)}${u}</em>` : `<em>${vnd(d.principal)}</em>`) + (d.sofar ? `<small>Tổng lãi</small><em class="up">${sign(d.sofar)}</em>` : "");
   return !d.has ? add : d.diff === null ? `<em>${vnd(d.value)}</em>` : `<em class="${tone(d.diff)}">${sign(d.diff)}</em>`;
@@ -34,7 +34,7 @@ function cardHtml(id) {
     if (d.src) rows = row("Mỗi ngày", sign(d.day), "up") + row("Mỗi tháng", sign(d.month), "up");
     note = d.src === "tx" ? `Tiền công đã ghi tháng ${mon(d.ym)}, chia ${d.days} ngày công.` : d.src === "ref" ? `Theo thu nhập tham chiếu, chia ${d.days} ngày công. Ghi lương để có số thật.` : `Chưa ghi lương của ${NAME[id]}.`;
   } else if (id === "rent") {
-    rows = row("Tình trạng", "Đang xây") + row("Dự kiến cho thuê", `Tháng ${mon(d.from)}`); note = "Chưa có tiền thuê nên chưa tính vào tiền thu."; go = "";
+    rows = row("Tình trạng", d.left ? "Đang xây" : "Xây xong") + row("Dự kiến cho thuê", `Tháng ${mon(d.from)}`) + (d.left ? row("Còn lại", `${d.left} ngày`) : ""); note = `Nhà cao dần theo ngày, tính từ tháng ${mon(d.start)}. Chưa có tiền thuê nên chưa tính vào tiền thu.`; go = "";
   } else if (FUNDS.includes(id)) {
     tab = "funds"; if (d.has) rows = row(`Đã đóng tháng ${mon(d.ym)}`, d.quota ? `${vnd(d.paid)} / ${vnd(d.quota)}` : vnd(d.paid)) + row("Còn trong quỹ", vnd(d.balance), d.balance < 0 ? "down" : ""); note = "Nhân vật chỉ minh họa, không tự trừ tiền.";
   } else if (id === "saving") {
@@ -55,9 +55,11 @@ const monthHtml = () => { const m = data.total, li = (l, v, c = "") => `<div><sp
 function setOpen(id, focus) {
   const was = open; open = id; card.hidden = !id; if (id) card.innerHTML = cardHtml(id);
   for (const k of IDS) tags[k].setAttribute("aria-expanded", String(k === id));
-  street?.setHot(id); if (still()) draw();
+  zoom(); street?.setHot(id); if (still()) draw();
   if (focus && id) card.querySelector("[data-st=close]").focus({ preventScroll: true }); else if (focus && was) tags[was].focus({ preventScroll: true });
 }
+// Mở thẻ một cửa hàng thì máy quay tiến lại gần, các nhãn khác tạm ẩn
+function zoom() { root.classList.toggle("st-zoom", !!street && SHOPS.includes(open)); street?.focus(open, still()); }
 function goTab(tab) { setOpen(""); state.nav = "finance"; state.finance.tab = tab; try { location.hash = `finance/${tab}`; } catch { /* bỏ qua */ } commit(); window.scrollTo(0, 0); }
 
 function build() {
@@ -79,14 +81,14 @@ function size() { root.classList.toggle("st-narrow", root.clientWidth < 900); if
 async function load() {
   if (street || loading || dead) return; loading = true;
   try {
-    const m = await import("./street3d.js"); street = m.createStreet(canvas, { small: Math.min(innerWidth, screen.width || innerWidth) < 760 });
+    const m = await import("./street3d.js"); street = await m.createStreet(canvas, { small: Math.min(innerWidth, screen.width || innerWidth) < 760 });
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); fallback(); });
-    applyEnv(); feed(); size(); draw(); root.classList.add("on"); run();
+    applyEnv(); feed(); size(); zoom(); draw(); root.classList.add("on"); run();
   } catch (e) { console.warn("Khu phố 3D không chạy được, dùng nền đơn giản:", e?.message || e); fallback(); }
   loading = false;
 }
 function fallback() { // xếp nhãn thành hàng trên nền trời cũ
-  dead = true; street = null; cancelAnimationFrame(raf); raf = 0; root.classList.remove("on"); root.classList.add("st-plain"); flat.innerHTML = `<div class="sk-bg">${bgHtml()}</div>`; IDS.forEach(id => { tags[id].style.transform = ""; }); applyEnv();
+  dead = true; street = null; root.classList.remove("st-zoom"); cancelAnimationFrame(raf); raf = 0; root.classList.remove("on"); root.classList.add("st-plain"); flat.innerHTML = `<div class="sk-bg">${bgHtml()}</div>`; IDS.forEach(id => { tags[id].style.transform = ""; }); applyEnv();
 }
 const modeOf = m => (m >= 420 && m < 1080 ? "work" : m >= 1080 && m < 1380 ? "stroll" : m >= 330 && m < 420 ? "stroll" : "rest");
 function applyEnv() {
@@ -99,7 +101,7 @@ function feed() {
   for (const id of IDS) { tags[id].innerHTML = `<b>${NAME[id]}</b>${tagHtml(id)}`; tags[id].title = "Bấm để xem chi tiết"; }
   sumEl.innerHTML = sumHtml(); monthEl.innerHTML = monthHtml(); if (open) card.innerHTML = cardHtml(open);
   const metal = m => ({ has: m.has, mood: m.diff ?? 0 });
-  street?.setData({ gold: metal(data.gold), silver: metal(data.silver), saving: { has: data.saving.has, mood: 0, earn: data.saving.day > 0 }, hieu: { has: !!data.hieu.src }, vi: { has: !!data.vi.src }, funds: { f1: data.f1.has, f2: data.f2.has } });
+  street?.setData({ rent: data.rent, gold: metal(data.gold), silver: metal(data.silver), saving: { has: data.saving.has, mood: 0, earn: data.saving.day > 0 }, hieu: { has: !!data.hieu.src }, vi: { has: !!data.vi.src }, funds: { f1: data.f1.has, f2: data.f2.has } });
 }
 function place() {
   const W = root.clientWidth, H = root.clientHeight, here = street.guest(), low = W < 900 ? 62 : 8; // màn hình hẹp: hàng Thu, Chi, Còn lại nằm sát đáy
