@@ -124,6 +124,13 @@ export function kindOf(a) {
   const s = String(a.name || "").normalize("NFC").toLowerCase(), g = s.includes("vàng"), b = s.includes("bạc");
   return g === b ? a.type : g ? "Vàng" : "Bạc";
 }
+/** Số chỉ của món vàng, bạc. Món cũ chỉ có chữ như "1 lượng 2 chỉ" thì đọc từ chữ (1 lượng hoặc 1 cây = 10 chỉ). */
+export function chiOf(a) {
+  if (n(a.chi) > 0) return n(a.chi);
+  let t = 0; for (const m of String(a.qty || "").normalize("NFC").toLowerCase().matchAll(/(\d+(?:[.,]\d+)?)\s*(chỉ|lượng|cây|phân)/g)) t += parseFloat(m[1].replace(",", ".")) * (m[2] === "chỉ" ? 1 : m[2] === "phân" ? 0.1 : 10);
+  return Math.round(t * 1e4) / 1e4;
+}
+export const isMetal = a => ["Vàng", "Bạc"].includes(kindOf(a));
 /** Tiết kiệm: tiền gốc. Tài sản khác: giá trị lần cập nhật gần nhất + tiền góp thêm − rút ra sau đó. */
 export const assetValue = (f, a, mv) => n(isSaving(a) ? a.openingPrincipal : a.value) + net(f, a, mv);
 export const debtLeft = (f, d) => n(d.opening) + L(f.historyTx).filter(t => t.debtId === d.id && after({ ...t, createdAt: t.createdAt || t.updatedAt }, d))

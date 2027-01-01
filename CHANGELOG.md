@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.8.0] — 2027-01-01 · Giá vàng, bạc theo số chỉ (Phase 5)
+**Added:** số chỉ, giá mua lại mỗi chỉ, loại vàng cho từng món; giá trị = số chỉ × giá mua lại. Giá mua vào của vàng lấy từ vang.today (`js/finance/finPrice.js`, `finGold.js`), kèm giờ của nguồn, nút "Cập nhật giá", tự cập nhật khi mở trang, cách nhau ít nhất 6 giờ.
+**An toàn:** chỉ món đã chọn loại vàng mới tự đổi giá. Không lấy được giá, sai đơn vị hoặc lệch quá một nửa thì giữ giá cũ. Giá trị cũ lưu trong `valueHistory`.
+**Data:** thêm `chi`, `unitPrice`, `priceSrc`, `priceAt` cho tài sản. Món cũ giữ nguyên giá trị đến khi được sửa.
+**Testing:** `node --test tests/*.mjs` (64 đạt); đọc thử giá thật của nguồn; Chromium 1360px và 390px với nguồn giả: lấy giá, lỗi mạng, nhập tay, tự cập nhật.
+**Chưa có:** giá bạc tự động (chưa có nguồn mở), giá Phú Quý và PNJ (nguồn đặt tên và mã không khớp nhau).
+
 ## [3.7.0] — 2027-01-01 · Dọn mục cũ của Finance (Phase 6)
 **Added:** cửa sổ "Mục cũ chưa cộng vào tổng" (`V.old` trong `finMoney.js`): xác nhận từng mục, chọn nhiều, chọn tất cả, xóa có hỏi lại, hoàn tác, danh sách "Đã xóa" để khôi phục.
 **Changed:** nút "Ẩn" của tài khoản, tài sản, nợ đổi thành "Xóa", khôi phục được. Quỹ và dự án vẫn là "Ẩn".

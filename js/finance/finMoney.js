@@ -3,8 +3,10 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, uid, fmtDateVN, USERS, PRIORITIES } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { accountBalance, assetValue, debtLeft, isSaving, kindOf, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, fundFor, SPEND_FUNDS, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE, defaultPlace, noAccount, oldItems, binItems, addMonths, shiftMonth } from "./finCalc.js";
+import { accountBalance, assetValue, debtLeft, isSaving, kindOf, ready, wealth, fundBalance, budgetLine, baseLimit, quotaOf, isFundSpend, fundIdOf, isGift, isGoal, isOpen, gifts, amt, GIFT_FUND, GIFT_CAT, MOVE_TAG, GROUPS, GROUP_FUNDS, PARENT_FUNDS, FUND_ORDER, DUE_DAY, parentOf, depositOf, depositNote, deposits, unassigned, chiOf, isMetal, fundFor, SPEND_FUNDS, fundMonth, parseAssets, hasAsset, isOldPay, interest, ymOf, LOSS_SHARE, defaultPlace, noAccount, oldItems, binItems, addMonths, shiftMonth } from "./finCalc.js";
 import { pushUpsert, pushDelete, pushData, pushFlags } from "./finSheets.js";
+import { GOLD } from "./finGold.js";
+import { goldQuote, refreshGold, whenText } from "./finPrice.js";
 import { drill } from "./finDrill.js";
 import { txModal, presetDraft, clearDraft } from "./finEntry.js";
 import { openBtn, readMoney, showMoney } from "./finUi.js";
@@ -85,13 +87,14 @@ const V = {
       ${money("m-bal", "Số dư thật hiện tại", cur, { neg: true })}<p class="pm-note">Nhập đúng số đang thấy trong app ngân hàng hoặc trong ví. Từ lúc này, thu chi có chọn tài khoản sẽ tự cộng trừ.</p>`, m.id];
   },
   asset(m) {
-    const a = find("assets", m.id) || { type: m.t || "Tiết kiệm", fundId: m.f }, s = isSaving(a), cur = a.owner ? assetValue(F(), a) : s ? a.openingPrincipal : a.value;
+    const a = find("assets", m.id) || { type: m.t || "Tiết kiệm", fundId: m.f }, s = isSaving(a), cur = a.owner ? assetValue(F(), a) : s ? a.openingPrincipal : a.value, mt = isMetal(a), gold = mt && kindOf(a) === "Vàng";
     const funds = [["", "Không thuộc quỹ nào"], ...F().funds.filter(x => !x.archived && (!parentOf(x) || x.id === a.fundId)).sort(byOrder).map(x => [x.id, x.name])];
     return [m.id ? "Tài sản" : "Thêm tài sản", `${m.id ? "" : `<div class="pm-seg">${ASSET_TYPES.map(t => `<button type="button" class="fhv-btn sm ${t === a.type ? "pri" : ""}" data-a="hvmOpen" data-k="asset" data-t="${t}">${t}</button>`).join("")}</div>`}
       ${m.id && !s ? select("m-type", "Loại", [...new Set([...ASSET_TYPES.filter(t => t !== "Tiết kiệm"), a.type || "Khác"])].map(t => [t, t]), kindOf({ ...a, type: a.type || "Khác" })) : `<input type="hidden" id="m-type" value="${esc(a.type || "Khác")}"/>`}${input("m-name", "Tên", a.name, { ph: s ? "VD: Sổ tiết kiệm trả nợ" : "VD: Nhẫn vàng" })}
       <div class="fd-form">${select("m-owner", "Của ai", OWNERS, a.owner || "Chung")}${money("m-val", s ? "Tiền gốc đang gửi" : "Giá trị hiện tại", cur)}
       ${s ? input("m-rate", "Lãi suất (%/năm)", a.rate, { type: "number", ph: "VD: 8.9" }) + select("m-method", "Cách tính lãi", [["simple", "Lãi đơn"], ["compound", "Nhập lãi vào gốc hằng tháng"]], a.method) + input("m-start", "Ngày gửi", a.startDate || todayStr(), { type: "date" }) + input("m-end", "Ngày đáo hạn", a.maturityDate, { type: "date" })
-        : input("m-qty", "Số lượng", a.qty, { ph: "VD: 2 chỉ" }) + money("m-cost", "Giá mua (VND, nếu nhớ)", a.cost || "") + input("m-buy", "Ngày mua", a.buyDate, { type: "date" }) + input("m-share", "Nếu lỗ, Hiếu chịu (%)", a.shareHieu ?? LOSS_SHARE, { type: "number" })}</div>
+        : (mt ? input("m-chi", "Số chỉ (1 lượng = 10 chỉ)", chiOf(a) || "", { type: "number", ph: "VD: 2" }) + (gold ? select("m-src", "Giá lấy theo", [["", "Tự nhập giá"], ...Object.entries(GOLD)], a.priceSrc || "") : "") + money("m-unit", "Giá mua lại mỗi chỉ", a.unitPrice || "") : input("m-qty", "Số lượng", a.qty, { ph: "VD: 1 chiếc" })) + money("m-cost", "Tổng tiền đã mua", a.cost || "") + input("m-buy", "Ngày mua", a.buyDate, { type: "date" }) + input("m-share", "Nếu lỗ, Hiếu chịu (%)", a.shareHieu ?? LOSS_SHARE, { type: "number" })}</div>
+      ${mt ? `<p class="pm-note" id="m-price" role="status">${a.unitPrice ? `Giá ${a.priceSrc ? "" : "nhập tay "}lúc ${whenText(a.priceAt)}.` : gold ? "Chọn loại vàng để lấy giá mua vào từ vang.today." : "Chưa có nguồn giá bạc tự động, hãy nhập giá cửa hàng mua lại."}</p>` : ""}
       ${s ? select("m-fund", "Tiền này thuộc quỹ", funds, a.fundId) : ""}${input("m-note", "Ghi chú", a.note)}
       ${s ? `<p class="pm-note">Nếu tiền này lấy từ một tài khoản đã khai báo: để gốc bằng 0, lưu lại, rồi ghi một giao dịch Chuyển ở HISTORY.</p>` : ""}`, m.id];
   },
@@ -235,6 +238,27 @@ export function syncFund(...ids) {
 }
 const stamp = () => ({ openingDate: todayStr(), openingTs: new Date().toISOString() });
 const err = t => { alert(t); return "handled"; };
+/** Số chỉ, giá mỗi chỉ và nguồn giá đang điền trong cửa sổ. */
+let quote = null; // giá vừa lấy về trong cửa sổ này
+function metalOf(a, type) {
+  const chi = num("m-chi"), unit = Math.round(num("m-unit")), src = type === "Vàng" ? val("m-src") : "", live = src && quote?.unit[src] === unit, same = a && unit === n(a.unitPrice) && src === (a.priceSrc || "");
+  return { chi: chi > 0 ? chi : "", qty: chi > 0 ? `${String(chi).replace(".", ",")} chỉ` : a?.qty || "", unitPrice: unit || "", priceSrc: src, priceAt: !unit ? "" : same ? a.priceAt || new Date().toISOString() : live ? quote.at : new Date().toISOString() };
+}
+// Số chỉ × giá mỗi chỉ = giá trị. Sửa thẳng giá trị thì giá mỗi chỉ tính ngược lại.
+document.addEventListener("input", e => {
+  const id = e.target.id; if (!["m-chi", "m-unit", "m-val"].includes(id) || !$("m-chi")) return;
+  const chi = num("m-chi"), put = (k, v) => { $(k).value = v ? showMoney(Math.round(v)) : ""; };
+  if (id !== "m-chi" && $("m-src")) $("m-src").value = "";
+  if (id === "m-val") { if (chi > 0) put("m-unit", num("m-val") / chi); } else if (chi > 0 && num("m-unit") > 0) put("m-val", chi * num("m-unit"));
+});
+document.addEventListener("change", async e => {
+  if (e.target.id !== "m-src" || !e.target.value) return;
+  const src = e.target.value, note = $("m-price"); note.textContent = "Đang lấy giá…";
+  const q = await goldQuote(); if (!note.isConnected || val("m-src") !== src) return; // đã đóng hoặc đổi lựa chọn
+  if (!q?.unit[src]) { e.target.value = ""; note.textContent = "Chưa lấy được giá. Hãy nhập giá mua lại bằng tay."; return; }
+  quote = q; $("m-unit").value = showMoney(q.unit[src]); if (num("m-chi") > 0) $("m-val").value = showMoney(Math.round(num("m-chi") * q.unit[src]));
+  note.textContent = `${GOLD[src]} mua vào ${vnd(q.unit[src])}/chỉ, vang.today lúc ${whenText(q.at)}.`;
+});
 function save(m) {
   const f = F(), name = val("m-name"), back = () => { moneyUi.modal = m.back || null; return true; };
   const put = (list, old, o, pre) => { const x = old || { id: uid(pre) }; Object.assign(x, o); if (!old) f[list].push(x); if (list !== "funds") pushData(list, x.id); };
@@ -247,11 +271,13 @@ function save(m) {
   }
   if (m.k === "asset") {
     const a = find("assets", m.id), type = kindOf({ type: val("m-type"), name }), v = Math.round(num("m-val")), s = type === "Tiết kiệm";
+    if ($("m-chi") && num("m-chi") < 0) return err("Số chỉ phải lớn hơn 0.");
+    if (type === "Vàng" && val("m-src") && !(num("m-chi") > 0)) return err("Hãy nhập số chỉ để giá tự cập nhật.");
     if (val("m-val") === "") return err(s ? "Hãy nhập tiền gốc (có thể là 0)." : "Hãy nhập giá trị hiện tại.");
     if (s && val("m-end") && val("m-end") <= val("m-start")) return err("Ngày đáo hạn phải sau ngày gửi.");
     const owner = val("m-owner"), changed = !a?.owner || v !== Math.round(assetValue(f, a)), log = [...(a?.valueHistory || [])];
     if (a?.owner && (changed || owner !== a.owner)) log.push({ date: a.openingDate, value: Math.round(assetValue(f, a)), owner: a.owner }); // giữ lịch sử giá trị và chủ sở hữu
-    put("assets", a, { name, type, owner, note: val("m-note"), valueHistory: log, ...(s ? { rate: num("m-rate"), method: val("m-method"), startDate: val("m-start"), maturityDate: val("m-end"), fundId: val("m-fund") } : { qty: val("m-qty"), cost: Math.round(num("m-cost")), buyDate: val("m-buy"), shareHieu: Math.min(100, num("m-share")) }), ...(changed ? { [s ? "openingPrincipal" : "value"]: v, ...stamp() } : {}) }, "AS");
+    put("assets", a, { name, type, owner, note: val("m-note"), valueHistory: log, ...(s ? { rate: num("m-rate"), method: val("m-method"), startDate: val("m-start"), maturityDate: val("m-end"), fundId: val("m-fund") } : { ...($("m-chi") ? metalOf(a, type) : { qty: val("m-qty") }), cost: Math.round(num("m-cost")), buyDate: val("m-buy"), shareHieu: Math.min(100, num("m-share")) }), ...(changed ? { [s ? "openingPrincipal" : "value"]: v, ...stamp() } : {}) }, "AS");
     return back();
   }
   if (m.k === "paste") {
@@ -458,6 +484,7 @@ export function moneyAction(a, t) {
     [list[i], list[j]] = [list[j], list[i]];
     list.forEach((y, k) => { const o = (goal ? 100 : 0) + k + 1; if (y.order !== o) { y.order = o; pushUpsert("FUNDS", y.id); } }); return true;
   }
+  if (a === "hvmGold") { refreshGold(); return "handled"; }
   if (a === "hvmBack") { // khôi phục mục đã xóa; "*" là hoàn tác lần xóa vừa rồi
     const m = moneyUi.modal || {}, ids = d.id === "*" ? [].concat(m.undo || []) : [d.id];
     binItems(f).filter(o => ids.includes(o.x.id)).forEach(o => { o.x.archived = false; delete o.x.deletedAt; pushData(o.list, o.x.id); });
