@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.16.0] — 2027-01-02 · Dùng chung cả trang, Hôm nay, giao diện sáng, Chốt tháng
+**Added:** đồng bộ mọi mục ngoài Finance ở `families/nha/life` (`js/life/`), khung "Hôm nay" ở Dashboard (`js/home/`), "Chốt tháng" (`finClose.js`, thưởng 30 EXP Finance mỗi tháng), cài lên điện thoại (`manifest.webmanifest`, `sw.js`, ưu tiên mạng).
+**Changed:** mặc định giao diện sáng (`css/theme-light.css`), nút "Giao diện tối" ở chân menu; Assets và Journal ẩn khi trống, dữ liệu giữ nguyên.
+**Cần làm tay:** dán lại `firebase/firestore.rules` vào Firebase rồi Publish. Chưa làm thì Finance vẫn chạy, các mục khác báo lỗi đồng bộ.
+**Notes:** ảnh, video vẫn nằm từng máy. Hai máy sửa cùng một ô thì giữ bản trên kho, bản còn lại được cất và tải về được. Development Center không đồng bộ.
+**Testing:** `node --test tests/*.mjs`; Firestore và Auth giả lập, hai trình duyệt; Chromium 1360px và 390px. Chưa thử Gmail thật, Safari, điện thoại thật.
+
 ## [3.15.0] — 2027-01-01 · Khu phố 3D sinh động hơn
 **Added:** bấm cửa hàng hoặc nhà cho thuê thì máy quay tiến lại gần, nhãn khác tạm ẩn (giảm chuyển động thì nhảy thẳng, không trượt). Nhà cho thuê cao dần theo ngày (`rentOf`), đủ ngày thì hoàn thiện, bỏ giàn giáo và cần cẩu.
 **Changed:** nhân vật dùng Kenney Mini Characters (CC0) ở `assets/characters-3d/`, khoảng 640 KB, chỉ tải khi mở khu phố (`js/street/people3d.js`). Thêm `GLTFLoader` của Three.js r170 ở `js/vendor/three/`.

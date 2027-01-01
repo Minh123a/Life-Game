@@ -63,6 +63,7 @@ document.addEventListener("change", e => {
   const box = e.target.closest?.(".gf-apply"), t = document.getElementById("m-apply"); if (!box || !t) return;
   const on = new Set([...box.querySelectorAll("input:checked")].map(i => i.value)), rows = unassigned(F()); t.innerHTML = applyRows(rows, rows.filter(r => on.has(r.t.id)));
 });
+import { closeModal, closeMonth } from "./finClose.js";
 const V = {
   wealth() {
     const f = F(), w = wealth(f), old = oldItems(f).length, bin = binItems(f).length;
@@ -234,6 +235,7 @@ V.sell = m => { // bán vàng, bạc, đầu tư hoặc rút sổ tiết kiệm
     <p class="pm-note">${s ? "Phần nhiều hơn tiền gốc được ghi là khoản Thu, danh mục Lãi." : `Lời hay lỗ được lưu trong Tài sản & Quỹ, không ghi vào chi.${n(a.cost) ? ` Nếu lỗ: Hiếu chịu ${n(a.shareHieu ?? LOSS_SHARE)}%.` : ""}`}</p>`, null, s ? "Đã rút" : "Đã bán"];
 };
 V.cloud = () => cloudModal();
+V.close = m => closeModal(m.ym || F().filters.month, todayStr());
 cloud.open = () => { if (!moneyUi.modal || moneyUi.modal.k === "cloud") moneyUi.modal = { k: "cloud" }; };
 V.plan = m => { // bảng dự kiến dán vào: xem trước từng tháng, chọn giữ hay thay khoản đang có
   const f = F(), today = todayStr(), r = parsePlan(f, m.text, today);
@@ -260,7 +262,7 @@ V.project = m => { // hồ sơ một việc lớn đã xong: sửa nhà, cưới
 const FC_CATS = ["Lương", "Thưởng", "Lãi", ...GROUPS.flatMap(g => g.cats)];
 /** Chi thật của một việc đã xong: số đã nhập, không có thì cộng các khoản chi gắn với nó. */
 export const projectCost = (f, x) => (x.spent !== undefined && x.spent !== "" ? n(x.spent) : f.historyTx.filter(t => String(x.historyId || "").split(",").includes(t.id)).reduce((s, t) => s + amt(t), 0));
-const VIEWS = ["wealth", "old", "drill", "over", "setup", "flow", "gone"], NO_ACT = ["cloud", "wealth", "drill", "over", "tx", "setup", "flow", "gone"];
+const VIEWS = ["close", "wealth", "old", "drill", "over", "setup", "flow", "gone"], NO_ACT = ["close", "cloud", "wealth", "drill", "over", "tx", "setup", "flow", "gone"];
 const DELETABLE = { fc: "Xóa", project: "Ẩn", logview: "Xóa", account: "Xóa", asset: "Xóa", debt: "Xóa", log: "Xóa", dep: "Xóa", gift: "Xóa", fund: "Ẩn" };
 export function renderMoneyModal() {
   const m = moneyUi.modal; if (!m || !V[m.k]) return "";
@@ -541,6 +543,7 @@ export function moneyAction(a, t) {
     [list[i], list[j]] = [list[j], list[i]];
     list.forEach((y, k) => { const o = (goal ? 100 : 0) + k + 1; if (y.order !== o) { y.order = o; pushUpsert("FUNDS", y.id); } }); return true;
   }
+  if (a === "hvmCloseMonth") return closeMonth(d.ym, todayStr()) ? true : "handled";
   if (a === "hvmGold") { refreshGold(); return "handled"; }
   if (a === "hvmBack") { // khôi phục mục đã xóa; "*" là hoàn tác lần xóa vừa rồi
     const m = moneyUi.modal || {}, ids = d.id === "*" ? [].concat(m.undo || []) : [d.id];

@@ -137,3 +137,5 @@ onChange(render);
 initSync(); initGold(); initLife(); initCloud();
 initBackup();
 render();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => { /* không cài được thì app vẫn chạy như web thường */ });
