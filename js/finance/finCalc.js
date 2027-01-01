@@ -80,6 +80,12 @@ export const ymOf = x => String(x.date || x.month || "").slice(0, 7);
 export const amt = t => Math.abs(n(t.amount));
 /** Mục đã được Hiếu/Vi xác nhận trong bản mới. Dữ liệu từ bản Finance cũ chưa có owner nên chưa được cộng. */
 export const ready = x => !!x.owner && !x.archived;
+/* Mục của bản Finance cũ chưa có chủ nên chưa cộng vào tổng. Xóa chỉ là đánh dấu (archived), nên khôi phục được và hai máy không mất dữ liệu. */
+const KINDS = [["account", "accounts"], ["asset", "assets"], ["debt", "debts"]];
+const allItems = f => KINDS.flatMap(([k, list]) => L(f[list]).map(x => ({ k, list, x, v: k === "account" ? n(x.balance) : k === "debt" ? n(x.opening ?? n(x.principal) - n(x.paid)) : n(x.value ?? x.openingPrincipal) })));
+export const oldItems = f => allItems(f).filter(o => !o.x.owner && !o.x.archived);
+/** Mục đã xóa hoặc ẩn, mới nhất ở trên. Món đã bán, sổ đã rút có chỗ riêng nên không nằm ở đây. */
+export const binItems = f => allItems(f).filter(o => o.x.archived && !o.x.soldDate).sort((a, b) => String(b.x.deletedAt || "").localeCompare(String(a.x.deletedAt || "")));
 
 /** Khoản x có xảy ra sau lúc chốt số dư của a không. Cùng ngày thì so giờ ghi. */
 export function after(x, a) {
