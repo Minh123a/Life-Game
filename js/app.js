@@ -1,9 +1,10 @@
-import { MODULES } from "./data.js";
+import { MODULES, shown } from "./data.js";
 import { state, commit, onChange, gain, charLevel, modLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { initSync } from "./finance/finSheets.js";
 import { initCloud } from "./finance/finCloud.js";
+import { initLife, lifePill, lifeModal, lifeAction } from "./life/lifeCloud.js";
 import { initGold } from "./finance/finPrice.js";
 import { initBackup } from "./finance/finBackup.js";
 import { relAction, readAvatar } from "./relationships/relActions.js";
@@ -56,18 +57,19 @@ function safetyHtml() {
 }
 
 function render() {
+  document.documentElement.dataset.theme = getUi().theme === "dark" ? "dark" : "light";
   $("side").innerHTML = `<div class="brand"><i class="ic">🎮</i><em class="nm">LIFE GAME</em></div><div class="tag">Life is a game. Build your character.</div>
     <button class="ver" data-a="openLog" title="Xem lịch sử cập nhật">LIFE GAME v${VERSION} · ${RELEASE_DATE}</button>
     <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard" tabindex="0" role="button" title="Dashboard"><span><i class="ic">🏠</i><em class="nm">Dashboard</em></span></div>
     <div class="sp">HERO</div>${MODULES.filter(m => HERO.includes(m.id)).map(navItem).join("")}
-    <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id)).map(navItem).join("")}
+    <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id) && shown(state, m.id)).map(navItem).join("")}
     <div class="sp">SYSTEM</div><div class="nav ${state.nav === "development" ? "on" : ""}" data-a="nav" data-n="development" tabindex="0" role="button" title="Development — Phát triển"><span><i class="ic">🛠</i><em class="nm">Development</em></span><small>Phát triển</small></div>
     <div class="side-foot" style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:12px">
-      <button class="btn" data-a="exportFull" title="Toàn bộ dữ liệu, cài đặt và ảnh/video Experience trong một file">Sao lưu đầy đủ</button><button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button>
+      <button class="btn" data-a="exportFull" title="Toàn bộ dữ liệu, cài đặt và ảnh/video Experience trong một file">Sao lưu đầy đủ</button><button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="theme">${getUi().theme === "dark" ? "Giao diện sáng" : "Giao diện tối"}</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
-  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "");
+  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span>${lifePill()}<span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
   mountSky();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
@@ -75,6 +77,7 @@ function render() {
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-a]"); if (!t) return;
   const a = t.dataset.a, m = t.dataset.m, c = state.character, d = state.modules[m];
+  const lc = lifeAction(a); if (lc) { if (lc === true) render(); return; }
   const dv = devAction(a, t); if (dv) { if (dv === true) commit(); return; }
   const rr = relAction(a, t); if (rr) { if (rr === true) commit(); return; }
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
@@ -106,6 +109,7 @@ document.addEventListener("click", e => {
   else if (a === "sfPre") return download(`life-game-truoc-${PRE_VERSION}.json`, localStorage.getItem(PRE_KEY) || "");
   else if (a === "sfCopy") return download("life-game-du-lieu-cu.json", localStorage.getItem(t.dataset.k) || "");
   else if (a === "sfHide") setUi({ hiddenCorrupt: [...(getUi().hiddenCorrupt || []), t.dataset.k] });
+  else if (a === "theme") setUi({ theme: getUi().theme === "dark" ? "light" : "dark" });
   else if (a === "import") return $("imp").click();
   else if (a === "reset") return resetAll();
   commit();
@@ -130,6 +134,8 @@ Object.assign(state.finance.filters, { month: currentMonth(), periodMode: "month
 window.addEventListener("hashchange", () => { const was = state.nav + state.finance.tab; if (openHash() && was !== state.nav + state.finance.tab) commit(); });
 initAmbient();
 onChange(render);
-initSync(); initGold(); initCloud();
+initSync(); initGold(); initLife(); initCloud();
 initBackup();
 render();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => { /* không cài được thì app vẫn chạy như web thường */ });

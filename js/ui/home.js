@@ -1,8 +1,9 @@
 // HOME DASHBOARD (v2.13.0) — bản giao diện mới, dùng LẠI toàn bộ dữ liệu/hàm của store. Không đổi logic.
 // Hàm cũ renderDashboard() trong views.js vẫn còn nguyên (đổi 1 dòng ở app.js là quay lại bản cũ).
-import { MODULES, EXP_PER_LEVEL } from "../data.js";
+import { MODULES, EXP_PER_LEVEL, shown } from "../data.js";
 import { state, charLevel, charExp, modLevel, questsDone, badges, rank, status, power, achPoints, streak, todayExp } from "../store.js";
 import { esc } from "../views.js";
+import { renderToday } from "../home/todayView.js";
 import { vnNow } from "../weather/clock.js";
 import { statCard, sectionHeader, progressBar, animatedNumber, chartContainer } from "./components.js";
 import { widget } from "./widgets.js";
@@ -28,6 +29,7 @@ export function renderHome() {
   const c = state.character, lv = charLevel(), ex = charExp(), rk = rank(), st = status();
   const pend = MODULES.flatMap(m => state.modules[m.id].quests.map((q, i) => ({ q, i, m })).filter(x => !x.q.done));
   const mods = MODULES.filter(m => !["character", "achievement"].includes(m.id));
+  const cards = mods.filter(m => shown(state, m.id));
   const [gi, gt] = greet(), tot = allQuests().length, ch = expChart();
   const kpi = (l, v) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`;
   const vit = (l, v, r, ok) => `<div class="ds-vit"><div class="ds-vit-h"><span>${l}</span><b>${v}</b></div>${progressBar(r * 100, { ok })}</div>`;
@@ -69,8 +71,8 @@ export function renderHome() {
   const ach = widget("ach", "Thành tựu", `<div class="ds-achs">${[...got.slice(-2), ...lock.slice(0, 4 - Math.min(2, got.length))].map(b => `<div class="ds-ach ${b.got ? "got" : ""}"><span class="ds-ach-i">${b.got ? "🏅" : "🔒"}</span><div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>${b.got ? "" : `${progressBar(b.p / b.n * 100)}<small>${b.p}/${b.n}</small>`}</div><span class="ds-chip">${b.pts} pts</span></div>`).join("")}</div>`,
     { head: `<span class="ds-chip">${got.length}/${B.length}</span><a class="ds-more" data-a="nav" data-n="achievement">Xem tất cả</a>` });
 
-  const grid = `${sectionHeader("Life OS", "Các module của bạn")}<div class="ds-mods ds-stagger">${mods.map(m => { const q = state.modules[m.id].quests, d = q.filter(x => x.done).length;
+  const grid = `${sectionHeader("Life OS", "Các module của bạn")}<div class="ds-mods ds-stagger">${cards.map(m => { const q = state.modules[m.id].quests, d = q.filter(x => x.done).length;
     return `<div class="ds-glass ds-hover ds-mod" data-a="nav" data-n="${m.id}"><b>${m.icon} ${m.name} <small>${m.vn}</small></b><span class="mute">Level ${modLevel(m.id)} · ${q.length - d} quest chờ</span>${progressBar(q.length ? d / q.length * 100 : 0, { ok: q.length > 0 && d === q.length })}</div>`; }).join("")}</div>`;
 
-  return `<div class="dash ds-home">${hero}${stats}<div class="ds-cols"><div class="ds-col">${quick}${progress}${chart}${camp}</div><div class="ds-col">${tl}${ach}</div></div>${grid}</div>`;
+  return `<div class="dash ds-home">${hero}${renderToday()}${stats}<div class="ds-cols"><div class="ds-col">${quick}${progress}${chart}${camp}</div><div class="ds-col">${tl}${ach}</div></div>${grid}</div>`;
 }

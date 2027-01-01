@@ -14,6 +14,10 @@ export const cloud = { mode: configured() ? "load" : "off", status: "", message:
 let sdk = null, auth = null, db = null, remote = new Map(), loaded = new Set(), stops = [], running = false, again = false, timer = 0, allowBig = false;
 const set = o => { const before = JSON.stringify([cloud.mode, cloud.status, cloud.message, cloud.waiting, cloud.conflicts.length, !!cloud.big, cloud.busy]); Object.assign(cloud, o); if (JSON.stringify([cloud.mode, cloud.status, cloud.message, cloud.waiting, cloud.conflicts.length, !!cloud.big, cloud.busy]) !== before) refresh(); };
 let asked = false; // vừa bấm đăng nhập: mở cửa sổ để thấy ngay kết quả
+const sessions = new Set();
+/** Các mục ngoài Finance dùng chung phiên đăng nhập này. */
+export const onSession = fn => sessions.add(fn);
+const tell = s => sessions.forEach(fn => fn(s));
 const show = () => { if (asked) { asked = false; cloud.open?.(); refresh(); } };
 const fam = () => sdk.doc(db, "families", FAMILY), ref = (col, id) => sdk.doc(db, "families", FAMILY, col, encodeURIComponent(id));
 const offline = e => ["unavailable", "deadline-exceeded"].includes(e?.code) || navigator.onLine === false;
@@ -46,7 +50,7 @@ export function login() {
 }
 export const logout = () => sdk?.signOut(auth);
 function halt() { stops.forEach(f => f()); stops = []; remote = new Map(); loaded = new Set(); }
-function leave() { halt(); set({ mode: "out", status: "", message: "", me: "", email: "", waiting: 0, conflicts: [], big: null, plan: null }); }
+function leave() { halt(); tell(null); set({ mode: "out", status: "", message: "", me: "", email: "", waiting: 0, conflicts: [], big: null, plan: null }); }
 async function enter(u) {
   halt(); set({ mode: "load", status: "loading", message: "Đang mở kho chung...", email: u.email || "" });
   let members;
@@ -54,7 +58,7 @@ async function enter(u) {
   catch (e) { if (auth.currentUser?.uid !== u.uid) return; set(e.code === "permission-denied" ? { mode: "denied", status: "error", message: `Gmail ${u.email} chưa có trong danh sách của hai bạn.` } : { status: offline(e) ? "offline" : "error", message: why(e) }); if (e.code === "permission-denied") show(); else setTimeout(() => cloud.mode === "load" && auth.currentUser?.uid === u.uid && enter(u), 15000); return; }
   if (auth.currentUser?.uid !== u.uid) return;
   const me = members?.[u.email]; if (!me) { set({ mode: "denied", status: "error", message: `Gmail ${u.email} chưa có trong danh sách của hai bạn.` }); show(); return; }
-  cloud.me = me;
+  cloud.me = me; tell({ sdk, db, me });
   COLS.forEach(col => stops.push(sdk.onSnapshot(sdk.collection(db, "families", FAMILY, col), { includeMetadataChanges: true }, s => {
     if (s.metadata.fromCache || s.metadata.hasPendingWrites) return; // chỉ tin bản của máy chủ
     s.forEach(d => { const x = d.data(), id = decodeURIComponent(d.id), c = remote.get(`${col}/${id}`); if (c && c.rev > x.rev) return; remote.set(`${col}/${id}`, { col, id, row: x.d, rev: x.rev, deleted: x.deleted, by: x.updatedBy, at: x.updatedAt?.toMillis?.() || 0, from: x.createdBy }); });
