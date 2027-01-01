@@ -1,5 +1,13 @@
 // Minimal Lucide-style SVG icons (zero external CDN dependency)
 const PATHS = {
+  "house": `<path d="M3 10.5 12 3l9 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9.5 21v-7h5v7"/>`,
+  "user": `<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>`,
+  "landmark": `<path d="M3 9.5 12 4l9 5.5ZM5 20h14M6.5 9.5V17M12 9.5V17M17.5 9.5V17"/>`,
+  "sprout": `<path d="M7 21h10M12 21v-9"/><path d="M12 13C12 9 9 7 4 7c0 4 3 6 8 6ZM12 10c0-4 3-6 8-6 0 4-3 6-8 6Z"/>`,
+  "baby": `<circle cx="12" cy="12" r="9"/><path d="M9 11h.01M15 11h.01M9.5 15c1.4 1.3 3.6 1.3 5 0M12 3c-1.5 1.5-1 3 .8 3"/>`,
+  "sparkles": `<path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8ZM19 3v4M17 5h4M19 17v4M17 19h4"/>`,
+  "target": `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>`,
+  "check": `<path d="m5 12.5 4.5 4.5L19 7.5"/>`,
   "wallet": `<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4"/><path d="M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>`,
   "plus": `<path d="M12 5v14M5 12h14"/>`,
   "layout-dashboard": `<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>`,
