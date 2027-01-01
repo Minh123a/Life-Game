@@ -187,3 +187,10 @@ test("của ai bao nhiêu cộng lại bằng tổng tài sản; khai báo trùn
   f.assets.push({ ...f.assets[1], id: "g2" }); assert.deepEqual(C.twins(f).map(x => x.a.id), ["g2"]);
   Object.assign(f.assets[1], { soldDate: "2026-01-20", soldPrice: 7e6 }); const s = C.sales(f)[0]; assert.deepEqual([s.diff, s.hieu, s.vi], [-1e6, 7e5, 3e5]);
 });
+
+test("lịch sử tài sản: mỗi ngày một dòng, chưa đủ khai báo thì không ghi", () => {
+  const f = base(); assert.equal(C.recordNet(f, "2026-01-15"), true); assert.equal(C.recordNet(f, "2026-01-15"), false);
+  tx(f, { type: "Chi", amount: -1e6, accountId: "bank" }); assert.equal(C.recordNet(f, "2026-01-15"), true); assert.equal(f.netLog.length, 1);
+  C.recordNet(f, "2026-01-16"); assert.deepEqual(f.netLog.map(x => x.d), ["2026-01-15", "2026-01-16"]); assert.equal(f.netLog[1].t, C.wealth(f).total);
+  assert.equal(C.recordNet({ accounts: [], assets: [], debts: [], funds: [], config: {} }, "2026-01-15"), false);
+});

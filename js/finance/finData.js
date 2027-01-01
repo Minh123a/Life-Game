@@ -8,25 +8,25 @@ export const FIN_MODULES = [
   { id: "history", icon: "receipt", name: "HISTORY", vn: "Thu chi", desc: "Ghi và tra cứu từng khoản thu, chi" },
   { id: "overview", icon: "layout-dashboard", name: "OVERVIEW", vn: "Phân tích", desc: "Nhiều tháng gộp lại, so sánh Hiếu và Vi" },
   { id: "forecast", icon: "trending-up", name: "FORECAST", vn: "Dự kiến", desc: "Mỗi tháng tới cần chuẩn bị bao nhiêu" },
-  { id: "assets", icon: "wallet", name: "ASSETS", vn: "Tài sản & nợ", desc: "Hiếu và Vi đang thật sự có gì, nợ gì" },
-  { id: "funds", icon: "piggy-bank", name: "FUNDS", vn: "Quỹ & mục tiêu", desc: "Tiền để dành cho việc gì, ai đã đóng bao nhiêu" }
+  { id: "money", icon: "wallet", name: "TÀI SẢN & QUỸ", vn: "Tài sản, quỹ, nợ", desc: "Đang có gì, nợ gì, để dành cho việc gì" }
 ];
 
 const TAB_MAP = {
+  money: "money",
   overview: "overview",
   plan: "overview",
-  assets: "assets",
+  assets: "money",
   present: "present",
   history: "history",
   forecast: "forecast",
-  funds: "funds",
-  wishlist: "funds",
+  funds: "money",
+  wishlist: "money",
   transactions: "history",
-  plans: "funds",
+  plans: "money",
   budgets: "present",
-  debts: "assets",
-  accounts: "assets",
-  vaults: "funds",
+  debts: "money",
+  accounts: "money",
+  vaults: "money",
   settings: "settings"
 };
 export const normalizeFinTab = t => (t === "settings" ? "settings" : TAB_MAP[t] || "overview");

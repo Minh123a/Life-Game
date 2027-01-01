@@ -33,7 +33,7 @@ export function split(f) {
   Object.entries(SHARED).forEach(([id, get]) => rows.push({ col: "settings", id, row: clone(get(f)) || {} }));
   const seen = new Set(), bad = rows.filter(r => { const k = `${r.col}/${r.id}`, hit = !r.id || seen.has(k); seen.add(k); return hit; });
   // Danh sách của bản cũ không thuộc phần chuyển: báo ra chứ không im lặng bỏ qua.
-  const left = Object.keys(f).filter(k => Array.isArray(f[k]) && f[k].length && k !== "seeded" && !LISTS.includes(k)).map(k => ({ list: k, count: f[k].length }));
+  const left = Object.keys(f).filter(k => Array.isArray(f[k]) && f[k].length && !["seeded", "netLog"].includes(k) && !LISTS.includes(k)).map(k => ({ list: k, count: f[k].length }));
   return { rows, held, bad, left };
 }
 

@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.4.0] — 2027-01-01 · Gộp ASSETS và FUNDS (Phase 3)
+**Changed:** hai tab thành một tab "Tài sản & Quỹ" (`js/finance/finWealth.js`) có sáu phần: Tổng quan, Tài sản, Quỹ, Nợ, Mục tiêu, Lịch sử. `finAssets.js`, `finFunds.js` chỉ còn trả về các khung, cửa sổ và công thức giữ nguyên. Link `#finance/assets`, `#finance/funds` mở đúng phần.
+**Added:** biểu đồ phân bổ tài sản và quỹ, biến động tài sản theo ngày, lịch sử chung của mọi quỹ.
+**Data:** thêm `finance.netLog` (mỗi ngày một dòng tổng tài sản và nợ, chỉ trên máy). Không đổi, không xóa dữ liệu cũ.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px bằng dữ liệu thử. Chưa thử điện thoại thật.
+**Notes:** quay lại bản trước: commit `9ddc74f`.
+
 ## [Chưa đánh số] — 2027-01-01 · Finance lên cloud, Phase 2: thiết kế dữ liệu
 **Added:** quy tắc truy cập Firestore chỉ cho hai Gmail (`firebase/firestore.rules`), hướng dẫn tạo dự án, phần so sánh và gộp dữ liệu máy với cloud (`js/finance/finCloudPlan.js`).
 **Changed:** không có gì thay đổi trong app, file mới chưa được nối vào.

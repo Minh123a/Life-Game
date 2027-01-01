@@ -1,17 +1,18 @@
 // KHUNG FINANCE – HIẾU & VI: một hàng 6 mục, một nút ghi thu chi có ở mọi nơi, cửa sổ dùng chung.
-import { state } from "../store.js";
+import { state, save } from "../store.js";
 import { esc } from "../views.js";
 import { FIN_MODULES, normalizeFinTab, ensureFinanceSchema } from "./finData.js";
 import { icon } from "./finIcons.js";
 import { renderOverview } from "./hvModulesA.js";
 import { renderHistory, renderForecast, renderFinSettings } from "./hvModulesB.js";
 import { renderPresent } from "./finPresent.js";
-import { renderAssets } from "./finAssets.js";
-import { renderFunds } from "./finFunds.js";
+import { PART_OF, renderWealth } from "./finWealth.js";
+import { recordNet } from "./finCalc.js";
+import { todayStr } from "./engine.js";
 import { moneyUi, renderMoneyModal } from "./finMoney.js";
 import { getSyncCfg } from "./finSheets.js";
 
-const VIEW = { present: renderPresent, history: renderHistory, overview: renderOverview, forecast: renderForecast, assets: renderAssets, funds: renderFunds, settings: renderFinSettings };
+const VIEW = { present: renderPresent, history: renderHistory, overview: renderOverview, forecast: renderForecast, money: renderWealth, settings: renderFinSettings };
 const SYNC = { ok: "Đã đồng bộ", loading: "Đang đồng bộ", error: "Lỗi đồng bộ" };
 let shown = "";
 // Gõ phím trên các dòng bấm được (không phải nút thật) và Esc để đóng cửa sổ.
@@ -23,6 +24,8 @@ document.addEventListener("keydown", e => {
 
 export function renderFinance() {
   ensureFinanceSchema(state.finance);
+  if (PART_OF[state.finance.tab]) { state.finance.filters.part = PART_OF[state.finance.tab]; state.finance.tab = "money"; }
+  if (recordNet(state.finance, todayStr())) save();
   const f = state.finance, tab = normalizeFinTab(f.tab), cur = FIN_MODULES.find(m => m.id === tab), st = f.sync?.status || "idle", linked = !!getSyncCfg().scriptUrl;
   if (f.tab === "plan") moneyUi.open.plan = true; // link PLAN cũ mở đúng phần thu gọn trong OVERVIEW
   if (shown && shown !== tab) moneyUi.modal = null;
