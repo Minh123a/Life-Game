@@ -76,6 +76,8 @@ export function deposits(f, fundId) {
   const logs = L(f.fundLogs).map(l => ({ l, d: depositOf(l) })).filter(o => o.d).map(({ l, d }) => ({ ...d, id: l.id, k: "dep", fundId: l.fundId, date: l.date, person: l.person }));
   return [...logs, ...books].filter(o => fundId === undefined || o.fundId === fundId).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
 }
+/** Ngày nhận từ Google Sheet. Apps Script có lúc trả ô ngày dạng "2026-12-31T17:00:00.000Z", tức 0 giờ ngày 01/01 ở Việt Nam: đổi về ngày Việt Nam, chữ khác giữ nguyên. */
+export const dayOf = v => { const s = String(v ?? ""); return /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(s) ? new Date(Date.parse(s) + 7 * 36e5).toISOString().slice(0, 10) : s; };
 export const ymOf = x => String(x.date || x.month || "").slice(0, 7);
 export const amt = t => Math.abs(n(t.amount));
 /** Mục đã được Hiếu/Vi xác nhận trong bản mới. Dữ liệu từ bản Finance cũ chưa có owner nên chưa được cộng. */
