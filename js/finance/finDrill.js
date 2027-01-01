@@ -3,11 +3,11 @@ import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, fmtDateVN, fullMoney } from "./finData.js";
 import { todayStr } from "./engine.js";
-import { GIFT_FUND, SAVING_FUNDS, gifts, itemsOf, accountBalance, assetValue, amt, byOwner, catOf, debtLeft, debtRows, deposits, forecast, fundBalance, fundTotals, interest, isOpen, isSaving, isIncomePlan, monthSummary, movesOf, MOVE_TAG, noAccount, personOf, ready, wealth, ymOf, depositOf } from "./finCalc.js";
+import { GIFT_FUND, SAVING_FUNDS, gifts, itemsOf, accountBalance, assetValue, amt, byOwner, catOf, debtLeft, debtRows, deposits, fcMonth, forecast, fundBalance, planned, shiftMonth, SPEND_FUNDS, fundTotals, interest, isOpen, isSaving, isIncomePlan, monthSummary, movesOf, MOVE_TAG, noAccount, personOf, ready, wealth, ymOf, depositOf } from "./finCalc.js";
 import { moneyUi, projectCost } from "./finMoney.js";
 import { fundDetail } from "./finFunds.js";
 import { ownBtns, ownMore } from "./finAssets.js";
-import { mShort, num, openBtn, txRow, who } from "./finUi.js";
+import { fold, mShort, num, openBtn, txRow, who } from "./finUi.js";
 
 const n = x => Number(x) || 0, sum = (a, fn) => a.reduce((s, x) => s + n(fn(x)), 0);
 const line = (name, sub, value, o, cls = "") => `<div class="pm-line"><span><b>${name}</b>${sub ? `<small>${sub}</small>` : ""}</span>${o ? num(vnd(value), o, cls) : `<b class="${cls}">${vnd(value)}</b>`}</div>`;
@@ -51,14 +51,34 @@ const D = {
   net(m, f) { const w = wealth(f), o = byOwner(f); return ["Tài sản ròng", `${o.map(x => line(x.p === "Chung" ? "Của cả hai" : `Của ${x.p}`, "", x.total, { t: "own", p: x.p })).join("")}${line("Nợ phải trả", "", -w.debt, { t: "owe" })}${total("Tài sản trừ nợ", w.net)}`]; },
   owe(m, f) { const w = wealth(f), a = f.debts.filter(d => ready(d) && debtLeft(f, d)); return ["Nợ phải trả", `${a.map(d => line(esc(d.party), esc(d.owner) + (d.due ? ` · hạn ${fmtDateVN(d.due)}` : ""), debtLeft(f, d), { t: "debt", id: d.id })).join("") || none}${w.giftDebt ? line("Tiền mừng cưới phải mừng lại", "Bấm để xem từng người", w.giftDebt, { t: "gift" }) : ""}${total("Tổng nợ", w.debt)}<div class="pm-btns">${openBtn("debt", "", "+ Khoản nợ")}</div>`]; },
   noacc(m, f) { const a = noAccount(f); return ["Chưa chọn tài khoản", `<p>Các khoản này đã tính vào thu chi nhưng số dư tài khoản chưa đổi theo. Chọn một tài khoản để gán cho tất cả, hoặc bấm từng khoản để sửa riêng.</p><div class="pm-btns">${f.accounts.filter(ready).map(x => `<button type="button" class="fhv-btn sm" data-a="hvmAssign" data-id="${esc(x.id)}">Gán vào ${esc(x.name)}</button>`).join("")}</div>${sortNew(a).map(t => txRow(t)).join("") || none}`]; },
-  /** Dự kiến của một tháng: m.c = in | out | fund. */
+  /** Dự kiến của một tháng: m.c = in | out | fund, không có thì cả tháng. */
   fc(m, f) {
     const x = forecast(f, m.ym, todayStr()), T = `tháng ${mShort(m.ym)}`, item = i => `<div class="pm-line"><span><b>${esc(i.content)}</b><small>${esc(i.category)} · ${fmtDateVN(i.expectedDate)}</small></span>${num(vnd(amt(i)), { k: "fc", id: i.id })}</div>`, add = t => openBtn("fc", "", "+ Khoản dự kiến", "sm pri", `data-ym="${m.ym}" data-t="${t}"`);
+    if (!m.c) return [`Dự kiến ${T}`, monthPlan(f, x)];
     if (m.c === "in") return [`Thu dự kiến ${T}`, `${["Hiếu", "Vi"].filter(p => x.refs[p]).map(p => line(`Thu nhập ${p}`, "Mức chung mỗi tháng", x.refs[p])).join("")}${x.inc.map(item).join("")}${total("Tổng thu", x.income)}<p class="pm-note">Khoản dự kiến thuộc danh mục Lương và có tên Hiếu hoặc Vi sẽ thay mức chung của người đó.</p><div class="pm-btns">${openBtn("income", "", "Sửa mức chung")}${add("Thu nhập dự kiến")}</div>`];
-    if (m.c === "fund") return [`Đóng quỹ ${T}`, `${x.funds.map(q => line(esc(q.x.name), `Hiếu ${vnd(q.qh)} · Vi ${vnd(q.qv)}`, q.quota, { k: "fund", id: q.x.id })).join("") || none}${total("Tổng đóng quỹ", x.fund)}`];
+    if (m.c === "fund") return [`Đóng quỹ ${T}`, `${x.funds.map(q => line(esc(q.x.name), q.item ? "Theo bảng của tháng này" : `Hiếu ${vnd(q.qh)} · Vi ${vnd(q.qv)}`, q.quota, q.item ? { k: "fc", id: q.item.id } : { k: "fund", id: q.x.id })).join("") || none}${total("Tổng đóng quỹ", x.fund)}`];
     return [`Chi dự kiến ${T}`, `${x.cats.filter(c => c.amount).map(c => line(c.c, [c.budget ? `ngân sách ${vnd(c.budget)}` : "", c.plan ? `khoản dự kiến ${vnd(c.plan)}` : ""].filter(Boolean).join(", "), c.amount)).join("") || none}${total("Tổng chi", x.spend)}${x.covered ? `<p class="pm-note">Trong đó ${vnd(x.covered)} lấy từ quỹ đóng cùng tháng, nên không cộng thêm lần nữa vào số cần chuẩn bị.</p>` : ""}${x.out.length ? `<h4>Các khoản dự kiến</h4>${x.out.map(item).join("")}` : ""}<div class="pm-btns">${openBtn("budget", "", "Sửa ngân sách", "sm", `data-ym="${m.ym}"`)}${add("Chi phát sinh")}</div>`];
   }
 };
+/** Cả tháng dự kiến như một bảng: từng khoản thu, đóng quỹ, chi, rồi Thu trừ Chi. Các dòng cộng lại luôn bằng số Còn lại. */
+function monthPlan(f, x) {
+  const ym = x.ym, cur = todayStr().slice(0, 7), nav = (d, t) => openBtn("drill", "", t, "sm", `data-t="fc" data-ym="${shiftMonth(ym, d)}"`), sg = v => `${v < 0 ? "−" : ""}${vnd(Math.abs(v))}`;
+  const row = (name, sub, v, o, cls = "") => `<div class="pm-line"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span>${o ? num(sg(v), o, cls) : `<b class="${cls}">${sg(v)}</b>`}</div>`, paid = i => (i.status === "Đã thanh toán" ? ", đã xong" : "");
+  const rows = [...["Hiếu", "Vi"].filter(p => x.refs[p]).map(p => row(`Thu nhập ${p}`, "Thu, mức chung mỗi tháng", x.refs[p], { k: "income" }, "fhv-pos")), ...x.inc.map(i => row(i.content, `Thu${paid(i)}`, amt(i), { k: "fc", id: i.id }, "fhv-pos")),
+    ...x.funds.map(q => row(q.x.name, `Quỹ${q.paid ? `, đã đóng ${vnd(q.paid)}` : ""}`, -q.quota, q.item ? { k: "fc", id: q.item.id } : { k: "fund", id: q.x.id })),
+    ...x.out.map(i => row(i.content, `${i.category}${paid(i)}`, -amt(i), { k: "fc", id: i.id })),
+    ...x.cats.filter(c => c.amount > c.plan).map(c => row(`Ngân sách ${c.c}`, c.plan ? "Phần chưa có khoản dự kiến" : "Ngân sách tháng", c.plan - c.amount, { k: "budget", ym })),
+    ...(x.covered ? [row("Trả bằng tiền trong quỹ", "Không tính hai lần với phần đóng quỹ", x.covered)] : [])];
+  const off = f.forecasts.filter(i => fcMonth(i) === ym && !planned(i)), s = monthSummary(f, ym), plan = x.own ? x.spend - x.covered + sum(x.funds.filter(q => SPEND_FUNDS.includes(q.x.id)), q => q.quota) : x.spend;
+  const cmp = (l, a, b, good, link) => `<tr><td>${l}</td><td class="num">${vnd(a)}</td><td class="num">${b ? num(vnd(b), link) : "0đ"}</td><td class="num ${good ? "" : "fhv-neg"}">${a === b ? "0đ" : `${b > a ? "+" : "−"}${vnd(Math.abs(a - b))}`}</td></tr>`;
+  const cats = x.own ? [] : x.cats.map(c => ({ ...c, real: sum(s.exp.filter(t => catOf(t) === c.c), amt) })).filter(c => c.amount || c.real);
+  return `<div class="fc-nav">${nav(-1, `‹ Tháng ${+shiftMonth(ym, -1).slice(5)}`)}${nav(1, `Tháng ${+shiftMonth(ym, 1).slice(5)} ›`)}</div>
+    ${rows.join("") || none}${total("Thu", x.income)}${total("Chi", x.need)}<div class="pm-line pm-total"><span>Còn lại</span><b class="${x.left < 0 ? "fhv-neg" : x.left > 0 ? "fhv-pos" : ""}">${vnd(x.left)}</b></div>
+    ${x.due.length ? `<h4>Đến hạn trong tháng, chưa cộng ở trên</h4>${x.due.map(d => line(esc(d.text), fmtDateVN(d.date), d.amount, d.k === "dep" ? { k: "dep", id: d.id } : { t: d.k === "debt" ? "debt" : "acc", id: d.id })).join("")}` : ""}
+    ${ym <= cur && (s.income || s.expense) ? fold(moneyUi.open, "fcCmp", "So với thực tế", "", () => `<table class="fhv-tbl fx-tbl"><thead><tr><th></th><th class="num">Dự kiến</th><th class="num">Thực tế</th><th class="num">Lệch</th></tr></thead><tbody>${cmp("<b>Thu</b>", x.income, s.income, s.income >= x.income, { t: "in", ym })}${cmp("<b>Chi tiêu</b>", plan, s.expense, s.expense <= plan, { t: "out", ym })}${cats.map(c => cmp(c.c, c.amount, c.real, c.real <= c.amount, { t: "out", ym, c: c.c })).join("")}</tbody></table>`, false, "fx-sub") : ""}
+    ${off.length ? fold(moneyUi.open, "fcOff", "Tạm hoãn, đã hủy", String(off.length), () => off.map(i => line(esc(i.content), esc(i.status), amt(i), { k: "fc", id: i.id })).join(""), false, "fx-sub") : ""}
+    <div class="pm-btns">${openBtn("fc", "", "+ Khoản dự kiến", "sm pri", `data-ym="${ym}"`)}${openBtn("paste", "", "Dán bảng")}${x.own ? "" : openBtn("budget", "", "Sửa ngân sách", "sm", `data-ym="${ym}"`)}${openBtn("income", "", "Mức thu chung")}</div>`;
+}
 function txList(m, income) {
   const f = state.finance, [a, b = a] = m.ym.split(".."), rows = [];
   for (const ym of [...new Set(f.historyTx.map(ymOf))]) if (ym >= a && ym <= b) rows.push(...monthSummary(f, ym)[income ? "inc" : "exp"]);

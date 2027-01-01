@@ -189,7 +189,7 @@ export function gifts(f) {
 /** Khoản chi đã ghi nhưng chưa trừ quỹ nào, kèm quỹ nên trừ. Chỉ để xem trước, không tự áp dụng. */
 export function unassigned(f) {
   const linked = new Set(L(f.funds).flatMap(x => String(x.historyId || "").split(","))), seen = new Set();
-  return L(f.historyTx).filter(t => t.type === "Chi" && !t.fundId && !linked.has(t.id) && fundFor(f, t.category)).sort((a, b) => String(a.date).localeCompare(String(b.date)))
+  return L(f.historyTx).filter(t => t.type === "Chi" && !t.fundId && !isOutside(t) && !linked.has(t.id) && fundFor(f, t.category)).sort((a, b) => String(a.date).localeCompare(String(b.date)))
     .map(t => { const k = [ymOf(t), t.category, amt(t)].join("|"), dup = seen.has(k); seen.add(k); return { t, fundId: fundFor(f, t.category), dup }; });
 }
 /** Mục tiêu có thời hạn: mỗi tháng cần gom bao nhiêu để kịp. Tháng này cũng được tính. */
@@ -374,21 +374,34 @@ export function overview(f, ym, k) {
 }
 
 /* ---------- FORECAST ---------- */
-const planned = x => x.status !== "Hủy" && x.status !== "Hoãn";
 export const fcMonth = x => String(x.expectedDate || x.month || "").slice(0, 7);
 export const isIncomePlan = x => x.kind === "Thu nhập dự kiến";
+/** Khoản đóng quỹ dự kiến của riêng một tháng (không đổi mức góp và số dư quỹ). Mã quỹ nằm ở đầu ghi chú vì FORECAST trên Sheet không có cột riêng. */
+export const PLAN_FUND = "Đóng quỹ", OUT_TAG = "[ngoài quỹ]";
+export const isFundPlan = x => x.kind === PLAN_FUND;
+export const planFundTag = id => `[quỹ:${id}]`;
+export const planFundId = x => (isFundPlan(x) ? String(x.note || "").normalize("NFC").match(/^\[quỹ:([^\]]+)\]/)?.[1] || "" : "");
+/** Khoản chi trả bằng tiền ngoài quỹ: cộng thêm vào phần đóng quỹ thay vì coi như đã có trong quỹ. */
+export const isOutside = x => String(x.note || "").normalize("NFC").startsWith(OUT_TAG);
+export const planned = x => x.status !== "Hủy" && x.status !== "Hoãn";
 /** Một tháng cần bao nhiêu tiền. Khoản dự kiến nằm trong ngân sách cùng danh mục, lớn hơn ngân sách thì lấy số lớn hơn.
- *  Chi lấy từ quỹ được đóng trong chính tháng đó chỉ tính một lần, ở phần đóng quỹ. */
+ *  Chi lấy từ quỹ được đóng trong chính tháng đó chỉ tính một lần, ở phần đóng quỹ.
+ *  Tháng có bảng kế hoạch riêng (own) thì lấy đúng các khoản trong bảng, không dùng mức góp và ngân sách chung. */
 export function forecast(f, ym, today) {
-  const items = L(f.forecasts).filter(x => fcMonth(x) === ym && planned(x)), inc = items.filter(isIncomePlan), out = items.filter(x => !isIncomePlan(x));
+  const items = L(f.forecasts).filter(x => fcMonth(x) === ym && planned(x)), inc = items.filter(isIncomePlan), plans = items.filter(isFundPlan), out = items.filter(x => !isIncomePlan(x) && !isFundPlan(x)), own = plans.length > 0;
   const named = (x, p) => String(x.content || "").normalize("NFC").split(/[^\p{L}]+/u).includes(p), pay = inc.filter(x => x.category === "Lương");
   // Lương dự kiến có tên ai thì thay mức chung của người đó; không ghi tên thì thay cả hai.
   const usual = (p, v) => (pay.some(x => named(x, p) || !["Hiếu", "Vi"].some(q => named(x, q))) ? 0 : n(v)), refs = { "Hiếu": usual("Hiếu", f.config?.incomeHieu), Vi: usual("Vi", f.config?.incomeVi) }, ref = refs["Hiếu"] + refs.Vi, income = ref + sum(inc, amt);
-  const cats = GROUPS.flatMap(g => g.cats).map(c => { const budget = sum(OWN, p => budgetLine(f, p, c, ym).limit), plan = sum(out.filter(x => catOf(x) === c), amt); return { c, budget, plan, amount: Math.max(budget, plan) }; });
-  const funds = L(f.funds).filter(isOpen).map(x => ({ x, ...fundMonth(f, x, ym, today) })).filter(m => m.quota > 0);
-  const spend = sum(cats, c => c.amount), fund = sum(funds, m => m.quota), covered = sum(funds, m => Math.min(m.quota, sum(cats.filter(c => fundFor(f, c.c) === m.x.id), c => c.amount)));
+  const cats = GROUPS.flatMap(g => g.cats).map(c => {
+    const budget = own ? 0 : sum(OWN, p => budgetLine(f, p, c, ym).limit), a = out.filter(x => catOf(x) === c), extra = sum(a.filter(isOutside), amt), plan = sum(a, amt), inside = Math.max(budget, plan - extra);
+    return { c, budget, plan, extra, inside, amount: inside + extra };
+  });
+  const funds = own ? plans.map(p => ({ x: L(f.funds).find(x => x.id === planFundId(p)) || { id: "", name: p.content }, item: p, quota: amt(p), paid: sum(["Hiếu", "Vi"], q => paidIn(f, planFundId(p) || "?", ym, q)) })) : L(f.funds).filter(isOpen).map(x => ({ x, ...fundMonth(f, x, ym, today) })).filter(m => m.quota > 0);
+  const left = new Map(); cats.forEach(c => { const id = fundFor(f, c.c); left.set(id, n(left.get(id)) + c.inside); });
+  const spend = sum(cats, c => c.amount), fund = sum(funds, m => m.quota);
+  let covered = 0; funds.forEach(m => { const v = Math.min(m.quota, n(m.x.id && left.get(m.x.id))); covered += v; left.set(m.x.id, n(left.get(m.x.id)) - v); });
   const need = spend - covered + fund, inMonth = d => String(d || "").slice(0, 7) === ym;
   const due = [...L(f.debts).filter(d => ready(d) && inMonth(d.due) && debtLeft(f, d) > 0).map(d => ({ k: "debt", id: d.id, date: d.due, text: `Trả nợ ${d.party}`, amount: debtLeft(f, d) })),
     ...deposits(f).filter(o => !o.c && inMonth(o.e)).map(o => ({ k: o.k, id: o.id, date: o.e, text: "Tiết kiệm đáo hạn", amount: interest(o.p, o.r, o.date, o.e, o.m).final }))];
-  return { ym, items, inc, out, ref, refs, income, cats, funds, spend, fund, covered, need, left: income - need, due };
+  return { ym, own, items, inc, out, ref, refs, income, cats, funds, spend, fund, covered, need, left: income - need, due };
 }

@@ -15,7 +15,7 @@ import {
 
 import { fundsUi } from "./finFunds.js";
 import { moneyAction, moneyUi, syncFund, afterTxRemoved } from "./finMoney.js";
-import { fundBalance, fundFor, fundIdOf, isGift, isGiftBack, gifts, GIFT_FUND, defaultPlace, scopeFor, effects } from "./finCalc.js";
+import { OUT_TAG, isFundPlan, isOutside, fundBalance, fundFor, fundIdOf, isGift, isGiftBack, gifts, GIFT_FUND, defaultPlace, scopeFor, effects } from "./finCalc.js";
 
 const $ = id => document.getElementById(id);
 const val = id => ($(id)?.value || "").trim();
@@ -95,9 +95,9 @@ export function finAction(a, t) {
   // --- MODULE 05: FORECAST ---
   if (a === "hvConfirmForecast") {
     const fc = f.forecasts.find(x => x.id === t.dataset.id);
-    if (!fc) return false;
+    if (!fc || isFundPlan(fc)) return false;
     if (fc.historyId) { alert(`Khoản này đã được đồng bộ sang HISTORY (${fc.historyId}).`); return "handled"; }
-    const isInc = fc.kind === "Thu nhập dự kiến", fundId = isInc ? "" : fundFor(f, fc.category), fund = f.funds.find(x => x.id === fundId);
+    const isInc = fc.kind === "Thu nhập dự kiến", fundId = isInc || isOutside(fc) ? "" : fundFor(f, fc.category), fund = f.funds.find(x => x.id === fundId);
     const accountId = defaultPlace(f, person(t)), acc = f.accounts.find(x => x.id === accountId);
     if (!confirm(`Xác nhận ${person(t)} ${fc.kind === "Thu nhập dự kiến" ? "đã nhận" : "đã trả"} "${fc.content}" và ghi vào HISTORY hôm nay?${acc ? `\n${acc.name} sẽ ${isInc ? "tăng" : "giảm"} ${Math.abs(fc.amount).toLocaleString("vi-VN")}đ.` : ""}${fund ? `\n${fund.name} sẽ giảm ${Math.abs(fc.amount).toLocaleString("vi-VN")}đ.` : ""}`)) return "handled";
     const tx = {
@@ -110,7 +110,7 @@ export function finAction(a, t) {
       content: fc.content,
       amount: isInc ? Math.abs(fc.amount) : -Math.abs(fc.amount),
       type: isInc ? "Thu" : "Chi",
-      note: "",
+      note: !isInc && isOutside(fc) ? OUT_TAG : "",
       fundId, accountId, toAccountId: "", debtId: "",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -121,6 +121,7 @@ export function finAction(a, t) {
     pushUpsert("HISTORY", tx.id);
     syncFund(fundId);
     pushUpsert("FORECAST", fc.id);
+    if (moneyUi.modal?.k === "fc") moneyUi.modal = moneyUi.modal.back || null;
     return true;
   }
 

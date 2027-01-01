@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.11.0] — 2027-01-01 · Dự kiến 3 tháng có Thu, Chi, Còn lại
+**Removed:** tab FORECAST khỏi menu. Dữ liệu `forecasts` giữ nguyên, link cũ mở Tài sản & Quỹ.
+**Added:** mỗi tháng hiện Thu, Chi, Còn lại; bấm vào xem từng khoản (`monthPlan` trong `finDrill.js`). Dán bảng nhiều tháng cạnh nhau (`finPlanPaste.js`), xem trước, chọn giữ hoặc thay khoản đang có; khoản bị thay chuyển sang Hủy, không xóa.
+**Changed:** nút "đã nhận", "đã trả", so sánh với thực tế, khoản tạm hoãn chuyển vào cửa sổ của khoản và của tháng. Bỏ bảng xem 6 tháng, thay bằng nút chuyển tháng.
+**Cách tính:** Chi = đóng quỹ + chi tiêu − phần chi lấy từ quỹ đóng cùng tháng. Tháng có bảng riêng thì dùng đúng các khoản trong bảng thay cho mức góp và ngân sách chung. Loại "Đóng quỹ" và dấu `[quỹ:mã]`, `[ngoài quỹ]` nằm trong cột note, không thêm cột Sheet.
+
 ## [3.10.1] — 2027-01-01 · Sửa ngày bị lùi một ngày
 **Fixed:** Apps Script trả ô ngày dạng ISO theo UTC (`2026-12-31T17:00:00.000Z` là 01/01 ở Việt Nam), app lấy 10 ký tự đầu nên lùi một ngày, ngày 01 rơi về tháng trước. `dayOf` đổi về ngày Việt Nam khi đồng bộ (thu chi, đóng quỹ, dự kiến, wishlist, kế hoạch) và sửa dòng đang sai trên máy. `Code.gs` nhận ra ô ngày chắc chắn hơn, không bắt buộc dán lại.
 
