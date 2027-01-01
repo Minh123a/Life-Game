@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.9.0";
+export const VERSION = "3.10.0";
 export const RELEASE_DATE = "2027-01-01";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.10.0", date: "2027-01-01", title: "Một trang Tài sản & Quỹ, sửa lỗi mất dữ liệu", summary: "Tài sản & Quỹ chỉ còn trang tổng quát, bấm từng dòng để xem và sửa. Đồng bộ không còn gỡ mất quỹ.",
+    added: ["Báo ngay khi có dòng bị gỡ lúc đồng bộ, khôi phục bằng một nút.", "Thiết lập quỹ và Lịch sử đóng góp mở từ trang tổng quát."], improved: ["Bỏ các mục con Tài sản, Quỹ, Nợ, Mục tiêu, Lịch sử."], fixed: ["Dòng quỹ bị thiếu trên Google Sheet làm Quỹ 2, Quỹ 4 biến mất khỏi trang.", "Mở hai tab thì tab cũ ghi đè lên dữ liệu vừa nhập ở tab kia.", "Ô Đóng quỹ không hiện quỹ chưa đặt mức góp."], milestone: "" },
   { v: "3.9.0", date: "2027-01-01", title: "Trang tổng quát Finance", summary: "Một trang đủ sáu phần: hằng tháng, đầu tư, nợ, dự kiến 3 tháng, mục tiêu, dự án đã xong. Bấm từng dòng để xem chi tiết.",
     added: ["Trang tổng quát trong Tài sản & Quỹ.", "Dán bảng tổng quát từ Google Sheets, xem trước rồi mới ghi, khoản đã có không ghi lại.", "Ngày trả cho tiền mừng cưới."], improved: [], fixed: ["Dự kiến dùng đúng quỹ đã chọn cho từng loại chi."], milestone: "" },
   { v: "3.8.0", date: "2027-01-01", title: "Giá vàng, bạc theo số chỉ", summary: "Giá trị vàng bạc bằng số chỉ nhân giá mua lại. Vàng lấy giá mua vào tự động, bạc nhập tay.",
