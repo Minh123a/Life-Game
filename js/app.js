@@ -3,6 +3,7 @@ import { state, commit, onChange, gain, charLevel, modLevel, achPoints, streak, 
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { initSync } from "./finance/finSheets.js";
+import { initBackup } from "./finance/finBackup.js";
 import { relAction, readAvatar } from "./relationships/relActions.js";
 import { renderRelationships } from "./relationships/relView.js";
 import { importFinance } from "./finance/finPlanActions.js";
@@ -128,4 +129,5 @@ window.addEventListener("hashchange", () => { const was = state.nav + state.fina
 initAmbient();
 onChange(render);
 initSync();
+initBackup();
 render();

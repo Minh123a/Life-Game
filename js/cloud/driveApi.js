@@ -102,3 +102,18 @@ export const downloadBlob = async id => (await af(`${API}/files/${encodeURICompo
 /** Chuyển vào thùng rác Drive (khôi phục được trong 30 ngày). 404 = đã không còn → coi là xong. */
 export async function trashFile(id) { try { await af(`${API}/files/${encodeURIComponent(id)}`, { method: "PATCH", headers: JSONH, body: JSON.stringify({ trashed: true }) }); } catch (e) { if (e.status !== 404) throw e; } }
 export const quota = async () => { const j = await jf(`${API}/about?fields=storageQuota,user(emailAddress,displayName)`); return { used: +j.storageQuota?.usage || 0, limit: +j.storageQuota?.limit || 0, email: j.user?.emailAddress || "" }; };
+
+/* ---------- Google Sheet từ file .xlsx ---------- */
+/** Tạo hoặc thay nội dung một Google Sheet do app tạo ra. Ghi xong đọc lại tab đầu, không thấy `check` thì báo lỗi. */
+export async function saveSheet({ id, name, blob, check }) {
+  const put = async old => {
+    const meta = { mimeType: "application/vnd.google-apps.spreadsheet", ...(old ? {} : { name }) }, b = "lg" + Math.random().toString(36).slice(2);
+    const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${blob.type}\r\n\r\n`, blob, `\r\n--${b}--`]);
+    return jf(`${UP}/files${old ? `/${encodeURIComponent(old)}` : ""}?uploadType=multipart&fields=id,webViewLink`, { method: old ? "PATCH" : "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body });
+  };
+  let keep = id;
+  if (id) try { if ((await jf(`${API}/files/${encodeURIComponent(id)}?fields=trashed`)).trashed) keep = ""; } catch (e) { if (e.status !== 404) throw e; keep = ""; }
+  const r = await put(keep), text = await (await af(`${API}/files/${encodeURIComponent(r.id)}/export?mimeType=${encodeURIComponent("text/csv")}`)).text();
+  if (!text.includes(check)) throw new Error("Đã gửi nhưng đọc lại chưa thấy bản mới, hãy bấm lại.");
+  return { id: r.id, link: r.webViewLink || `https://docs.google.com/spreadsheets/d/${r.id}/edit`, created: !keep };
+}
