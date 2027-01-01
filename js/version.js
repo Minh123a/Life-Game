@@ -1,10 +1,11 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.14.0";
+export const VERSION = "3.14.1";
 export const RELEASE_DATE = "2027-01-01";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.14.1", date: "2027-01-01", title: "Nói rõ khi kho chung chưa có dữ liệu", summary: "Đăng nhập xong thấy ngay vì sao chưa có dữ liệu và cần làm gì.", added: ["Dải nhắc khi máy chưa nối kho chung.", "Cửa sổ Dữ liệu chung tự mở sau khi đăng nhập, có số dòng đang có trên kho."], improved: ["Quỹ còn mức mặc định tự nhường bản đã khai báo."], fixed: ["Máy chưa có dữ liệu không đưa bản trống lên kho chung được nữa."], milestone: "" },
   { v: "3.14.0", date: "2027-01-01", title: "Dữ liệu Finance dùng chung cho Hiếu và Vi", summary: "Đăng nhập Google để hai máy thấy cùng một dữ liệu Finance.",
     added: ["Đăng nhập Google và đồng bộ hai chiều.", "Lần đầu: đối chiếu máy này với kho chung, tự chọn chỗ khác nhau.", "Biết ai sửa dòng nào, lúc nào."], improved: ["Nói rõ nút Google Drive ở Experience chỉ chép ảnh, video."], fixed: [], milestone: "" },
   { v: "3.13.0", date: "2027-01-01", title: "Khu phố đông vui hơn", summary: "Tiền công chia 26 ngày, tổng lãi tiết kiệm đến hôm nay, nhà cho thuê đang xây, khách mua hàng, Quỹ 1 và Quỹ 2 đến thu tiền.",

@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.14.1] — 2027-01-01 · Nói rõ khi kho chung chưa có dữ liệu
+**Fixed:** đăng nhập trên máy trống khi kho chung cũng trống chỉ thấy nút "Đưa lên kho chung", không nói vì sao chưa có dữ liệu, và có thể đưa bản trống lên. Nay app nói cần mở máy đang có dữ liệu, không cho đưa bản trống.
+**Added:** cửa sổ Dữ liệu chung tự mở sau khi đăng nhập, dải nhắc trên mọi tab Finance (`cloudBanner`), số dòng trên kho.
+**Changed:** kho chỉ có mức mặc định thì coi như trống (`hollow`); quỹ còn mức mặc định tự nhường bản đã khai báo.
+**Testing:** `node --test tests/*.mjs`; Firebase giả lập: kho trống, kho chỉ có mặc định, máy trống tự nhận.
+
 ## [3.14.0] — 2027-01-01 · Dữ liệu Finance dùng chung
 **Added:** đăng nhập Google, đồng bộ hai chiều qua Firestore (`finCloud.js`, `finCloudSync.js`, `finCloudUi.js`, `finCloudState.js`, `js/vendor/firebase.js`). Lần đầu đối chiếu máy này với kho chung, cất bản trước khi nối ở `LIFE_GAME_FIN_BEFORE_CLOUD`. Hai bên sửa khác ô thì gộp, cùng ô thì hỏi. Xóa hoặc sửa hàng loạt thì dừng chờ xác nhận.
 **Changed:** khi đã dùng kho chung, Google Sheet chỉ nhận bản sao, không ghi ngược vào app. Cửa sổ Google Drive ở Experience ghi rõ chỉ chép ảnh, video.
