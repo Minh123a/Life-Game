@@ -191,6 +191,15 @@ export function wealth(f) {
   return { cash, bank, saving, invest, total, fundTotal, fundInAcc, free: cash + bank - fundInAcc, debt, giftDebt, debtHieu: owes("Hiếu"), debtVi: owes("Vi"), net: total - debt, known, hasAccounts: acc.length > 0, debtKnown };
 }
 
+/** Ghi lại tổng tài sản và nợ của hôm nay. Mỗi ngày một dòng, chỉ trên máy này. Trả về true nếu có thay đổi. */
+export function recordNet(f, today) {
+  const w = wealth(f); if (!w.known || !w.debtKnown) return false;
+  const log = (f.netLog = Array.isArray(f.netLog) ? f.netLog : []), last = log.at(-1), t = Math.round(w.total), debt = Math.round(w.debt);
+  if (last?.d === today) { if (last.t === t && last.n === debt) return false; last.t = t; last.n = debt; return true; }
+  log.push({ d: today, t, n: debt }); if (log.length > 730) log.splice(0, log.length - 730);
+  return true;
+}
+
 /* ---------- lời lỗ chưa bán ---------- */
 /** Vàng, bạc, đầu tư có ghi giá mua. Chưa bán thì chỉ là tạm tính: không ghi vào chi, tổng tài sản đã theo giá hiện tại.
  *  Lỗ chia theo shareHieu (% Hiếu chịu) của từng món. */

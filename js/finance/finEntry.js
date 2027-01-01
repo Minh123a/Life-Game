@@ -69,7 +69,7 @@ export function entryBox(person, ed) {
       <label class="fhv-field">Số tiền<input class="fhv-in fe-amt" data-draft="amount" data-money inputmode="numeric" autocomplete="off" placeholder="0" value="${esc(v.amount)}"/></label>
       <label class="fhv-field">Nội dung<input class="fhv-in" data-draft="content" placeholder="VD: Đi chợ" value="${esc(v.content)}"/></label>
       <label class="fhv-field" ${only("Chi,Thu")}>Danh mục${pair("category", cats)}</label>
-      <label class="fhv-field" ${only("Trả nợ,Vay")}>Khoản nợ${pair("debtId", [["", debts.length ? "Chọn khoản nợ" : "Chưa có, thêm ở ASSETS"], ...debts.map(x => [x.id, `${x.party} (${x.owner}, còn ${vnd(debtLeft(f, x))})`])])}</label>
+      <label class="fhv-field" ${only("Trả nợ,Vay")}>Khoản nợ${pair("debtId", [["", debts.length ? "Chọn khoản nợ" : "Chưa có, thêm ở Tài sản & Quỹ"], ...debts.map(x => [x.id, `${x.party} (${x.owner}, còn ${vnd(debtLeft(f, x))})`])])}</label>
       <label class="fhv-field" ${only("Chuyển")}>Chuyển sang${pair("toAccountId", [["", "Chọn nơi nhận"], ...places()])}</label>
     </div>
     <details ${ed || !["Chi", "Thu"].includes(type) || v.payer !== v.actor || v.note ? "open" : ""}><summary data-more>${esc(moreText(v))}</summary><div class="fe-grid">
@@ -95,7 +95,7 @@ export function renderEntryBoxes() {
 /** Cửa sổ ghi mới hoặc sửa, mở được từ mọi mục. */
 export function txModal(m) {
   if (m.id) {
-    const t = state.finance.historyTx.find(x => x.id === m.id); if (t && isGiftBack(t)) return ["Đã mừng lại", `<p>${esc(t.content)}: <b>${vnd(amt(t))}</b>. Muốn sửa thì xóa rồi ghi lại ở FUNDS, Quỹ 10.</p><div class="pm-act"><button type="button" class="fhv-btn bad" data-a="hvDelTx" data-id="${esc(t.id)}">Xóa</button></div>`, null];
+    const t = state.finance.historyTx.find(x => x.id === m.id); if (t && isGiftBack(t)) return ["Đã mừng lại", `<p>${esc(t.content)}: <b>${vnd(amt(t))}</b>. Muốn sửa thì xóa rồi ghi lại ở Tài sản & Quỹ, Quỹ 10.</p><div class="pm-act"><button type="button" class="fhv-btn bad" data-a="hvDelTx" data-id="${esc(t.id)}">Xóa</button></div>`, null];
     return t ? [`Sửa khoản của ${ownerOf(t)}`, entryBox(ownerOf(t), t), null] : ["Không còn khoản này", "<p>Khoản này vừa bị xóa ở máy khác.</p>", null];
   }
   const p = m.p || lastPerson();

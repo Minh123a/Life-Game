@@ -80,3 +80,9 @@
 .fhv .sf-big .fhv-btn{margin-top:10px}.gf-cells{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
 @media(max-width:760px){.fhv .fx-fold-b .fx-tbl:not(.fx-own){font-size:12px;letter-spacing:-.02em}.fhv .fx-fold-b .fx-tbl:not(.fx-own) :is(td,th){padding-inline:2px}.fhv .fx-fold-b .fx-tbl :is(.fx-num,b){font-size:inherit}}
 .fhv .gf-detail .fd-tx>.fhv-btn{flex:0 0 auto!important}
+
+/* Tab Tài sản & Quỹ: sáu phần, màu theo loại tài sản */
+.fx-parts{overflow-x:auto;scrollbar-width:none}.fx-parts::-webkit-scrollbar{display:none}.fx-parts .fx-seg button{flex:none;padding:8px 16px;font-size:14px}
+.fhv i.k-bank{background:#1fa463}.fhv i.k-cash{background:#0b8fa8}.fhv i.k-sav{background:#3b6cf6}.fhv i.k-gold{background:#e59a16}.fhv i.k-silver{background:#8b95a7}.fhv i.k-else{background:#a855c7}
+.fhv .fhv-bar i.fund{background:#6d5cf0}
+@media(max-width:760px){.fhv .fx-parts .fx-seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:22px}.fx-parts .fx-seg button{padding:11px 4px}}

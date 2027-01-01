@@ -53,8 +53,8 @@ export function finAction(a, t) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) { alert("Vui lòng chọn ngày giao dịch hợp lệ."); return "handled"; }
     if (!v.content) { alert("Vui lòng nhập nội dung giao dịch."); return "handled"; }
     if (!rawAmt) { alert("Số tiền phải lớn hơn 0."); return "handled"; }
-    if (type === "Chuyển" && (!v.accountId || !v.toAccountId || v.accountId === v.toAccountId)) { alert("Hãy chọn nơi chuyển đi và nơi nhận khác nhau. Chưa có thì khai báo số dư ở ASSETS."); return "handled"; }
-    if ((type === "Trả nợ" || type === "Vay") && !v.debtId) { alert("Hãy chọn khoản nợ. Chưa có thì thêm ở ASSETS."); return "handled"; }
+    if (type === "Chuyển" && (!v.accountId || !v.toAccountId || v.accountId === v.toAccountId)) { alert("Hãy chọn nơi chuyển đi và nơi nhận khác nhau. Chưa có thì khai báo số dư ở Tài sản & Quỹ."); return "handled"; }
+    if ((type === "Trả nợ" || type === "Vay") && !v.debtId) { alert("Hãy chọn khoản nợ. Chưa có thì thêm ở Tài sản & Quỹ."); return "handled"; }
     const fund = f.funds.find(x => x.id === tx.fundId);
     if (fund) {
       const room = fundBalance(f, fund) + (wasFund === tx.fundId ? Math.abs(old.amount) : 0);

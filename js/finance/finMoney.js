@@ -33,7 +33,7 @@ export const placeName = id => find("accounts", id)?.name || find("assets", id)?
 const rank = x => { const i = FUND_ORDER.indexOf(x.id); return n(x.order) || (i >= 0 ? i + 1 : isGoal(x) ? 199 : 50); };
 export const byOrder = (a, b) => rank(a) - rank(b);
 const PRI = { Cao: 0, "Trung bình": 1, "Thấp": 2 };
-/** Các quỹ trong một khung của FUNDS, đúng thứ tự đang hiện. */
+/** Các quỹ trong một khung của tab Tài sản & Quỹ, đúng thứ tự đang hiện. */
 export function cardFunds(goal) {
   const inGoal = x => x.id === GIFT_FUND || isGoal(x);
   return F().funds.filter(x => isOpen(x) && inGoal(x) === goal && !parentOf(x)).sort((a, b) => byOrder(a, b) || !!a.hold - !!b.hold || (PRI[a.priority] ?? 1) - (PRI[b.priority] ?? 1) || String(a.deadline || "9").localeCompare(String(b.deadline || "9")));
@@ -57,7 +57,7 @@ const V = {
       ${sec("Tiết kiệm và tài sản khác", "asset", f.assets.filter(a => !a.archived).map(a => line("asset", a, assetValue(f, a), `${esc(kindOf(a) || "Khác")} · ${esc(a.owner || "từ bản cũ")}${a.qty ? ` · ${esc(a.qty)}` : ""}${!isSaving(a) && n(a.cost) ? ` · mua ${vnd(a.cost)}, ${gainText(assetValue(f, a) - n(a.cost))}` : ""}`)).join(""), "+ Tài sản")}
       ${btn("paste", "", "Dán từ bảng")}
       ${sec("Nợ phải trả", "debt", f.debts.filter(d => !d.archived && d.kind !== "lend").map(d => line("debt", d, debtLeft(f, d), `${esc(d.owner || "từ bản cũ")}${d.due ? ` · hạn ${fmtDateVN(d.due)}` : ""}`)).join(""), "+ Khoản nợ")}
-      ${w.giftDebt ? `<div class="pm-line"><span><b>Tiền mừng cưới phải mừng lại</b><small>Xem từng người ở FUNDS</small></span><b>${vnd(w.giftDebt)}</b></div>` : ""}
+      ${w.giftDebt ? `<div class="pm-line"><span><b>Tiền mừng cưới phải mừng lại</b><small>Xem từng người ở phần Mục tiêu</small></span><b>${vnd(w.giftDebt)}</b></div>` : ""}
       <div class="pm-line pm-total"><span>Tổng tài sản − nợ</span><b>${vnd(w.net)}</b></div>`, null];
   },
   account(m) {
@@ -178,7 +178,7 @@ V.sell = m => { // bán vàng, bạc, đầu tư hoặc rút sổ tiết kiệm
   const f = F(), a = find("assets", m.id), s = isSaving(a), v = assetValue(f, a), i = s && interest(v, a.rate, a.startDate, a.maturityDate, a.method), who = USERS.includes(a.owner) ? a.owner : "Hiếu";
   return [`${s ? "Rút" : "Bán"}: ${a.name}`, `<p>${s ? `Tiền gốc <b>${vnd(v)}</b>${a.maturityDate ? `, đáo hạn ${fmtDateVN(a.maturityDate)}` : ""}.` : `Giá trị đang ghi <b>${vnd(v)}</b>${n(a.cost) ? `, mua ${vnd(a.cost)}` : ""}.`}</p>
     <div class="fd-form">${money("m-val", s ? "Nhận về cả gốc và lãi" : "Bán được bao nhiêu", s ? (a.maturityDate && a.maturityDate <= todayStr() ? i.final : v) : v)}${input("m-date", "Ngày", todayStr(), { type: "date" })}${select("m-to", "Tiền về đâu", [["", "Không ghi"], ...places(false)], defaultPlace(f, who))}${select("m-person", "Người nhận", USERS, who)}</div>
-    <p class="pm-note">${s ? "Phần nhiều hơn tiền gốc được ghi là khoản Thu, danh mục Lãi." : `Lời hay lỗ được lưu trong ASSETS, không ghi vào chi.${n(a.cost) ? ` Nếu lỗ: Hiếu chịu ${n(a.shareHieu ?? LOSS_SHARE)}%.` : ""}`}</p>`, null, s ? "Đã rút" : "Đã bán"];
+    <p class="pm-note">${s ? "Phần nhiều hơn tiền gốc được ghi là khoản Thu, danh mục Lãi." : `Lời hay lỗ được lưu trong Tài sản & Quỹ, không ghi vào chi.${n(a.cost) ? ` Nếu lỗ: Hiếu chịu ${n(a.shareHieu ?? LOSS_SHARE)}%.` : ""}`}</p>`, null, s ? "Đã rút" : "Đã bán"];
 };
 V.fc = m => { // khoản dự kiến
   const x = find("forecasts", m.id) || {}, kind = x.kind || m.t || "Chi phát sinh", first = m.ym || shiftMonth(todayStr().slice(0, 7), 1);

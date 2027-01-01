@@ -1,13 +1,15 @@
-// FUNDS = Quỹ & Mục tiêu (gộp WISHLIST). Mỗi việc cần tiền là một dòng; bấm vào mới hiện chi tiết. Số dư tính từ sổ, không sửa tay.
+// Các khung QUỸ, MỤC TIÊU và LỊCH SỬ ĐÓNG GÓP của tab Tài sản & Quỹ. Xếp vào phần nào do finWealth.js quyết định. Mỗi việc cần tiền là một dòng; bấm vào mới hiện chi tiết. Số dư tính từ sổ, không sửa tay.
 import { state } from "../store.js";
 import { esc } from "../views.js";
 import { vnd, short, fullMoney, fmtDateVN } from "./finData.js";
 import { todayStr } from "./engine.js";
 import { fundTotals, fundMonth, fundBalance, goalPlan, gifts, paidIn, ymOf, amt, isFundSpend, fundIdOf, isGoal, isOpen, interest, isOldPay, GIFT_FUND, MOVE_TAG, GROUP_FUNDS, PARENT_FUNDS, targetOf, itemsOf, SAVING_FUNDS, waitingFor, depositOf, deposits, unassigned } from "./finCalc.js";
 import { moneyUi, placeName, plannedIn, fundOptions, byOrder, cardFunds } from "./finMoney.js";
-import { bar, card, empty, fold as foldUi, kpi, monthBar, num, openBtn, who } from "./finUi.js";
+import { bar, card, empty, fold as foldUi, kpi, monthBar, num, openBtn, txRow, who } from "./finUi.js";
+import { logRow } from "./finDrill.js";
 
 const n = x => Number(x) || 0;
+const SPEND_FUNDS = ["fund_chung", "fund_rieng"]; // hai quỹ chi tiêu thường xuyên
 const cell = x => (x ? short(x) : "—");
 const sum = a => a.reduce((s, x) => s + n(x), 0);
 export const fundsUi = { month: "" };
@@ -47,7 +49,7 @@ function depBlock(f, x) {
 }
 const addBtn = x => openBtn("log", "", "+ Góp tiền", "sm ok", `data-f="${esc(x.id)}"`);
 
-export function renderFunds() {
+export function fundParts() {
   const f = state.finance, today = todayStr(), ym = f.filters.month || today.slice(0, 7), logs = f.fundLogs || [];
   const live = f.funds.filter(isOpen), goalCard = cardFunds(true), goals = goalCard.filter(x => x.id !== GIFT_FUND), monthly = cardFunds(false);
   const month = live.map(x => fundMonth(f, x, ym, today)), all = k => sum(month.map(m => m[k]));
@@ -92,10 +94,19 @@ export function renderFunds() {
   const sortBtn = `<button type="button" class="fhv-btn sm" data-a="hvmToggle" data-k="sort">${moneyUi.open.sort ? "Xong" : "Sắp xếp"}</button>`, sorting = moneyUi.open.sort ? "sorting" : "", saved = sum(live.map(x => fundBalance(f, x))) + sum(done.map(x => fundBalance(f, x)));
   // Nút ⋯ mở các việc ít dùng: sắp xếp, thêm quỹ
   const dots = k => `<button type="button" class="fhv-btn sm" data-a="hvmToggle" data-k="${k}" aria-expanded="${!!moneyUi.open[k]}" aria-label="Thêm lựa chọn">⋯</button>`, more = (k, b) => (moneyUi.open[k] || moneyUi.open.sort ? `<div class="pm-btns">${b}</div>` : "");
-  return `<div class="fd pm">${monthBar(ym)}
-    <div class="fx-kpis k3">${kpi("Đang để dành", vnd(saved), { t: "funds" })}${kpi("Đã đóng", vnd(all("paid")), { t: "paid", ym })}${kpi("Mục tiêu", need ? `${Math.floor(have / need * 100)}%` : "—")}</div>
-    <div class="pm-two">${card("Hằng tháng", `${more("fm1", `${sortBtn}${openBtn("fund", "", "+ Quỹ")}`)}<div class="gf-list ${sorting}">${monthly.map(monthlyRow).join("") || empty("Chưa có quỹ nào.")}</div>${loose ? `<p class="pm-note gf-loose">${loose} khoản chi chưa trừ quỹ ${openBtn("apply", "", "Xem")}</p>` : ""}`, `${openBtn("batch", "", "Đóng quỹ", "sm pri")}${dots("fm1")}`)}
-    ${card("Mục tiêu", `${more("fm2", `${sortBtn}${openBtn("fund", "", "+ Mục tiêu", "sm", `data-t="goal"`)}`)}<div class="gf-list ${sorting}">${goalCard.map(x => (x.id === GIFT_FUND ? giftRow : goalRow(x))).join("")}</div>`, dots("fm2"))}</div>
-    ${fold("s_month", "Ai đã góp", `<b>${short(sum(list.map(m => paid(m))))}</b>`, () => `<div class="gf-tables">${monthCard()}</div>`)}
-    ${hidden.length ? fold("s_hide", "Đã ẩn", `${hidden.length} mục`, () => hidden.map(x => `<div class="fd-tx"><span><b>${esc(x.name)}</b></span><b>${n(x.target) ? short(x.target) : ""}</b><span>${act("hvmShow", x.id, "Hiện lại")}</span></div>`).join("")) : ""}</div>`;
+  const spend = monthly.filter(x => SPEND_FUNDS.includes(x.id)), keep = monthly.filter(x => !SPEND_FUNDS.includes(x.id)), group = (t, a) => (a.length ? `<h4>${t}</h4>${a.map(monthlyRow).join("")}` : "");
+  // Mọi lần đóng, rút và chi từ quỹ, mới nhất ở trên
+  const ledger = () => {
+    const a = [...logs.filter(l => l.fundId && n(l.amount)).map(l => [l.date, () => logRow(l)]), ...f.historyTx.filter(t => isFundSpend(t) && fundIdOf(t)).map(t => [t.date, () => txRow(t)])].sort((x, y) => String(y[0]).localeCompare(String(x[0]))), all = moneyUi.open.flow;
+    return a.length ? `${a.slice(0, all ? 9999 : 20).map(r => r[1]()).join("")}${a.length > 20 ? `<button type="button" class="fhv-btn sm" data-a="hvmToggle" data-k="flow">${all ? "Thu gọn" : `Xem đủ ${a.length} lần`}</button>` : ""}` : empty("Chưa có lần đóng hay chi nào.");
+  };
+  return {
+    month: monthBar(ym),
+    kpis: `<div class="fx-kpis k3">${kpi("Đang để dành", vnd(saved), { t: "funds" })}${kpi("Đã đóng", vnd(all("paid")), { t: "paid", ym })}${kpi("Mục tiêu", need ? `${Math.floor(have / need * 100)}%` : "—")}</div>`,
+    monthly: card("Quỹ", `${more("fm1", `${sortBtn}${openBtn("fund", "", "+ Quỹ")}`)}<div class="gf-list ${sorting}">${monthly.length ? (sorting ? monthly.map(monthlyRow).join("") : group("Chi tiêu thường xuyên", spend) + group("Để dành hằng tháng", keep)) : empty("Chưa có quỹ nào.")}</div>${loose ? `<p class="pm-note gf-loose">${loose} khoản chi chưa trừ quỹ ${openBtn("apply", "", "Xem")}</p>` : ""}`, `${openBtn("batch", "", "Đóng quỹ", "sm pri")}${dots("fm1")}`),
+    goals: card("Mục tiêu", `${more("fm2", `${sortBtn}${openBtn("fund", "", "+ Mục tiêu", "sm", `data-t="goal"`)}`)}<div class="gf-list ${sorting}">${goalCard.map(x => (x.id === GIFT_FUND ? giftRow : goalRow(x))).join("")}</div>`, dots("fm2")),
+    paid: fold("s_month", "Ai đã góp", `<b>${short(sum(list.map(m => paid(m))))}</b>`, () => `<div class="gf-tables">${monthCard()}</div>`),
+    ledger: card("Đóng, rút và chi từ quỹ", ledger()),
+    hidden: hidden.length ? fold("s_hide", "Đã ẩn", `${hidden.length} mục`, () => hidden.map(x => `<div class="fd-tx"><span><b>${esc(x.name)}</b></span><b>${n(x.target) ? short(x.target) : ""}</b><span>${act("hvmShow", x.id, "Hiện lại")}</span></div>`).join("")) : ""
+  };
 }
