@@ -7,7 +7,7 @@ import { merge3 } from "./utils/merge.js";
 import { KEY, defaultState as baseDefault, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, BADGES, RANKS, POWER, STATUS } from "./data.js";
 
 const seededDev = () => { const x = defaultDev(); syncDev(x); return x; };
-const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel(), dev: seededDev(), goalsPlanner: defaultGoals(), experience: defaultExp() });
+export const defaultState = () => ({ ...baseDefault(), finance: defaultFinance(), relationships: defaultRel(), dev: seededDev(), goalsPlanner: defaultGoals(), experience: defaultExp() });
 
 const OLD = "LIFE_GAME_MINH_STATE_V1_2";
 const MAP = { wealth: "finance", strength: "health", career: "career", family: "family", entertainment: "experience", housing: "assets", knowledge: "knowledge", goals: "goals", journal: "journal", assets: "assets", experience: "experience" };

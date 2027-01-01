@@ -320,3 +320,10 @@ html[data-fx="reduced"] .lg-modal,html[data-fx="reduced"] .rmodal,html[data-fx="
 #side .nav:focus-visible{outline:2px solid var(--ds-primary,#8B9CFB);outline-offset:2px}
 .fin[data-theme=light],.dv[data-theme=light]{--fbg:#f5f5f7;--fl:#e5e7eb;--fa:#4f46e5;border-radius:var(--ds-r-lg)}
 .fin[data-theme=light] .f-card,.dv[data-theme=light] .dv-card{box-shadow:0 1px 3px rgba(15,23,42,.04);border-color:var(--fl)}
+
+/* Nút trạng thái kho chung */
+button.pill.lg-cloud{cursor:pointer;font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.lg-cloud i{width:7px;height:7px;border-radius:50%;background:#8b93a7}
+.lg-cloud.ok i{background:#34d399}.lg-cloud.loading i{background:#fbbf24}.lg-cloud.error i,.lg-cloud.denied i{background:#f87171}
+.lg-cloudbox p{margin:10px 0}
+@media (max-width:480px){.top .lg-cloud{font-size:0;padding:8px}.top .lg-cloud i{width:10px;height:10px}.top .lg-cloud.out{font-size:12px}}

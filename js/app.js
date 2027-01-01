@@ -4,6 +4,7 @@ import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { initSync } from "./finance/finSheets.js";
 import { initCloud } from "./finance/finCloud.js";
+import { initLife, lifePill, lifeModal, lifeAction } from "./life/lifeCloud.js";
 import { initGold } from "./finance/finPrice.js";
 import { initBackup } from "./finance/finBackup.js";
 import { relAction, readAvatar } from "./relationships/relActions.js";
@@ -66,8 +67,8 @@ function render() {
       <button class="btn" data-a="exportFull" title="Toàn bộ dữ liệu, cài đặt và ảnh/video Experience trong một file">Sao lưu đầy đủ</button><button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
-  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "");
+  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span>${lifePill()}<span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
   mountSky();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
@@ -75,6 +76,7 @@ function render() {
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-a]"); if (!t) return;
   const a = t.dataset.a, m = t.dataset.m, c = state.character, d = state.modules[m];
+  const lc = lifeAction(a); if (lc) { if (lc === true) render(); return; }
   const dv = devAction(a, t); if (dv) { if (dv === true) commit(); return; }
   const rr = relAction(a, t); if (rr) { if (rr === true) commit(); return; }
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
@@ -130,6 +132,6 @@ Object.assign(state.finance.filters, { month: currentMonth(), periodMode: "month
 window.addEventListener("hashchange", () => { const was = state.nav + state.finance.tab; if (openHash() && was !== state.nav + state.finance.tab) commit(); });
 initAmbient();
 onChange(render);
-initSync(); initGold(); initCloud();
+initSync(); initGold(); initLife(); initCloud();
 initBackup();
 render();
