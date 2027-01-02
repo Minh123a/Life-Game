@@ -1,9 +1,18 @@
 # PROJECT_STATE — LIFE GAME
 
-## 3.22.0 (2027-01-02): Finance bố cục dashboard
+## 3.24.0 (2027-01-02): Finance bố cục dashboard
 - Xong: xếp lại 4 tab Finance (`css/finance-dash.css`), không đổi dữ liệu và công thức.
 - Chưa xong: chờ Minh xem ảnh và đồng ý mới gộp; chưa thử Safari, điện thoại thật; chưa dùng Chart.js (thư viện do nhánh khác thêm).
 - Bước tiếp theo: Minh xem PR, gộp, rồi chỉnh theo phản hồi.
+
+## 3.23.0 (2027-01-02): Phần thưởng EXP và trang bị
+- Xong: mở khóa trang bị tính từ Level (`js/game/rewards.js`), không lưu thêm dữ liệu; mỗi máy nhớ cấp đã xem ở `LIFE_GAME_UI_V1`.
+- Chưa giải quyết: chưa thử điện thoại thật. Huy hiệu mới khi đạt sẽ cộng vào Power.
+- Bước tiếp theo: Minh xem ảnh rồi gộp.
+
+## 3.22.0: giao diện RPG và hoàn thiện các mục
+- Chưa giải quyết: EXP chưa tính cho bài tập, cân nặng, khóa học (phần thưởng EXP làm riêng).
+- Bước tiếp theo: Minh xem trên điện thoại thật.
 
 ## 3.21.0 (2027-01-02): Nền tối và thành phần kiểu Arc UI (nhóm 1)
 - Xong: `css/theme-dark.css` sinh bằng `python3 tools/gen_dark.py` (chạy lại sau khi sửa CSS các mục), `css/arc.css`, `js/ui/arc.js`.

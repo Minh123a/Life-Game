@@ -47,3 +47,22 @@ html[data-fx="reduced"] .ig *{animation:none!important}
 .rpg-stats div{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:8px;align-items:center}
 .rpg-stats i{grid-row:span 2;font-style:normal;font-size:24px}.rpg-stats small{font-size:13px;color:#b9abd4}.rpg-stats b{font-size:24px;line-height:1}
 @media(max-width:600px){.rpg{min-height:440px}.rpg-art{width:85%}.rpg h1{font-size:46px}.rpg-body{padding:16px 14px}.rpg-stats{padding:10px 2px}.rpg-stats div{grid-template-columns:1fr;justify-items:center;text-align:center}.rpg-stats i{grid-row:auto;font-size:20px}.rpg-stats small{font-size:11px}}
+
+/* TRANG BỊ VÀ PHẦN THƯỞNG THEO CẤP: luôn nền tối như thẻ nhân vật */
+.gt1{--tc:#9aa4bd}.gt2{--tc:#4ade80}.gt3{--tc:#60a5fa}.gt4{--tc:#c084fc}.gt5{--tc:#fbbf24}
+.rpg.gt2{border-color:rgba(74,222,128,.65)}.rpg.gt3{border-color:rgba(96,165,250,.7)}.rpg.gt4{border-color:rgba(192,132,252,.8)}.rpg.gt5{border-color:#fbbf24;box-shadow:0 0 28px rgba(251,191,36,.35)}
+.gear{margin-bottom:14px;padding:12px;border-radius:22px;color:#f4efff;background:linear-gradient(160deg,#25104a,#120822);border:1px solid rgba(178,132,255,.4)}
+.gear-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gear-i{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:10px 6px;border-radius:16px;border:1px solid var(--tc);background:rgba(255,255,255,.05);box-shadow:inset 0 0 18px -8px var(--tc)}
+.gear-i span{font-size:32px}.gear-i b{font-size:13px}.gear-i small{font-size:11px;color:#b9abd4}
+.gear-next{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.3)}
+.gear-next span{font-size:22px;white-space:nowrap}.gear-next b{display:block;font-size:13px}.gear-next small{color:#b9abd4}
+.gear-track{list-style:none;margin:0;padding:4px 2px 10px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity}
+.gear-track li{flex:0 0 112px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border-radius:14px;color:#f4efff;background:#1a0d33;border:1px solid var(--tc)}
+.gear-track li:not(.got){filter:grayscale(1);opacity:.5}
+.gear-track span{font-size:28px}.gear-track b{font-size:12px}.gear-track small{color:#b9abd4}
+.lvup{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px 16px;border-radius:18px;color:#fff;background:linear-gradient(90deg,#6d28d9,#a855f7);box-shadow:0 0 24px rgba(168,85,247,.5)}
+.lvup>span{font-size:30px}.lvup div{flex:1}.lvup b{display:block;font-size:17px}
+.lvup button{border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;background:#fff;color:#4c1d95;cursor:pointer}
+.ach-bar{margin:10px 0 6px}
+.stage .art video{object-fit:cover}

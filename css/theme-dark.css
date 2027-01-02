@@ -447,6 +447,9 @@ html[data-theme=dark] .crr-extra .li{border-color:rgba(255,255,255,0.1)}
 html[data-theme=dark] .crr-extra a{color:#819eee}
 html[data-theme=dark] .crr-extra .mute,html[data-theme=dark] .crr-extra .done,html[data-theme=dark] .crr-extra .x{color:var(--ink-2)}
 html[data-theme=dark] .crr-extra .badge{border-color:rgba(255,255,255,0.1);color:var(--ink-2);background:var(--wash)}
+html[data-theme=dark] .crr-due{color:var(--ink-2)}
+html[data-theme=dark] .crr-due.late{color:#ea8593}
+html[data-theme=dark] .crr-date{color:var(--ink-2)}
 /* knowledge */
 html[data-theme=dark] .kn,html[data-theme=dark] #kn-modal{--ink:#90a1df;--ink-2:#a6aec9;--rule:rgba(255,255,255,0.1);--wash:#191e2c;--paper:#161a27}
 html[data-theme=dark] .kn{background:var(--paper);color:var(--ink)}
@@ -487,6 +490,8 @@ html[data-theme=dark] .kn .kn-bar{border:0}
 html[data-theme=dark] .kn .kn-tabs button,html[data-theme=dark] .kn .kn-tabs button.on{border:0}
 html[data-theme=dark] .kn .kn-tabs button.on{background:#3b5bdb;color:#fff}
 html[data-theme=dark] .kn .kn-card{border:2px solid transparent}
+html[data-theme=dark] .kn-course .kn-li{border:0}
+html[data-theme=dark] .kn .kn-row select{background:#151a26;border:1px solid var(--rule);color:var(--ink)}
 /* health */
 html[data-theme=dark] .hl{--ink:#90a1df;--ink-2:#a6aec9;--rule:rgba(255,255,255,0.1);--hieu:#2563eb;--vi:#db2777;background:#161a27;color:var(--ink)}
 html[data-theme=dark] .hl h2,html[data-theme=dark] .hl h3{color:var(--ink)}
@@ -528,6 +533,10 @@ html[data-theme=dark] .hl-who.hieu{color:var(--hieu)}
 html[data-theme=dark] .hl-who.vi{color:var(--vi)}
 html[data-theme=dark] .hl-fields input{border:1px solid rgba(255,255,255,0.1);background:#151a26;color:var(--ink)}
 html[data-theme=dark] .hl-err{color:#f17e99}
+html[data-theme=dark] .hl-check{border:1px solid rgba(255,255,255,0.1);background:#151a26;color:transparent}
+html[data-theme=dark] .hl-check.on{background:#15803d;border-color:#15803d;color:#fff}
+html[data-theme=dark] .hl-add input{border:1px solid rgba(255,255,255,0.1);background:#151a26;color:var(--ink)}
+html[data-theme=dark] .hl-stat{border:1px solid var(--rule);background:#151a26}
 /* city */
 html[data-theme=dark] .cy-root{color:#98add7}
 html[data-theme=dark] .cy-all small{color:var(--ds-text,inherit)}

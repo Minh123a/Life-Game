@@ -1,0 +1,25 @@
+/* GIAO DIỆN RPG cho các mục: thẻ đầu trang (luôn tối) và khung viền tím vàng cho nội dung ở nền tối. Nạp sau theme-dark. */
+.rpgm{--g:#f6d98b;position:relative;overflow:hidden;margin:14px 0 4px;padding:18px 20px;border-radius:26px;color:#f4efff;border:1px solid rgba(178,132,255,.55);box-shadow:0 12px 36px rgba(40,12,80,.3),inset 0 0 0 4px rgba(20,8,38,.6);background:radial-gradient(120% 140% at 85% 0%,#5b2f9e,#25104a 48%,#120822);font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+.rpgm-top{display:flex;align-items:center;gap:14px}
+.rpgm-crest{flex:none;width:58px;height:68px;display:grid;place-items:center;font-size:30px;padding-bottom:8px;background:linear-gradient(#6a33b8,#2b1155);clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%);border-top:3px solid var(--g)}
+.rpgm-name{flex:1;min-width:0}.rpgm-name small{text-transform:uppercase;letter-spacing:.18em;font-size:12px;color:#cbbbe8}
+.rpgm h1{margin:0;font:700 clamp(26px,5vw,40px)/1.15 inherit;font-family:inherit;text-transform:uppercase;color:#f1e9ff;text-shadow:0 3px 12px #000}
+.rpgm-lv{flex:none;padding:6px 14px;border-radius:99px;font-weight:700;letter-spacing:.08em;background:rgba(72,38,130,.85);border:1px solid rgba(190,150,255,.55)}.rpgm-lv b{font-size:22px;color:var(--g)}
+.rpgm-xp{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:#cbbbe8}.rpgm-xp b{color:#fff}
+.rpgm-bar{height:9px;margin:4px 0 14px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.rpgm-bar i{display:block;height:100%;background:linear-gradient(90deg,#8b3ff0,#c47bff);box-shadow:0 0 12px #a855f7}
+.rpgm-stats{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 6px;border-radius:18px;background:rgba(12,6,26,.72);border:1px solid rgba(190,150,255,.2)}
+.rpgm-stats div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.rpgm-stats i{font-style:normal;font-size:20px}.rpgm-stats b{font-size:24px;line-height:1.1}.rpgm-stats small{font-size:13px;color:#b9abd4}
+@media(max-width:600px){.rpgm{padding:14px 12px;border-radius:20px}.rpgm-crest{width:46px;height:56px;font-size:24px}.rpgm-stats small{font-size:11px}}
+
+html[data-theme=dark] :is(.hl,.crr,.kn,#kn-modal){--ink:#f1e9ff;--ink-2:#b9abd4;--rule:rgba(190,150,255,.22);--wash:#241342;--paper:#150b29}
+html[data-theme=dark] :is(.hl-card,.crr,.kn,.hl-box,.kn-box){background:#150b29;border:1px solid rgba(178,132,255,.4);color:#f4efff}
+html[data-theme=dark] :is(.crr-card,.kn .kn-card,.hl-stat,.kn .kn-tabs){background:#1e1038;border:1px solid rgba(190,150,255,.25)}
+html[data-theme=dark] :is(.hl-plan){border-top-color:#f6d98b}
+html[data-theme=dark] :is(.hl h2,.hl h3,.crr h2,.kn h3){color:#f6d98b}
+html[data-theme=dark] :is(.hl-btn.pri,.crr-add button,.kn .pri,.kn .kn-tabs button.on,.hl-seg button.on,.hl-seg input:checked+span){background:#7c3aed;border-color:#a855f7;color:#fff}
+html[data-theme=dark] .hl-seg button.on.hieu{background:#2563eb}html[data-theme=dark] .hl-seg button.on.vi{background:#db2777}
+html[data-theme=dark] :is(.hl-check,.hl-add input,.kn .kn-row select){background:#241342;color:#f4efff;border-color:rgba(190,150,255,.35)}
+html[data-theme=dark] .hl-check{color:transparent}html[data-theme=dark] .hl-check.on{background:#15803d;color:#fff}
+html[data-theme=dark] :is(.gp,.xp){--bg1:#1a0f33;--bg:#1a0f33;--bd:rgba(190,150,255,.28);--bd2:rgba(190,150,255,.55);--acc:#c4a1ff}
+html[data-theme=dark] :is(.gp h2,.gp h3,.xp h2,.xp h3){color:#f6d98b}
+html[data-theme=dark] :is(.rel .panel,.rel .tier){border-color:rgba(178,132,255,.4);background-color:#1a0f33}

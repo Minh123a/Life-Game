@@ -4,7 +4,7 @@ import { MODULES, EXP_PER_LEVEL, shown } from "../data.js";
 import { state, charLevel, charExp, modLevel, questsDone, badges, status, streak, todayExp, expEvents } from "../store.js";
 import { esc } from "../views.js";
 import { renderStage } from "../game/idleView.js";
-import { dayKey } from "../game/expData.js";
+import { dayKey, eventText } from "../game/expData.js";
 import { renderToday } from "../home/todayView.js";
 import { statCard, sectionHeader, progressBar, animatedNumber, chartContainer } from "./components.js";
 import { widget } from "./widgets.js";
@@ -12,9 +12,6 @@ import { widget } from "./widgets.js";
 const pc = r => Math.round(Math.max(0, Math.min(1, r)) * 100);
 const allQuests = () => Object.values(state.modules).flatMap(m => m.quests || []);
 const shortDate = d => { const p = String(d || "").split("-"); return p.length === 3 ? `${p[2]}/${p[1]}` : esc(d); };
-// tiến độ huy hiệu: phản chiếu đúng công thức của store.badges() (chỉ đọc)
-const badgeCount = b => Math.min(b.n, b.kind === "quests" ? (b.mod ? state.modules[b.mod]?.quests || [] : allQuests()).filter(q => q.done).length : b.kind === "level" ? charLevel() : Object.values(state.modules).flatMap(m => m.notes || []).length);
-
 function expChart() { // EXP 7 ngày gần nhất, tính từ state.history (cùng cách tính ngày với todayExp/streak)
   const WD = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"], days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = dayKey(d); days.push({ k, wd: WD[new Date(k + "T00:00:00Z").getUTCDay()], v: expEvents().filter(h => h.date === k).reduce((n, h) => n + (h.exp || 0), 0) }); }
@@ -53,10 +50,11 @@ export function renderHome() {
 
   const camp = widget("camp", `Active Campaigns (${pend.length})`, pend.slice(0, 6).map(x => `<div class="ds-q"><label><input type="checkbox" data-a="toggle" data-m="${x.m.id}" data-i="${x.i}"/> <span>${esc(x.q.title)}</span> <small class="mute">${x.m.icon} ${x.m.name}</small></label><span class="ds-chip">+${x.q.exp}</span></div>`).join("") || `<p class="mute">Chưa có quest nào. Thêm ở ô "Ghi nhanh" để bắt đầu.</p>`);
 
-  const tl = widget("timeline", "Hoạt động gần đây", state.history.length ? `<ol class="ds-tl">${state.history.slice(0, 6).map(h => `<li><i></i><div><b>${esc(h.text)}</b><small>${shortDate(h.date)}${h.exp ? ` · +${h.exp} EXP` : ""}</small></div></li>`).join("")}</ol>` : `<p class="mute">Chưa có hoạt động.</p>`);
+  const recent = expEvents().filter(h => h.date).slice(0, 6);
+  const tl = widget("timeline", "Hoạt động gần đây", recent.length ? `<ol class="ds-tl">${recent.map(h => `<li><i></i><div><b>${esc(eventText(h))}</b><small>${shortDate(h.date)} · +${h.exp} EXP</small></div></li>`).join("")}</ol>` : `<p class="mute">Chưa có hoạt động.</p>`);
 
-  const B = badges().map(b => ({ ...b, p: badgeCount(b) })), got = B.filter(b => b.got), lock = B.filter(b => !b.got).sort((a, b) => b.p / b.n - a.p / a.n);
-  const ach = widget("ach", "Thành tựu", `<div class="ds-achs">${[...got.slice(-2), ...lock.slice(0, 4 - Math.min(2, got.length))].map(b => `<div class="ds-ach ${b.got ? "got" : ""}"><span class="ds-ach-i">${b.got ? "🏅" : "🔒"}</span><div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>${b.got ? "" : `${progressBar(b.p / b.n * 100)}<small>${b.p}/${b.n}</small>`}</div><span class="ds-chip">${b.pts} pts</span></div>`).join("")}</div>`,
+  const B = badges(), got = B.filter(b => b.got), lock = B.filter(b => !b.got).sort((a, b) => b.count / b.n - a.count / a.n);
+  const ach = widget("ach", "Thành tựu", `<div class="ds-achs">${[...got.slice(-2), ...lock.slice(0, 4 - Math.min(2, got.length))].map(b => `<div class="ds-ach ${b.got ? "got" : ""}"><span class="ds-ach-i">${b.got ? "🏅" : "🔒"}</span><div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>${b.got ? "" : `${progressBar(b.count / b.n * 100)}<small>${b.count}/${b.n}</small>`}</div><span class="ds-chip">${b.pts} pts</span></div>`).join("")}</div>`,
     { head: `<span class="ds-chip">${got.length}/${B.length}</span><a class="ds-more" data-a="nav" data-n="achievement">Xem tất cả</a>` });
 
   const grid = `${sectionHeader("Life OS", "Các module của bạn")}<div class="ds-mods ds-stagger">${cards.map(m => { const q = state.modules[m.id].quests, d = q.filter(x => x.done).length;

@@ -1,12 +1,24 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
-## [3.22.0] — 2027-01-02 · Finance theo bố cục dashboard
+## [3.24.0] — 2027-01-02 · Finance theo bố cục dashboard
 **Added:** `css/finance-dash.css` (bố cục mới, lớp `dx-`), vòng cơ cấu `pie()` trong `finUi.js`.
 **Changed:** PRESENT, HISTORY, OVERVIEW, Tài sản & Quỹ xếp lại thành dải chỉ số, biểu đồ, bảng; bỏ tiêu đề lớn lặp tên tab; "Dự án đã xong" thu gọn.
 **Removed:** ô tài sản ròng nền chuyển màu (đường biến động vẫn còn ở biểu đồ Biến động tài sản).
 **Notes:** không đổi công thức, dữ liệu, tab, đường dẫn. Không thêm thư viện. Ghép trên nền 3.21.0: giữ đường nhỏ, biểu đồ tròn, mục tiêu lướt ngang, so sánh lãi tiết kiệm; có nền tối.
 **Testing:** `node --test tests/*.mjs`; Chromium 1280, 1440, 1920, 390px bằng dữ liệu mẫu; so số tiền, nút bấm và dữ liệu lưu trước/sau; thêm, sửa, xóa một khoản thu chi. Chưa thử Safari, điện thoại thật, dữ liệu thật.
+
+## 3.23.0 (2027-01-02)
+- Added: trang bị tự đổi theo Level (18 món), lộ trình phần thưởng, thông báo lên cấp, 6 huy hiệu mới, thanh tiến độ cho từng huy hiệu.
+- Changed: lịch sử trên Dashboard và Character gồm cả EXP từ hoạt động; mục đồ tự nhập đổi tên thành "Đồ tự thêm".
+- Fixed: khung nhân vật ở Character bị hẹp và hình quá nhỏ.
+- Files Changed: js/game/rewards.js, js/game/rewardsView.js, js/game/idleView.js, js/views.js, js/ui/home.js, js/store.js, js/data.js, css/game.css.
+- Testing: `node --test tests/*.mjs`, ảnh chụp Chromium ở cỡ máy tính và điện thoại. Chưa thử trên điện thoại thật.
+
+## 3.22.0 (2027-01-02)
+- Thẻ đầu trang kiểu RPG và khung tím vàng cho Health, Career, Knowledge, Goals, Relationships, Experience.
+- Health: kế hoạch tập/ăn tự nhập, cân nặng và giấc ngủ, lịch khám. Career: hạn, tiến độ, chứng chỉ. Knowledge: sách/khóa học. Relationships: sinh nhật sắp tới.
+- Dữ liệu mới đồng bộ qua `life`, không cần đổi Rules.
 
 ## 3.21.0 (2027-01-02)
 - Nền tối đồng bộ cho mọi trang, mặc định là nền tối.

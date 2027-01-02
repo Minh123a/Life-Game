@@ -4,13 +4,15 @@ import { EXP_PER_LEVEL } from "../data.js";
 import { esc } from "../views.js";
 import { RULES, dayKey } from "./expData.js";
 import { nextTet, gauge } from "../ui/arc.js";
+import { tier } from "./rewards.js";
+import { gearPanel, levelUpBanner } from "./rewardsView.js";
 
 const STAT = { STR: ["🗡️", "Sức mạnh"], INT: ["📘", "Trí tuệ"], VIT: ["💜", "Thể chất"], AGI: ["⚡", "Nhanh nhẹn"], WIS: ["✴️", "Trí khôn"] };
 
 /** Thẻ hồ sơ anh hùng kiểu RPG: chân dung, cấp, thanh EXP, 5 chỉ số. Bấm để mở trang nhân vật. */
 function heroCard(c, lv, ex) {
   const rk = rank(), img = c.image || c.fallbackImageUrl;
-  return `<section class="rpg" data-a="nav" data-n="character" role="button" tabindex="0" title="Xem nhân vật">
+  return `<section class="rpg gt${tier(lv)}" data-a="nav" data-n="character" role="button" tabindex="0" title="Xem nhân vật">
     ${img ? `<img class="rpg-art" src="${esc(img)}" alt="" onerror="this.remove()">` : `<span class="rpg-art rpg-emoji">${esc(c.avatar)}</span>`}
     <span class="rpg-pill rpg-lv">LEVEL ${lv}</span><span class="rpg-pill rpg-pw">⚡ ${power().toLocaleString("vi-VN")}</span>
     <span class="rpg-flag" title="Hạng ${rk.rank}"><b>${rk.rank}</b></span>
@@ -33,7 +35,7 @@ export function renderStage() {
   const pops = recent.map((e, i) => `<i class="ig-pop" style="--i:${i}">+${e.exp} EXP</i>`).join("");
   const tet = nextTet(), doneN = DAILY.filter(([rule]) => ev.some(e => e.rule === rule && e.date === today)).length;
   const strip = `<div class="arc-strip">${tet ? `<div class="arc-count"><small>Tết Âm lịch ${tet.name}</small><b>${tet.days ? `còn ${tet.days} ngày` : "Hôm nay!"}</b><small>${tet.date.split("-").reverse().join("/")}</small></div>` : ""}${gauge(doneN, DAILY.length, "Việc hôm nay")}</div>`;
-  return `${heroCard(c, lv, ex)}${strip}<section class="panel hero2 sky-hero ig">
+  return `${levelUpBanner(lv)}${heroCard(c, lv, ex)}${gearPanel(lv)}${strip}<section class="panel hero2 sky-hero ig">
     <div id="sky-bg-slot"></div>
     <small class="ig-today">Hôm nay +${gained} EXP · 🔥 ${streak()} ngày</small>
     <div class="ig-road" aria-hidden="true">

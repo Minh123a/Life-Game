@@ -36,7 +36,7 @@ export const POWER = { perLevel: 20, perAttr: 5, perAchievementPt: 2 };
 // HP = hpBase + hpPerVit×VIT; MP = mpBase + mpPerInt×INT. Thanh = % quest đã xong của các module liệt kê.
 export const STATUS = { hpBase: 100, hpPerVit: 20, hpMods: ["health"], mpBase: 50, mpPerInt: 15, mpMods: ["knowledge", "career", "goals"] };
 
-// Huy hiệu tự mở khóa. kind: quests (mod: chỉ tính module đó) | level | notes. pts = điểm thành tựu
+// Huy hiệu tự mở khóa. kind: quests (mod: chỉ tính module đó) | level | notes | act (rule: số lần được EXP theo luật ở js/game/expData.js). pts = điểm thành tựu
 export const BADGES = [
   { name: "Khởi hành", desc: "Hoàn thành 1 quest", kind: "quests", n: 1, pts: 10 },
   { name: "Chăm chỉ", desc: "Hoàn thành 10 quest", kind: "quests", n: 10, pts: 25 },
@@ -47,7 +47,13 @@ export const BADGES = [
   { name: "Rèn thể lực", desc: "5 quest Health", kind: "quests", mod: "health", n: 5, pts: 30 },
   { name: "Học không ngừng", desc: "5 quest Knowledge", kind: "quests", mod: "knowledge", n: 5, pts: 30 },
   { name: "Thủ quỹ", desc: "3 quest Finance", kind: "quests", mod: "finance", n: 3, pts: 30 },
-  { name: "Chủ ngân sách", desc: "10 quest Finance", kind: "quests", mod: "finance", n: 10, pts: 80 }
+  { name: "Chủ ngân sách", desc: "10 quest Finance", kind: "quests", mod: "finance", n: 10, pts: 80 },
+  { name: "Hiệp sĩ", desc: "Đạt Level 20", kind: "level", n: 20, pts: 60 },
+  { name: "Đội trưởng", desc: "Đạt Level 35", kind: "level", n: 35, pts: 100 },
+  { name: "Sổ sách rõ ràng", desc: "30 lần ghi thu chi", kind: "act", rule: "money", n: 30, pts: 30 },
+  { name: "Thủ thư", desc: "Lưu 20 mục kiến thức", kind: "act", rule: "learn", n: 20, pts: 30 },
+  { name: "Gắn kết", desc: "10 lần gặp gỡ, giúp đỡ", kind: "act", rule: "meet", n: 10, pts: 30 },
+  { name: "Giữ kỷ niệm", desc: "Ghi 10 kỷ niệm", kind: "act", rule: "memory", n: 10, pts: 30 }
 ];
 
 /** Assets và Journal mới là khung: chỉ hiện khi đã có dữ liệu, để menu gọn. */

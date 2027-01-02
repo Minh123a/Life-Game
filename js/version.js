@@ -1,12 +1,16 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.22.0";
+export const VERSION = "3.24.0";
 export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
-  { v: "3.22.0", date: "2027-01-02", title: "Finance theo bố cục dashboard", summary: "Số quan trọng ở trên, biểu đồ ở giữa, bảng chi tiết ở dưới. Dữ liệu, cách tính, tab và đường dẫn giữ nguyên.",
+  { v: "3.24.0", date: "2027-01-02", title: "Finance theo bố cục dashboard", summary: "Số quan trọng ở trên, biểu đồ ở giữa, bảng chi tiết ở dưới. Dữ liệu, cách tính, tab và đường dẫn giữ nguyên.",
     added: ["Vòng cơ cấu cho tiền đang ở đâu, tài sản và chi tiêu."], improved: ["PRESENT có dải 5 chỉ số, ngân sách và đóng quỹ mở sẵn, khu phố 3D nằm dưới.", "HISTORY đặt danh sách cạnh hai ô nhập.", "Tài sản & Quỹ chia hai cột cân nhau (Nợ sang cột phải), biểu đồ lên đầu."], fixed: [], milestone: "" },
+  { v: "3.23.0", date: "2027-01-02", title: "Phần thưởng theo cấp và trang bị", summary: "Lên Level là mở trang bị mới. Character và Thành tựu cho thấy còn bao xa tới mốc kế tiếp.",
+    added: ["Trang bị đổi theo Level, lộ trình phần thưởng", "Thông báo lên cấp", "6 huy hiệu mới, mỗi huy hiệu có thanh tiến độ"], improved: ["Lịch sử gồm cả EXP từ hoạt động"], fixed: ["Khung nhân vật ở Character bị hẹp, hình quá nhỏ"] },
+  { v: "3.22.0", date: "2027-01-02", title: "Giao diện RPG cho các mục, thêm công cụ cho Health, Career, Knowledge", summary: "Health, Career, Knowledge, Goals, Relationships, Experience có thẻ đầu trang kiểu RPG.",
+    added: ["Health: tự thêm bài tập, ăn uống và đánh dấu hằng ngày; ghi cân nặng, giấc ngủ; lịch khám.", "Career: hạn hoàn thành, thanh tiến độ, chứng chỉ và kỹ năng.", "Knowledge: theo dõi sách, khóa học, ngoại ngữ.", "Relationships: nhắc sinh nhật trong 30 ngày."], improved: ["Khung nội dung tím vàng ở nền tối, đồng bộ với Dashboard."], fixed: [], milestone: "" },
   { v: "3.21.0", date: "2027-01-02", title: "Nền tối đồng bộ và các thành phần mới kiểu Arc UI", summary: "Mọi trang theo nền tối, vẫn đổi lại sáng được. Thêm nút đổi giao diện trên thanh đầu, thanh tiến độ chạy mượt, nhãn trạng thái, chữ lấp lánh.",
     added: ["Nút đổi sáng/tối trên thanh đầu trang", "Nhãn trạng thái ở Thành tựu", "Đếm ngược Tết Âm lịch và vòng việc hôm nay ở Dashboard", "So sánh lãi gửi tiết kiệm, biểu đồ tròn chi theo danh mục, mục tiêu dạng lướt ngang", "Knowledge kéo thả ảnh và chia trang"], improved: ["Mọi trang dùng chung nền tối", "Thanh tiến độ bo tròn, có chuyển động"], fixed: ["Finance, Health, Career, Knowledge bị nền trắng khi giao diện đang tối"] },
   { v: "3.20.0", date: "2027-01-02", title: "Our City: thành phố 3D bốn khu", summary: "Mục mới Our City trên menu. Bấm công trình để xem tiến độ đọc từ Finance.",
