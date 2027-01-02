@@ -1,6 +1,9 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## 3.33.0 (2027-01-02)
+- Added: video nhân vật cũ ở đầu trang Achievement.
+
 ## 3.32.0 (2027-01-02)
 - Ảnh Hiếu, Vi làm hình đại diện ở menu, Dashboard, cạnh tên và ô nhập; nhân vật thở nhẹ, nảy lên khi được cộng EXP.
 

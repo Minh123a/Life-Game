@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.32.0";
+export const VERSION = "3.33.0";
 export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.33.0", date: "2027-01-02", title: "Video nhân vật ở trang Thành tựu", summary: "Video nhân vật cũ trở lại, nằm đầu trang Achievement.",
+    added: ["Video nhân vật ở trang Achievement"], improved: [], fixed: [] },
   { v: "3.32.0", date: "2027-01-02", title: "Hiếu, Vi làm hình đại diện", summary: "Ảnh Hiếu và Vi ở menu, Dashboard và cạnh tên trong Finance; hai nhân vật thở nhẹ, nảy lên khi được cộng EXP. Trang Character giữ nhân vật 3D.",
     added: ["Hình Hiếu, Vi ở menu, Dashboard, ô chọn và ô nhập"], improved: [], fixed: [], milestone: "" },
   { v: "3.31.0", date: "2027-01-02", title: "Kế hoạch trong Career và trang Cài đặt", summary: "Career có thêm việc hôm nay, tuần, thời gian biểu, lịch âm và Pomodoro. Cài đặt chung cho cả trang nằm ở mục Settings.",

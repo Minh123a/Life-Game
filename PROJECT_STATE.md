@@ -1,5 +1,9 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.33.0 (2027-01-02): Video ở Achievement
+- Xong: video nhân vật cũ ở trang Achievement. Chưa giải quyết: chưa thử điện thoại thật.
+- Bước tiếp theo: Minh xem ảnh rồi gộp.
+
 ## 3.32.0 (2027-01-02): Hiếu, Vi làm hình đại diện
 - Xong: `assets/duo/`, `js/ui/duo.js`, `css/duo.css`.
 - Chưa giải quyết: chưa thử điện thoại thật; chuyển động chỉ 2D.
