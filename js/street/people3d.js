@@ -5,7 +5,7 @@ const PI = Math.PI, SKIN = "#f2c29c";
 /** Mẫu để chọn cho Hiếu (kỹ sư xây dựng) và Vi (bác sĩ). */
 export const LOOKS = {
   hieu: [
-    { name: "Công trường", top: "#3d6fb4", vest: "#ff8a24", pants: "#33415c", shoe: "#7a5230", hair: "#241c1f", hat: "#ffffff", prop: "plan" },
+    { name: "Công trường", top: "#3d6fb4", vest: "#2fae4a", pants: "#33415c", shoe: "#7a5230", hair: "#241c1f", hat: "#ffffff", prop: "plan" },
     { name: "Giám sát", top: "#8ec5ee", vest: "#d6ee3c", pants: "#a58e63", shoe: "#4a3428", hair: "#241c1f", hat: "#ffc928", glasses: true, prop: "board" },
     { name: "Thiết kế", top: "#f6f4ee", jacket: "#2d3a5a", pants: "#222b42", shoe: "#3a2a22", hair: "#33251f", glasses: true, prop: "plan" }
   ],
@@ -53,7 +53,7 @@ export function actor(o, k = 1) {
   face.push([ring(.05, .011, PI), fem ? "#c9566f" : "#a4564a", 0, .115, .232, 0, 0, PI]);
   // tóc: chỏm phía sau đầu, không che trán
   face.push([dome(.272, .5), o.hair, 0, .225, -.012, -.42]);
-  if (o.style === "tail") face.push([cap(.08, .3), o.hair, 0, .08, -.31, .35], [ring(.07, .022), "#e2798f", 0, .27, -.28, 1.2]);
+  if (o.style === "tail") face.push([cap(.085, .34), o.hair, .31, .02, -.1, 0, 0, .28], [ring(.075, .025), "#e2798f", .26, .21, -.1, PI / 2, .3], [ball(.1), o.hair, .22, .27, -.12]);
   if (o.style === "bun") face.push([ball(.13), o.hair, 0, .36, -.25]);
   if (o.style === "long") face.push([cap(.17, .3), o.hair, 0, .06, -.14, 0, 0, 0, 1.25, 1, .6], [cap(.06, .24), o.hair, -.24, .11, .02], [cap(.06, .24), o.hair, .24, .11, .02]);
   if (o.cap) face.push([dome(.285, .46), o.cap, 0, .255, -.015, -.22]);
