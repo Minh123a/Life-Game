@@ -5,6 +5,7 @@ import { state, charLevel, charExp, modLevel, questsDone, badges, status, streak
 import { esc } from "../views.js";
 import { renderStage } from "../game/idleView.js";
 import { dayKey, eventText } from "../game/expData.js";
+import { renderHub } from "./hub.js";
 import { renderToday } from "../home/todayView.js";
 import { statCard, sectionHeader, progressBar, animatedNumber, chartContainer } from "./components.js";
 import { widget } from "./widgets.js";
@@ -60,5 +61,5 @@ export function renderHome() {
   const grid = `${sectionHeader("Life OS", "Các module của bạn")}<div class="ds-mods ds-stagger">${cards.map(m => { const q = state.modules[m.id].quests, d = q.filter(x => x.done).length;
     return `<div class="ds-glass ds-hover ds-mod" data-a="nav" data-n="${m.id}"><b>${m.icon} ${m.name} <small>${m.vn}</small></b><span class="mute">Level ${modLevel(m.id)} · ${q.length - d} quest chờ</span>${progressBar(q.length ? d / q.length * 100 : 0, { ok: q.length > 0 && d === q.length })}</div>`; }).join("")}</div>`;
 
-  return `<div class="dash ds-home">${renderStage()}${renderToday()}<details class="ig-more" ${more ? "open" : ""}><summary>Chi tiết</summary>${stats}<div class="ds-cols"><div class="ds-col">${quick}${progress}${chart}${camp}</div><div class="ds-col">${tl}${ach}</div></div>${grid}</details></div>`;
+  return `<div class="dash ds-home">${renderHub()}${renderStage()}${renderToday()}<details class="ig-more" ${more ? "open" : ""}><summary>Chi tiết</summary>${stats}<div class="ds-cols"><div class="ds-col">${quick}${progress}${chart}${camp}</div><div class="ds-col">${tl}${ach}</div></div>${grid}</details></div>`;
 }

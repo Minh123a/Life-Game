@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.35.0 (2027-01-02): Sảnh game
+- Xong: bước 1 của hướng "A. Sảnh game": sảnh ở đầu Dashboard.
+- Chưa giải quyết: các trang bên trong vẫn kiểu cũ; chưa gộp mục; nền là ảnh Our City làm mờ, chờ ảnh riêng; chưa thử điện thoại thật.
+- Bước tiếp theo: Minh xem ảnh, đồng ý thì gộp lên trang thật.
+
 ## 3.33.0 (2027-01-02): Video ở Achievement
 - Xong: video nhân vật cũ ở trang Achievement. Chưa giải quyết: chưa thử điện thoại thật.
 - Bước tiếp theo: Minh xem ảnh rồi gộp.

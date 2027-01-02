@@ -1,6 +1,11 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## 3.35.0 (2027-01-02)
+- Added: Sảnh game ở đầu Dashboard (`js/ui/hub.js`, `css/hub.css`, `assets/hub/`, `assets/duo/*-lg.webp`, font Inter): Hiếu, Vi đứng giữa, 5 ô game mở trang sẵn có, nút Ghi thu chi.
+- Changed: nội dung Dashboard cũ nằm dưới sảnh. Dữ liệu không đổi.
+- Testing: `node --test tests/*.mjs` (105 đạt); Chromium 390px, 360px, 1280px. Chưa thử điện thoại thật.
+
 ## 3.33.0 (2027-01-02)
 - Added: video nhân vật cũ ở đầu trang Achievement.
 
