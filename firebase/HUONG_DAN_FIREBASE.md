@@ -13,7 +13,7 @@ App chỉ gửi dữ liệu lên Firebase sau khi có `firebaseConfig` và bạn
 Chỉ nhập Gmail trong Firebase Console, không ghi vào code vì repo công khai.
 
 # Cấu trúc dữ liệu
-`families/nha/{danh sách}/{mã}` với danh sách: accounts, assets, debts, budgets, historyTx, forecasts, wishlist, funds, fundLogs, settings, và `life` (các mục ngoài Finance, mỗi dòng một mã `loại/id`).
+`families/nha/{danh sách}/{mã}` với danh sách: accounts, assets, debts, budgets, historyTx, forecasts, wishlist, funds, fundLogs, settings, `life` (các mục ngoài Finance, mỗi dòng một mã `loại/id`) và `media` (ảnh, video cắt thành phần tối đa 700 KB).
 Mỗi dòng: `d` (đúng dòng đang có trong app), `rev` (tăng 1 mỗi lần sửa), `deleted`, `createdBy`, `createdAt`, `updatedBy`, `updatedAt`.
 - Máy giữ bản cũ gửi `rev` sai nên bị từ chối, app hiện hai bản để chọn.
 - Xóa là `deleted = true`, lấy lại được.
