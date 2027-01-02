@@ -2,8 +2,9 @@ import { MODULES, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, POWER, STATUS, RANKS 
 import { state, charLevel, charExp, modLevel, questsDone, attrs, badges, rank, status, power, achPoints, streak, todayExp, expEvents } from "./store.js";
 import { renderGoalsPlanner } from "./goals/goalsView.js";
 import { eventText } from "./game/expData.js";
-import { tier, SLOTS } from "./game/rewards.js";
-import { gearPanel, rewardTrack, levelUpBanner } from "./game/rewardsView.js";
+import { SLOTS } from "./game/rewards.js";
+import { heroLobby } from "./game/heroLobby.js";
+import { rewardTrack, levelUpBanner } from "./game/rewardsView.js";
 import { RPG_PAGES } from "./ui/rpgStats.js";
 import { renderHealth } from "./health/healthView.js";
 
@@ -12,11 +13,6 @@ const bar = p => `<div class="bar"><i style="width:${Math.min(100, p)}%"></i></d
 const del = (k, i, m = "") => `<span class="x" data-a="del" data-k="${k}" data-i="${i}" data-m="${m}">xóa</span>`;
 const uniq = a => a.filter((x, i) => x && a.indexOf(x) === i);
 const charImgs = c => uniq([c.image, c.fallbackImageUrl]);
-function charMedia(c) {
-  const imgs = charImgs(c), alt = esc(c.name);
-  if (c.videoUrl) return `<video src="${esc(c.videoUrl)}" data-fb="${esc(imgs.join("|"))}" data-alt="${alt}" aria-label="${alt}" autoplay loop muted playsinline preload="metadata" disablepictureinpicture></video>`;
-  return imgs.length ? `<img src="${esc(imgs[0])}" alt="${alt}" data-fb="${esc(imgs.slice(1).join("|"))}"/>` : "";
-}
 document.addEventListener("error", e => {
   const el = e.target;
   if (!(el instanceof HTMLImageElement || el instanceof HTMLVideoElement) || el.dataset.fb === undefined) return;
@@ -25,46 +21,22 @@ document.addEventListener("error", e => {
   const fb = el.parentElement && el.parentElement.querySelector(".fallback");
   if (fb) { fb.hidden = false; el.remove(); } else if (el.dataset.emoji) el.replaceWith(document.createTextNode(el.dataset.emoji)); else el.remove();
 }, true);
-document.addEventListener("loadedmetadata", e => {
-  const v = e.target;
-  if (!(v instanceof HTMLVideoElement) || v.dataset.fb === undefined) return;
-  v.muted = true;
-  const p = v.play(); if (p) p.catch(err => { if (err && err.name === "NotAllowedError") v.dispatchEvent(new Event("error")); });
-}, true);
-
 const form = (inner, a, m = "") => `<div class="form">${inner}<button class="btn pri" data-a="${a}" data-m="${m}">Thêm</button></div>`;
 
 export function renderCharacter() {
   const c = state.character, lv = charLevel(), ex = charExp(), b = badges(), got = b.filter(x => x.got);
-  const rk = rank(), st = status(), A = attrs(), P = Math.round(st.prog * 100);
+  const st = status(), P = Math.round(st.prog * 100);
   const log = expEvents().filter(h => h.date).slice(0, 15), eq = c.equipment.map((e, i) => ({ ...e, i }));
   const it = e => `<div class="li"><span>${esc(e.name)}</span>${del("equipment", e.i)}</div>`;
   const stat = (label, val, r, cls) => `<div class="srow"><span>${label}</span><b>${val}</b></div><div class="bar ${cls}"><i style="width:${Math.round(r * 100)}%"></i></div>`;
   return `
   <h1>CHARACTER — Nhân vật</h1><div class="mute">Mọi chỉ số được tính từ dữ liệu thật của các module (xem "Cách tính" bên dưới).</div>
-  <div style="margin-top:14px">${levelUpBanner(lv)}${gearPanel(lv)}</div>
-  <div class="stage">
-    <div class="col">
-      <div class="panel"><h3>Hero Profile</h3>
-        <div class="ring big"><b>${lv}</b><small>LVL</small></div>
-        <h2 style="margin-top:8px">${esc(c.name)}</h2>
-        <div class="mute">Rank <b style="color:var(--gold2)">${rk.rank}</b> · ${rk.title} · ${esc(c.className)}</div>
-        <div class="mute" style="display:flex;justify-content:space-between;margin-top:12px"><span>EXP</span><span>${ex}/${EXP_PER_LEVEL}</span></div>${bar(ex / EXP_PER_LEVEL * 100)}
-        <div class="power"><span class="mute">POWER</span><b>${power()}</b></div>
-      </div>
+  <div style="margin-top:14px">${levelUpBanner(lv)}</div>
+  ${heroLobby(lv, ex, charImgs(c)[0])}
+  <div class="grid">
       <div class="panel"><h3>Status</h3>
         ${stat("❤ HP", st.hp, st.hpR, "hp")}${stat("✦ MP", st.mp, st.mpR, "mp")}${stat("Tiến độ tổng", P + "%", st.prog, "")}
         <div class="srow" style="margin-top:12px"><span>🏆 Điểm thành tựu</span><b>${achPoints()}</b></div>
-      </div>
-    </div>
-    <div class="art gt${tier(lv)}">
-      <div class="fallback"${c.videoUrl || charImgs(c).length ? " hidden" : ""}>${esc(c.avatar)}</div>
-      ${charMedia(c)}
-      <div class="fcap"><div class="ring"><b>${lv}</b><small>LVL</small></div><div><b style="font-size:20px;font-family:Georgia,serif">${esc(c.name)}</b><div class="mute">${esc(c.chapter)}</div></div></div>
-    </div>
-    <div class="col">
-      <div class="panel"><h3>Attributes</h3>
-        ${A.map(a => `<div class="arow"><span><span class="chip">${a.key}</span> ${a.name}</span>${bar(a.value * 5)}<b>${a.value}</b></div>`).join("")}
       </div>
       <div class="panel"><h3>Đồ tự thêm</h3>
         ${eq.map(e => `<div class="li"><span>${esc(e.name)} <span class="mute">${esc(SLOTS.find(s => s[0] === e.slot)?.[1] || e.slot || "")}</span></span>${del("equipment", e.i)}</div>`).join("") || `<p class="mute">Ghi đồ ngoài đời của bạn ở đây.</p>`}
@@ -74,7 +46,6 @@ export function renderCharacter() {
         ${c.skills.map((s, i) => `<div class="li"><span>${esc(s.name)}</span><span><span class="badge">${esc(s.level)}</span> ${del("skills", i)}</span></div>`).join("") || `<p class="mute">Chưa có kỹ năng.</p>`}
         ${form(`<input id="sk-n" class="in" placeholder="Kỹ năng"/><input id="sk-l" class="in" placeholder="Lv.1" style="max-width:80px"/>`, "addSkill")}
       </div>
-    </div>
   </div>
   <div class="panel"><h3>Lộ trình phần thưởng</h3>${rewardTrack(lv)}</div>
   <div class="grid">
@@ -90,8 +61,7 @@ export function renderCharacter() {
     <div class="form" style="margin-top:0">
       <input id="p-n" class="in" value="${esc(c.name)}" placeholder="Tên"/><input id="p-c" class="in" value="${esc(c.className)}" placeholder="Class"/>
       <input id="p-h" class="in" value="${esc(c.chapter)}" placeholder="Chapter"/><input id="p-a" class="in" value="${esc(c.avatar)}" placeholder="Emoji dự phòng" style="max-width:110px"/>
-      <input id="p-v" class="in" value="${esc(c.videoUrl || "")}" placeholder="Đường dẫn video WebM (vd: ./assets/characters/girl.webm)"/>
-      <input id="p-i" class="in" value="${esc(c.image || "")}" placeholder="Đường dẫn ảnh PNG (vd: ./assets/characters/girl.png)"/>
+      <input id="p-i" class="in" value="${esc(c.image || "")}" placeholder="Ảnh đại diện ở Dashboard (vd: ./assets/characters/girl.png)"/>
       <button class="btn pri" data-a="saveProfile">Lưu</button>
     </div>
   </div>

@@ -1,14 +1,18 @@
 # PROJECT_STATE — LIFE GAME
 
-## 3.28.0 (2027-01-02): Finance gọn hơn
+## 3.29.0 (2027-01-02): Finance gọn hơn
 - Xong: gập bớt PRESENT và Tài sản & Quỹ, bỏ phần lặp.
 - Chưa giải quyết: chưa thử điện thoại thật, Safari, dữ liệu thật. HISTORY, OVERVIEW chưa đổi.
-- Bước tiếp theo: Minh xem PR, gộp sau PR 39.
+- Bước tiếp theo: Minh đã duyệt đưa lên trang thật (2027-01-02); thử trên điện thoại thật và chỉnh theo phản hồi.
 
-## 3.27.0 (2027-01-02): Finance nền đen
+## 3.28.0 (2027-01-02): Finance nền đen
 - Xong: `css/finance-night.css`, chỉ áp dụng cho giao diện tối.
-- Chưa xong: chờ Minh xem ảnh rồi mới gộp.
-- Bước tiếp theo: gộp rồi chỉnh theo phản hồi.
+- Đã duyệt đưa lên cùng 3.29.0.
+
+## 3.27.0 (2027-01-02): Nhân vật 3D
+- Xong: `js/game/hero3d.js`, `js/game/heroLobby.js`, `assets/hero/*.glb` (khoảng 6 MB, chỉ tải khi mở Character).
+- Chưa giải quyết: cấp và EXP dùng chung cho hai người; giáp dựng bằng hình khối; chưa thử điện thoại thật.
+- Bước tiếp theo: Minh xem ảnh rồi gộp.
 
 ## 3.26.0 (2027-01-02): Finance bố cục dashboard
 - Xong: xếp lại 4 tab Finance (`css/finance-dash.css`), không đổi dữ liệu và công thức.
