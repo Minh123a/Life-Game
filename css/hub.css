@@ -1,0 +1,28 @@
+@font-face{font-family:"FinInter";font-style:normal;font-display:swap;font-weight:100 900;src:url("../assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");unicode-range: U+0, U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-1C3, U+1C5-254, U+256-27B, U+27E-284, U+286-290, U+292-2A4, U+2A6-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-301, U+303-304, U+306-309, U+30C, U+30F, U+31B, U+323, U+326, U+328, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF, U+1E00-1E9B, U+1E9D-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+2113, U+2C7C, U+2C7F, U+A7FF;}
+@font-face{font-family:"FinInter";font-style:normal;font-display:swap;font-weight:100 900;src:url("../assets/fonts/inter-latin-wght-normal.woff2") format("woff2");unicode-range: U+0, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1DE-1DF, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2010-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+202F, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF;}
+@font-face{font-family:"FinInter";font-style:normal;font-display:swap;font-weight:100 900;src:url("../assets/fonts/inter-vietnamese-wght-normal.woff2") format("woff2");unicode-range: U+0, U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+306, U+308-309, U+31B, U+323, U+1EA0-1EF9, U+20AB;}
+/* SẢNH GAME: màu, chữ, nút theo bảng LensP; luôn là cảnh tối, kể cả khi trang đang ở giao diện sáng */
+.hub{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;margin:0 0 16px;min-height:clamp(560px,calc(100vh - 96px),820px);min-height:clamp(560px,calc(100svh - 96px),820px);overflow:hidden;color:#fff;font-family:"FinInter",system-ui,sans-serif;
+  background:linear-gradient(#09090be6,#09090b33 28%,#09090b55 55%,#09090bf7 82%),#09090b url(../assets/hub/bg.jpg) center/cover}
+.hub *{font-family:inherit}
+.hub-hud{display:flex;gap:8px;align-items:stretch;font-size:12px;font-weight:600}
+.hub-hud>span{background:#09090bcc;border:1px solid #ffffff1a;border-radius:10px;padding:8px 12px;white-space:nowrap}
+.hub-hud .hub-xp{flex:1;max-width:260px;margin-right:auto;color:#4ade80}
+.hub-xp i{display:block;height:4px;background:#27272a;margin-top:5px}.hub-xp u{display:block;height:100%;background:#4ade80}
+.hub-stage{flex:1;position:relative;min-height:220px}
+.hub-duo{position:absolute;inset:0}
+.hub-duo .duo-fig{max-height:100%;max-width:50%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 14px 14px #0009)}
+.hub-games,.hub-money,.hub .hub-go{width:100%;max-width:640px;align-self:center}
+.hub-games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.hub .hub-games button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;border:1px solid #ffffff1a;border-radius:14px;background:#111114ee;color:#fff;font-size:11px;font-weight:600;cursor:pointer}
+.hub-games i{font-style:normal;font-size:26px;line-height:1}
+.hub .hub-games button:hover{border-color:#3b82f6;background:#1f1f24}
+.hub-money{background:#111114ee;border:1px solid #ffffff1a;border-radius:14px;padding:12px 16px}
+.hub-money small,.hub-money em{display:block;font-size:12px;font-style:normal;color:#a1a1aa}
+.hub-money b{display:block;font-size:24px;font-weight:700;letter-spacing:-.6px}
+.hub-money em{color:#4ade80}
+.hub .hub-go{min-height:52px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.hub .hub-go:hover{background:#2563eb}
+.hub button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hub-duo.jump .duo-fig{animation:duo-jump .6s ease-out 2}
+@media(max-width:760px){.hub{min-height:0;height:calc(100vh - 160px);height:calc(100svh - 160px);min-height:470px;padding:10px;gap:8px}.hub-stage{min-height:150px}.hub .hub-games button{padding:8px 1px;font-size:10px}.hub-money{padding:8px 12px}.hub-money b{font-size:20px}.hub .hub-go{min-height:46px}}

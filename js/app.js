@@ -106,6 +106,7 @@ document.addEventListener("click", e => {
   else if (a === "closeLog") logOpen = false;
   else if (a === "nav") { logOpen = false; devUi.modal = null; state.nav = t.dataset.n; state.tab = "Quests"; state.relationships.ui.modal = null; if (state.experience?.ui) { state.experience.ui.modal = null; state.experience.ui.light = null; } }
   else if (a === "finTab") { state.finance.tab = t.dataset.t; state.finance.ui.modal = null; state.finance.editId = null; try { location.hash = `finance/${t.dataset.t}`; } catch {} window.scrollTo(0, 0); }
+  else if (a === "hubTx") { state.nav = "finance"; state.finance.tab = "present"; finAction("hvmOpen", { dataset: { k: "tx" } }); window.scrollTo(0, 0); }
   else if (a === "finTheme") setUi({ theme: getUi().theme === "light" ? "dark" : "light" });
   else if (a === "tab") state.tab = t.dataset.t;
   else if (a === "toggle") { const q = d.quests[+t.dataset.i]; q.done = !q.done; gain(m, q.done ? q.exp : -q.exp, "Hoàn thành: " + q.title); }
