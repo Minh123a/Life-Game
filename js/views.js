@@ -1,6 +1,7 @@
 import { MODULES, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, POWER, STATUS, RANKS } from "./data.js";
 import { state, charLevel, charExp, modLevel, questsDone, attrs, badges, rank, status, power, achPoints, streak, todayExp } from "./store.js";
 import { renderGoalsPlanner } from "./goals/goalsView.js";
+import { RPG_PAGES } from "./ui/rpgStats.js";
 import { renderHealth } from "./health/healthView.js";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -115,11 +116,12 @@ export function renderModule(id, bare) {
   const isGoalsPlanner = id === "goals" && state.goalsPlanner?.ui?.viewMode !== "classic";
   const extraGoals = id === "goals" ? renderGoalsPlanner() : "";
   const health = id === "health" ? renderHealth() : "";
-  return `
-  <h1>${m.icon} ${m.name.toUpperCase()} — ${m.vn}</h1><div class="mute">${m.desc}</div>
+  const head = RPG_PAGES.includes(id) ? "" : `<h1>${m.icon} ${m.name.toUpperCase()} — ${m.vn}</h1><div class="mute">${m.desc}</div>
   <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lv" style="font-size:22px">Level ${lv}</span><span class="badge">Chi tiết: Phase ${m.phase}</span></div>
     <div class="mute" style="margin:6px 0">EXP ${ex}/${EXP_PER_MOD_LEVEL}</div>${bar(ex / EXP_PER_MOD_LEVEL * 100)}
-    ${id === "goals" || id === "health" ? "" : `<p class="mute" style="margin-top:10px">Đây là bộ khung. Các chức năng chuyên sâu của ${m.name} sẽ được xây ở Phase ${m.phase}.</p>`}</div>
+    <p class="mute" style="margin-top:10px">Đây là bộ khung. Các chức năng chuyên sâu của ${m.name} sẽ được xây ở Phase ${m.phase}.</p></div>`;
+  return `
+  ${head}
   ${health}
   ${id === "goals" ? (extraGoals + (isGoalsPlanner ? "" : `<div class="tabs">${tabs.map(t => `<button class="btn ${state.tab === t ? "on" : ""}" data-a="tab" data-t="${t}">${t}</button>`).join("")}</div><div class="panel">${body}</div>`)) : `<div class="tabs">${tabs.map(t => `<button class="btn ${state.tab === t ? "on" : ""}" data-a="tab" data-t="${t}">${t}</button>`).join("")}</div>
   <div class="panel">${body}</div>`}`;

@@ -23,9 +23,13 @@ const chip = (s, attrs) => attrs
 
 function card(it) {
   const isOpen = open.has(it.id), id = esc(it.id), done = it.steps.filter(x => x.s === 2).length;
+  const total = it.steps.length || 1, pct = Math.round((it.steps.length ? done : statusOf(it) === 2 ? 1 : 0) / total * 100);
+  const late = it.due && statusOf(it) !== 2 && it.due < new Date().toLocaleDateString("sv-SE");
+  const meter = `<div class="arc-progress"><i style="width:${pct}%"></i></div>${it.due ? `<small class="crr-due${late ? " late" : ""}">${late ? "Quá hạn" : "Hạn"} ${esc(it.due.split("-").reverse().join("/"))}</small>` : ""}`;
   const head = `<div class="crr-h"><button type="button" class="crr-name" data-a="crOpen" data-id="${id}" aria-expanded="${isOpen}">${esc(it.t)}${it.steps.length ? `<small>${done}/${it.steps.length}</small>` : ""}</button>${chip(statusOf(it), it.steps.length ? "" : `data-a="crStatus" data-id="${id}"`)}</div>`;
-  if (!isOpen) return `<section class="crr-card">${head}</section>`;
-  return `<section class="crr-card open">${head}<div class="crr-b">
+  if (!isOpen) return `<section class="crr-card">${head}${meter}</section>`;
+  return `<section class="crr-card open">${head}${meter}<div class="crr-b">
+    <label class="crr-date">Hạn hoàn thành <input type="date" class="crr-in" value="${esc(it.due || "")}" data-cr="due" data-id="${id}"/></label>
     ${it.steps.map(x => `<div class="crr-step"><span class="crr-grow" data-v="${esc(x.t)}"><textarea class="crr-in" rows="1" data-cr="step" data-id="${id}" data-sid="${esc(x.id)}" aria-label="Tên bước">${esc(x.t)}</textarea></span>${chip(x.s, `data-a="crStatus" data-id="${id}" data-sid="${esc(x.id)}"`)}<button type="button" class="crr-del" data-a="crDelStep" data-id="${id}" data-sid="${esc(x.id)}" aria-label="Xóa bước ${esc(x.t)}">×</button></div>`).join("")}
     <div class="crr-add"><input class="crr-in" id="crs-${id}" data-enter="crAddStep" placeholder="Thêm bước"/><button type="button" data-a="crAddStep" data-id="${id}">Thêm</button></div>
     <textarea class="crr-in" rows="2" data-cr="note" data-id="${id}" placeholder="Ghi chú">${esc(it.note)}</textarea>
@@ -34,13 +38,20 @@ function card(it) {
 }
 
 /** extra: tab Quests / Notes / Links dùng chung của module. */
-export function renderCareer(extra, level) {
+function certs() {
+  const list = data().certs || [];
+  return `<section class="crr-card crr-certs"><h2>🎖️ Chứng chỉ, kỹ năng đã đạt</h2>
+    ${list.map(x => `<div class="crr-step"><span class="crr-grow">${esc(x.name)}</span><small>${esc(String(x.date || "").split("-").reverse().join("/"))}</small><button type="button" class="crr-del" data-a="crDelCert" data-id="${esc(x.id)}" aria-label="Xóa ${esc(x.name)}">×</button></div>`).join("")}
+    <div class="crr-add"><input class="crr-in" id="crc-name" data-enter="crAddCert" maxlength="120" placeholder="Tên chứng chỉ, kỹ năng"/><input type="date" class="crr-in crr-cdate" id="crc-date" aria-label="Ngày đạt"/><button type="button" data-a="crAddCert">Thêm</button></div></section>`;
+}
+
+export function renderCareer(extra) {
   const list = items(), isOpen = open.has("extra");
   const group = (g, label) => `<h2>${label}</h2>${list.filter(x => x.group === g).map(card).join("")}
     <div class="crr-add new"><input class="crr-in" id="crn-${g}" data-enter="crAdd" placeholder="Thêm việc"/><button type="button" data-a="crAdd" data-id="${g}">Thêm</button></div>`;
   return `<div class="crr">
-    <header><h1>Roadmap</h1><span>Level ${level}</span></header>
     <div class="crr-cols"><div>${group("main", "Việc chính")}</div><div>${group("side", "Việc thêm")}</div></div>
+    ${certs()}
     <section class="crr-card crr-extra${isOpen ? " open" : ""}"><div class="crr-h"><button type="button" class="crr-name" data-a="crOpen" data-id="extra" aria-expanded="${isOpen}">Quest · Ghi chú · Link</button></div>${isOpen ? `<div class="crr-b">${extra}</div>` : ""}</section>
   </div>`;
 }
@@ -53,6 +64,8 @@ export function careerAction(a, el) {
   const list = items(), it = list.find(x => x.id === id);
   const val = k => (document.getElementById(k)?.value || "").trim();
   if (a === "crAdd") { const t = val("crn-" + id); if (!t) return "noop"; list.push({ id: uid(), group: id, t, s: 0, note: "", steps: [] }); return true; }
+  if (a === "crAddCert") { const name = val("crc-name"); if (!name) return "noop"; (data().certs ||= []).push({ id: uid(), name, date: val("crc-date") }); return true; }
+  if (a === "crDelCert") { if (!confirm("Xóa mục này?")) return "noop"; data().certs = data().certs.filter(x => x.id !== id); return true; }
   if (!it) return false;
   if (a === "crStatus") { const x = sid ? it.steps.find(y => y.id === sid) : it; x.s = (x.s + 1) % 3; }
   else if (a === "crAddStep") { const t = val("crs-" + id); if (!t) return "noop"; it.steps.push(step(uid(), t)); }
@@ -67,6 +80,7 @@ document.addEventListener("change", e => {
   const el = e.target, k = el.dataset?.cr; if (!k) return;
   const it = items().find(x => x.id === el.dataset.id); if (!it) return;
   const v = el.value.trim();
+  if (k === "due") { it.due = v; save(); return; }
   if (k === "note") it.note = v;
   else if (!v) return;
   else if (k === "title") it.t = v;

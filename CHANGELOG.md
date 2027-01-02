@@ -1,6 +1,11 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## 3.22.0 (2027-01-02)
+- Thẻ đầu trang kiểu RPG và khung tím vàng cho Health, Career, Knowledge, Goals, Relationships, Experience.
+- Health: kế hoạch tập/ăn tự nhập, cân nặng và giấc ngủ, lịch khám. Career: hạn, tiến độ, chứng chỉ. Knowledge: sách/khóa học. Relationships: sinh nhật sắp tới.
+- Dữ liệu mới đồng bộ qua `life`, không cần đổi Rules.
+
 ## 3.21.0 (2027-01-02)
 - Nền tối đồng bộ cho mọi trang, mặc định là nền tối.
 - Thành phần dùng chung: thanh tiến độ, nhãn, chữ lấp lánh, nút đổi sáng/tối.
