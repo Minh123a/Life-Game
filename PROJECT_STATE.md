@@ -26,6 +26,8 @@
 
 **Khu phố 3D (v3.15.0):** `people3d.js` (nhân vật), `makeRent().progress` (nhà), `focus()` trong `street3d.js`. Chưa giải quyết: ngày khởi công 1/12/2026 là giả định, chưa thử điện thoại thật. Bước tiếp: Minh xem và chỉnh.
 
+**Phố 4 khu (v3.18.0):** `streetZones.js`, `people3d.js`. Chưa giải quyết: ngày khởi công là giả định, mẫu nhân vật chưa đồng bộ giữa hai máy, chưa thử điện thoại thật. Bước tiếp: Minh xem và chỉnh.
+
 ## 1. Kiến trúc hiện tại
 Web tĩnh, JS ES modules, thư viện ngoài ở `js/vendor/`: Three.js (chỉ Finance PRESENT) và Firebase 12.19.0 (chỉ tải khi đã có cấu hình), không có bước build (chạy qua static HTTP server hoặc Vercel). Dữ liệu ở localStorage khóa `LIFE_GAME_V2` (và các khóa phụ `LIFE_GAME_UI_V1`, `LIFE_GAME_WEATHER_V1`, `LIFE_GAME_CLOUD_V1`, `LIFE_GAME_GOALS_BACKUP_V1`; ảnh/video Experience ở IndexedDB `lifegame-experience-media`).
 ```

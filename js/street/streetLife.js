@@ -4,14 +4,19 @@ import { actor } from "./people3d.js";
 
 const PI = Math.PI;
 
-/** Người đi bộ: nhân vật dựng sẵn; mũ, túi và ô là khối riêng. */
-function walker({ T, G, Batch, scene, mat, cast }, role, o) {
-  const a = actor(cast[role], o.k || 1), { g } = a, part = draw => { const b = new Batch(); draw(b); return b.mesh(mat); };
-  if (o.hat === "non") a.wear("head", part(b => b.add(G.cone(.34, .18, 16), "#ecd9a4", 0, .72).add(G.ring(.2, .01), "#d9574a", 0, .64, 0, PI / 2)));
-  if (o.hat === "helm") a.wear("head", part(b => b.add(G.ball(.23, 2), "#ffc93c", 0, .63, 0, 0, 0, 0, 1, .7, 1).add(G.cyl(.25, .26, .02, 14), "#f2b21f", 0, .62, .02)));
-  const bag = o.bag ? part(b => b.box(.34, .38, .2, o.bag, 0, 0).box(.2, .12, .04, "#ffffff", 0, .24).box(.35, .07, .21, "#ffffff", 0, .02)) : null;
-  if (bag) { bag.position.set(.62, .62, .1); g.add(bag); }
-  const umb = part(b => { b.add(G.cyl(.02, .02, .9, 5), "#4b5563", 0, 0).add(G.cone(.85, .36, 9), o.umb || "#5b8def", 0, .55); }); umb.position.set(.3, 2.1, .1); g.add(umb);
+const FOLK = {
+  c0: { top: "#5b8def", pants: "#3b4560", hair: "#2a2026", shoe: "#5a4030" }, c1: { top: "#f08aa0", pants: "#e7dcc6", hair: "#4a2c28", style: "long", shoe: "#a84c63" },
+  c2: { top: "#58a787", pants: "#5a4a3f", hair: "#8d8f98", shoe: "#33251f" }, c3: { top: "#f4c95d", pants: "#41617f", hair: "#2a2026", style: "tail", shoe: "#f4f4f4" },
+  f1: { top: "#2f9e7d", pants: "#33504a", hair: "#3a2a26", style: "bun", shoe: "#3a2a22" }, f2: { top: "#7c6ae0", pants: "#3b3a5c", hair: "#2a2026", shoe: "#2a2433" },
+  worker: { top: "#3d6fb4", vest: "#ff8a24", pants: "#41506b", hair: "#2a2026", hat: "#ffc928", shoe: "#6b4a33" }
+};
+/** Người đi bộ: nhân vật dựng sẵn; nón, túi và ô là khối riêng. */
+function walker({ T, G, Batch, scene, mat }, role, o) {
+  const a = actor(FOLK[role], o.k || 1), { g } = a, part = draw => { const b = new Batch(); draw(b); return b.mesh(mat); };
+  if (o.hat === "non") a.head.add(part(b => b.add(G.cone(.48, .24, 20), "#ecd9a4", 0, .52).add(G.ring(.29, .012), "#d9574a", 0, .42, 0, PI / 2)));
+  const bag = o.bag ? part(b => b.box(.28, .32, .16, o.bag, 0, 0).box(.16, .1, .03, "#ffffff", 0, .2).box(.29, .06, .17, "#ffffff", 0, .02)) : null;
+  if (bag) { bag.position.set(.5, .68, .06); g.add(bag); }
+  const umb = part(b => { b.add(G.cyl(.02, .02, .9, 5), "#4b5563", 0, 0).add(G.cone(.85, .36, 9), o.umb || "#5b8def", 0, .55); }); umb.position.set(.3, 2.05, .1); g.add(umb);
   g.visible = umb.visible = false; scene.add(g);
   return { ...a, bag, umb, step(t, on) { a.pose(on ? "walk" : "idle", t); } };
 }
@@ -34,7 +39,7 @@ export function makeCustomers(kit, shopX) {
 /** Quỹ 1 và Quỹ 2 thay nhau đến gặp Hiếu rồi Vi, nhận một đồng xu từ mỗi người. Trả về mã người đang có mặt ("" là không ai), chép chỗ đứng vào `at`. */
 export function makeCollectors(kit, coinG, coinMat) {
   const { T, scene, signTex } = kit, list = [{ id: "f1", n: "1", c: "#2f9e7d", hat: "non", bag: "#a56f45", umb: "#2f9e7d" }, { id: "f2", n: "2", c: "#7c6ae0", bag: "#a56f45", umb: "#7c6ae0" }].map(o => {
-    const w = walker(kit, o.id, { ...o, k: 1 }), s = new T.Mesh(new T.PlaneGeometry(.34, .34), new T.MeshBasicMaterial({ map: signTex(o.n, "#f6f1df", o.c, 128, 110) })); s.position.set(0, .7, .42); w.g.add(s); return { ...w, id: o.id }; });
+    const w = walker(kit, o.id, { ...o, k: 1 }), s = new T.Mesh(new T.PlaneGeometry(.34, .34), new T.MeshBasicMaterial({ map: signTex(o.n, "#f6f1df", o.c, 128, 110) })); s.position.set(0, 1.28, .24); w.g.add(s); return { ...w, id: o.id }; });
   const coin = new T.Mesh(coinG, coinMat); coin.visible = false; scene.add(coin);
   const C = 44, V = 2.3, STAY = 2.6, FAR = 15, Z = 8.15, STOP = [-1.75, 1.55];
   return (t, has, on, wet, folk, at) => {
@@ -50,40 +55,40 @@ export function makeCollectors(kit, coinG, coinMat) {
 }
 
 /** Nhà cho thuê: cao dần theo tiến độ p (0 đến 1); đủ 1 thì thành nhà hoàn thiện. */
-export function makeRent(kit, x) {
-  const { T, G, Batch, scene, mat, S, signTex, signs } = kit, w = 4.5, d = 4.4, z = -2.7, f = z + d / 2, CON = "#b9b4aa", BR = ["#c65f43", "#d5735a", "#b9553c"];
+export function makeRent(kit, x, o = { text: "CHO THUÊ", sbg: "#234a3f", sfg: "#c9f2dc", frame: "#2f6a58", wall: "#a9cfc3" }) {
+  const { T, G, Batch, scene, mat, S, signTex, signs } = kit, w = 3.7, d = 4.4, z = -2.7, f = z + d / 2, CON = "#b9b4aa", BR = ["#c65f43", "#d5735a", "#b9553c"];
   S.box(w, .3, d, "#a49e93", x, .2, z);
-  const sm = new T.MeshBasicMaterial({ map: signTex("CHO THUÊ", "#234a3f", "#c9f2dc") }), sg = new T.Mesh(new T.PlaneGeometry(2.5, .66), sm); sg.position.set(x - .85, 2.72, f + .3); scene.add(sg); signs.push(sm); S.box(2.62, .78, .08, "#2f6a58", x - .85, 2.72, f + .23);
-  const man = walker(kit, "worker", { hat: "helm", umb: "#e9b23a", k: .95 }); man.g.position.set(x - .9, .12, 1.3); man.g.rotation.y = -.55;
-  man.wear("arm-right", new Batch().add(G.cyl(.01, .01, .16, 6), "#a56f45", -.24, .2, .07, PI / 2).box(.05, .06, .1, "#5b6675", -.24, .2, .15).mesh(mat));
-  const mixer = new Batch().add(G.cyl(.3, .42, .5, 8), "#e98b3a", 0, .2).add(G.cyl(.42, .22, .35, 8), "#d5772a", 0, -.2).box(.06, .9, .88, "#c96a22", 0, .1, 0).mesh(mat); mixer.position.set(x - 1.75, .85, .55); mixer.rotation.set(.35, 0, -.55); scene.add(mixer);
+  const sm = new T.MeshBasicMaterial({ map: signTex(o.text, o.sbg, o.sfg) }), sg = new T.Mesh(new T.PlaneGeometry(2.3, .64), sm); sg.position.set(x - .55, 2.72, f + .3); scene.add(sg); signs.push(sm); S.box(2.42, .76, .08, o.frame, x - .55, 2.72, f + .23);
+  const man = walker(kit, "worker", { hat: "helm", umb: "#e9b23a", k: .95 }); man.g.position.set(x - .7, .12, 1.3); man.g.rotation.y = -.55;
+  man.hand.add(new Batch().add(G.cyl(.025, .025, .4, 6), "#a56f45", 0, -.34, .16, PI / 2).box(.12, .15, .24, "#5b6675", 0, -.34, .38).mesh(mat));
+  const mixer = new Batch().add(G.cyl(.3, .42, .5, 8), "#e98b3a", 0, .2).add(G.cyl(.42, .22, .35, 8), "#d5772a", 0, -.2).box(.06, .9, .88, "#c96a22", 0, .1, 0).mesh(mat); mixer.position.set(x - 1.5, .85, .55); mixer.rotation.set(.35, 0, -.55); scene.add(mixer);
   const jib = new Batch().box(7, .2, .2, "#e9b23a", 1.9, 0, 0).box(.9, .5, .5, "#6b7280", -1.4, -.1, 0).box(.5, .6, .5, "#f4d27a", 0, -.35, .2).box(.04, 2.2, .04, "#39414d", 4.6, -1.15, 0).box(.5, .3, .4, "#c65f43", 4.6, -2.35, 0).mesh(mat, 1); jib.position.set(x + 1.2, 11.5, -7.2); scene.add(jib);
   let built = null, site = null, done = false, at = -1;
-  const wall = (b, y, rows, n) => { for (let r = 0; r < rows; r++) for (let i = 0; i < n - Math.floor(r / 2); i++) b.box(.255, .15, .16, BR[(r * 3 + i) % 3], x - w / 2 + .42 + i * .27 + (r % 2) * .1, y + r * .165, f - .12); };
+  const wall = (b, y, rows, n) => { for (let r = 0; r < rows; r++) for (let i = 0; i < n - Math.floor(r / 2); i++) b.box(.215, .15, .16, BR[(r * 3 + i) % 3], x - w / 2 + .36 + i * .23 + (r % 2) * .1, y + r * .165, f - .12); };
   const cols = (b, y, h) => { for (const sx of [-1, 0, 1]) for (const sz of [-1, 1]) { const px = x + sx * (w / 2 - .16), pz = z + sz * (d / 2 - .16); b.box(.26, h, .26, CON, px, y + h / 2, pz); for (let i = 0; i < 3; i++) b.box(.03, .4, .03, "#8a5a3c", px - .07 + i * .07, y + h + .2, pz); } };
   function progress(p) {
     p = Math.max(0, Math.min(1, p)); if (p === at) return; at = p; done = p >= 1;
     for (const m of [built, site]) if (m) { scene.remove(m); m.geometry.dispose(); }
     const b = new Batch(), s = new Batch(), part = (from, to) => Math.max(0, Math.min(1, (p - from) / (to - from)));
     if (done) { // xây xong: sơn tường, cửa, cửa sổ, mái
-      b.box(w - .1, 4.5, d, "#a9cfc3", x, 2.6, z).box(w + .2, .22, d + .3, "#2f6a58", x, 4.95, z).box(1.1, 1.8, .08, "#5a7f73", x + 1.1, 1.25, f + .02).box(1.5, 1.2, .08, "#eaf6ff", x - 1.05, 1.35, f + .02);
-      for (const s2 of [-1, 1]) b.box(.9, 1, .08, "#eaf6ff", x + s2 * 1.05, 3.9, f + .02);
+      b.box(w - .1, 4.5, d, o.wall, x, 2.6, z).box(w + .2, .22, d + .3, o.frame, x, 4.95, z).box(1.1, 1.8, .08, "#5a7f73", x + .9, 1.25, f + .02).box(1.5, 1.2, .08, "#eaf6ff", x - .85, 1.35, f + .02);
+      for (const s2 of [-1, 1]) b.box(.9, 1, .08, "#eaf6ff", x + s2 * .85, 3.9, f + .02);
     } else {
       cols(b, .35, .5 + part(0, .35) * 1.75); wall(b, .44, Math.round(1 + part(0, .4) * 8), 8);
       if (p >= .4) { b.box(w, .22, d, CON, x, 2.62, z); cols(b, 2.72, .4 + part(.4, .65) * 1.7); wall(b, 2.84, Math.round(part(.5, .85) * 8), 6); }
       if (p >= .85) b.box(w - 1.3, .2, d - .4, CON, x - .6, 4.9, z - .2);
       const levels = p < .4 ? 1 : p < .65 ? 2 : 3, top = levels * 1.55; // giàn giáo cao theo nhà
-      for (const px of [x + .55, x + 2.15]) for (const pz of [f + .12, f + .75]) s.box(.06, top + .2, .06, "#3f7fb5", px, (top + .2) / 2 + .1, pz);
-      for (let i = 0; i < levels; i++) { const y = 1.5 * (i + 1) + .05; s.box(1.75, .07, .75, "#c99a5b", x + 1.35, y, f + .43).box(1.7, .05, .05, "#3f7fb5", x + 1.35, y + .45, f + .78); }
-      for (const k of [0, 1]) for (let i = 0; i < 6; i++) s.box(.2, .17, .05, i % 2 ? "#ffffff" : "#e5533d", x + .95 + i * .2, .5 + k * .36, 1.75); for (const q of [0, 1]) s.box(.06, .95, .06, "#4b5563", x + .9 + q * 1.1, .5, 1.72);
-      s.add(G.cone(.55, .5, 9), "#dcc08a", x + .55, .3, .75); for (let i = 0; i < 8; i++) s.box(.3, .15, .17, BR[i % 3], x - 2 + (i % 3) * .32, .2 + Math.floor(i / 3) * .16, 1.9);
-      s.box(.3, 11.5, .3, "#e9b23a", x + 1.2, 5.7, -7.2).box(.9, .5, .9, "#a49e93", x + 1.2, .2, -7.2).box(.7, .42, .5, "#4b5563", x - 1.75, .3, .55);
+      for (const px of [x + .45, x + 1.75]) for (const pz of [f + .12, f + .75]) s.box(.06, top + .2, .06, "#3f7fb5", px, (top + .2) / 2 + .1, pz);
+      for (let i = 0; i < levels; i++) { const y = 1.5 * (i + 1) + .05; s.box(1.4, .07, .75, "#c99a5b", x + 1.1, y, f + .43).box(1.35, .05, .05, "#3f7fb5", x + 1.1, y + .45, f + .78); }
+      for (const k of [0, 1]) for (let i = 0; i < 6; i++) s.box(.2, .17, .05, i % 2 ? "#ffffff" : "#e5533d", x + .6 + i * .2, .5 + k * .36, 1.75); for (const q of [0, 1]) s.box(.06, .95, .06, "#4b5563", x + .55 + q * 1.1, .5, 1.72);
+      s.add(G.cone(.55, .5, 9), "#dcc08a", x + .55, .3, .75); for (let i = 0; i < 8; i++) s.box(.3, .15, .17, BR[i % 3], x - 1.7 + (i % 3) * .32, .2 + Math.floor(i / 3) * .16, 1.9);
+      s.box(.3, 11.5, .3, "#e9b23a", x + 1.2, 5.7, -7.2).box(.9, .5, .9, "#a49e93", x + 1.2, .2, -7.2).box(.7, .42, .5, "#4b5563", x - 1.5, .3, .55);
     }
     built = b.mesh(mat); scene.add(built); site = done ? null : s.mesh(mat); if (site) scene.add(site);
     jib.visible = mixer.visible = !done;
   }
   progress(0);
-  return { progress, frame(t, work, wet) { const on = work && !done; jib.rotation.y = .5 + Math.sin(t * .09) * .55; man.g.visible = on; man.umb.visible = wet; if (!on) return; mixer.rotation.y = t * 1.6; man.pose(wet ? "idle" : "attack-melee-right", t * .8); } };
+  return { progress, frame(t, work, wet) { const on = work && !done; jib.rotation.y = .5 + Math.sin(t * .09) * .55; man.g.visible = on; man.umb.visible = wet; if (!on) return; mixer.rotation.y = t * 1.6; man.pose(wet ? "idle" : "hammer", t); } };
 }
 
 /** Thời tiết: mưa phùn đến mưa to, bọt nước, sương mù, lá bay theo gió, tia nắng, sét. */

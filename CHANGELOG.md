@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.18.0] — 2027-01-02 · Phố chia 4 khu
+**Added:** thanh chọn khu (`streetZones.js`): Khu 1 đã xong (đám cưới 24/12/2026, sửa nhà 24/11/2026), Khu 2 hiện tại, Khu 3 sức khỏe và quỹ Sinh con, Khu 4 quỹ mua sắm gia đình và nâng cấp. Tiệm Đầu tư đang xây (dự kiến 6/2027). Ba mẫu nhân vật cho Hiếu (kỹ sư) và Vi (bác sĩ), lưu theo từng máy (`LIFE_GAME_STREET_LOOK`).
+**Changed:** nhân vật dựng bằng khối tròn (`people3d.js`), bỏ mẫu Kenney và GLTFLoader.
+**Cách tính:** % xây theo ngày; khởi công tạm coi là 12/2026 (Cho thuê) và 1/2027 (Đầu tư). Công trình quỹ cao theo số đang có chia mức cần.
+**Testing:** `node --test tests/*.mjs`; Chromium 1360px và 390px bằng dữ liệu thử. Chưa thử điện thoại thật.
+
 ## [3.17.0] — 2027-01-02 · EXP từ hoạt động thật, Dashboard kiểu game idle
 **Added:** thẻ hồ sơ anh hùng kiểu RPG trên Dashboard, `js/game/expData.js` (luật EXP, rương), `js/game/idleView.js` (thẻ, sân khấu, nhiệm vụ hôm nay), `css/game.css`, `tests/exp.test.mjs`.
 **Changed:** level nhân vật và module = EXP quest đã lưu + EXP tính lại từ dữ liệu (kể cả dữ liệu đã có từ trước). Dashboard cũ gom vào "Chi tiết".
