@@ -15,7 +15,8 @@ export const PATHS = [
   ["task", ["goalsPlanner", "tasks"]], ["event", ["goalsPlanner", "events"]], ["goal", ["goalsPlanner", "goals"]], ["tcat", ["goalsPlanner", "taskCats"]], ["ecat", ["goalsPlanner", "eventCats"]],
   ["city", ["city", "items"]],
   ["plan", ["modules", "health", "plan"]], ["body", ["modules", "health", "logs"], "date"], ["visit", ["modules", "health", "visits"]],
-  ["cert", ["modules", "career", "certs"]], ["course", ["modules", "knowledge", "courses"]],
+  ["cert", ["modules", "career", "certs"]],
+  ["ctask", ["modules", "career", "tasks"]], ["cblock", ["modules", "career", "blocks"]], ["cfocus", ["modules", "career", "focus"]], ["cweek", ["modules", "career", "weeks"]], ["course", ["modules", "knowledge", "courses"]],
   ["xentry", ["experience", "entries"]], ["xalbum", ["experience", "albums"]], ["xmedia", ["experience", "media"]], ["xba", ["experience", "ba"]],
 ];
 

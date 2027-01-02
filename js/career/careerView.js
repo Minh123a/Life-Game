@@ -1,6 +1,7 @@
 // CAREER: roadmap công việc. Dữ liệu ở state.modules.career.roadmap (chỉ thêm trường mới, không đổi dữ liệu cũ).
 import { state, save } from "../store.js";
 import { esc } from "../views.js";
+import { PLAN_TABS, planTab, renderPlan } from "./planView.js";
 
 const STATUS = ["Chưa làm", "Đang làm", "Xong"];
 const step = (id, t) => ({ id, t, s: 0 });
@@ -49,7 +50,9 @@ export function renderCareer(extra) {
   const list = items(), isOpen = open.has("extra");
   const group = (g, label) => `<h2>${label}</h2>${list.filter(x => x.group === g).map(card).join("")}
     <div class="crr-add new"><input class="crr-in" id="crn-${g}" data-enter="crAdd" placeholder="Thêm việc"/><button type="button" data-a="crAdd" data-id="${g}">Thêm</button></div>`;
-  return `<div class="crr">
+  const tabs = `<nav class="pl-tabs">${PLAN_TABS.map(([k, n]) => `<button type="button" class="${planTab() === k ? "on" : ""}" data-a="plTab" data-t="${k}">${n}</button>`).join("")}</nav>`;
+  if (planTab() !== "road") return `<div class="crr">${tabs}${renderPlan()}</div>`;
+  return `<div class="crr">${tabs}
     <div class="crr-cols"><div>${group("main", "Việc chính")}</div><div>${group("side", "Việc thêm")}</div></div>
     ${certs()}
     <section class="crr-card crr-extra${isOpen ? " open" : ""}"><div class="crr-h"><button type="button" class="crr-name" data-a="crOpen" data-id="extra" aria-expanded="${isOpen}">Quest · Ghi chú · Link</button></div>${isOpen ? `<div class="crr-b">${extra}</div>` : ""}</section>

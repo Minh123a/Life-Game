@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.31.0 (2027-01-02): Kế hoạch Career và Cài đặt
+- Xong: 5 tab kế hoạch trong Career, trang Settings.
+- Chưa giải quyết: chưa có tiếng Anh; việc xong và Pomodoro chưa cộng EXP; việc của Career tách riêng với Goals; chưa thử điện thoại thật.
+- Bước tiếp theo: Minh đã duyệt đưa lên trang thật (2027-01-02); thử trên điện thoại thật.
+
 ## 3.30.0 (2027-01-02): Finance gọn thêm
 - Xong: 6 chỗ gọn Minh đã chọn (soi bằng evon:ui-ux).
 - Chưa giải quyết: chưa thử điện thoại thật, Safari, dữ liệu thật, trạng thái đã đăng nhập. HISTORY, OVERVIEW chưa đổi.

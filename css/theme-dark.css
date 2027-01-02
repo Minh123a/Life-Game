@@ -450,6 +450,46 @@ html[data-theme=dark] .crr-extra .badge{border-color:rgba(255,255,255,0.1);color
 html[data-theme=dark] .crr-due{color:var(--ink-2)}
 html[data-theme=dark] .crr-due.late{color:#ea8593}
 html[data-theme=dark] .crr-date{color:var(--ink-2)}
+html[data-theme=dark] .crr .pl-tabs button,html[data-theme=dark] .crr .pl-days button,html[data-theme=dark] .crr .pl-nav button,html[data-theme=dark] .crr .pl-pomo button,html[data-theme=dark] .crr .pl-late>button{background:#151a26;color:var(--ink)}
+html[data-theme=dark] .crr .pl-tabs button.on,html[data-theme=dark] .crr .pl-days button.on,html[data-theme=dark] .crr .pl-pomo button.pri{background:#3b5bdb;color:#fff}
+html[data-theme=dark] .pl-sum{color:var(--ink-2)}
+html[data-theme=dark] .pl-sum b{color:var(--ink)}
+html[data-theme=dark] .pl-empty{color:var(--ink-2)}
+html[data-theme=dark] .crr .pl-check{background:var(--wash);color:#fff;border:2px solid rgba(255,255,255,0.1)}
+html[data-theme=dark] .crr .pl-check.on{background:#14703f;border-color:#14703f}
+html[data-theme=dark] .crr .pl-title{background:none;color:var(--ink)}
+html[data-theme=dark] .pl-title small{color:var(--ink-2)}
+html[data-theme=dark] .pl-task.done-t .pl-title span{color:var(--ink-2)}
+html[data-theme=dark] .pl-prio{background:#4a391c;color:#ffc170}
+html[data-theme=dark] .pl-prio.p2{background:#1b2130;color:#f17e8f}
+html[data-theme=dark] .pl-fields label{color:var(--ink-2)}
+html[data-theme=dark] .pl-days>span{color:var(--ink-2)}
+html[data-theme=dark] .crr .pl-task .pl-days button{background:var(--wash)}
+html[data-theme=dark] .crr .pl-task .pl-days button.on,html[data-theme=dark] .crr .set .pl-days button.on{background:#3b5bdb;color:#fff}
+html[data-theme=dark] .pl-late>small{color:#ea8593}
+html[data-theme=dark] .pl-nav span{color:var(--ink-2)}
+html[data-theme=dark] .crr .pl-day{background:#151a26;color:var(--ink);border:2px solid transparent}
+html[data-theme=dark] .crr .pl-day.on{border-color:var(--ink)}
+html[data-theme=dark] .pl-day.now>b{color:#7699f9}
+html[data-theme=dark] .pl-day small{color:var(--ink-2)}
+html[data-theme=dark] .pl-day span{background:var(--wash)}
+html[data-theme=dark] .pl-day span.x-done{color:var(--ink-2)}
+html[data-theme=dark] .pl-bar{background:#151a26}
+html[data-theme=dark] .pl-bar i{background:#3b6cf6;border-right:2px solid rgba(255,255,255,0.1)}
+html[data-theme=dark] .pl-scale{color:var(--ink-2)}
+html[data-theme=dark] .pl-cal>b{color:var(--ink-2)}
+html[data-theme=dark] .pl-cal>i{background:#151a26}
+html[data-theme=dark] .pl-cal>i:empty{background:none}
+html[data-theme=dark] .pl-cal small{color:var(--ink-2)}
+html[data-theme=dark] .pl-cal>i.hol{background:#4a391c;color:#ffc170}
+html[data-theme=dark] .pl-cal>i.now{background:#3b5bdb;color:#fff}
+html[data-theme=dark] .pl-events small{color:var(--ink-2)}
+html[data-theme=dark] .pl-pomo small{color:var(--ink-2)}
+html[data-theme=dark] .crr .pl-pomo button:not(.pri){background:var(--wash)}
+html[data-theme=dark] .set .pl-days button{background:var(--wash)}
+html[data-theme=dark] .set-range{color:var(--ink-2)}
+html[data-theme=dark] #lg-bg::after{background:rgba(0,0,0,var(--dim,.3))}
+html[data-theme=dark] body:has(#lg-bg) #ds-ambient{background:transparent!important}
 /* knowledge */
 html[data-theme=dark] .kn,html[data-theme=dark] #kn-modal{--ink:#90a1df;--ink-2:#a6aec9;--rule:rgba(255,255,255,0.1);--wash:#191e2c;--paper:#161a27}
 html[data-theme=dark] .kn{background:var(--paper);color:var(--ink)}
