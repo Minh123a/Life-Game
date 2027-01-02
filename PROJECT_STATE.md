@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.28.0 (2027-01-02): Finance gọn hơn
+- Xong: gập bớt PRESENT và Tài sản & Quỹ, bỏ phần lặp.
+- Chưa giải quyết: chưa thử điện thoại thật, Safari, dữ liệu thật. HISTORY, OVERVIEW chưa đổi.
+- Bước tiếp theo: Minh xem PR, gộp sau PR 39.
+
 ## 3.27.0 (2027-01-02): Finance nền đen
 - Xong: `css/finance-night.css`, chỉ áp dụng cho giao diện tối.
 - Chưa xong: chờ Minh xem ảnh rồi mới gộp.
