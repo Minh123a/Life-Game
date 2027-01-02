@@ -99,6 +99,7 @@ document.addEventListener("click", e => {
   else if (a === "finTheme") setUi({ theme: getUi().theme === "light" ? "dark" : "light" });
   else if (a === "tab") state.tab = t.dataset.t;
   else if (a === "toggle") { const q = d.quests[+t.dataset.i]; q.done = !q.done; gain(m, q.done ? q.exp : -q.exp, "Hoàn thành: " + q.title); }
+  else if (a === "seenLevel") setUi({ seenLevel: charLevel() });
   else if (a === "claimIdle") { if (!claimIdle()) return; }
   else if (a === "addQuest") { if (!v("q-t")) return; d.quests.push({ title: v("q-t"), exp: Math.max(1, parseInt(v("q-e"), 10) || 10), done: false }); }
   else if (a === "addNote") { if (!v("n-t")) return; d.notes.unshift({ date: today(), text: v("n-t") }); }

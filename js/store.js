@@ -178,9 +178,11 @@ const all = k => Object.values(state.modules).flatMap(m => m[k] || []);
 export const questsDone = () => all("quests").filter(q => q.done).length;
 export const attrs = () => ATTRS.map(a => ({ ...a, value: Object.entries(a.from).reduce((n, [id, w]) => n + w * modLevel(id), 0) }));
 const done = mod => (mod ? state.modules[mod].quests : all("quests")).filter(q => q.done).length;
+/** Huy hiệu kèm tiến độ: count (chặn ở n) và got. */
 export function badges() {
-  const notes = all("notes").length;
-  return BADGES.map(b => ({ ...b, got: (b.kind === "quests" ? done(b.mod) : b.kind === "level" ? charLevel() : notes) >= b.n }));
+  const notes = all("notes").length, acts = activity(state), lv = charLevel();
+  const count = b => b.kind === "quests" ? done(b.mod) : b.kind === "level" ? lv : b.kind === "act" ? acts.filter(e => e.rule === b.rule).length : notes;
+  return BADGES.map(b => { const c = count(b); return { ...b, count: Math.min(c, b.n), got: c >= b.n }; });
 }
 export const achPoints = () => badges().filter(b => b.got).reduce((n, b) => n + b.pts, 0);
 export const power = () => charLevel() * POWER.perLevel + attrs().reduce((n, a) => n + a.value, 0) * POWER.perAttr + achPoints() * POWER.perAchievementPt;

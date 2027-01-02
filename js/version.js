@@ -1,10 +1,16 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.22.0";
+export const VERSION = "3.25.0";
 export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.25.0", date: "2027-01-02", title: "Ảnh, video dùng chung hai máy", summary: "Đăng nhập Google thì ảnh, video thêm ở máy này xem được ở máy kia.",
+    added: ["Gửi ảnh, video lên kho chung; video tối đa 15 MB."], improved: [], fixed: [] },
+  { v: "3.24.0", date: "2027-01-02", title: "Our City: nhân vật mới, nhẹ hơn trên điện thoại", summary: "Hiếu và Vi chi tiết hơn, điện thoại chạy nhẹ hơn, nền theo giao diện sáng hoặc tối.",
+    added: [], improved: ["Hiếu, Vi có khớp gối, khuỷu tay, trang phục và phụ kiện rõ hơn.", "Điện thoại vẽ ít hơn khoảng một nửa, máy chậm tự giảm chất lượng.", "Nền và bảng thông tin theo giao diện tối hoặc sáng.", "Màn hình điện thoại gọn hơn."], fixed: [] },
+  { v: "3.23.0", date: "2027-01-02", title: "Phần thưởng theo cấp và trang bị", summary: "Lên Level là mở trang bị mới. Character và Thành tựu cho thấy còn bao xa tới mốc kế tiếp.",
+    added: ["Trang bị đổi theo Level, lộ trình phần thưởng", "Thông báo lên cấp", "6 huy hiệu mới, mỗi huy hiệu có thanh tiến độ"], improved: ["Lịch sử gồm cả EXP từ hoạt động"], fixed: ["Khung nhân vật ở Character bị hẹp, hình quá nhỏ"] },
   { v: "3.22.0", date: "2027-01-02", title: "Giao diện RPG cho các mục, thêm công cụ cho Health, Career, Knowledge", summary: "Health, Career, Knowledge, Goals, Relationships, Experience có thẻ đầu trang kiểu RPG.",
     added: ["Health: tự thêm bài tập, ăn uống và đánh dấu hằng ngày; ghi cân nặng, giấc ngủ; lịch khám.", "Career: hạn hoàn thành, thanh tiến độ, chứng chỉ và kỹ năng.", "Knowledge: theo dõi sách, khóa học, ngoại ngữ.", "Relationships: nhắc sinh nhật trong 30 ngày."], improved: ["Khung nội dung tím vàng ở nền tối, đồng bộ với Dashboard."], fixed: [], milestone: "" },
   { v: "3.21.0", date: "2027-01-02", title: "Nền tối đồng bộ và các thành phần mới kiểu Arc UI", summary: "Mọi trang theo nền tối, vẫn đổi lại sáng được. Thêm nút đổi giao diện trên thanh đầu, thanh tiến độ chạy mượt, nhãn trạng thái, chữ lấp lánh.",

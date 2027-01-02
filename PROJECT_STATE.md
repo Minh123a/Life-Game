@@ -2,6 +2,16 @@
 
 **Ảnh, video dùng chung (2027-01-02):** xem `js/life/mediaCloud.js`. Chưa giải quyết: phải Publish Rules; video trên 15 MB chỉ ở một máy; chưa thử Gmail thật. Bước tiếp: gộp PR, Publish Rules, hai người thử.
 
+## 3.24.0 (2027-01-02): Our City nâng cấp
+- Xong: nhân vật chi tiết hơn, nhẹ hơn trên điện thoại, nền theo giao diện.
+- Chưa giải quyết: chưa thử điện thoại thật; app vẫn có hai bản Three.js.
+- Bước tiếp theo: Minh mở trên điện thoại thật, báo nếu giật.
+
+## 3.23.0 (2027-01-02): Phần thưởng EXP và trang bị
+- Xong: mở khóa trang bị tính từ Level (`js/game/rewards.js`), không lưu thêm dữ liệu; mỗi máy nhớ cấp đã xem ở `LIFE_GAME_UI_V1`.
+- Chưa giải quyết: chưa thử điện thoại thật. Huy hiệu mới khi đạt sẽ cộng vào Power.
+- Bước tiếp theo: Minh xem ảnh rồi gộp.
+
 ## 3.22.0: giao diện RPG và hoàn thiện các mục
 - Chưa giải quyết: EXP chưa tính cho bài tập, cân nặng, khóa học (phần thưởng EXP làm riêng).
 - Bước tiếp theo: Minh xem trên điện thoại thật.
