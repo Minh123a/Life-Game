@@ -2,7 +2,7 @@
 import colorsys, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FILES = ["finance-hv", "finance-funds", "finance-app", "finance-soft", "finance-board", "career", "knowledge", "health", "city"]
+FILES = ["finance-hv", "finance-funds", "finance-app", "finance-soft", "finance-board", "finance-dash", "career", "knowledge", "health", "city"]
 COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|(?<![-\w])(?:white|black)(?![-\w])")
 PROP = re.compile(r"^(color|background(-color|-image)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke|--[\w-]+)$")
 TEXT_VAR = re.compile(r"ink|text|muted|--t$|--m$|--ft|--fm")

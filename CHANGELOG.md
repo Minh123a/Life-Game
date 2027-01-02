@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.26.0] — 2027-01-02 · Finance theo bố cục dashboard
+**Added:** `css/finance-dash.css` (bố cục mới, lớp `dx-`), vòng cơ cấu `pie()` trong `finUi.js`.
+**Changed:** PRESENT, HISTORY, OVERVIEW, Tài sản & Quỹ xếp lại thành dải chỉ số, biểu đồ, bảng; bỏ tiêu đề lớn lặp tên tab; "Dự án đã xong" thu gọn.
+**Removed:** ô tài sản ròng nền chuyển màu (đường biến động vẫn còn ở biểu đồ Biến động tài sản).
+**Notes:** không đổi công thức, dữ liệu, tab, đường dẫn. Không thêm thư viện. Ghép trên nền 3.21.0: giữ đường nhỏ, biểu đồ tròn, mục tiêu lướt ngang, so sánh lãi tiết kiệm; có nền tối.
+**Testing:** `node --test tests/*.mjs`; Chromium 1280, 1440, 1920, 390px bằng dữ liệu mẫu; so số tiền, nút bấm và dữ liệu lưu trước/sau; thêm, sửa, xóa một khoản thu chi. Chưa thử Safari, điện thoại thật, dữ liệu thật.
+
 ## 3.25.0 (2027-01-02) · Ảnh, video dùng chung hai máy
 **Added:** `js/life/mediaCloud.js`, `js/life/mediaPlan.js`, `tests/mediaPlan.test.mjs`; kho `families/nha/media` (tệp cắt thành phần 700 KB).
 **Changed:** `firestore.rules` thêm `media`; `js/vendor/firebase.js` gộp lại (vẫn 12.19.0) để có `Bytes`.

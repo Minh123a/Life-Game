@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.26.0 (2027-01-02): Finance bố cục dashboard
+- Xong: xếp lại 4 tab Finance (`css/finance-dash.css`), không đổi dữ liệu và công thức.
+- Chưa xong: chờ Minh xem ảnh và đồng ý mới gộp; chưa thử Safari, điện thoại thật; chưa dùng Chart.js (thư viện do nhánh khác thêm).
+- Bước tiếp theo: Minh xem PR, gộp, rồi chỉnh theo phản hồi.
+
 **Ảnh, video dùng chung (2027-01-02):** xem `js/life/mediaCloud.js`. Chưa giải quyết: phải Publish Rules; video trên 15 MB chỉ ở một máy; chưa thử Gmail thật. Bước tiếp: gộp PR, Publish Rules, hai người thử.
 
 ## 3.24.0 (2027-01-02): Our City nâng cấp

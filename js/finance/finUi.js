@@ -12,6 +12,13 @@ export const FUND_BADGE = { full: ["ok", "Đã đủ"], part: ["warn", "Đang đ
 export const fundBadge = s => `<span class="fhv-badge ${FUND_BADGE[s][0]}">${FUND_BADGE[s][1]}</span>`;
 export const mShort = ym => `${+ym.slice(5, 7)}/${ym.slice(0, 4)}`;
 
+/** Vòng cơ cấu. parts: [[màu CSS, giá trị], …]; phần âm hoặc bằng 0 bị bỏ qua. */
+export function pie(parts) {
+  const a = parts.filter(p => p[1] > 0), tot = a.reduce((s, p) => s + p[1], 0); let at = 0;
+  const stops = a.map(([c, v]) => `${c} ${(at / tot * 100).toFixed(2)}% ${((at += v) / tot * 100).toFixed(2)}%`);
+  return tot ? `<div class="dx-pie" aria-hidden="true" style="background:conic-gradient(${stops.join(",")})"></div>` : "";
+}
+
 /** Nút mở một cửa sổ. */
 export const openBtn = (k, id, t, c = "sm", extra = "") => `<button type="button" class="fhv-btn ${c}" data-a="hvmOpen" data-k="${k}" data-id="${esc(id || "")}" ${extra}>${t}</button>`;
 /** Một con số bấm được: mở danh sách các khoản tạo ra nó. o: { t: loại, id, ym, p, c, f } (xem finDrill.js) */
@@ -40,7 +47,7 @@ const fundName = id => state.finance.funds.find(x => x.id === id)?.name || "";
 export function txRow(t, showCat = true) {
   const type = typeOf(t), sign = type === "Thu" || type === "Vay" ? "+" : type === "Chuyển" ? "" : "−", tag = isGift(t) ? "nhận, sẽ mừng lại" : isGiftBack(t) ? "đã mừng lại" : t.type === "Chi" || t.type === "Thu" ? "" : t.type;
   const place = t.accountId ? placeName(t.accountId) + (t.toAccountId ? ` → ${placeName(t.toAccountId)}` : "") : "", fund = fundIdOf(t) && !isGift(t) ? fundName(fundIdOf(t)) : "";
-  return `<button type="button" class="fx-tx" data-a="hvmOpen" data-k="tx" data-id="${esc(t.id)}"><span class="fx-day">${fmtDateVN(t.date).slice(0, 5)}</span><span class="fx-main"><b>${esc(t.content || t.category)}</b><small>${[showCat ? esc(t.category) : "", tag, esc(place), esc(fund), t.payer && t.payer !== t.actor ? `${esc(t.payer)} trả` : "", esc(t.note || "")].filter(Boolean).join(", ")}</small></span><span class="fx-who">${who(t.actor)}${t.scope === "Chung" ? "<small>chung</small>" : ""}</span><b class="fx-amt ${type === "Thu" ? "fhv-pos" : t.type === "Chi" ? "fhv-neg" : ""}">${sign}${vnd(amt(t))}</b></button>`;
+  return `<button type="button" class="fx-tx" data-a="hvmOpen" data-k="tx" data-id="${esc(t.id)}"><span class="fx-day">${fmtDateVN(t.date).slice(0, 5)}</span><span class="fx-main"><b>${esc(t.content || t.category)}</b><small>${[showCat ? esc(t.category) : "", tag, esc(place), esc(fund), t.payer && t.payer !== t.actor ? `${esc(t.payer)} trả` : "", esc(t.note || "")].filter(Boolean).join(", ")}</small></span><span class="fx-cat">${esc(t.category)}</span><span class="fx-who">${who(t.actor)}${t.scope === "Chung" ? "<small>chung</small>" : ""}</span><b class="fx-amt ${type === "Thu" ? "fhv-pos" : t.type === "Chi" ? "fhv-neg" : ""}">${sign}${vnd(amt(t))}</b></button>`;
 }
 
 /* ---------- ô nhập tiền: tự thêm dấu chấm ngăn hàng nghìn khi gõ ---------- */
