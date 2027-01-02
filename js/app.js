@@ -2,6 +2,7 @@ import { MODULES, shown } from "./data.js";
 import { state, commit, onChange, gain, claimIdle, charLevel, modLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
+import { riseTheme } from "./ui/arc.js";
 import { initSync } from "./finance/finSheets.js";
 import { initCloud } from "./finance/finCloud.js";
 import { initLife, lifePill, lifeModal, lifeAction } from "./life/lifeCloud.js";
@@ -71,7 +72,7 @@ function render() {
       <button class="btn" data-a="exportFull" title="Toàn bộ dữ liệu, cài đặt và ảnh/video Experience trong một file">Sao lưu đầy đủ</button><button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="theme">${getUi().theme === "light" ? "Giao diện tối" : "Giao diện sáng"}</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
-  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span>${lifePill()}<span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
+  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span>${lifePill()}<button type="button" class="pill arc-theme" data-a="theme" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối">${getUi().theme === "light" ? "🌙" : "☀️"}</button><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
     (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "city" ? renderCity() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
   mountSky();
   mountCity();
@@ -114,7 +115,7 @@ document.addEventListener("click", e => {
   else if (a === "sfPre") return download(`life-game-truoc-${PRE_VERSION}.json`, localStorage.getItem(PRE_KEY) || "");
   else if (a === "sfCopy") return download("life-game-du-lieu-cu.json", localStorage.getItem(t.dataset.k) || "");
   else if (a === "sfHide") setUi({ hiddenCorrupt: [...(getUi().hiddenCorrupt || []), t.dataset.k] });
-  else if (a === "theme") setUi({ theme: getUi().theme === "light" ? "dark" : "light" });
+  else if (a === "theme") return riseTheme(() => { setUi({ theme: getUi().theme === "light" ? "dark" : "light" }); commit(); });
   else if (a === "import") return $("imp").click();
   else if (a === "reset") return resetAll();
   commit();

@@ -1,0 +1,31 @@
+/* Bộ thành phần dùng chung, dựng bằng CSS/JS thuần theo kiểu Arc UI (ý tưởng tham khảo uiarc.dev, mã tự viết). */
+:root{--arc-ease:cubic-bezier(.22,1,.36,1)}
+
+/* progress: mọi thanh tiến độ bo tròn, phần đã đạt chạy ra mượt. Dùng được <div class="arc-progress"><i style="width:40%"></i></div> */
+.arc-progress{height:8px;border-radius:99px;overflow:hidden;background:rgba(127,127,145,.22)}
+.arc-progress>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3b5bdb,#8b6cf0)}
+:is(.bar,.progress-track,.bd-meter,.arc-progress){border-radius:99px}
+:is(.bar>i,.progress-fill,.bd-meter>i,.arc-progress>i){border-radius:99px;transform-origin:left center;animation:arc-grow .9s var(--arc-ease) backwards}
+@keyframes arc-grow{from{transform:scaleX(0)}}
+
+/* badge: nhãn trạng thái có chấm màu. Thêm ok | warn | bad để đổi màu. */
+.arc-badge{--c:#8b9cfb;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.arc-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.arc-badge.ok{--c:#34c77b}.arc-badge.warn{--c:#e5a23a}.arc-badge.bad{--c:#f2647a}
+html[data-theme=light] .arc-badge{--c:#3b5bdb}html[data-theme=light] .arc-badge.ok{--c:#14804a}html[data-theme=light] .arc-badge.warn{--c:#a35c00}html[data-theme=light] .arc-badge.bad{--c:#d5314a}
+
+/* text-shimmer: vệt sáng quét qua chữ (dùng cho chữ đang chờ tải và dòng nhấn) */
+.arc-shimmer,.cy-load,.sk-load{background:linear-gradient(100deg,#7d86a3 30%,#fff 50%,#7d86a3 70%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:arc-shimmer 2.2s linear infinite}
+html[data-theme=light] :is(.arc-shimmer,.cy-load,.sk-load){background-image:linear-gradient(100deg,#55555f 30%,#b9bccb 50%,#55555f 70%)}
+@keyframes arc-shimmer{from{background-position:120% 0}to{background-position:-100% 0}}
+
+/* theme-switch-rise: giao diện mới dâng lên từ dưới */
+.top .pill.arc-theme{cursor:pointer;min-width:38px;justify-content:center;font:inherit;font-size:14px}
+html.arc-rise::view-transition-old(root){animation:none}
+html.arc-rise::view-transition-new(root){animation:arc-rise .55s var(--arc-ease)}
+@keyframes arc-rise{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (max-width:480px){html .top button.pill.arc-theme:nth-of-type(n){display:inline-flex}}
+
+@media (prefers-reduced-motion:reduce){:is(.bar>i,.progress-fill,.bd-meter>i,.arc-progress>i,.arc-shimmer,.cy-load,.sk-load){animation:none}}
+html[data-theme] .rpg-xp .arc-shimmer{background-image:linear-gradient(100deg,#b9b3d9 30%,#fff 50%,#b9b3d9 70%)}

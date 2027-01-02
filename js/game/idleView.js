@@ -16,7 +16,7 @@ function heroCard(c, lv, ex) {
     <div class="rpg-body">
       <div class="rpg-sub">${esc(c.className)} · ${esc(rk.title)}</div>
       <h1>${esc(c.name)}</h1>
-      <div class="rpg-xp"><span><b>${ex}</b> / ${EXP_PER_LEVEL} EXP</span><span>còn ${EXP_PER_LEVEL - ex} EXP lên cấp ${lv + 1}</span></div>
+      <div class="rpg-xp"><span><b>${ex}</b> / ${EXP_PER_LEVEL} EXP</span><span class="arc-shimmer">còn ${EXP_PER_LEVEL - ex} EXP lên cấp ${lv + 1}</span></div>
       <div class="rpg-bar"><i style="width:${Math.min(100, ex / EXP_PER_LEVEL * 100)}%"></i></div>
       <div class="rpg-stats">${attrs().map(a => `<div><i>${STAT[a.key]?.[0] || "✦"}</i><small>${STAT[a.key]?.[1] || a.name}</small><b>${a.value}</b></div>`).join("")}</div>
     </div>
