@@ -1,0 +1,25 @@
+/* Hiếu, Vi: ảnh mặt cạnh tên, hai nhân vật đứng thở và nảy khi được cộng EXP */
+b.pm-h::before,b.pm-v::before,.fe-pick button::before,.lobby-tabs button::before,.hl-seg button.hieu::before,.hl-seg button.vi::before{
+  content:"";display:inline-block;width:1.6em;height:1.6em;margin-right:.35em;vertical-align:-.45em;border-radius:50%;background:center/cover no-repeat;background-color:rgba(127,127,127,.18)}
+b.pm-h::before,.fe-pick button[data-p="Hiếu"]::before,.lobby-tabs button[data-who="hieu"]::before,.hl-seg button.hieu::before{background-image:url(../assets/duo/hieu-face.webp)}
+b.pm-v::before,.fe-pick button[data-p="Vi"]::before,.lobby-tabs button[data-who="vi"]::before,.hl-seg button.vi::before{background-image:url(../assets/duo/vi-face.webp)}
+b.pm-h,b.pm-v{white-space:nowrap}
+.fe-name b::before{width:2.4em;height:2.4em;vertical-align:-.9em}
+
+.duo{display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.duo-fig{height:100%;width:auto;transform-origin:50% 100%;animation:duo-breathe 3.2s ease-in-out infinite}
+.duo-fig+.duo-fig{animation-delay:-1.6s}
+.duo.jump .duo-fig{animation:duo-jump .6s ease-out 2}
+.duo.jump .duo-fig+.duo-fig{animation-delay:.12s}
+@keyframes duo-breathe{50%{transform:translateY(-2px) scale(1.01,1.022)}}
+@keyframes duo-jump{20%{transform:scale(1.06,.92)}55%{transform:translateY(-14px) scale(.97,1.04)}}
+
+.ig-road{height:170px}
+.ig-road .duo{position:absolute;left:0;right:0;bottom:14px;height:146px;z-index:1}
+/* Thẻ hồ sơ: còn ảnh mặc định thì hiện Hiếu, Vi; ảnh tự chọn giữ nguyên */
+.rpg-duo{position:absolute;z-index:-1;top:16px;right:96px;height:62%}
+.duo-side{height:96px;margin:0 0 6px}
+.ds-collapsed .duo-side{display:none}
+@media(max-width:600px){.rpg-duo{height:37%;top:60px;right:78px}.ig-road{height:150px}.ig-road .duo{height:128px}}
+@media(prefers-reduced-motion:reduce){.duo-fig{animation:none!important}}
+html[data-fx="reduced"] .duo-fig{animation:none!important}

@@ -3,6 +3,7 @@ import { state, commit, onChange, gain, claimIdle, charLevel, achPoints, streak,
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { riseTheme } from "./ui/arc.js";
+import { duoFigures, cheer } from "./ui/duo.js";
 import { initSync } from "./finance/finSheets.js";
 import { initCloud } from "./finance/finCloud.js";
 import { initLife, lifePill, lifeModal, lifeAction } from "./life/lifeCloud.js";
@@ -66,7 +67,7 @@ function safetyHtml() {
 function render() {
   document.documentElement.dataset.theme = getUi().theme === "light" ? "light" : "dark";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getUi().theme === "light" ? "#f3f3f5" : "#080b12");
-  $("side").innerHTML = `<div class="brand"><i class="ic">🎮</i><em class="nm">LIFE GAME</em></div><div class="tag">Life is a game. Build your character.</div>
+  $("side").innerHTML = `<div class="brand"><i class="ic">🎮</i><em class="nm">LIFE GAME</em></div><div class="tag">Life is a game. Build your character.</div>${duoFigures("duo-side")}
     <button class="ver" data-a="openLog" title="Xem lịch sử cập nhật">LIFE GAME v${VERSION} · ${RELEASE_DATE}</button>
     <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard" tabindex="0" role="button" title="Dashboard"><span><i class="ic">🏠</i><em class="nm">Dashboard</em></span></div>
     <div class="nav ${state.nav === "city" ? "on" : ""}" data-a="nav" data-n="city" tabindex="0" role="button" title="Our City — Thành phố của mình"><span><i class="ic">🏙️</i><em class="nm">Our City</em></span></div>
@@ -84,6 +85,7 @@ function render() {
   mountSky();
   mountCity();
   mountHero();
+  cheer();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
 

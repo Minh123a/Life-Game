@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.32.0 (2027-01-02): Hiếu, Vi làm hình đại diện
+- Xong: `assets/duo/`, `js/ui/duo.js`, `css/duo.css`.
+- Chưa giải quyết: chưa thử điện thoại thật; chuyển động chỉ 2D.
+- Bước tiếp theo: Minh xem ảnh, đồng ý thì gộp lên trang thật.
+
 ## 3.31.0 (2027-01-02): Kế hoạch Career và Cài đặt
 - Xong: 5 tab kế hoạch trong Career, trang Settings.
 - Chưa giải quyết: chưa có tiếng Anh; việc xong và Pomodoro chưa cộng EXP; việc của Career tách riêng với Goals; chưa thử điện thoại thật.
