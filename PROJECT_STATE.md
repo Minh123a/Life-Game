@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.34.0 (2027-01-02): Finance theo ảnh mẫu
+- Xong: đầu trang, font, 4 ô số, biểu đồ, giao dịch gần đây.
+- Chưa xong: chờ Minh xem ảnh rồi mới gộp; chưa thử điện thoại thật.
+- Bước tiếp theo: gộp rồi chỉnh theo phản hồi.
+
 ## 3.33.0 (2027-01-02): Video ở Achievement
 - Xong: video nhân vật cũ ở trang Achievement. Chưa giải quyết: chưa thử điện thoại thật.
 - Bước tiếp theo: Minh xem ảnh rồi gộp.

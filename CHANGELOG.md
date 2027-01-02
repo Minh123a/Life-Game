@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.34.0] — 2027-01-02 · Finance theo ảnh mẫu dashboard
+**Added:** `js/finance/finDash.js`, `css/finance-ref.css`, font Inter và JetBrains Mono (OFL) ở `assets/fonts/`.
+**Changed:** đầu trang Finance có tiêu đề lớn; PRESENT có 4 ô số, biểu đồ 6 tháng, giao dịch gần đây.
+**Changed:** màu nền, chữ, viền, nút và tiêu đề theo bảng thiết kế LensP (giao diện tối).
+**Notes:** chỉ đọc dữ liệu, không đổi công thức, tab, đường dẫn.
+**Testing:** `node --test tests/*.mjs`, Chromium 1440px và 390px bằng dữ liệu mẫu. Chưa thử điện thoại thật.
+
 ## 3.33.0 (2027-01-02)
 - Added: video nhân vật cũ ở đầu trang Achievement.
 
