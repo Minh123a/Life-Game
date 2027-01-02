@@ -25,6 +25,7 @@ import { renderDev } from "./dev/devView.js";
 import { renderCareer, careerAction } from "./career/careerView.js";
 import { ui as devUi, sortedVersions } from "./dev/devData.js";
 import { renderKnowledge } from "./knowledge/knView.js";
+import { renderCity, mountCity } from "./city/cityView.js";
 import { mountSky } from "./weather/skyHero.js";
 import { initAmbient, uiAfterRender } from "./ui/ambient.js";
 
@@ -33,7 +34,7 @@ const v = id => ($(id)?.value || "").trim();
 const today = () => new Date().toISOString().slice(0, 10);
 
 const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}" tabindex="0" role="button" title="${m.name} — ${m.vn}"><span><i class="ic">${m.icon}</i><em class="nm">${m.name}</em></span><small>${m.vn}</small></div>`;
-const pageTitle = n => n === "dashboard" ? ["🏠", "Dashboard", "Tổng quan"] : n === "development" ? ["🛠", "Development", "Phát triển"] : (m => m ? [m.icon, m.name, m.vn] : ["", n, ""])(MODULES.find(x => x.id === n));
+const pageTitle = n => n === "dashboard" ? ["🏠", "Dashboard", "Tổng quan"] : n === "development" ? ["🛠", "Development", "Phát triển"] : n === "city" ? ["🏙️", "Our City", "Thành phố của mình"] : (m => m ? [m.icon, m.name, m.vn] : ["", n, ""])(MODULES.find(x => x.id === n));
 const HERO = ["character", "achievement"];
 let logOpen = false;
 
@@ -61,6 +62,7 @@ function render() {
   $("side").innerHTML = `<div class="brand"><i class="ic">🎮</i><em class="nm">LIFE GAME</em></div><div class="tag">Life is a game. Build your character.</div>
     <button class="ver" data-a="openLog" title="Xem lịch sử cập nhật">LIFE GAME v${VERSION} · ${RELEASE_DATE}</button>
     <div class="sp">COMMAND</div><div class="nav ${state.nav === "dashboard" ? "on" : ""}" data-a="nav" data-n="dashboard" tabindex="0" role="button" title="Dashboard"><span><i class="ic">🏠</i><em class="nm">Dashboard</em></span></div>
+    <div class="nav ${state.nav === "city" ? "on" : ""}" data-a="nav" data-n="city" tabindex="0" role="button" title="Our City — Thành phố của mình"><span><i class="ic">🏙️</i><em class="nm">Our City</em></span></div>
     <div class="sp">HERO</div>${MODULES.filter(m => HERO.includes(m.id)).map(navItem).join("")}
     <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id) && shown(state, m.id)).map(navItem).join("")}
     <div class="sp">SYSTEM</div><div class="nav ${state.nav === "development" ? "on" : ""}" data-a="nav" data-n="development" tabindex="0" role="button" title="Development — Phát triển"><span><i class="ic">🛠</i><em class="nm">Development</em></span><small>Phát triển</small></div>
@@ -69,8 +71,9 @@ function render() {
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
   $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span>${lifePill()}<span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "city" ? renderCity() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
   mountSky();
+  mountCity();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
 

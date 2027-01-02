@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.18.0] — 2027-01-02 · Our City
+**Added:** mục menu Our City; `js/city/` (`cityDefs.js`, `cityData.js`, `cityScene.js`, `cityView.js`), `css/city.css`, `tests/city.test.mjs`; `js/vendor/city/` (Three.js 0.188.0, N8AO 2.1.2, postprocessing 6.39.7 gộp một file, khoảng 300 KB nén, chỉ tải khi mở Our City).
+**Changed:** thêm `state.city.items` (chỉ lưu % tự nhập, kích hoạt, xác nhận xong) và đồng bộ cùng kho `life`.
+**Notes:** khu phố ở Finance PRESENT giữ nguyên và vẫn dùng Three.js r170, nên app có hai bản Three.js. Công trình khu 1 ghi sẵn ngày hoàn thành. Tiến độ chung là trung bình các công trình đã kích hoạt hoặc xong và có số.
+**Testing:** `node --test tests/*.mjs`; Chromium (WebGL bằng phần mềm) 1440px và 390px, dữ liệu trống. Chưa thử điện thoại thật, Safari, đồng bộ Firebase thật.
+
 ## [3.17.0] — 2027-01-02 · EXP từ hoạt động thật, Dashboard kiểu game idle
 **Added:** thẻ hồ sơ anh hùng kiểu RPG trên Dashboard, `js/game/expData.js` (luật EXP, rương), `js/game/idleView.js` (thẻ, sân khấu, nhiệm vụ hôm nay), `css/game.css`, `tests/exp.test.mjs`.
 **Changed:** level nhân vật và module = EXP quest đã lưu + EXP tính lại từ dữ liệu (kể cả dữ liệu đã có từ trước). Dashboard cũ gom vào "Chi tiết".

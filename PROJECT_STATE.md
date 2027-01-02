@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.18.0 (2027-01-02): Our City
+- Xong: mục Our City (`js/city/`), 13 công trình, tiến độ đọc từ Finance, đồng bộ qua `life`.
+- Chưa giải quyết: chưa thử điện thoại thật; app dùng hai bản Three.js (PRESENT r170, Our City 0.188); nhân vật còn đơn giản.
+- Bước tiếp theo: Minh xem trên điện thoại thật rồi chỉnh.
+
 ## 3.17.0 (2027-01-02): EXP và Dashboard kiểu idle
 - Xong: EXP từ hoạt động thật, rương tích dần, nhiệm vụ hôm nay. Luật điểm ở `js/game/expData.js`.
 - Chưa xong: phần thưởng theo cấp, trang bị đổi theo level; chưa thử trên điện thoại thật.

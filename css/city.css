@@ -1,0 +1,38 @@
+/* OUR CITY: cảnh 3D và lớp chữ phía trên. Tiền tố cy- để không đụng style khác. */
+.cy-root{display:flex;flex-direction:column;gap:10px;color:#17233b}
+.cy-sum{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cy-all small{display:block;font-size:11px;opacity:.65;color:var(--ds-text,inherit)}.cy-all b{font-size:24px;color:var(--ds-text,inherit)}
+.cy-counts{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.cy-counts span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;color:#17233b;border:1px solid rgba(20,34,60,.1)}
+.cy-counts i{width:8px;height:8px;border-radius:9px}
+.cy-stage{position:relative;height:calc(100dvh - 190px);min-height:440px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#cfe6f7,#a9c6df 55%,#8fa9c6);user-select:none}
+.cy-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.cy-load{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;pointer-events:none}.cy-on .cy-load,.cy-flat .cy-load,.cy-flat .cy-canvas,.cy-flat .cy-zone{display:none!important}
+.cy-zone,.cy-card,.cy-nav,.cy-hint,.cy-list{background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 34px rgba(20,34,60,.18);color:#17233b}
+.cy-zone{position:absolute;transform:translate(-50%,-50%);padding:6px 14px 6px 12px;border-radius:999px;font:700 12px inherit;white-space:nowrap;cursor:pointer}
+.cy-zone i{display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:7px}.cy-zone small{font-weight:400;color:#5b6780;margin-left:6px}
+.cy-hint{position:absolute;transform:translate(-50%,-100%);padding:6px 12px;border-radius:12px;font-size:12px;pointer-events:none;white-space:nowrap}.cy-hint small{display:block;color:#5b6780}
+.cy-card{position:absolute;width:270px;max-height:calc(100% - 90px);overflow:auto;padding:14px 16px;border-radius:18px;font-size:12.5px;left:12px;top:12px;z-index:3}
+.cy-card-h{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}.cy-card-h b{font-size:15px}.cy-card-h button{border:0;background:none;cursor:pointer;color:#5b6780}
+.cy-st{display:inline-block;padding:3px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:11px;margin-right:4px}.cy-wait{background:#c2410c}
+.cy-row{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#5b6780}.cy-row b{color:#17233b;text-align:right}
+.cy-bar{height:6px;border-radius:9px;background:#dfe5ee;margin-top:10px;overflow:hidden}.cy-bar i{display:block;height:100%}
+.cy-card p{margin:10px 0 0;color:#5b6780}
+.cy-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cy-in{width:100%;color:#5b6780}.cy-in span{display:flex;gap:6px;margin-top:4px}.cy-in input{flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#17233b;font-size:16px}
+.cy-btn{border:1px solid #cbd5e1;background:#fff;color:#17233b;border-radius:10px;padding:7px 12px;font:700 12px inherit;cursor:pointer}.cy-main{background:#17233b;border-color:#17233b;color:#fff}
+.cy-nav{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:2px;padding:4px;border-radius:999px;white-space:nowrap;max-width:calc(100% - 12px);overflow-x:auto;z-index:2}
+.cy-nav button{border:0;background:none;font:700 12px inherit;color:#17233b;padding:8px 13px;border-radius:999px;cursor:pointer}.cy-nav button.on,.cy-nav button[aria-expanded=true]{background:#17233b;color:#fff}
+.cy-list{position:absolute;right:12px;top:12px;bottom:62px;width:290px;overflow:auto;border-radius:18px;padding:6px 10px 10px;z-index:2}
+.cy-list h4{margin:10px 6px 4px;font-size:11px;color:#5b6780}
+.cy-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#17233b;padding:7px 6px;border-radius:10px;cursor:pointer;text-align:left;font:13px inherit}.cy-item:hover{background:rgba(23,35,59,.06)}
+.cy-item i{width:9px;height:9px;border-radius:9px;flex:none}.cy-item span{flex:1}.cy-item small{display:block;color:#5b6780;font-size:11px}
+.cy-flat .cy-list{left:12px;width:auto}
+[hidden].cy-card,[hidden].cy-list,[hidden].cy-hint{display:none}
+@media(max-width:760px){
+.cy-stage{height:calc(100dvh - 260px);min-height:400px;border-radius:14px}
+.cy-zone{font-size:10.5px;padding:5px 9px}.cy-zone small{display:none}
+.cy-card{left:8px!important;right:8px;top:auto!important;bottom:58px;width:auto;max-height:62%}
+.cy-list{left:8px;right:8px;width:auto;top:8px}
+.cy-nav{bottom:8px;left:8px;transform:none;max-width:calc(100% - 66px)}.cy-nav button{padding:8px 9px;font-size:11px}
+}
