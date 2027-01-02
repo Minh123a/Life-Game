@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.30.0 (2027-01-02): Finance gọn thêm
+- Xong: 6 chỗ gọn Minh đã chọn (soi bằng evon:ui-ux).
+- Chưa giải quyết: chưa thử điện thoại thật, Safari, dữ liệu thật, trạng thái đã đăng nhập. HISTORY, OVERVIEW chưa đổi.
+- Bước tiếp theo: Minh đồng ý thì gộp lên trang thật.
+
 ## 3.29.0 (2027-01-02): Finance gọn hơn
 - Xong: gập bớt PRESENT và Tài sản & Quỹ, bỏ phần lặp.
 - Chưa giải quyết: chưa thử điện thoại thật, Safari, dữ liệu thật. HISTORY, OVERVIEW chưa đổi.

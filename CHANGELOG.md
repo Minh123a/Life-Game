@@ -1,6 +1,11 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.30.0] — 2027-01-02 · Finance gọn thêm
+**Changed:** dải số một khung; phần thu gọn thành danh sách; Quỹ 1, Quỹ 2 bấm "Chi tiết" mới thấy Đã chi, Tổng, Hiếu, Vi; nút xanh Finance đậm hơn (#2563eb); nút Đóng quỹ ở PRESENT chuyển vào mục Đóng quỹ; bỏ nút Đăng nhập lặp khi chưa đăng nhập.
+**Files Changed:** `finPresent.js`, `finBoard.js`, `finWealth.js`, `finView.js`, `finCloudUi.js`, `finance-night.css`, `version.js`.
+**Notes:** không đổi dữ liệu, công thức, tab, đường dẫn.
+
 ## [3.29.0] — 2027-01-02 · Finance gọn hơn
 **Changed:** PRESENT gập Ngân sách, Đóng quỹ; Tài sản & Quỹ gập Đầu tư, Dự kiến 3 tháng, Mục tiêu, Nợ (dòng tiêu đề giữ một con số); bỏ dòng "Khai báo số dư" và ô Thu/Chi/Còn lại bị lặp; ẩn biểu đồ tài sản khi chưa có số liệu.
 **Files Changed:** `finPresent.js`, `finBoard.js`, `finWealth.js`, `finance-night.css`, `version.js`.

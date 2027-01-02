@@ -44,5 +44,7 @@ function trend(f) {
 }
 export function renderWealth() {
   const f = state.finance, w = wealth(f), A = assetParts(), charts = [where(f, w), trend(f)].filter(Boolean);
-  return `<div class="fd pm dx-money">${A.alerts}${strip(w)}${charts.length > 1 ? `<div class="dx-one-two">${charts.join("")}</div>` : charts.join("")}${renderBoard(f)}${fold(moneyUi.open, "bd_save", "So sánh lãi gửi tiết kiệm", "", savingCalc)}${fold(moneyUi.open, "bd_chart", "Tiền trong quỹ, của ai", "", () => `<div class="pm-two"><div class="pm-col">${fundChart(f, w)}</div><div class="pm-col">${A.people}</div></div>`)}</div>`;
+  // Hai phần thu gọn cuối nằm chung danh sách với "Dự án đã xong".
+  const extra = `${fold(moneyUi.open, "bd_save", "So sánh lãi gửi tiết kiệm", "", savingCalc)}${fold(moneyUi.open, "bd_chart", "Tiền trong quỹ, của ai", "", () => `<div class="pm-two"><div class="pm-col">${fundChart(f, w)}</div><div class="pm-col">${A.people}</div></div>`)}`;
+  return `<div class="fd pm dx-money">${A.alerts}${strip(w)}${charts.length > 1 ? `<div class="dx-one-two">${charts.join("")}</div>` : charts.join("")}${renderBoard(f, extra)}</div>`;
 }

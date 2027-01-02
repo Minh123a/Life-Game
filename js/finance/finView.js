@@ -11,7 +11,7 @@ import { recordNet } from "./finCalc.js";
 import { todayStr } from "./engine.js";
 import { moneyUi, renderMoneyModal } from "./finMoney.js";
 import { getSyncCfg } from "./finSheets.js";
-import { cloudBanner, cloudButton } from "./finCloudUi.js";
+import { cloudBanner, cloudButton, cloudButtonDup } from "./finCloudUi.js";
 
 const VIEW = { present: renderPresent, history: renderHistory, overview: renderOverview, money: renderWealth, settings: renderFinSettings };
 const SYNC = { ok: "Đã đồng bộ", loading: "Đang đồng bộ", error: "Lỗi đồng bộ" };
@@ -35,7 +35,7 @@ export function renderFinance() {
     <header class="fx-bar"><nav class="fx-tabs" aria-label="Các mục Finance">${FIN_MODULES.map(m => `<button type="button" class="${tab === m.id ? "on" : ""}" data-a="finTab" data-t="${m.id}" ${tab === m.id ? `aria-current="page"` : ""} title="${esc(m.vn)}">${icon(m.icon, 18)}<span>${esc(m.name)}</span></button>`).join("")}</nav>
       <div class="fx-act">${["present", "history"].includes(tab) ? "" : `<button type="button" class="fhv-btn pri fx-add" data-a="hvmOpen" data-k="tx">${icon("plus", 16)}<span>Ghi thu chi</span></button>`}
         <button type="button" class="fhv-btn fx-close" data-a="hvmOpen" data-k="close" data-ym="${esc(f.filters.month)}">Chốt tháng</button>
-        ${cloudButton() || !linked ? cloudButton() : `<button type="button" class="fhv-btn fx-sync" data-a="hvPullSheets" title="${esc(f.sync.message || "Đồng bộ với Google Sheet")}"><i class="fhv-sync-dot ${st}"></i><span>${SYNC[st] || "Đồng bộ"}</span></button>`}
+        ${cloudButton() || !linked ? (cloudButtonDup() ? "" : cloudButton()) : `<button type="button" class="fhv-btn fx-sync" data-a="hvPullSheets" title="${esc(f.sync.message || "Đồng bộ với Google Sheet")}"><i class="fhv-sync-dot ${st}"></i><span>${SYNC[st] || "Đồng bộ"}</span></button>`}
         <button type="button" class="fhv-btn ${tab === "settings" ? "on" : ""}" data-a="finTab" data-t="settings" aria-label="Cài đặt" title="Cài đặt, sao lưu, Google Sheet">${icon("settings", 16)}</button></div></header>
     <div class="fhv-main">
       <div class="fx-title"><h2>${cur ? esc(cur.name) : "CÀI ĐẶT"}</h2></div>
