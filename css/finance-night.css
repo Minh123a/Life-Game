@@ -1,0 +1,50 @@
+/* FINANCE NỀN ĐEN (chỉ giao diện tối): nền gần đen, thẻ xám rất tối viền mảnh, số chính trắng đậm cỡ lớn,
+   nhãn xám, dòng phụ xanh lá, đường biểu đồ xanh dương. Khoản âm và quá hạn vẫn giữ màu đỏ.
+   Chỉ đổi màu và cỡ chữ, không đổi dữ liệu hay bố cục. */
+html[data-theme=dark] .fhv{--fhv-bg:#09090b;--fhv-card:#121214;--fhv-border:#242428;--fhv-text:#fafafa;--fhv-muted:#a1a1aa;--fhv-accent:#3b82f6;
+  --ink:#fafafa;--ink-2:#a1a1aa;--rule:#242428;--grid:#1f1f23;--paper:#1a1a1d;--wash:#1a1a1d;--sub:#4ade80;--hieu:#3b82f6;--in:#22c55e;--ok:#22c55e;--out:#f43f5e;--fhv-green:#22c55e;--fhv-red:#fb7185;
+  --hatch:repeating-linear-gradient(115deg,#2c2c31 0 1.5px,transparent 1.5px 6px);border-color:var(--fhv-border)}
+html[data-theme=dark] .fhv .fhv-main{color:var(--ink)}
+
+/* Thẻ: xám rất tối, viền mảnh */
+html[data-theme=dark] .fhv .fhv-main .fhv-card,html[data-theme=dark] .fhv .fhv-main .dx-strip>.fx-kpi,html[data-theme=dark] .fhv .fhv-main .fx-kpis .fx-kpi{background:var(--fhv-card);border:1px solid var(--fhv-border)!important;border-radius:14px}
+html[data-theme=dark] .fhv .fhv-main .sf-alerts.hot{border-color:#5b2330!important;box-shadow:none}
+html[data-theme=dark] .fhv .sf-acc{background:var(--wash)}
+
+/* Số chính: trắng, đậm, to theo bề rộng ô */
+html[data-theme=dark] .fhv .fhv-main .fx-kpi{container-type:inline-size}
+html[data-theme=dark] .fhv .fhv-main .fx-kpi>b,html[data-theme=dark] .fhv .fhv-main .fx-kpi>.fx-num{font-size:clamp(18px,12.5cqw,30px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html[data-theme=dark] .fhv .fhv-main .fhv-card-title,html[data-theme=dark] .fhv .fx-fold-h{font-weight:700;color:var(--ink)}
+html[data-theme=dark] .fhv .bd-big b{font-size:22px;font-weight:700}
+html[data-theme=dark] .fhv .fx-kpi>span{background:none;color:var(--ink-2);font-weight:500}
+
+/* Dòng phụ xanh lá; chỗ đã mang màu đỏ thì giữ đỏ */
+html[data-theme=dark] .fhv .fhv-main small{color:var(--sub)}
+html[data-theme=dark] .fhv .fhv-main :is(.fhv-neg,.bad) small,html[data-theme=dark] .fhv .fhv-main small:is(.fhv-neg,.bad){color:var(--fhv-red)}
+
+/* Nút, thanh tab, ô nhập */
+html[data-theme=dark] .fhv .fx-tabs,html[data-theme=dark] .fhv .fx-seg,html[data-theme=dark] .fhv .pm>.fx-month>.fx-seg{background:var(--fhv-card);border:1px solid var(--fhv-border);border-radius:12px}
+html[data-theme=dark] .fhv .fx-tabs button,html[data-theme=dark] .fhv .fx-seg button{border-radius:8px;color:var(--ink-2)}
+html[data-theme=dark] .fhv .fx-tabs button.on,html[data-theme=dark] .fhv .fx-seg button.on{background:#27272b;color:#fff}
+html[data-theme=dark] .fhv .fx-act .fhv-btn{background:var(--fhv-card);border:1px solid var(--fhv-border);border-radius:10px}
+html[data-theme=dark] .fhv .fhv-btn.pri,html[data-theme=dark] .fhv .fx-act .fhv-btn.pri{background:var(--fhv-accent);border-color:var(--fhv-accent);color:#fff}
+html[data-theme=dark] .fhv .fhv-btn.pri:hover{background:#2563eb}
+html[data-theme=dark] .fhv .fhv-in{background:var(--wash);border-color:var(--fhv-border)}
+html[data-theme=dark] .fhv .sf-top .fx-month{background:var(--fhv-card);border:1px solid var(--fhv-border)}
+
+/* Đường biểu đồ xanh dương */
+html[data-theme=dark] .fhv .fx-run polyline{stroke:var(--fhv-accent);stroke-width:2.5}
+html[data-theme=dark] .fhv .fx-run .fx-pt::before,html[data-theme=dark] .fhv .fx-run .fx-pt::after{border-color:var(--fhv-accent)}
+html[data-theme=dark] .fhv .arc-metric .arc-spark{color:var(--fhv-accent)}
+
+/* Nền ngoài gần đen và những chỗ còn ám xanh navy */
+html[data-theme=dark] .fhv,html[data-theme=dark] .fhv .fhv-main,html[data-theme=dark] .fhv .fx-bar{background:var(--fhv-bg)}
+html[data-theme=dark] .fhv [data-box]{background:var(--fhv-card)}
+html[data-theme=dark] .fhv .fx-month .fhv-btn{background:var(--wash)}
+html[data-theme=dark] .fhv .bd-meter{background:#26262b}
+/* Nút lưu giữ màu riêng của Hiếu và Vi */
+html[data-theme=dark] .fhv .fe-box .fhv-btn.pri,html[data-theme=dark] .fhv .fe-box .fhv-btn.pri:hover{background:var(--p);border-color:var(--p)}
+
+/* PRESENT: Thu, Chi, Còn lại đã có ở dải số phía trên nên ẩn bản lặp trên khu phố */
+.fhv .sf .st-month{display:none}
+.fhv .sf .st-narrow.st-plain{padding-bottom:0}

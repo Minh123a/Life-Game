@@ -1,10 +1,14 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.27.0";
+export const VERSION = "3.29.0";
 export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.29.0", date: "2027-01-02", title: "Finance gọn hơn", summary: "PRESENT và Tài sản & Quỹ gập bớt phần chi tiết, bấm mới mở. Dữ liệu và cách tính giữ nguyên.",
+    added: [], improved: ["Ngân sách, Đóng quỹ, Đầu tư, Dự kiến 3 tháng, Mục tiêu, Nợ gập sẵn.", "Bỏ số và nút bị lặp ở PRESENT.", "Ẩn biểu đồ tài sản khi chưa có số liệu."], fixed: [], milestone: "" },
+  { v: "3.28.0", date: "2027-01-02", title: "Finance nền đen", summary: "Giao diện tối của Finance: nền gần đen, số lớn màu trắng, dòng phụ xanh lá, biểu đồ xanh dương.",
+    added: [], improved: ["Thẻ xám tối viền mảnh, số chính to và đậm hơn."], fixed: [], milestone: "" },
   { v: "3.27.0", date: "2027-01-02", title: "Nhân vật 3D chiến giáp", summary: "Trang Character có sảnh nhân vật: Hiếu và Vi dạng 3D, kéo để xoay.",
     added: ["Hiếu (kỹ sư) và Vi (bác sĩ) mặc chiến giáp, trang bị bên trái, cấp và chỉ số bên phải"], improved: ["Tên trang bị của Vi theo nghề bác sĩ"], fixed: [] },
   { v: "3.26.0", date: "2027-01-02", title: "Finance theo bố cục dashboard", summary: "Số quan trọng ở trên, biểu đồ ở giữa, bảng chi tiết ở dưới. Dữ liệu, cách tính, tab và đường dẫn giữ nguyên.",
