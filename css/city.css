@@ -30,9 +30,20 @@
 .cy-flat .cy-list{left:12px;width:auto}
 [hidden].cy-card,[hidden].cy-list,[hidden].cy-hint{display:none}
 @media(max-width:760px){
-.cy-stage{height:calc(100dvh - 260px);min-height:400px;border-radius:14px}
+.cy-stage{height:min(calc(100dvh - 230px),118vw);min-height:400px;border-radius:14px}
+.cy-sum{flex-wrap:nowrap;gap:10px}.cy-counts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cy-counts span{white-space:nowrap}.cy-all{flex:none}
 .cy-zone{font-size:10.5px;padding:5px 9px}.cy-zone small{display:none}
 .cy-card{left:8px!important;right:8px;top:auto!important;bottom:58px;width:auto;max-height:62%}
 .cy-list{left:8px;right:8px;width:auto;top:8px}
 .cy-nav{bottom:8px;left:8px;transform:none;max-width:calc(100% - 66px)}.cy-nav button{padding:8px 6px;font-size:10.5px}
 }
+/* Nền tối (mặc định của trang): trời đêm, thẻ tối */
+html:not([data-theme=light]) .cy-root .cy-stage{background:radial-gradient(120% 90% at 50% 0%,#24344f,#131c2e 55%,#080b12)}
+html:not([data-theme=light]) .cy-root :is(.cy-zone,.cy-card,.cy-nav,.cy-hint,.cy-list,.cy-counts span){background:rgba(17,24,39,.9);border-color:rgba(255,255,255,.12);color:#eef2fb;box-shadow:0 10px 34px rgba(0,0,0,.4)}
+html:not([data-theme=light]) .cy-root :is(.cy-item,.cy-nav button,.cy-row b){color:#eef2fb}
+html:not([data-theme=light]) .cy-root :is(.cy-row,.cy-card p,.cy-in,.cy-zone small,.cy-hint small,.cy-item small,.cy-list h4,.cy-card-h button){color:#a7b0c6}
+html:not([data-theme=light]) .cy-root :is(.cy-nav button.on,.cy-nav button[aria-expanded=true],.cy-btn.cy-main){background:#eef2fb;border-color:#eef2fb;color:#111827}
+html:not([data-theme=light]) .cy-root :is(.cy-btn:not(.cy-main),.cy-in input){background:#1b2436;border-color:rgba(255,255,255,.18);color:#eef2fb}
+html:not([data-theme=light]) .cy-root .cy-item:hover{background:rgba(255,255,255,.08)}
+html:not([data-theme=light]) .cy-root .cy-bar{background:#2b364d}
+html:not([data-theme=light]) .cy-root .cy-load{color:#eef2fb}

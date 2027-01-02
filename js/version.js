@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.21.0";
+export const VERSION = "3.24.0";
 export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.24.0", date: "2027-01-02", title: "Our City: nhân vật mới, nhẹ hơn trên điện thoại", summary: "Hiếu và Vi chi tiết hơn, điện thoại chạy nhẹ hơn, nền theo giao diện sáng hoặc tối.",
+    added: [], improved: ["Hiếu, Vi có khớp gối, khuỷu tay, trang phục và phụ kiện rõ hơn.", "Điện thoại vẽ ít hơn khoảng một nửa, máy chậm tự giảm chất lượng.", "Nền và bảng thông tin theo giao diện tối hoặc sáng.", "Màn hình điện thoại gọn hơn."], fixed: [] },
   { v: "3.21.0", date: "2027-01-02", title: "Nền tối đồng bộ và các thành phần mới kiểu Arc UI", summary: "Mọi trang theo nền tối, vẫn đổi lại sáng được. Thêm nút đổi giao diện trên thanh đầu, thanh tiến độ chạy mượt, nhãn trạng thái, chữ lấp lánh.",
     added: ["Nút đổi sáng/tối trên thanh đầu trang", "Nhãn trạng thái ở Thành tựu", "Đếm ngược Tết Âm lịch và vòng việc hôm nay ở Dashboard", "So sánh lãi gửi tiết kiệm, biểu đồ tròn chi theo danh mục, mục tiêu dạng lướt ngang", "Knowledge kéo thả ảnh và chia trang"], improved: ["Mọi trang dùng chung nền tối", "Thanh tiến độ bo tròn, có chuyển động"], fixed: ["Finance, Health, Career, Knowledge bị nền trắng khi giao diện đang tối"] },
   { v: "3.20.0", date: "2027-01-02", title: "Our City: thành phố 3D bốn khu", summary: "Mục mới Our City trên menu. Bấm công trình để xem tiến độ đọc từ Finance.",

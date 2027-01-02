@@ -8,6 +8,10 @@ Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Adde
 - Finance: số liệu kèm đường nhỏ, biểu đồ tròn, % đã dùng quỹ, mục tiêu lướt ngang, so sánh lãi tiết kiệm.
 - Knowledge: kéo thả ảnh, phân trang, ghi chú dài thu gọn.
 
+## [3.24.0] — 2027-01-02 · Our City: nhân vật, tốc độ, nền tối
+**Changed:** dựng lại nhân vật (Hiếu, Vi có khớp gối, khuỷu tay, đuôi ngựa đung đưa); trên điện thoại người và xe dùng bóng tròn, bóng công trình tính một lần, tối đa khoảng 30 khung/giây, máy chậm tự bỏ AO rồi giảm độ nét; Our City theo `data-theme`.
+**Testing:** `node --test tests/*.mjs`; Chromium 1440px và 390px, WebGL bằng phần mềm. Cảnh trên điện thoại: 902 → 517 lệnh vẽ, 1,43 → 0,74 triệu tam giác. Chưa thử điện thoại thật.
+
 ## [3.20.0] — 2027-01-02 · Our City
 **Added:** mục menu Our City; `js/city/` (`cityDefs.js`, `cityData.js`, `cityScene.js`, `cityView.js`), `css/city.css`, `tests/city.test.mjs`; `js/vendor/city/` (Three.js 0.188.0, N8AO 2.1.2, postprocessing 6.39.7 gộp một file, khoảng 300 KB nén, chỉ tải khi mở Our City).
 **Changed:** thêm `state.city.items` (chỉ lưu % tự nhập, kích hoạt, xác nhận xong) và đồng bộ cùng kho `life`.
