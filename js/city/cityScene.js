@@ -8,7 +8,7 @@ const small = opts.small;
 const rnd = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(11);
 const pick = a => a[Math.floor(rnd() * a.length)];
 const R = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true });
-R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+R.shadowMap.enabled = true; R.shadowMap.autoUpdate = !small; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 const S = new T.Scene();
 
 /* ================= trời phản chiếu ================= */
@@ -355,32 +355,95 @@ const live = new T.Group(); S.add(live); const movers = [];
 const SKIN = m("#f2c6a4", { r: .75 });
 function person(o = {}) {
   const g = grp(0, .1, 0, live); g.scale.setScalar(o.s || 1);
-  const blob = new T.Mesh(new T.CircleGeometry(.2, 20), new T.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: .16, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .012; g.add(blob);
-  const pants = m(o.pants || "#39445c"), top = m(o.top || "#4d7fb8"), shoe = m(o.shoe || "#2c2f38", { r: .5 }), hair = m(o.hair || "#33231a", { r: .6 }), sleeve = m(o.sleeve || o.top || "#4d7fb8");
-  const legs = [], arms = [];
+  const blob = new T.Mesh(new T.CircleGeometry(.2, 20), new T.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: .18, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .012; g.add(blob);
+  const hero = !!o.hero, seg = hero ? 20 : 10;
+  const pants = m(o.pants || "#39445c"), top = m(o.top || "#4d7fb8"), shoe = m(o.shoe || "#2c2f38", { r: .5 }), sole = m("#e8e4da"), hair = m(o.hair || "#33231a", { r: .55 }), sleeve = m(o.sleeve || o.top || "#4d7fb8"), belt = m("#2a2620", { r: .5 });
+  const legs = [], arms = [], knees = [], elbows = [];
   for (const k of [-1, 1]) {
-    const leg = grp(k * .072, .62, 0, g); cap(.055, .45, pants, 0, -.28, 0, leg); box(.105, .075, .19, shoe, 0, -.62, .035, leg, .032); if (o.boot) box(.115, .1, .12, shoe, 0, -.58, 0, leg, .03); legs.push(leg);
-    const arm = grp(k * .175, 1.01, 0, g); arm.rotation.z = k * .06; cap(.04, .3, sleeve, 0, -.18, 0, arm); cap(.032, .06, SKIN, 0, -.38, 0, arm); ball(.038, SKIN, 0, -.45, 0, arm, 10); arms.push(arm);
+    // Chân: đùi, (đầu gối), ống chân, giày có đế
+    const leg = grp(k * .07, .63, 0, g); let low = leg, ly = 0;
+    cap(.062, .2, pants, 0, -.14, 0, leg);
+    if (hero) { low = grp(0, -.29, 0, leg); ly = .29; knees.push(low); }
+    cap(.048, .22, pants, 0, -.43 + ly, 0, low);
+    box(.1, .065, .19, shoe, 0, -.615 + ly, .038, low, .03); box(.108, .022, .2, o.boot ? shoe : sole, 0, -.632 + ly, .038, low, .008);
+    if (o.boot) box(.11, .11, .115, shoe, 0, -.575 + ly, 0, low, .03);
+    legs.push(leg);
+    // Tay: vai, bắp tay, (khuỷu), cẳng tay, bàn tay có ngón cái
+    const arm = grp(k * .188, 1.04, 0, g); arm.rotation.z = k * .07; let fore = arm, ay = 0;
+    ball(.054, sleeve, -k * .012, -.012, 0, arm, seg); cap(.04, .13, sleeve, 0, -.11, 0, arm);
+    if (hero) { fore = grp(0, -.21, 0, arm); ay = .21; elbows.push(fore); }
+    cap(.034, .13, o.rolled ? SKIN : sleeve, 0, -.3 + ay, 0, fore);
+    ball(.036, SKIN, 0, -.43 + ay, 0, fore, seg).scale.set(.8, 1.15, 1); if (hero) cap(.012, .03, SKIN, -k * .022, -.42 + ay, .028, fore).rotation.x = -.5;
+    arms.push(arm);
   }
   const torso = grp(0, 0, 0, g), chest = grp(0, .14, 0, torso); chest.scale.set(.95, 1.12, .95);
-  mesh(GEO.torso ||= new T.LatheGeometry([[0, .4], [.125, .4], [.12, .54], [.15, .7], [.14, .8], [.07, .86], [0, .87]].map(p => new T.Vector2(...p)), 20), top, 0, 0, 0, chest).scale.z = .74;
-  cyl(.04, .046, .09, SKIN, 0, .84, 0, chest, 10);
-  const head = grp(0, 1.08, 0, chest);
-  ball(.185, SKIN, 0, 0, 0, head, 24).scale.set(1, 1.04, .96);
-  for (const k of [-1, 1]) { ball(.019, m("#2a1a12", { r: .3 }), k * .062, .005, .172, head, 10); box(.06, .013, .012, hair, k * .064, .045, .172, head, 0); ball(.032, SKIN, k * .183, -.01, 0, head, 8); }
-  cone(.022, .05, SKIN, 0, -.05, .175, head, 8); box(.052, .01, .01, m("#9c5248"), 0, -.082, .17, head, 0);
-  mesh(GEO.hair ||= new T.SphereGeometry(.2, 28, 18, 0, Math.PI * 2, 0, Math.PI * .5), hair, 0, .012, -.012, head).rotation.x = -.48;
-  ball(.17, hair, 0, .02, -.052, head, 18);
-  if (o.long) { ball(.115, hair, .12, .15, -.15, head, 14); cap(.075, .22, hair, .2, -.04, -.17, head).rotation.z = .25; ball(.058, hair, .235, -.2, -.17, head, 10); mesh(new T.TorusGeometry(.055, .018, 8, 14), m("#8a4a60"), .14, .11, -.16, head); for (const k of [-1, 1]) { cap(.028, .11, hair, k * .17, -.02, .05, head).rotation.z = k * .12; ball(.017, GOLD, k * .19, -.075, .02, head, 8); } }
-  if (o.bun) ball(.085, hair, 0, .2, -.07, head, 12);
-  if (o.helmet) { const w = m("#fbfbf8", { r: .22, k: .1 }); mesh(new T.SphereGeometry(.215, 32, 16, 0, 7, 0, Math.PI / 2), w, 0, .05, 0, head); cyl(.248, .248, .022, w, 0, .038, .015, head, 32); box(.05, .03, .4, w, 0, .255, 0, head, .012); }
-  if (o.hat) { mesh(new T.SphereGeometry(.205, 24, 12, 0, 7, 0, Math.PI / 2), m(o.hat, { r: .4 }), 0, .06, 0, head); cyl(.235, .235, .02, m(o.hat), 0, .05, 0, head, 24); }
-  if (o.vest) { const v = m("#a6d438", { r: .6, e: "#7ab000", ei: .25 }); mesh(GEO.vest ||= new T.LatheGeometry([[.13, .47], [.128, .54], [.157, .7], [.147, .8], [.085, .85]].map(p => new T.Vector2(...p)), 24), v, 0, 0, 0, chest).scale.z = .8; for (const y of [.54, .64]) { const r = mesh(new T.TorusGeometry(y < .6 ? .13 : .146, .011, 6, 28), m("#e4eaf0", { r: .2, k: .7 }), 0, y, 0, chest); r.rotation.x = Math.PI / 2; r.scale.y = .8; } box(.04, .32, .02, pants, 0, .5, .124, chest, 0); box(.25, .045, .2, DARK, 0, .42, 0, chest, .015); }
-  if (o.coat) { const w = m("#fbfbfd", { r: .6, side: T.DoubleSide }); mesh(new T.LatheGeometry([[.185, .22], [.155, .45], [.132, .55], [.162, .72], [.152, .8], [.08, .865]].map(p => new T.Vector2(...p)), 28, .34, Math.PI * 2 - .68), w, 0, 0, 0, chest).scale.z = .82; for (const k of [-1, 1]) box(.045, .17, .02, w, k * .052, .65, .128, chest, .005).rotation.z = -k * .4; const neck = mesh(new T.TorusGeometry(.062, .008, 6, 20, Math.PI), GOLD, 0, .81, .112, torso); neck.rotation.z = Math.PI; ball(.018, GOLD, 0, .745, .125, chest, 8); ball(.018, GOLD, .003, -.45, .038, arms[1], 8); const st = mesh(new T.TorusGeometry(.105, .011, 6, 20, Math.PI), DARK, 0, .775, .095, torso); st.rotation.z = Math.PI; st.scale.y = 1.6; ball(.03, METAL, .1, .61, .138, chest, 10); }
-  if (o.bag) box(.11, .15, .07, m(o.bag), .23, .34, 0, g, .025);
-  return { g, legs, arms, head, torso };
+  // Thân: hông, eo, ngực, vai dốc xuống
+  mesh(GEO["torso" + seg] ||= new T.LatheGeometry([[0, .43], [.118, .43], [.108, .52], [.128, .64], [.152, .73], [.16, .785], [.128, .835], [.056, .865], [0, .87]].map(p => new T.Vector2(...p)), seg + 8), top, 0, 0, 0, chest).scale.z = .68;
+  ball(.115, pants, 0, .61, 0, torso, seg).scale.set(1.06, .7, .74);
+  const waist = mesh(GEO["waist" + seg] ||= new T.TorusGeometry(.112, .014, 6, seg + 8), belt, 0, .665, 0, torso); waist.rotation.x = Math.PI / 2; waist.scale.y = .72;
+  cyl(.04, .046, .1, SKIN, 0, .84, 0, chest, seg);
+  const head = grp(0, 1.065, 0, chest); head.scale.setScalar(.93);
+  ball(.165, SKIN, 0, .01, 0, head, hero ? 28 : 16).scale.set(.98, 1.08, .96);
+  ball(.1, SKIN, 0, -.075, .03, head, seg + 4).scale.set(1.08, .82, 1.06); // cằm
+  for (const k of [-1, 1]) {
+    ball(.026, m("#f7f4ef", { r: .4 }), k * .056, .012, .145, head, 10).scale.set(1.15, .75, .5);
+    ball(.015, m("#2a1a12", { r: .25 }), k * .056, .011, .158, head, 8).scale.set(1, 1, .6);
+    box(.056, .012, .016, hair, k * .058, .05, .156, head, 0).rotation.z = -k * (o.long ? .14 : .05);
+    ball(.028, SKIN, k * .162, -.004, 0, head, 8).scale.set(.6, 1.1, .9);
+  }
+  cone(.019, .048, SKIN, 0, -.052, .16, head, 8).rotation.x = .25;
+  box(.052, .012, .012, m(o.long ? "#c0545c" : "#9c5248"), 0, -.077, .15, head, .004);
+  mesh(GEO["hair" + seg] ||= new T.SphereGeometry(.179, seg + 10, seg + 4, 0, Math.PI * 2, 0, Math.PI * .52), hair, 0, .022, -.01, head).rotation.x = -.5;
+  ball(.152, hair, 0, .02, -.046, head, seg + 4);
+  if (hero) for (const k of [-1, 1]) ball(.055, hair, k * .128, .045, .02, head, 10).scale.set(.55, 1.2, 1.1); // tóc mai
+  let pony = null;
+  if (o.long) {
+    // Đuôi ngựa buộc cao, đung đưa theo bước đi
+    pony = grp(.07, .11, -.15, head);
+    mesh(new T.TorusGeometry(.045, .017, 8, 14), m("#8a4a60"), .02, 0, -.01, pony).rotation.y = .5;
+    ball(.082, hair, .04, .005, -.06, pony, 14); const t1 = cap(.062, .12, hair, .075, -.08, -.115, pony); t1.rotation.set(.55, 0, .35); const t2 = cap(.05, .13, hair, .1, -.22, -.15, pony); t2.rotation.set(.12, 0, .1); cone(.043, .14, hair, .106, -.44, -.153, pony, 12).rotation.x = Math.PI;
+    box(.2, .05, .05, hair, 0, .115, .12, head, .022).rotation.z = -.12; // mái
+    for (const k of [-1, 1]) { cap(.022, .12, hair, k * .15, -.035, .045, head).rotation.z = k * .14; ball(.015, GOLD, k * .168, -.055, .018, head, 8); }
+  }
+  if (o.bun) ball(.08, hair, 0, .185, -.07, head, 12);
+  if (o.helmet) {
+    const w = m("#fbfbf8", { r: .2, k: .1 });
+    mesh(new T.SphereGeometry(.19, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), w, 0, .066, -.004, head).scale.set(1, .92, 1.06);
+    cyl(.212, .214, .02, w, 0, .056, .01, head, 32); box(.14, .016, .08, w, 0, .056, .2, head, .007);
+    for (const x of [-.07, 0, .07]) box(.026, .03, .3, w, x, x ? .208 : .228, -.004, head, .011);
+    box(.05, .032, .008, m("#1f6fb2"), 0, .12, .196, head, 0); // logo
+    for (const k of [-1, 1]) box(.012, .17, .012, DARK, k * .155, -.1, .05, head, 0).rotation.z = -k * .22;
+  }
+  if (o.hat) { mesh(new T.SphereGeometry(.185, seg + 8, 10, 0, Math.PI * 2, 0, Math.PI / 2), m(o.hat, { r: .4 }), 0, .065, 0, head); cyl(.21, .21, .018, m(o.hat), 0, .056, 0, head, 20); }
+  if (o.vest) {
+    const v = m("#5fc43a", { r: .55 }), tape = m("#dfe6ec", { r: .18, k: .75 });
+    mesh(new T.LatheGeometry([[.125, .47], [.118, .54], [.137, .64], [.161, .73], [.17, .787], [.137, .84], [.075, .867]].map(p => new T.Vector2(...p)), 28, .2, Math.PI * 2 - .4), v, 0, 0, 0, chest).scale.z = .73;
+    for (const [y, r] of [[.545, .122], [.625, .137]]) { const t = mesh(new T.TorusGeometry(r, .012, 6, 30), tape, 0, y, 0, chest); t.rotation.x = Math.PI / 2; t.scale.y = .73; }
+    for (const k of [-1, 1]) { box(.028, .16, .012, tape, k * .072, .7, .113, chest, 0).rotation.x = -.14; box(.066, .052, .022, v, k * .066, .575, .092, chest, .006); }
+    // Dây đeo thẻ, đai dụng cụ, ống bản vẽ
+    box(.04, .055, .012, WHITE, .004, .66, .118, chest, .003); box(.008, .13, .008, DARK, .004, .715, .118, chest, 0);
+    box(.08, .09, .055, m("#8a5a2b", { r: .7 }), -.14, .595, .02, torso, .018); cyl(.01, .01, .09, METAL, -.15, .63, .05, torso, 8);
+    const roll = cyl(.03, .03, .34, m("#2f6fae"), .03, .72, -.15, torso, 12); roll.rotation.z = .85; 
+  }
+  if (o.coat) {
+    // Áo blouse trắng dài qua hông, cổ ve, túi, ống nghe, dây chuyền vàng
+    const w = m("#fbfbfd", { r: .55, side: T.DoubleSide });
+    mesh(new T.LatheGeometry([[.178, .25], [.142, .44], [.122, .53], [.14, .64], [.165, .73], [.172, .787], [.138, .842], [.072, .868]].map(p => new T.Vector2(...p)), 32, .3, Math.PI * 2 - .6), w, 0, 0, 0, chest).scale.z = .74;
+    for (const k of [-1, 1]) { box(.042, .17, .016, w, k * .05, .66, .112, chest, .004).rotation.z = -k * .38; box(.062, .012, .016, m("#d5dae2"), k * .078, .52, .105, chest, 0); }
+    const neck = mesh(new T.TorusGeometry(.058, .007, 6, 24, Math.PI), GOLD, 0, .815, .098, torso); neck.rotation.z = Math.PI; ball(.018, GOLD, 0, .752, .112, torso, 8);
+    const st = mesh(new T.TorusGeometry(.095, .01, 6, 24, Math.PI), DARK, 0, .79, .09, torso); st.rotation.z = Math.PI; st.scale.y = 1.5; ball(.028, METAL, .095, .66, .125, torso, 10);
+    ball(.016, GOLD, .002, -.215, .036, elbows[1] || arms[1], 8);
+  }
+  if (o.skirt) cyl(.115, .14, .2, m(o.skirt), 0, .48, 0, torso, 16);
+  if (o.bag) { box(.1, .14, .07, m(o.bag), .23, .37, 0, g, .024); box(.014, .3, .014, m(o.bag), .215, .5, 0, g, 0); }
+  return { g, legs, arms, knees, elbows, pony, head, torso };
 }
-const stride = (p, t, a = .55) => { p.legs.forEach((l, i) => l.rotation.x = Math.sin(t + i * Math.PI) * a); p.arms.forEach((q, i) => q.rotation.x = -Math.sin(t + i * Math.PI) * a * .7); };
+const stride = (p, t, a = .52) => {
+  p.legs.forEach((l, i) => l.rotation.x = Math.sin(t + i * Math.PI) * a); p.arms.forEach((q, i) => q.rotation.x = -Math.sin(t + i * Math.PI) * a * .65);
+  p.knees?.forEach((q, i) => q.rotation.x = Math.max(0, Math.cos(t + i * Math.PI)) * a * 1.5);
+  p.elbows?.forEach((q, i) => q.rotation.x = -.18 - Math.max(0, -Math.sin(t + i * Math.PI)) * a * .7);
+  if (p.pony) p.pony.rotation.z = Math.sin(t * 1.1) * a * .35;
+};
 const route = pts => { const v = pts.map(q => new T.Vector3(q[0], .1, q[1])), len = v.map((q, i) => q.distanceTo(v[(i + 1) % v.length])), tot = len.reduce((a, b) => a + b); return d => { let u = ((d % tot) + tot) % tot, i = 0; while (u > len[i]) u -= len[i++]; const a = v[i], b = v[(i + 1) % v.length]; return { a, b, k: u / len[i] }; }; };
 /** Đi theo tuyến, thỉnh thoảng đứng nghỉ (idle) */
 function walk(p, pts, speed, off, rest = 0) {
@@ -388,12 +451,12 @@ function walk(p, pts, speed, off, rest = 0) {
   movers.push(t => { const cyc = rest ? 7 + rest : 1, u = rest ? t + off : 0, moving = !rest || u % cyc < 7, d = (rest ? Math.floor(u / cyc) * 7 + Math.min(u % cyc, 7) : t + off) * speed + off;
     const { a, b, k } = r(d); p.g.position.lerpVectors(a, b, k); p.g.rotation.y = moving ? Math.atan2(b.x - a.x, b.z - a.z) : .6;
     if (moving) { stride(p, t * 7.5 * speed / .5 + off); p.torso.position.y = Math.abs(Math.sin(t * 7.5 * speed / .5 + off)) * .016; p.head.rotation.y = 0; }
-    else { stride(p, 0, 0); p.torso.position.y = Math.sin(t * 2.2) * .007; p.head.rotation.y = Math.sin(t * .8 + off) * .35; } });
+    else { stride(p, 0, 0); p.torso.position.y = Math.sin(t * 2.2) * .007; p.head.rotation.y = Math.sin(t * .8 + off) * .35; if (p.pony) p.pony.rotation.z = Math.sin(t * 1.6) * .05; if (p.elbows?.length && (t + off) % 12 > 9) { p.arms[1].rotation.x = -.5; p.elbows[1].rotation.x = -1.5; p.head.rotation.x = .18; } else p.head.rotation.x = 0; } });
 }
 const tags = [];
-const hieu = person({ s: 1.2, top: "#252830", pants: "#1e2028", shoe: "#101216", boot: 1, helmet: 1, vest: 1, hair: "#1d140f" });
+const hieu = person({ hero: 1, s: 1.34, top: "#252830", pants: "#1e2028", shoe: "#101216", boot: 1, helmet: 1, vest: 1, hair: "#1d140f" });
 walk(hieu, [[2, -9.2], [8.4, -9.2], [8.4, -8.6], [2, -8.6]], .5, 1.6, 4);
-const vi = person({ s: 1.14, top: "#2d3a63", sleeve: "#fbfbfd", pants: "#2d3a63", shoe: "#f7f7f5", long: 1, coat: 1, hair: "#3a2316" });
+const vi = person({ hero: 1, s: 1.27, top: "#2d3a63", sleeve: "#fbfbfd", pants: "#2d3a63", shoe: "#f7f7f5", long: 1, coat: 1, hair: "#3a2316" });
 walk(vi, [[-14, 7.25], [-9.9, 7.25], [-9.9, 7.5], [-14, 7.5]], .42, 2, 5);
 const TOPS = ["#c8584e", "#3f7fb0", "#d9a23a", "#7562ae", "#3a8f76", "#c96d8b", "#e4e1da", "#4d5f8a"], HAIRS = ["#241710", "#4a2f1e", "#18181d", "#6d4628"];
 const look = i => ({ s: i % 9 === 4 ? .66 : .92, top: TOPS[i % 8], pants: ["#39445c", "#5c6579", "#54402f", "#2f343f", "#b3a58c"][i % 5], hair: HAIRS[i % 4], bun: i % 5 === 2, long: i % 4 === 1, hat: i % 11 === 6 ? "#d8c08a" : 0, bag: i % 4 === 0 ? TOPS[(i + 3) % 8] : 0 });
@@ -451,6 +514,8 @@ function slim(g) {
   g.children.filter(o => o.isGroup).forEach(slim);
 }
 live.children.filter(o => o.isGroup).forEach(slim);
+// Điện thoại: người, vật, xe chỉ dùng bóng tròn dưới chân, bóng công trình tính một lần
+if (small) live.traverse(o => { o.castShadow = false; });
 booms.forEach(([g]) => slim(g));
 inst.forEach(({ geo, mat, list }) => { const o = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { o.setMatrixAt(i, q.m); if (q.color) o.setColorAt(i, q.color); }); o.castShadow = o.receiveShadow = true; S.add(o); });
 
@@ -463,6 +528,7 @@ const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 300), EL = 36 * Math.PI / 
 const cur = { x: 0, z: 0, k: 1, az: .62 }, goal = { ...cur };
 const VIEWS = [[0, 0, 1], [-10, -8.3, 2.25], [9, -8, 2.15], [-10, 7.4, 2.25], [9, 7.4, 2.25]];
 const ZONES = [[-14, 3.6, -14.5], [10, 3.6, -15], [-17, 2.4, 9], [12, 0, 14.5]];
+if (small) R.shadowMap.needsUpdate = true;
 const W = () => host.clientWidth || 1, H = () => host.clientHeight || 1;
 let view = 0, sel = null, hover = null, time = 0, frame = 0, last = 0, on = false;
 const ring = new T.Mesh(new T.RingGeometry(.94, 1, 4, 1, Math.PI / 4), new T.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: .9, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.add(ring);
@@ -486,7 +552,8 @@ c.addEventListener("wheel", e => { e.preventDefault(); zoom(goal.k * Math.exp(-e
 const composer = new EffectComposer(R, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
 const ao = new N8AOPass(S, cam, 1, 1); Object.assign(ao.configuration, { aoRadius: .9, distanceFalloff: .8, intensity: 2.6, aoSamples: small ? 8 : 16, denoiseSamples: small ? 4 : 8, halfRes: small, gammaCorrection: false }); composer.addPass(ao);
 composer.addPass(new OutputPass());
-function size() { const pr = Math.min(devicePixelRatio, small ? 1.5 : 2); R.setPixelRatio(pr); R.setSize(W(), H(), false); composer.setPixelRatio(pr); composer.setSize(W(), H()); wake(); }
+let low = false;
+function size() { const pr = low ? 1 : Math.min(devicePixelRatio, small ? 1.5 : 2); R.setPixelRatio(pr); R.setSize(W(), H(), false); composer.setPixelRatio(pr); composer.setSize(W(), H()); wake(); }
 
 const V = new T.Vector3();
 const screen = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) / 2 * W(), (1 - V.y) / 2 * H()]; };
@@ -498,14 +565,26 @@ function draw(t, dt) {
   movers.forEach(f => f(t));
   const p = sel || hover;
   ring.visible = !!p; if (p) { ring.position.set(p.x, .2, p.z); ring.scale.set(p.hw * .74, p.hd * .74, 1); }
-  composer.render();
+  // Máy yếu: bỏ lớp đổ bóng góc (AO), vẽ thẳng cảnh
+  if (quality) R.render(S, cam); else composer.render();
   // Báo vị trí trên màn hình để lớp chữ HTML bám theo cảnh
   let box2 = null;
   if (p) { const q = []; for (const a of [-1, 1]) for (const b of [-1, 1]) for (const y of [0, p.hh]) q.push(screen(p.x + a * p.hw / 2, y, p.z + b * p.hd / 2)); const xs = q.map(v => v[0]), ys = q.map(v => v[1]); box2 = { id: p.id, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }; }
   opts.onFrame({ zones: ZONES.map(([x, y, z]) => screen(x, y, z)), overview: view === 0 && !sel && cur.k < 1.45, focus: box2, selected: sel?.id || "" });
 }
+/** Đo tốc độ khung hình; chậm thì hạ dần chất lượng, không tăng lại để khỏi giật qua lại. */
+let quality = 0, slow = 0, count = 0;
+function measure(sec) {
+  if (quality > 1 || sec > .5) return;
+  slow += sec; if (++count < 60) return;
+  if (slow / count > (small ? 1 / 22 : 1 / 30)) { quality++; if (quality > 1) { low = true; size(); } }
+  slow = 0; count = 0;
+}
 function tick(ms) {
   if (!on) return;
+  // Điện thoại vẽ tối đa khoảng 30 khung/giây cho đỡ nóng máy
+  if (small && last && ms - last < 30 && !opts.calm()) { frame = requestAnimationFrame(tick); return; }
+  if (last && !opts.calm()) measure((ms - last) / 1000);
   const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; if (!opts.calm()) time += dt; draw(time, dt);
   // Giảm chuyển động: chỉ vẽ lại khi người dùng thao tác
   frame = opts.calm() ? 0 : requestAnimationFrame(tick);
@@ -522,6 +601,8 @@ return {
     const d = narrow ? (39 / k) * (H() / W()) * .26 / Math.sin(EL) : 0;
     Object.assign(goal, { x: sel.x + d * Math.sin(goal.az), z: sel.z + d * Math.cos(goal.az), k });
   } wake(); },
+  /** Đưa máy quay tới Hiếu hoặc Vi. */
+  look(name) { const p = (name === "vi" ? vi : hieu).g.position; sel = null; Object.assign(goal, { x: p.x, z: p.z, k: 4 }); wake(); },
   stats() { R.info.autoReset = false; R.info.reset(); R.render(S, cam); const r = { drawCalls: R.info.render.calls, triangles: R.info.render.triangles }; R.info.autoReset = true; return r; },
   dispose() { this.stop(); S.traverse(o => { o.geometry?.dispose(); [o.material].flat().forEach(x => { x?.map?.dispose(); x?.dispose(); }); }); composer.dispose(); R.dispose(); R.forceContextLoss(); },
 };

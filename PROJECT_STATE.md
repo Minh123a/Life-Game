@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.24.0 (2027-01-02): Our City nâng cấp
+- Xong: nhân vật chi tiết hơn, nhẹ hơn trên điện thoại, nền theo giao diện.
+- Chưa giải quyết: chưa thử điện thoại thật; app vẫn có hai bản Three.js.
+- Bước tiếp theo: Minh mở trên điện thoại thật, báo nếu giật.
+
 ## 3.23.0 (2027-01-02): Phần thưởng EXP và trang bị
 - Xong: mở khóa trang bị tính từ Level (`js/game/rewards.js`), không lưu thêm dữ liệu; mỗi máy nhớ cấp đã xem ở `LIFE_GAME_UI_V1`.
 - Chưa giải quyết: chưa thử điện thoại thật. Huy hiệu mới khi đạt sẽ cộng vào Power.
