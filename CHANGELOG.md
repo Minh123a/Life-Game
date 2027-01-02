@@ -1,6 +1,11 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.27.0] — 2027-01-02 · Finance nền đen
+**Added:** `css/finance-night.css`.
+**Changed:** giao diện tối của Finance: nền gần đen, thẻ viền mảnh, số chính trắng đậm cỡ lớn, dòng phụ xanh lá, đường biểu đồ xanh dương. Giao diện sáng giữ nguyên.
+**Testing:** `node --test tests/*.mjs`; Chromium 1440px và 390px bằng dữ liệu mẫu. Chưa thử điện thoại thật.
+
 ## [3.26.0] — 2027-01-02 · Finance theo bố cục dashboard
 **Added:** `css/finance-dash.css` (bố cục mới, lớp `dx-`), vòng cơ cấu `pie()` trong `finUi.js`.
 **Changed:** PRESENT, HISTORY, OVERVIEW, Tài sản & Quỹ xếp lại thành dải chỉ số, biểu đồ, bảng; bỏ tiêu đề lớn lặp tên tab; "Dự án đã xong" thu gọn.

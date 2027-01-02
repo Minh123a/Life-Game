@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.27.0 (2027-01-02): Finance nền đen
+- Xong: `css/finance-night.css`, chỉ áp dụng cho giao diện tối.
+- Chưa xong: chờ Minh xem ảnh rồi mới gộp.
+- Bước tiếp theo: gộp rồi chỉnh theo phản hồi.
+
 ## 3.26.0 (2027-01-02): Finance bố cục dashboard
 - Xong: xếp lại 4 tab Finance (`css/finance-dash.css`), không đổi dữ liệu và công thức.
 - Chưa xong: chờ Minh xem ảnh và đồng ý mới gộp; chưa thử Safari, điện thoại thật; chưa dùng Chart.js (thư viện do nhánh khác thêm).
