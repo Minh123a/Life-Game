@@ -131,7 +131,7 @@ async function load() {
     const small = Math.min(innerWidth, screen.width || innerWidth) < 760;
     scene = m.createCity(canvas, stage, { states: Object.fromEntries(data.list.map(b => [b.id, b.status])), small, calm, onPick: id => pick(id, view === 0), onFrame });
     canvas.addEventListener("webglcontextlost", () => { if (canvas.isConnected) fail("mất ngữ cảnh đồ họa"); });
-    scene.size(); scene.view(view); if (open) scene.select(open); run(); root.classList.add("cy-on");
+    scene.size(); scene.view(view); if (open) scene.select(open, view === 0); run(); root.classList.add("cy-on");
   } catch (e) { fail(e); }
   loading = false;
 }

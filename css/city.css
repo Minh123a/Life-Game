@@ -34,5 +34,5 @@
 .cy-zone{font-size:10.5px;padding:5px 9px}.cy-zone small{display:none}
 .cy-card{left:8px!important;right:8px;top:auto!important;bottom:58px;width:auto;max-height:62%}
 .cy-list{left:8px;right:8px;width:auto;top:8px}
-.cy-nav{bottom:8px;left:8px;transform:none;max-width:calc(100% - 66px)}.cy-nav button{padding:8px 9px;font-size:11px}
+.cy-nav{bottom:8px;left:8px;transform:none;max-width:calc(100% - 66px)}.cy-nav button{padding:8px 6px;font-size:10.5px}
 }
