@@ -1,11 +1,31 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
-## [3.27.0] — 2027-01-02 · Kế hoạch trong Career và trang Cài đặt
+## [3.31.0] — 2027-01-02 · Kế hoạch trong Career và trang Cài đặt
 **Added:** `js/career/planCalc.js`, `js/career/planView.js`, `js/settings/settingsView.js`, `tests/plan.test.mjs`; dữ liệu `modules.career.{tasks,blocks,focus,weeks}` (đồng bộ qua `life`).
 **Changed:** Career có 6 tab (lộ trình giữ nguyên); menu có thêm Settings.
 **Notes:** tính năng tham khảo TimeFlow, tự viết lại vì repo đó không có license. Cỡ chữ, hình nền chỉ lưu trên từng máy. Nhắc giờ chỉ chạy khi app đang mở.
 **Testing:** `node --test tests/*.mjs` (105 đạt); Chromium 1360px và 390px. Chưa thử điện thoại thật.
+
+## [3.30.0] — 2027-01-02 · Finance gọn thêm
+**Changed:** dải số một khung; phần thu gọn thành danh sách; Quỹ 1, Quỹ 2 bấm "Chi tiết" mới thấy Đã chi, Tổng, Hiếu, Vi; nút xanh Finance đậm hơn (#2563eb); nút Đóng quỹ ở PRESENT chuyển vào mục Đóng quỹ; bỏ nút Đăng nhập lặp khi chưa đăng nhập.
+**Files Changed:** `finPresent.js`, `finBoard.js`, `finWealth.js`, `finView.js`, `finCloudUi.js`, `finance-night.css`, `version.js`.
+**Notes:** không đổi dữ liệu, công thức, tab, đường dẫn.
+
+## [3.29.0] — 2027-01-02 · Finance gọn hơn
+**Changed:** PRESENT gập Ngân sách, Đóng quỹ; Tài sản & Quỹ gập Đầu tư, Dự kiến 3 tháng, Mục tiêu, Nợ (dòng tiêu đề giữ một con số); bỏ dòng "Khai báo số dư" và ô Thu/Chi/Còn lại bị lặp; ẩn biểu đồ tài sản khi chưa có số liệu.
+**Files Changed:** `finPresent.js`, `finBoard.js`, `finWealth.js`, `finance-night.css`, `version.js`.
+**Notes:** không đổi dữ liệu, công thức, tab, đường dẫn. Ghép trên nền 3.28.0.
+
+## [3.28.0] — 2027-01-02 · Finance nền đen
+**Added:** `css/finance-night.css`.
+**Changed:** giao diện tối của Finance: nền gần đen, thẻ viền mảnh, số chính trắng đậm cỡ lớn, dòng phụ xanh lá, đường biểu đồ xanh dương. Giao diện sáng giữ nguyên.
+**Testing:** `node --test tests/*.mjs`; Chromium 1440px và 390px bằng dữ liệu mẫu. Chưa thử điện thoại thật.
+
+## 3.27.0 (2027-01-02)
+- Added: nhân vật 3D chiến giáp cho Hiếu và Vi ở trang Character (xoay được), mẫu Microsoft Rocketbox (MIT) trong assets/hero/.
+- Removed: video/ảnh nhân vật cũ ở trang Character (Dashboard vẫn dùng ảnh).
+- Testing: `node --test tests/*.mjs`, Chromium cỡ máy tính và điện thoại. Chưa thử điện thoại thật.
 
 ## [3.26.0] — 2027-01-02 · Finance theo bố cục dashboard
 **Added:** `css/finance-dash.css` (bố cục mới, lớp `dx-`), vòng cơ cấu `pie()` trong `finUi.js`.

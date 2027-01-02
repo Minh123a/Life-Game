@@ -27,7 +27,7 @@ function strip(w) {
 /** Tài sản đang ở đâu: vòng cơ cấu theo loại. */
 function where(f, w) {
   const parts = byKind(f, w), tot = sum(parts, p => Math.max(0, p[2])) || 1;
-  return card("Tài sản đang ở đâu", parts.length ? `<div class="dx-where">${pie(parts.map(p => [KIND_COLORS[p[0]], p[2]]))}<div class="bd-kinds">${parts.map(p => `<div><i class="fx-dot" style="background:${KIND_COLORS[p[0]]}"></i><span>${p[1]}</span><small>${Math.round(Math.max(0, p[2]) / tot * 100)}%</small>${num(vnd(p[2]), { t: "own", c: p[3] }, p[2] < 0 ? "fhv-neg" : "")}</div>`).join("")}</div></div>` : empty("Chưa khai báo tài sản nào.", w.known ? "" : openBtn("wealth", "", "Khai báo", "sm pri")));
+  return parts.length ? card("Tài sản đang ở đâu", `<div class="dx-where">${pie(parts.map(p => [KIND_COLORS[p[0]], p[2]]))}<div class="bd-kinds">${parts.map(p => `<div><i class="fx-dot" style="background:${KIND_COLORS[p[0]]}"></i><span>${p[1]}</span><small>${Math.round(Math.max(0, p[2]) / tot * 100)}%</small>${num(vnd(p[2]), { t: "own", c: p[3] }, p[2] < 0 ? "fhv-neg" : "")}</div>`).join("")}</div></div>`) : "";
 }
 function fundChart(f, w) {
   const a = f.funds.filter(isOpen).map(x => ({ x, v: fundBalance(f, x) })).filter(o => Math.round(o.v)).sort((p, q) => q.v - p.v), max = Math.max(1, ...a.map(o => o.v));
@@ -35,7 +35,7 @@ function fundChart(f, w) {
 }
 /** Đường tài sản ròng qua các ngày đã lưu (netLog). Rê chuột hoặc chạm vào điểm để xem số. */
 function trend(f) {
-  const a = (f.netLog || []).slice(-60); if (a.length < 2) return card("Biến động tài sản", empty("App lưu lại tổng tài sản mỗi ngày bạn mở Finance. Từ ngày thứ hai sẽ có biểu đồ."));
+  const a = (f.netLog || []).slice(-60); if (a.length < 2) return ""; // chưa đủ hai ngày thì chưa có gì để vẽ
   const v = a.map(o => o.t - o.n), day = o => Date.parse(o.d), t0 = day(a[0]), span = day(a.at(-1)) - t0 || 1, lo = Math.min(...v), hi = Math.max(...v), gap = hi - lo || 1, W = 600, H = 120;
   const x = i => 10 + (day(a[i]) - t0) / span * (W - 20), y = k => 10 + (hi - k) / gap * (H - 20), d = v.at(-1) - v[0];
   return card("Biến động tài sản", `<div class="fx-run"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${v.map((k, i) => `${x(i)},${y(k)}`).join(" ")}"/></svg>
@@ -43,6 +43,8 @@ function trend(f) {
     <div class="fx-line"><span>Tài sản ròng từ ${fmtDateVN(a[0].d)}</span><b class="${d < 0 ? "fhv-neg" : "fhv-pos"}">${d > 0 ? "+" : ""}${vnd(d)}</b></div>`);
 }
 export function renderWealth() {
-  const f = state.finance, w = wealth(f), A = assetParts();
-  return `<div class="fd pm dx-money">${A.alerts}${strip(w)}<div class="dx-one-two">${where(f, w)}${trend(f)}</div>${renderBoard(f)}${fold(moneyUi.open, "bd_save", "So sánh lãi gửi tiết kiệm", "", savingCalc)}${fold(moneyUi.open, "bd_chart", "Tiền trong quỹ, của ai", "", () => `<div class="pm-two"><div class="pm-col">${fundChart(f, w)}</div><div class="pm-col">${A.people}</div></div>`)}</div>`;
+  const f = state.finance, w = wealth(f), A = assetParts(), charts = [where(f, w), trend(f)].filter(Boolean);
+  // Hai phần thu gọn cuối nằm chung danh sách với "Dự án đã xong".
+  const extra = `${fold(moneyUi.open, "bd_save", "So sánh lãi gửi tiết kiệm", "", savingCalc)}${fold(moneyUi.open, "bd_chart", "Tiền trong quỹ, của ai", "", () => `<div class="pm-two"><div class="pm-col">${fundChart(f, w)}</div><div class="pm-col">${A.people}</div></div>`)}`;
+  return `<div class="fd pm dx-money">${A.alerts}${strip(w)}${charts.length > 1 ? `<div class="dx-one-two">${charts.join("")}</div>` : charts.join("")}${renderBoard(f, extra)}</div>`;
 }

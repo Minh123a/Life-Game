@@ -1,8 +1,27 @@
 # PROJECT_STATE — LIFE GAME
 
-## 3.27.0 (2027-01-02): Kế hoạch Career và Cài đặt
+## 3.31.0 (2027-01-02): Kế hoạch Career và Cài đặt
 - Xong: 5 tab kế hoạch trong Career, trang Settings.
 - Chưa giải quyết: chưa có tiếng Anh; việc xong và Pomodoro chưa cộng EXP; việc của Career tách riêng với Goals; chưa thử điện thoại thật.
+- Bước tiếp theo: Minh đã duyệt đưa lên trang thật (2027-01-02); thử trên điện thoại thật.
+
+## 3.30.0 (2027-01-02): Finance gọn thêm
+- Xong: 6 chỗ gọn Minh đã chọn (soi bằng evon:ui-ux).
+- Chưa giải quyết: chưa thử điện thoại thật, Safari, dữ liệu thật, trạng thái đã đăng nhập. HISTORY, OVERVIEW chưa đổi.
+- Bước tiếp theo: Minh đồng ý thì gộp lên trang thật.
+
+## 3.29.0 (2027-01-02): Finance gọn hơn
+- Xong: gập bớt PRESENT và Tài sản & Quỹ, bỏ phần lặp.
+- Chưa giải quyết: chưa thử điện thoại thật, Safari, dữ liệu thật. HISTORY, OVERVIEW chưa đổi.
+- Bước tiếp theo: Minh đã duyệt đưa lên trang thật (2027-01-02); thử trên điện thoại thật và chỉnh theo phản hồi.
+
+## 3.28.0 (2027-01-02): Finance nền đen
+- Xong: `css/finance-night.css`, chỉ áp dụng cho giao diện tối.
+- Đã duyệt đưa lên cùng 3.29.0.
+
+## 3.27.0 (2027-01-02): Nhân vật 3D
+- Xong: `js/game/hero3d.js`, `js/game/heroLobby.js`, `assets/hero/*.glb` (khoảng 6 MB, chỉ tải khi mở Character).
+- Chưa giải quyết: cấp và EXP dùng chung cho hai người; giáp dựng bằng hình khối; chưa thử điện thoại thật.
 - Bước tiếp theo: Minh xem ảnh rồi gộp.
 
 ## 3.26.0 (2027-01-02): Finance bố cục dashboard
