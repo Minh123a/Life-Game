@@ -1,6 +1,9 @@
 import { MODULES, EXP_PER_LEVEL, EXP_PER_MOD_LEVEL, ATTRS, POWER, STATUS, RANKS } from "./data.js";
-import { state, charLevel, charExp, modLevel, questsDone, attrs, badges, rank, status, power, achPoints, streak, todayExp } from "./store.js";
+import { state, charLevel, charExp, modLevel, questsDone, attrs, badges, rank, status, power, achPoints, streak, todayExp, expEvents } from "./store.js";
 import { renderGoalsPlanner } from "./goals/goalsView.js";
+import { eventText } from "./game/expData.js";
+import { tier, SLOTS } from "./game/rewards.js";
+import { gearPanel, rewardTrack, levelUpBanner } from "./game/rewardsView.js";
 import { renderHealth } from "./health/healthView.js";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -33,11 +36,12 @@ const form = (inner, a, m = "") => `<div class="form">${inner}<button class="btn
 export function renderCharacter() {
   const c = state.character, lv = charLevel(), ex = charExp(), b = badges(), got = b.filter(x => x.got);
   const rk = rank(), st = status(), A = attrs(), P = Math.round(st.prog * 100);
-  const SLOTS = ["Weapon", "Armor", "Accessory"], eq = c.equipment.map((e, i) => ({ ...e, i }));
+  const log = expEvents().filter(h => h.date).slice(0, 15), eq = c.equipment.map((e, i) => ({ ...e, i }));
   const it = e => `<div class="li"><span>${esc(e.name)}</span>${del("equipment", e.i)}</div>`;
   const stat = (label, val, r, cls) => `<div class="srow"><span>${label}</span><b>${val}</b></div><div class="bar ${cls}"><i style="width:${Math.round(r * 100)}%"></i></div>`;
   return `
   <h1>CHARACTER — Nhân vật</h1><div class="mute">Mọi chỉ số được tính từ dữ liệu thật của các module (xem "Cách tính" bên dưới).</div>
+  <div style="margin-top:14px">${levelUpBanner(lv)}${gearPanel(lv)}</div>
   <div class="stage">
     <div class="col">
       <div class="panel"><h3>Hero Profile</h3>
@@ -52,7 +56,7 @@ export function renderCharacter() {
         <div class="srow" style="margin-top:12px"><span>🏆 Điểm thành tựu</span><b>${achPoints()}</b></div>
       </div>
     </div>
-    <div class="art">
+    <div class="art gt${tier(lv)}">
       <div class="fallback"${c.videoUrl || charImgs(c).length ? " hidden" : ""}>${esc(c.avatar)}</div>
       ${charMedia(c)}
       <div class="fcap"><div class="ring"><b>${lv}</b><small>LVL</small></div><div><b style="font-size:20px;font-family:Georgia,serif">${esc(c.name)}</b><div class="mute">${esc(c.chapter)}</div></div></div>
@@ -61,10 +65,9 @@ export function renderCharacter() {
       <div class="panel"><h3>Attributes</h3>
         ${A.map(a => `<div class="arow"><span><span class="chip">${a.key}</span> ${a.name}</span>${bar(a.value * 5)}<b>${a.value}</b></div>`).join("")}
       </div>
-      <div class="panel"><h3>Weapon &amp; Gear</h3>
-        ${SLOTS.map(s => `<div class="mute" style="margin-top:8px">${s}</div>${eq.filter(e => e.slot === s).map(it).join("") || `<div class="mute lock">— trống —</div>`}`).join("")}
-        ${eq.some(e => !SLOTS.includes(e.slot)) ? `<div class="mute" style="margin-top:8px">Khác</div>${eq.filter(e => !SLOTS.includes(e.slot)).map(it).join("")}` : ""}
-        ${form(`<select id="eq-s" class="in" style="max-width:110px">${SLOTS.map(s => `<option>${s}</option>`).join("")}</select><input id="eq-n" class="in" placeholder="Tên trang bị"/>`, "addGear")}
+      <div class="panel"><h3>Đồ tự thêm</h3>
+        ${eq.map(e => `<div class="li"><span>${esc(e.name)} <span class="mute">${esc(SLOTS.find(s => s[0] === e.slot)?.[1] || e.slot || "")}</span></span>${del("equipment", e.i)}</div>`).join("") || `<p class="mute">Ghi đồ ngoài đời của bạn ở đây.</p>`}
+        ${form(`<select id="eq-s" class="in" style="max-width:110px">${SLOTS.map(([s, l]) => `<option value="${s}">${l}</option>`).join("")}</select><input id="eq-n" class="in" placeholder="Tên trang bị"/>`, "addGear")}
       </div>
       <div class="panel"><h3>Skills</h3>
         ${c.skills.map((s, i) => `<div class="li"><span>${esc(s.name)}</span><span><span class="badge">${esc(s.level)}</span> ${del("skills", i)}</span></div>`).join("") || `<p class="mute">Chưa có kỹ năng.</p>`}
@@ -72,12 +75,14 @@ export function renderCharacter() {
       </div>
     </div>
   </div>
+  <div class="panel"><h3>Lộ trình phần thưởng</h3>${rewardTrack(lv)}</div>
   <div class="grid">
     <div class="panel"><h3>Achievements (${got.length}/${b.length})</h3>
-      ${b.map(x => `<div class="li ${x.got ? "" : "lock"}"><span>${x.got ? "🏆" : "🔒"} ${x.name} <span class="mute">${x.desc}</span></span><span class="badge">+${x.pts}</span></div>`).join("")}
+      ${[...got.slice(-3), ...nearest(b)].slice(0, 6).map(x => `<div class="li ${x.got ? "" : "lock"}"><span>${x.got ? "🏆" : "🔒"} ${x.name} <span class="mute">${x.desc}${x.got ? "" : ` · ${x.count}/${x.n}`}</span></span><span class="badge">+${x.pts}</span></div>`).join("")}
+      <a class="ds-more" data-a="nav" data-n="achievement" style="display:inline-block;margin-top:10px;cursor:pointer">Xem tất cả</a>
     </div>
     <div class="panel"><h3>Lịch sử phát triển</h3>
-      ${state.history.slice(0, 15).map(h => `<div class="li"><span><span class="mute">${esc(h.date)}</span> ${esc(h.text)}</span>${h.exp ? `<span class="badge">+${h.exp} EXP</span>` : ""}</div>`).join("") || `<p class="mute">Hoàn thành quest để ghi lịch sử.</p>`}
+      ${log.map(h => `<div class="li"><span><span class="mute">${esc(h.date)}</span> ${esc(eventText(h))}</span><span class="badge">+${h.exp} EXP</span></div>`).join("") || `<p class="mute">Ghi một việc ở bất kỳ mục nào để có lịch sử.</p>`}
     </div>
   </div>
   <div class="panel"><h3>Hồ sơ &amp; ảnh nhân vật</h3>
@@ -125,10 +130,15 @@ export function renderModule(id, bare) {
   <div class="panel">${body}</div>`}`;
 }
 
+// huy hiệu chưa đạt, gần xong nhất đứng đầu
+const nearest = list => list.filter(x => !x.got).sort((a, b) => b.count / b.n - a.count / a.n);
+
 export function renderAchievement() {
-  const b = badges();
-  return `<h1>🏆 ACHIEVEMENT — Thành tựu</h1><div class="mute">${b.filter(x => x.got).length}/${b.length} huy hiệu · ${questsDone()} quest đã hoàn thành</div>
-  <div class="grid" style="margin-top:14px">${b.map(x => `<div class="panel ${x.got ? "" : "lock"}" style="margin:0"><h3>${x.got ? "🏆" : "🔒"} ${x.name}</h3><div class="mute">${x.desc}</div><div style="margin-top:8px"><span class="arc-badge ${x.got ? "ok" : ""}">${x.got ? "Đã đạt" : "Chưa đạt"}</span></div></div>`).join("")}</div>`;
+  const b = badges(), got = b.filter(x => x.got);
+  const card = x => `<div class="panel" style="margin:0"><h3>${x.got ? "🏆" : "🔒"} ${x.name}</h3><div class="mute">${x.desc} · +${x.pts} điểm</div><div class="bar ach-bar" role="progressbar" aria-valuenow="${x.count}" aria-valuemax="${x.n}"><i style="width:${x.count / x.n * 100}%"></i></div><span class="arc-badge ${x.got ? "ok" : ""}">${x.got ? "Đã đạt" : `${x.count}/${x.n}`}</span></div>`;
+  const group = (title, list) => list.length ? `<h3 style="margin-top:18px">${title} (${list.length})</h3><div class="grid">${list.map(card).join("")}</div>` : "";
+  return `<h1>🏆 ACHIEVEMENT — Thành tựu</h1><div class="mute">${got.length}/${b.length} huy hiệu · ${achPoints()} điểm · ${questsDone()} quest đã hoàn thành</div>
+  ${group("Đang theo đuổi", nearest(b))}${group("Đã đạt", got)}`;
 }
 
 export function renderDashboard() {

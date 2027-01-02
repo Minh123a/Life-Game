@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## 3.23.0 (2027-01-02)
+- Added: trang bị tự đổi theo Level (18 món), lộ trình phần thưởng, thông báo lên cấp, 6 huy hiệu mới, thanh tiến độ cho từng huy hiệu.
+- Changed: lịch sử trên Dashboard và Character gồm cả EXP từ hoạt động; mục đồ tự nhập đổi tên thành "Đồ tự thêm".
+- Fixed: khung nhân vật ở Character bị hẹp và hình quá nhỏ.
+- Files Changed: js/game/rewards.js, js/game/rewardsView.js, js/game/idleView.js, js/views.js, js/ui/home.js, js/store.js, js/data.js, css/game.css.
+- Testing: `node --test tests/*.mjs`, ảnh chụp Chromium ở cỡ máy tính và điện thoại. Chưa thử trên điện thoại thật.
+
 ## 3.21.0 (2027-01-02)
 - Nền tối đồng bộ cho mọi trang, mặc định là nền tối.
 - Thành phần dùng chung: thanh tiến độ, nhãn, chữ lấp lánh, nút đổi sáng/tối.
