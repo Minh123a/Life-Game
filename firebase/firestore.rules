@@ -24,7 +24,7 @@ service cloud.firestore {
       match /{col}/{id} {
         function known() {
           return col in ['accounts', 'assets', 'debts', 'budgets', 'historyTx', 'forecasts', 'wishlist', 'funds', 'fundLogs', 'settings',
-                         'life']; // 'life': các mục ngoài Finance
+                         'life', 'media']; // 'life': các mục ngoài Finance, 'media': ảnh và video cắt nhỏ
         }
         allow read: if known() && isMember();
         allow create: if known() && isMember() && shape(request.resource.data) && signed(request.resource.data)

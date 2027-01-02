@@ -3,6 +3,7 @@ import { state, save, refresh, health, afterSave, defaultState } from "../store.
 import { cloud, onSession, login, logout } from "../finance/finCloud.js";
 import { FAMILY } from "../cloud/fireConfig.js";
 import { download } from "../backup.js";
+import { media, pokeMedia } from "./mediaCloud.js";
 import { esc } from "../views.js";
 import { COL, ensureIds, split, plan, apply } from "./lifePlan.js";
 
@@ -83,7 +84,8 @@ export function lifeModal() {
   return `<div class="lg-modal" data-a="lcClose"><div class="lg-box lg-cloudbox" data-a="noop"><div class="lg-top"><h3>Dữ liệu chung của Hiếu và Vi</h3><button class="btn" data-a="lcClose">Đóng</button></div>
     <p>${signed ? `Đang đăng nhập: <b>${esc(s.me)}</b> (${esc(cloud.email)})` : esc(cloud.message || "Đăng nhập Gmail của Hiếu hoặc Vi để hai máy dùng chung dữ liệu.")}</p>
     ${life.message ? `<p>${esc(life.message)}</p>` : ""}
-    <p class="mute">Ảnh và video vẫn chỉ nằm trên máy đã thêm. Finance có phần đối chiếu riêng trong tab Finance.</p>
+    <p class="mute">Ảnh được gửi lên kho chung (bản nén nếu ảnh lớn), video tối đa 15 MB. Finance có phần đối chiếu riêng trong tab Finance.</p>
+    ${media.waiting ? `<p>Đang gửi ảnh, video: còn ${media.waiting} tệp.</p>` : ""}${media.big ? `<p>${media.big} tệp quá lớn nên chỉ nằm trên máy này.</p>` : ""}${media.error ? `<p>${esc(media.error)}</p>` : ""}
     ${lost ? `<p>Có ${lost} dòng hai máy sửa khác nhau. App giữ bản trên kho chung, bản của máy này được cất lại.</p><button class="btn" data-a="lcLost">Tải các bản đã cất</button>` : ""}
     <p>${signed ? `<button class="btn" data-a="lcRetry">Đồng bộ lại</button> <button class="btn" data-a="lcLogout">Đăng xuất</button>` : `<button class="btn" data-a="lcLogin">Đăng nhập bằng Google</button>`}</p></div></div>`;
 }
@@ -92,7 +94,7 @@ export function lifeAction(a) {
   else if (a === "lcClose") life.open = false;
   else if (a === "lcLogin") { login(); return "done"; }
   else if (a === "lcLogout") { logout(); life.open = false; }
-  else if (a === "lcRetry") { s && start(s); }
+  else if (a === "lcRetry") { s && start(s); pokeMedia(0); }
   else if (a === "lcLost") { download("life-game-ban-da-cat.json", localStorage.getItem(LOST) || "[]"); return "done"; }
   else return false;
   return true;

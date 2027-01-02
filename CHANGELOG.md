@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## Ảnh, video dùng chung hai máy (2027-01-02)
+**Added:** `js/life/mediaCloud.js`, `js/life/mediaPlan.js`, `tests/mediaPlan.test.mjs`; kho `families/nha/media` (tệp cắt thành phần 700 KB).
+**Changed:** `firestore.rules` thêm `media`; `js/vendor/firebase.js` gộp lại (vẫn 12.19.0) để có `Bytes`.
+**Cần làm tay:** dán lại Rules vào Firebase rồi Publish.
+**Notes:** ảnh lớn hơn 600 KB gửi bản 1600px, bản gốc ở lại máy đã thêm. Video trên 15 MB và GIF trên 8 MB không gửi. Kho miễn phí 1 GB dùng chung với Finance. Xóa ảnh thì xóa cả trên kho.
+**Testing:** `node --test tests/*.mjs` (98 đạt); Firebase giả lập, hai trình duyệt: ảnh, video 2 MB sang máy kia, xóa thì kho trống. Chưa thử Gmail thật và điện thoại.
+
 ## 3.21.0 (2027-01-02)
 - Nền tối đồng bộ cho mọi trang, mặc định là nền tối.
 - Thành phần dùng chung: thanh tiến độ, nhãn, chữ lấp lánh, nút đổi sáng/tối.
