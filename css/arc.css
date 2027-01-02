@@ -29,3 +29,41 @@ html.arc-rise::view-transition-new(root){animation:arc-rise .55s var(--arc-ease)
 
 @media (prefers-reduced-motion:reduce){:is(.bar>i,.progress-fill,.bd-meter>i,.arc-progress>i,.arc-shimmer,.cy-load,.sk-load){animation:none}}
 html[data-theme] .rpg-xp .arc-shimmer{background-image:linear-gradient(100deg,#b9b3d9 30%,#fff 50%,#b9b3d9 70%)}
+
+/* ===== Nhóm 2: Dashboard ===== */
+.arc-strip{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.arc-count,.arc-gauge{flex:1;min-width:150px;border:1px solid var(--ds-border);background:var(--ds-card);border-radius:18px;padding:14px 18px}
+.arc-count{display:flex;flex-direction:column;justify-content:center}.arc-count b{font-size:28px;letter-spacing:-.02em}.arc-count small,.arc-gauge small{color:var(--ds-muted)}
+.arc-gauge{display:flex;flex-direction:column;align-items:center}.arc-gauge svg{width:110px}.arc-gauge path{fill:none;stroke:rgba(127,127,145,.25);stroke-width:9;stroke-linecap:round}.arc-gauge path.on{stroke:#34c77b}.arc-gauge b{margin-top:-20px;font-size:18px}
+.arc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5a23a}.arc-dot.ok{background:#34c77b}.arc-dot.wait{animation:arc-pulse 1.8s ease-out infinite}
+@keyframes arc-pulse{0%{box-shadow:0 0 0 0 rgba(229,162,58,.55)}100%{box-shadow:0 0 0 8px rgba(229,162,58,0)}}
+
+/* ===== Nhóm 3: Finance ===== */
+.arc-slot{display:inline-block;animation:arc-roll .45s var(--arc-ease) backwards}
+@keyframes arc-roll{from{transform:translateY(.7em);opacity:0}}
+.arc-metric{display:block;width:100%}.arc-metric.c-in{color:#1fa463}.arc-metric.c-out{color:#ee5a6c}
+.arc-spark{width:100%;height:32px}.arc-spark polyline{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.arc-donut{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.arc-donut>div{position:relative;width:150px;flex:none}.arc-donut circle{fill:none;stroke-width:5}
+.arc-donut>div span{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:14px}
+.arc-donut ul{flex:1;min-width:180px;list-style:none;margin:0;padding:0}.arc-donut li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}.arc-donut li i{width:9px;height:9px;border-radius:3px}.arc-donut li b{margin-left:auto}
+.arc-usage{margin:-4px 0 8px}
+.arc-track{display:grid;grid-auto-flow:column;grid-auto-columns:min(320px,85%);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.arc-track>*{scroll-snap-align:start}
+.arc-nav{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}.arc-nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,145,.35);background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.arc-save{display:grid;gap:14px}.arc-slider{width:100%;accent-color:#5b7cfa}
+.arc-toggle{display:inline-flex;justify-self:start;gap:4px;padding:4px;border-radius:99px;background:rgba(127,127,145,.16);flex-wrap:wrap}
+.arc-toggle button{border:0;background:transparent;color:inherit;border-radius:99px;padding:7px 14px;font-size:13.5px;cursor:pointer;transition:background .25s var(--arc-ease)}.arc-toggle button.on{background:#3b5bdb;color:#fff}
+.arc-terms{display:grid;gap:8px}.arc-terms label{display:grid;grid-template-columns:1fr auto minmax(110px,auto);gap:12px;align-items:center;font-size:14px}.arc-terms b{text-align:right;font-size:16px}
+.fhv .arc-rate input{width:64px;background:transparent;color:inherit;margin-right:4px;padding:6px 8px;border-radius:8px;border:1px solid rgba(127,127,145,.4);text-align:right}
+@media (max-width:480px){.arc-terms label{grid-template-columns:1fr auto}.arc-terms b{grid-column:1/-1}}
+/* toggle-group: nhóm nút lọc bo tròn */
+.fhv .fx-seg{border-radius:99px;padding:3px;gap:3px}.fhv .fx-seg button{border:0;border-radius:99px;transition:background .25s var(--arc-ease)}
+
+/* ===== Nhóm 4: Knowledge ===== */
+.arc-drop{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px;padding:18px;border:2px dashed rgba(127,127,145,.4);border-radius:16px;cursor:pointer;transition:border-color .2s,background .2s;text-align:center}
+.arc-drop small{opacity:.7}.arc-drop:hover,.arc-drop.over,.arc-drop:focus-visible{border-color:#5b7cfa;background:rgba(91,124,250,.08)}
+.arc-pages{display:flex;justify-content:center;gap:6px;margin-top:16px;flex-wrap:wrap}.arc-pages[hidden]{display:none}.kn .arc-pages button{min-width:38px}.kn .arc-pages button.on{background:#3b5bdb;border-color:#3b5bdb;color:#fff}
+.arc-more summary{cursor:pointer;list-style:none}.arc-more[open] summary{font-size:0}.arc-more[open] summary::after{content:"Thu gọn";font-size:13px;text-decoration:underline}
+.kn-card blockquote{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.kn-card[hidden]{display:none}
+/* scroll-area: thanh cuộn mảnh cho mọi vùng cuộn */
+*{scrollbar-width:thin;scrollbar-color:rgba(127,127,145,.4) transparent}

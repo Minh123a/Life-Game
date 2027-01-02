@@ -2,7 +2,7 @@
 
 ## 3.21.0 (2027-01-02): Nền tối và thành phần kiểu Arc UI (nhóm 1)
 - Xong: `css/theme-dark.css` sinh bằng `python3 tools/gen_dark.py` (chạy lại sau khi sửa CSS các mục), `css/arc.css`, `js/ui/arc.js`.
-- Chưa xong: nhóm 2 Dashboard, nhóm 3 Finance, nhóm 4 Knowledge. Chưa thử điện thoại thật.
+- Xong cả nhóm Dashboard, Finance, Knowledge (`finSavingCalc.js` là máy tính thử, không ghi dữ liệu Finance). Chưa giải quyết: chưa thử điện thoại thật; PR 31 đổi bố cục Finance nên sẽ cần ghép tay.
 - Bước tiếp theo: Minh xem ảnh rồi gộp.
 
 ## 3.20.0 (2027-01-02): Our City

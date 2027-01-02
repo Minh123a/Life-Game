@@ -6,6 +6,7 @@ import { accountBalance, assetValue, fundBalance, isOpen, isSaving, kindOf, read
 import { assetParts } from "./finAssets.js";
 import { renderBoard } from "./finBoard.js";
 import { moneyUi } from "./finMoney.js";
+import { savingCalc } from "./finSavingCalc.js";
 import { bar, card, empty, fold, num, openBtn } from "./finUi.js";
 
 /** Link và nút cũ (#finance/assets, #finance/funds, …) đều mở trang tổng quát. */
@@ -43,5 +44,5 @@ function trend(f) {
 }
 export function renderWealth() {
   const f = state.finance, w = wealth(f), A = assetParts();
-  return `<div class="fd pm">${A.alerts}${hero(f, w)}${renderBoard(f)}${fold(moneyUi.open, "bd_chart", "Biểu đồ", "", () => `<div class="pm-two"><div class="pm-col">${fundChart(f, w)}</div><div class="pm-col">${A.people}</div></div>${trend(f)}`)}</div>`;
+  return `<div class="fd pm">${A.alerts}${hero(f, w)}${renderBoard(f)}${fold(moneyUi.open, "bd_save", "So sánh lãi gửi tiết kiệm", "", savingCalc)}${fold(moneyUi.open, "bd_chart", "Biểu đồ", "", () => `<div class="pm-two"><div class="pm-col">${fundChart(f, w)}</div><div class="pm-col">${A.people}</div></div>${trend(f)}`)}</div>`;
 }

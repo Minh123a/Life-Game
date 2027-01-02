@@ -3,6 +3,7 @@ import { state, charLevel, charExp, rank, streak, todayExp, expEvents, idleChest
 import { EXP_PER_LEVEL } from "../data.js";
 import { esc } from "../views.js";
 import { RULES, dayKey } from "./expData.js";
+import { nextTet, gauge } from "../ui/arc.js";
 
 const STAT = { STR: ["🗡️", "Sức mạnh"], INT: ["📘", "Trí tuệ"], VIT: ["💜", "Thể chất"], AGI: ["⚡", "Nhanh nhẹn"], WIS: ["✴️", "Trí khôn"] };
 
@@ -30,7 +31,9 @@ export function renderStage() {
   const ev = expEvents(), gained = todayExp();
   const recent = ev.filter(e => e.date === today).slice(0, 3);
   const pops = recent.map((e, i) => `<i class="ig-pop" style="--i:${i}">+${e.exp} EXP</i>`).join("");
-  return `${heroCard(c, lv, ex)}<section class="panel hero2 sky-hero ig">
+  const tet = nextTet(), doneN = DAILY.filter(([rule]) => ev.some(e => e.rule === rule && e.date === today)).length;
+  const strip = `<div class="arc-strip">${tet ? `<div class="arc-count"><small>Tết Âm lịch ${tet.name}</small><b>${tet.days ? `còn ${tet.days} ngày` : "Hôm nay!"}</b><small>${tet.date.split("-").reverse().join("/")}</small></div>` : ""}${gauge(doneN, DAILY.length, "Việc hôm nay")}</div>`;
+  return `${heroCard(c, lv, ex)}${strip}<section class="panel hero2 sky-hero ig">
     <div id="sky-bg-slot"></div>
     <small class="ig-today">Hôm nay +${gained} EXP · 🔥 ${streak()} ngày</small>
     <div class="ig-road" aria-hidden="true">
@@ -46,6 +49,6 @@ export function renderStage() {
     <div id="sky-info-slot"></div>
   </section>
   <div class="ig-daily">${DAILY.map(([rule, nav, icon]) => { const done = ev.some(e => e.rule === rule && e.date === today);
-    return `<button type="button" class="ig-q ${done ? "is-done" : ""}" data-a="nav" data-n="${nav}"><span>${done ? "✅" : icon}</span><b>${RULES[rule].label}</b><small>+${RULES[rule].exp}</small></button>`; }).join("")}</div>
+    return `<button type="button" class="ig-q ${done ? "is-done" : ""}" data-a="nav" data-n="${nav}"><span>${done ? "✅" : icon}</span><b>${RULES[rule].label}</b><i class="arc-dot ${done ? "ok" : "wait"}" aria-hidden="true"></i><small>+${RULES[rule].exp}</small></button>`; }).join("")}</div>
   <details class="ig-rules"><summary>Cách nhận EXP</summary><p>${Object.values(RULES).map(r => `${r.label} +${r.exp}${r.cap === Infinity ? "" : ` (tối đa ${r.cap} lần/ngày)`}`).join(" · ")}. Quest và việc trong Goals giữ điểm như cũ. Rương tích tối đa 24 giờ, mỗi mảng có hoạt động trong 7 ngày góp 0,25 EXP mỗi giờ. Mỗi ${EXP_PER_LEVEL} EXP lên 1 cấp.</p></details>`;
 }

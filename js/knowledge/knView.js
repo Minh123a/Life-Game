@@ -7,7 +7,8 @@ import { TYPES, parseInput, listItems, titleOf, youtubeId, isFacebook, safeUrl, 
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mod = () => state.modules.knowledge;
-const ui = { filter: "all", search: "", more: false, open: "" };
+const ui = { filter: "all", search: "", more: false, open: "", page: 1 };
+const PER_PAGE = 12;
 const newId = () => `k_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const find = key => listItems(mod()).find(x => x.key === key);
 
@@ -30,7 +31,7 @@ function card({ key, item: x }) {
 function extras() {
   const d = mod();
   const quests = d.quests.map((q, i) => `<div class="kn-li"><label><input type="checkbox" ${q.done ? "checked" : ""} data-a="toggle" data-m="knowledge" data-i="${i}"> <span class="${q.done ? "done" : ""}">${esc(q.title)}</span></label><span>+${q.exp} EXP <button type="button" class="kn-x" data-a="del" data-k="quests" data-i="${i}" data-m="knowledge" aria-label="Xóa">✕</button></span></div>`).join("");
-  const notes = d.notes.map((n, i) => `<div class="kn-li"><span><small>${esc(n.date)}</small> ${esc(n.text)}</span><button type="button" class="kn-x" data-a="del" data-k="notes" data-i="${i}" data-m="knowledge" aria-label="Xóa">✕</button></div>`).join("");
+  const notes = d.notes.map((n, i) => `<div class="kn-li"><span><small>${esc(n.date)}</small> ${String(n.text).length > 140 ? `<details class="arc-more"><summary>${esc(String(n.text).slice(0, 120))}… <u>Xem thêm</u></summary>${esc(n.text)}</details>` : esc(n.text)}</span><button type="button" class="kn-x" data-a="del" data-k="notes" data-i="${i}" data-m="knowledge" aria-label="Xóa">✕</button></div>`).join("");
   return `<details class="kn-more" ${ui.more ? "open" : ""}><summary data-kn="more">Nhiệm vụ và ghi chú <small>Level ${modLevel("knowledge")} · ${d.quests.filter(q => !q.done).length} việc chờ · ${d.notes.length} ghi chú</small></summary>
     <h3>Nhiệm vụ</h3>${quests}<div class="kn-row"><input id="q-t" placeholder="Nhiệm vụ mới"><input id="q-e" type="number" min="1" value="10" aria-label="EXP"><button type="button" data-a="addQuest" data-m="knowledge">Thêm</button></div>
     <h3>Ghi chú</h3>${notes}<div class="kn-row"><input id="n-t" placeholder="Bài học, ý tưởng"><button type="button" data-a="addNote" data-m="knowledge">Thêm</button></div></details>`;
@@ -41,22 +42,26 @@ export function renderKnowledge() {
   const has = t => t === "all" || all.some(x => x.item.type === t);
   if (!has(ui.filter)) ui.filter = "all";
   const list = all.filter(x => ui.filter === "all" || x.item.type === ui.filter);
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  ui.page = Math.min(ui.page, pages);
   queueMicrotask(() => { hydrate(document.getElementById("main")); applySearch(); });
   return `<div class="kn">
     <div class="kn-add">
       <textarea id="kn-in" rows="1" placeholder="Dán link hoặc gõ một câu hay" aria-label="Dán link hoặc gõ quote"></textarea>
-      <label class="kn-photo" title="Thêm ảnh">📷<input type="file" id="kn-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label>
       <button type="button" class="pri" data-kn="save">Lưu</button>
     </div>
+    <label class="arc-drop" tabindex="0"><b>🖼️ Kéo ảnh vào đây</b><small>hoặc bấm để chọn (JPG, PNG, WEBP, GIF)</small><input type="file" id="kn-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label>
     ${all.length ? `<div class="kn-bar"><div class="kn-tabs">${TYPES.filter(([t]) => has(t)).map(([t, n]) => `<button type="button" class="${ui.filter === t ? "on" : ""}" data-kn="filter" data-t="${t}">${n}</button>`).join("")}</div>
       ${all.length > 6 ? `<input id="kn-search" type="search" placeholder="Tìm" value="${esc(ui.search)}" aria-label="Tìm trong kho">` : ""}</div>` : ""}
-    ${all.length ? `<div class="kn-grid">${list.map(card).join("")}</div>` : `<p class="kn-empty">Chưa có gì. Lưu link, video, ảnh hay câu nói để xem sau.</p>`}
+    ${all.length ? `<div class="kn-grid">${list.map(card).join("")}</div>${pages > 1 ? `<nav class="arc-pages" aria-label="Phân trang">${Array.from({ length: pages }, (_, i) => `<button type="button" class="${ui.page === i + 1 ? "on" : ""}" data-kn="page" data-p="${i + 1}" aria-label="Trang ${i + 1}">${i + 1}</button>`).join("")}</nav>` : ""}` : `<p class="kn-empty">Chưa có gì. Lưu link, video, ảnh hay câu nói để xem sau.</p>`}
     ${extras()}</div>`;
 }
 
+// Đang tìm thì xét mọi mục, không tìm thì chỉ hiện trang đang chọn.
 function applySearch() {
   const q = document.getElementById("kn-search") ? ui.search.trim().toLowerCase() : "";
-  document.querySelectorAll(".kn-card").forEach(c => { c.hidden = !!q && !c.dataset.find.includes(q); });
+  document.querySelectorAll(".kn-card").forEach((c, i) => { c.hidden = q ? !c.dataset.find.includes(q) : Math.floor(i / PER_PAGE) + 1 !== ui.page; });
+  const nav = document.querySelector(".arc-pages"); if (nav) nav.hidden = !!q;
 }
 
 /* ---------- Thêm ---------- */
@@ -118,7 +123,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-kn]"); if (!t) return;
   const a = t.dataset.kn;
   if (a === "save") saveText();
-  else if (a === "filter") { ui.filter = t.dataset.t; commit(); }
+  else if (a === "filter") { ui.filter = t.dataset.t; ui.page = 1; commit(); }
+  else if (a === "page") { ui.page = Number(t.dataset.p); commit(); }
   else if (a === "more") ui.more = !t.parentElement.open; // <details> tự đóng mở, chỉ nhớ lại cho lần vẽ sau
   else if (a === "open") open(t.dataset.key);
   else if (a === "close") close();
@@ -146,3 +152,10 @@ document.addEventListener("paste", e => {
 window.addEventListener("hashchange", close);
 // Ảnh thu nhỏ không tải được (mất mạng, video đã gỡ): bỏ ảnh hỏng, giữ ô trống
 document.addEventListener("error", e => { if (e.target.matches?.(".kn-thumb img")) e.target.remove(); }, true);
+// Kéo thả ảnh vào ô thả
+for (const type of ["dragover", "dragleave", "drop"]) document.addEventListener(type, e => {
+  const zone = e.target.closest?.(".arc-drop"); if (!zone) return;
+  e.preventDefault();
+  zone.classList.toggle("over", type === "dragover");
+  if (type === "drop") savePhotos([...e.dataTransfer.files].filter(f => f.type.startsWith("image/")));
+});
