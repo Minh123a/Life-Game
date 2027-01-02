@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## Thư viện đồ họa (2027-01-02, trên nhánh riêng)
+- Xong: Chart.js, Lucide, Motion ở `js/vendor/`, cách dùng ở `js/vendor/README.md`.
+- Chưa xong: chưa gắn vào giao diện.
+- Bước tiếp theo: dùng khi làm giao diện mới (ví dụ biểu đồ Finance).
+
 ## 3.17.0 (2027-01-02): EXP và Dashboard kiểu idle
 - Xong: EXP từ hoạt động thật, rương tích dần, nhiệm vụ hôm nay. Luật điểm ở `js/game/expData.js`.
 - Chưa xong: phần thưởng theo cấp, trang bị đổi theo level; chưa thử trên điện thoại thật.

@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [Chưa phát hành] — 2027-01-02 · Thêm thư viện đồ họa
+**Added:** `js/vendor/` có Chart.js 4.6.5, Lucide 1.98.0, Motion 15.1.0 (bản UMD, kèm giấy phép), cách dùng ở `js/vendor/README.md`.
+**Changed:** không. Chưa màn hình nào nạp ba thư viện này.
+**Testing:** `node --test tests/*.mjs`; nạp và chạy thử từng thư viện trong Chromium.
+**Notes:** app không có `package.json`, không có bước build. Chưa nâng Three.js (r170).
+
 ## [3.17.0] — 2027-01-02 · EXP từ hoạt động thật, Dashboard kiểu game idle
 **Added:** thẻ hồ sơ anh hùng kiểu RPG trên Dashboard, `js/game/expData.js` (luật EXP, rương), `js/game/idleView.js` (thẻ, sân khấu, nhiệm vụ hôm nay), `css/game.css`, `tests/exp.test.mjs`.
 **Changed:** level nhân vật và module = EXP quest đã lưu + EXP tính lại từ dữ liệu (kể cả dữ liệu đã có từ trước). Dashboard cũ gom vào "Chi tiết".
