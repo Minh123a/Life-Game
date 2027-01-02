@@ -21,6 +21,20 @@ document.addEventListener("error", e => {
   const fb = el.parentElement && el.parentElement.querySelector(".fallback");
   if (fb) { fb.hidden = false; el.remove(); } else if (el.dataset.emoji) el.replaceWith(document.createTextNode(el.dataset.emoji)); else el.remove();
 }, true);
+// Video chỉ tự phát khi đã tắt tiếng; trình duyệt chặn phát thì thay bằng ảnh.
+document.addEventListener("loadedmetadata", e => {
+  const v = e.target;
+  if (!(v instanceof HTMLVideoElement) || v.dataset.fb === undefined) return;
+  v.muted = true;
+  v.play()?.catch(err => { if (err?.name === "NotAllowedError") v.dispatchEvent(new Event("error")); });
+}, true);
+/** Video nhân vật cũ, đặt ở đầu trang Thành tựu. */
+function heroVideo(c) {
+  const imgs = charImgs(c), alt = esc(c.name);
+  if (c.videoUrl) return `<div class="ach-hero"><video src="${esc(c.videoUrl)}" data-fb="${esc(imgs.join("|"))}" data-alt="${alt}" aria-label="${alt}" autoplay loop muted playsinline preload="metadata" disablepictureinpicture></video></div>`;
+  return imgs.length ? `<div class="ach-hero"><img src="${esc(imgs[0])}" alt="${alt}" data-fb="${esc(imgs.slice(1).join("|"))}"/></div>` : "";
+}
+
 const form = (inner, a, m = "") => `<div class="form">${inner}<button class="btn pri" data-a="${a}" data-m="${m}">Thêm</button></div>`;
 
 export function renderCharacter() {
@@ -110,6 +124,7 @@ export function renderAchievement() {
   const card = x => `<div class="panel" style="margin:0"><h3>${x.got ? "🏆" : "🔒"} ${x.name}</h3><div class="mute">${x.desc} · +${x.pts} điểm</div><div class="bar ach-bar" role="progressbar" aria-valuenow="${x.count}" aria-valuemax="${x.n}"><i style="width:${x.count / x.n * 100}%"></i></div><span class="arc-badge ${x.got ? "ok" : ""}">${x.got ? "Đã đạt" : `${x.count}/${x.n}`}</span></div>`;
   const group = (title, list) => list.length ? `<h3 style="margin-top:18px">${title} (${list.length})</h3><div class="grid">${list.map(card).join("")}</div>` : "";
   return `<h1>🏆 ACHIEVEMENT — Thành tựu</h1><div class="mute">${got.length}/${b.length} huy hiệu · ${achPoints()} điểm · ${questsDone()} quest đã hoàn thành</div>
+  ${heroVideo(state.character)}
   ${group("Đang theo đuổi", nearest(b))}${group("Đã đạt", got)}`;
 }
 

@@ -60,9 +60,9 @@
 .fhv *{font-family:"FinInter",system-ui,sans-serif}
 .fhv .rf-legend,.fhv .rf-legend *,.fhv .rf-y,.fhv .rf-x span{font-family:"FinMono",ui-monospace,monospace}
 .fhv .fhv-main .rf-row .rf-amt b{font-family:"FinMono",ui-monospace,monospace}
-/* Dải số ở các tab khác cũng là những ô rời như ảnh mẫu */
-.fhv .fhv-main .pm .dx-strip{gap:18px;border:0;background:none;border-radius:0;overflow:visible}
-.fhv .fhv-main .pm .dx-strip>.fx-kpi{border:1px solid var(--rule)!important;border-radius:14px;padding:18px 24px}
+/* Dải số ở các tab khác cũng là những ô rời như ảnh mẫu (ghi đè dải liền một khung của bản gọn) */
+html[data-theme] .fhv .fhv-main .pm .dx-strip{gap:18px!important;border:0;background:none;border-radius:0;overflow:visible}
+html[data-theme] .fhv .fhv-main .pm .dx-strip>.fx-kpi{border:1px solid var(--rule)!important;border-radius:14px!important;padding:18px 24px}
 html[data-theme=dark] .fhv .fhv-main .pm .dx-strip>.fx-kpi{background:var(--fhv-card);border-color:var(--fhv-border)!important}
 html[data-theme=light] .fhv .fhv-main .pm .dx-strip>.fx-kpi{background:#fff}
-@media(max-width:760px){.fhv .fhv-main .pm .dx-strip{gap:10px}.fhv .fhv-main .pm .dx-strip>.fx-kpi{padding:12px 14px}}
+@media(max-width:760px){html[data-theme] .fhv .fhv-main .pm .dx-strip{gap:10px!important}html[data-theme] .fhv .fhv-main .pm .dx-strip>.fx-kpi{padding:12px 14px}}
