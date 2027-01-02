@@ -1,6 +1,11 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## 3.27.0 (2027-01-02)
+- Added: nhân vật 3D chiến giáp cho Hiếu và Vi ở trang Character (xoay được), mẫu Microsoft Rocketbox (MIT) trong assets/hero/.
+- Removed: video/ảnh nhân vật cũ ở trang Character (Dashboard vẫn dùng ảnh).
+- Testing: `node --test tests/*.mjs`, Chromium cỡ máy tính và điện thoại. Chưa thử điện thoại thật.
+
 ## [3.26.0] — 2027-01-02 · Finance theo bố cục dashboard
 **Added:** `css/finance-dash.css` (bố cục mới, lớp `dx-`), vòng cơ cấu `pie()` trong `finUi.js`.
 **Changed:** PRESENT, HISTORY, OVERVIEW, Tài sản & Quỹ xếp lại thành dải chỉ số, biểu đồ, bảng; bỏ tiêu đề lớn lặp tên tab; "Dự án đã xong" thu gọn.
