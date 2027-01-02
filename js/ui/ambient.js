@@ -1,3 +1,4 @@
+import { slotText } from "./arc.js";
 // NỀN ĐỘNG + CHẾ ĐỘ GIẢM HIỆU ỨNG + CHUYỂN TRANG + ĐẾM SỐ + TOAST (v2.11.0).
 // Chỉ thêm DOM node riêng (#ds-ambient, #ds-fx-btn, #ds-toasts) ngoài #side/#main nên app vẽ lại innerHTML không ảnh hưởng.
 // Lưu tuỳ chọn ở khóa RIÊNG `LIFE_GAME_UI_V1`; KHÔNG đụng `LIFE_GAME_V2`.
@@ -108,6 +109,7 @@ export function uiAfterRender(nav, sub = "") {
     clearTimeout(subTimer); subTimer = setTimeout(() => main.classList.remove("ds-sub"), 700);
   }
   animateNumbers(main);
+  if (nav === "finance") slotText(main);
   navAfterRender(nav);
 }
 

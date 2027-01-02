@@ -128,7 +128,7 @@ export function renderModule(id, bare) {
 export function renderAchievement() {
   const b = badges();
   return `<h1>🏆 ACHIEVEMENT — Thành tựu</h1><div class="mute">${b.filter(x => x.got).length}/${b.length} huy hiệu · ${questsDone()} quest đã hoàn thành</div>
-  <div class="grid" style="margin-top:14px">${b.map(x => `<div class="panel ${x.got ? "" : "lock"}" style="margin:0"><h3>${x.got ? "🏆" : "🔒"} ${x.name}</h3><div class="mute">${x.desc}</div></div>`).join("")}</div>`;
+  <div class="grid" style="margin-top:14px">${b.map(x => `<div class="panel ${x.got ? "" : "lock"}" style="margin:0"><h3>${x.got ? "🏆" : "🔒"} ${x.name}</h3><div class="mute">${x.desc}</div><div style="margin-top:8px"><span class="arc-badge ${x.got ? "ok" : ""}">${x.got ? "Đã đạt" : "Chưa đạt"}</span></div></div>`).join("")}</div>`;
 }
 
 export function renderDashboard() {

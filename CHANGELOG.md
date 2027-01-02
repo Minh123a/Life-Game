@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## 3.21.0 (2027-01-02)
+- Nền tối đồng bộ cho mọi trang, mặc định là nền tối.
+- Thành phần dùng chung: thanh tiến độ, nhãn, chữ lấp lánh, nút đổi sáng/tối.
+- Dashboard: đếm ngược Tết, vòng việc hôm nay, chấm trạng thái.
+- Finance: số liệu kèm đường nhỏ, biểu đồ tròn, % đã dùng quỹ, mục tiêu lướt ngang, so sánh lãi tiết kiệm.
+- Knowledge: kéo thả ảnh, phân trang, ghi chú dài thu gọn.
+
 ## [3.20.0] — 2027-01-02 · Our City
 **Added:** mục menu Our City; `js/city/` (`cityDefs.js`, `cityData.js`, `cityScene.js`, `cityView.js`), `css/city.css`, `tests/city.test.mjs`; `js/vendor/city/` (Three.js 0.188.0, N8AO 2.1.2, postprocessing 6.39.7 gộp một file, khoảng 300 KB nén, chỉ tải khi mở Our City).
 **Changed:** thêm `state.city.items` (chỉ lưu % tự nhập, kích hoạt, xác nhận xong) và đồng bộ cùng kho `life`.
