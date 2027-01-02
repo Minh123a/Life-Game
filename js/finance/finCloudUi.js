@@ -23,6 +23,8 @@ function diff(a, b) {
 const side = (key, v, cur, label, sub) => `<button type="button" class="cl-side ${cur === v ? "on" : ""}" aria-pressed="${cur === v}" data-a="hvcPick" data-id="${esc(key)}" data-v="${v}"><b>${label}</b><small>${esc(sub)}</small></button>`;
 const row = (c, key, a, b) => `<div class="cl-row"><p><b>${esc(title(c.col, c.id, c.row))}</b><small>${NAMES[c.col]}</small></p><div>${a}${b}</div></div>`;
 
+/** Chưa đăng nhập và không lỗi: nút "Đăng nhập" ở thanh đầu trang làm đúng việc này, thanh Finance không lặp lại. */
+export const cloudButtonDup = () => cloud.mode === "out" && cloud.status !== "error";
 /** Nút trên thanh Finance. Rỗng khi chưa nối Firebase. */
 export function cloudButton() {
   if (cloud.mode === "off") return "";

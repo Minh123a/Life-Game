@@ -56,15 +56,15 @@ export function renderPresent() {
   const funds = f.funds.filter(isOpen).sort(byOrder).map(x => ({ x, m: fundMonth(f, x, ym, today) })).filter(o => o.m.quota || o.m.paid), paid = funds.reduce((a, o) => a + o.m.paid, 0), quota = funds.reduce((a, o) => a + o.m.quota, 0);
   const cell = (x, p, a, q) => `<td class="num">${a ? num(vnd(a), { t: "paid", id: x.id, ym, p }) : "0đ"}${q ? `<small>/ ${vnd(q)}</small>` : ""}</td>`;
   const missing = funds.reduce((a, o) => a + Math.max(0, o.m.quota - o.m.paid), 0), late = funds.some(o => o.m.status === "late");
-  const fundCard = fold(O, "pay", "Đóng quỹ", !funds.length ? "Chưa đặt" : missing ? `<b class="${late ? "fhv-neg" : ""}">Thiếu ${vnd(missing)}</b>` : `<b class="fhv-pos">Đã đủ</b>`, () => (funds.length ? `<table class="fhv-tbl fx-tbl"><thead><tr><th></th><th class="num pm-h">Hiếu</th><th class="num pm-v">Vi</th></tr></thead><tbody>${funds.map(({ x, m }) => `<tr><td><i class="fx-st ${m.status}"></i>${esc(x.name)}</td>${cell(x, "Hiếu", m.h, m.qh)}${cell(x, "Vi", m.v, m.qv)}</tr>`).join("")}</tbody></table><div class="fx-line sum"><span>Đã đóng</span><span><b>${vnd(paid)}</b>${quota ? `<small> / ${vnd(quota)}</small>` : ""}</span></div>` : empty("Chưa quỹ nào có mức đóng.", goBtn("funds", "Mở Quỹ"))), false, "", quota ? bar(paid / quota * 100, missing ? (late ? "bad" : "warn") : "ok") : "");
+  const fundCard = fold(O, "pay", "Đóng quỹ", !funds.length ? "Chưa đặt" : missing ? `<b class="${late ? "fhv-neg" : ""}">Thiếu ${vnd(missing)}</b>` : `<b class="fhv-pos">Đã đủ</b>`, () => (funds.length ? `<table class="fhv-tbl fx-tbl"><thead><tr><th></th><th class="num pm-h">Hiếu</th><th class="num pm-v">Vi</th></tr></thead><tbody>${funds.map(({ x, m }) => `<tr><td><i class="fx-st ${m.status}"></i>${esc(x.name)}</td>${cell(x, "Hiếu", m.h, m.qh)}${cell(x, "Vi", m.v, m.qv)}</tr>`).join("")}</tbody></table><div class="fx-line sum"><span>Đã đóng</span><span><b>${vnd(paid)}</b>${quota ? `<small> / ${vnd(quota)}</small>` : ""}</span></div>` : empty("Chưa quỹ nào có mức đóng.", goBtn("funds", "Mở Quỹ"))) + `<div class="pm-btns">${openBtn("batch", "", "Đóng quỹ")}</div>`, false, "", quota ? bar(paid / quota * 100, missing ? (late ? "bad" : "warn") : "ok") : "");
 
   const free = num(vnd(w.free), { t: "free" }, w.free < 0 ? "fhv-neg" : "");
   const kpis = `<div class="dx-strip">
     <section class="fhv-card fx-kpi dx-main"><span>Dùng được ngay</span>${w.hasAccounts ? free : openBtn("wealth", "", "Khai báo số dư", "pri")}
-      <div class="sf-acts"><button type="button" class="fhv-btn pri" data-a="hvmOpen" data-k="tx">Ghi thu chi</button>${openBtn("batch", "", "Đóng quỹ", "")}</div></section>
+      <div class="sf-acts"><button type="button" class="fhv-btn ${w.hasAccounts ? "pri" : ""}" data-a="hvmOpen" data-k="tx">Ghi thu chi</button></div></section>
     ${w.known && w.debtKnown ? kpi("Tài sản ròng", vnd(w.net), { t: "net" }) : kpi("Tài sản ròng", NA)}${kpi("Thu", vnd(s.income), { t: "in", ym }, "fhv-pos")}${kpi("Chi", vnd(s.expense), { t: "out", ym }, "fhv-neg")}${kpi("Còn lại", vnd(s.left), null, s.left < 0 ? "fhv-neg" : "")}</div>`;
   return `<div class="pm sf"><div class="sf-top">${monthBar(ym)}</div>
     ${kpis}${alerts}
-    <div class="dx-three">${budgetCard}${fundCard}${moneyCard}</div>
+    <div class="dx-three fx-list">${budgetCard}${fundCard}${moneyCard}</div>
     <section id="street-slot" class="st-stage" aria-label="Khu phố tài chính"></section></div>`;
 }

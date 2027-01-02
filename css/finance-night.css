@@ -1,7 +1,7 @@
 /* FINANCE NỀN ĐEN (chỉ giao diện tối): nền gần đen, thẻ xám rất tối viền mảnh, số chính trắng đậm cỡ lớn,
    nhãn xám, dòng phụ xanh lá, đường biểu đồ xanh dương. Khoản âm và quá hạn vẫn giữ màu đỏ.
    Chỉ đổi màu và cỡ chữ, không đổi dữ liệu hay bố cục. */
-html[data-theme=dark] .fhv{--fhv-bg:#09090b;--fhv-card:#121214;--fhv-border:#242428;--fhv-text:#fafafa;--fhv-muted:#a1a1aa;--fhv-accent:#3b82f6;
+html[data-theme=dark] .fhv{--fhv-bg:#09090b;--fhv-card:#121214;--fhv-border:#242428;--fhv-text:#fafafa;--fhv-muted:#a1a1aa;--fhv-accent:#2563eb;
   --ink:#fafafa;--ink-2:#a1a1aa;--rule:#242428;--grid:#1f1f23;--paper:#1a1a1d;--wash:#1a1a1d;--sub:#4ade80;--hieu:#3b82f6;--in:#22c55e;--ok:#22c55e;--out:#f43f5e;--fhv-green:#22c55e;--fhv-red:#fb7185;
   --hatch:repeating-linear-gradient(115deg,#2c2c31 0 1.5px,transparent 1.5px 6px);border-color:var(--fhv-border)}
 html[data-theme=dark] .fhv .fhv-main{color:var(--ink)}
@@ -28,7 +28,7 @@ html[data-theme=dark] .fhv .fx-tabs button,html[data-theme=dark] .fhv .fx-seg bu
 html[data-theme=dark] .fhv .fx-tabs button.on,html[data-theme=dark] .fhv .fx-seg button.on{background:#27272b;color:#fff}
 html[data-theme=dark] .fhv .fx-act .fhv-btn{background:var(--fhv-card);border:1px solid var(--fhv-border);border-radius:10px}
 html[data-theme=dark] .fhv .fhv-btn.pri,html[data-theme=dark] .fhv .fx-act .fhv-btn.pri{background:var(--fhv-accent);border-color:var(--fhv-accent);color:#fff}
-html[data-theme=dark] .fhv .fhv-btn.pri:hover{background:#2563eb}
+html[data-theme=dark] .fhv .fhv-btn.pri:hover{background:#1d4ed8}
 html[data-theme=dark] .fhv .fhv-in{background:var(--wash);border-color:var(--fhv-border)}
 html[data-theme=dark] .fhv .sf-top .fx-month{background:var(--fhv-card);border:1px solid var(--fhv-border)}
 
@@ -48,3 +48,18 @@ html[data-theme=dark] .fhv .fe-box .fhv-btn.pri,html[data-theme=dark] .fhv .fe-b
 /* PRESENT: Thu, Chi, Còn lại đã có ở dải số phía trên nên ẩn bản lặp trên khu phố */
 .fhv .sf .st-month{display:none}
 .fhv .sf .st-narrow.st-plain{padding-bottom:0}
+
+/* 3.30.0: dải số nằm chung một khung, các phần thu gọn liền thành danh sách (cả giao diện sáng và tối) */
+html .fhv .fhv-main .dx-strip{gap:1px!important;background:var(--fhv-border);border:1px solid var(--fhv-border);border-radius:14px;overflow:hidden}
+html[data-theme] .fhv .fhv-main .dx-strip>.fx-kpi,html .fhv .fhv-main .dx-strip>.fx-kpi{border:0!important;border-radius:0!important;box-shadow:none!important;margin:0}
+html .fhv .fhv-main .fx-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--fhv-border);border-radius:14px;overflow:hidden}
+html .fhv .fhv-main .fx-list:empty{display:none}
+html[data-theme] .fhv .fhv-main .fx-list>.fx-fold,html .fhv .fhv-main .fx-list>.fx-fold{border:0!important;border-radius:0!important;box-shadow:none!important;margin:0}
+html[data-theme] .fhv .fhv-main .fx-list>.fx-fold+.fx-fold,html .fhv .fhv-main .fx-list>.fx-fold+.fx-fold{border-top:1px solid var(--fhv-border)!important}
+.fhv .bd-more{all:unset;position:relative;z-index:1;display:inline-block;cursor:pointer;font-size:13px;color:var(--ink-2);padding:8px 0 0}
+.fhv .bd-more:focus-visible{outline:2px solid var(--ink)}
+html .fhv .fhv-main .dx-three.fx-list{align-items:stretch}
+/* Điện thoại: hàng nút đứng riêng, không đè lên nội dung khi không còn nút Đăng nhập */
+@media(max-width:760px){.fhv .fx-bar{flex-wrap:wrap;padding-bottom:0}.fhv .fx-bar:has(.need){padding-bottom:0}
+  .fhv .fx-bar .fx-act,.fhv .fx-bar:not(:has(.fx-add)) .fx-act,.fhv .fx-bar:has(.need) .fx-act{position:static;width:100%;justify-content:flex-end;margin:8px 0 0}
+  .fhv .fx-act .fx-add{flex:none}}
