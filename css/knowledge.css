@@ -58,3 +58,6 @@
 .kn .kn-card{border-radius:22px;border:2px solid transparent}
 .kn-box{border-radius:26px}
 @media(max-width:760px){.kn{border-radius:24px}.kn .kn-tabs{width:100%;justify-content:space-between}}
+
+.kn-courses{margin-top:22px}.kn-course{padding-bottom:10px}.kn-course .kn-li{border:0}.kn-steps{display:flex;align-items:center;gap:6px;flex:none}
+.kn .kn-row select{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:8px 10px;color:var(--ink)}.kn-row{flex-wrap:wrap}

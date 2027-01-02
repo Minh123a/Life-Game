@@ -1,5 +1,6 @@
 import { state } from "../store.js";
 import { esc, renderModule } from "../views.js";
+import { daysToBirthday } from "../ui/rpgStats.js";
 import { REL_GROUPS, HELP_CATS, fmtD, vnd, age, personStats } from "./relData.js";
 
 const R = () => state.relationships, grp = id => REL_GROUPS.find(g => g.id === id);
@@ -15,7 +16,9 @@ function overview() {
   else if (g) { const L = R().people.filter(p => p.group === g.id);
     det = `<div class="r-head"><h3>${g.icon} ${g.name} (${L.length})</h3><button class="btn pri" data-a="rlAddPerson" data-g="${g.id}">＋ Thêm người</button></div>` +
       (L.length ? `<div class="grid">${L.map(p => { const s = personStats(R(), p.id), a = age(p.birth); return `<div class="panel r-person" data-a="rlOpen" data-id="${p.id}" style="margin:0">${avatar(p)}<div><b>${esc(p.name)}</b><div class="mute" style="font-size:12px">${esc(p.role || g.name)}${a !== null ? " · " + a + " tuổi" : ""}</div><div class="mute" style="font-size:12px">Gặp gần nhất: ${fmtD(s.lastMeet)}</div></div></div>`; }).join("")}</div>` : `<p class="mute">Chưa có ai trong nhóm này. Bấm "Thêm người" để bắt đầu.</p>`); }
-  return `${pyr}<div class="panel">${det}</div>`;
+  const soon = R().people.map(p => ({ p, d: daysToBirthday(p.birth) })).filter(x => x.d !== null && x.d <= 30).sort((a, b) => a.d - b.d);
+  const bday = soon.length ? `<div class="panel"><h3>🎂 Sinh nhật sắp tới</h3>${soon.map(({ p, d }) => `<div class="li" data-a="rlOpen" data-id="${p.id}"><span>${esc(p.name)}</span><span class="arc-badge ${d <= 7 ? "warn" : ""}">${d ? `còn ${d} ngày` : "hôm nay"}</span></div>`).join("")}</div>` : "";
+  return `${bday}${pyr}<div class="panel">${det}</div>`;
 }
 
 function person() {
@@ -49,7 +52,7 @@ function modal() {
 
 export function renderRelationships() {
   const U = R().ui;
-  return `<div class="rel"><div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><div class="page-title">🤝 RELATIONSHIPS — Mối quan hệ</div><div class="muted mute">Kim tự tháp các mối quan hệ trong cuộc đời.</div></div>
+  return `<div class="rel"><div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div class="muted mute">Kim tự tháp các mối quan hệ trong cuộc đời.</div>
     <div class="form" style="margin:0"><button class="btn ${U.view !== "legacy" ? "on" : ""}" data-a="rlView" data-v="overview">Mối quan hệ</button><button class="btn ${U.view === "legacy" ? "on" : ""}" data-a="rlView" data-v="legacy">Quests &amp; Notes</button></div></div>
     ${U.view === "legacy" ? renderModule("family") : U.view === "person" ? person() : overview()}${modal()}</div>`;
 }

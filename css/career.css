@@ -34,3 +34,8 @@
 .crr-extra .badge{border-color:#ececf0;color:var(--ink-2);background:var(--wash)}
 @media(max-width:760px){.crr{border-radius:24px;margin-inline:-6px;padding:18px 12px}.crr h1{font-size:28px}.crr-cols{grid-template-columns:minmax(0,1fr)}
 .crr-card{border-radius:22px;padding:0 16px}.crr .crr-in,.crr .crr-grow textarea,.crr .crr-grow::after{font-size:16px}.crr-step{gap:6px}.crr .crr-st{padding:9px 11px}}
+
+.crr-card>.arc-progress{margin:-6px 0 12px}.crr-due{display:block;padding:0 0 12px;margin-top:-6px;color:var(--ink-2)}.crr-due.late{color:#e0475d;font-weight:600}
+.crr-date{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}.crr-date .crr-in{width:auto;flex:none}
+.crr-certs{margin-top:20px;padding-bottom:18px}.crr-certs h2{margin:0;padding:16px 0 8px}.crr-certs .crr-add{flex-wrap:wrap;margin-top:8px}.crr-certs .crr-cdate{flex:0 1 160px}.crr-certs .crr-grow{display:block}
+@media(max-width:600px){.crr .crr-certs #crc-name{flex:1 0 100%}}
