@@ -6,7 +6,8 @@ import { GIFT_FUND, forecast, goalPlan, shiftMonth, waitingFor, SPEND_FUNDS } fr
 import { debtBoard, monthRow, saveRow, spendFunds } from "./finBoardData.js";
 import { cardFunds, projectCost } from "./finMoney.js";
 import { icon } from "./finIcons.js";
-import { card, empty, monthBar, openBtn } from "./finUi.js";
+import { card, empty, fold, monthBar, openBtn } from "./finUi.js";
+import { moneyUi } from "./finMoney.js";
 
 const sum = (a, fn) => a.reduce((s, x) => s + (Number(fn(x)) || 0), 0);
 const pctText = r => r.map(x => `${String(x).replace(".", ",")}%`).join(", ");
@@ -36,13 +37,15 @@ export function renderBoard(f) {
   const today = todayStr(), cur = today.slice(0, 7), ym = f.filters.month || cur;
   const spend = spendFunds(f).map(x => monthRow(f, x, ym)), save = cardFunds(false).filter(x => !SPEND_FUNDS.includes(x.id) && x.id !== GIFT_FUND).map(x => saveRow(f, x, ym)), D = debtBoard(f), ahead = [0, 1, 2].map(i => forecast(f, shiftMonth(cur, i), today)), top = Math.max(1, ...ahead.flatMap(x => [x.income, x.need]));
   const goals = cardFunds(true).filter(x => x.id !== GIFT_FUND).map(x => ({ x, ...goalPlan(f, x, today) })), done = f.funds.filter(x => x.done && !x.archived), flow = (l, v, c) => `<span class="${c}"><em>${l}</em><b>${vnd(v)}</b><i style="width:${Math.max(0, v) / top * 100}%"></i></span>`;
-  return `${monthBar(ym)}
+  return `<div class="dx-board"><div class="dx-col">${monthBar(ym)}
     ${card("Hằng tháng", spend.length ? `<div class="bd-grid g2">${spend.map(spendTile).join("")}</div>` : empty("Chưa có quỹ chi tiêu."), `${openBtn("batch", "", "Đóng quỹ", "sm pri")}${openBtn("setup", "", "Thiết lập")}`)}
     ${card("Đầu tư và phát triển", save.length ? `<div class="bd-grid g3">${save.map(r => saveTile(f, r)).join("")}</div>
       <div class="bd-sum">${pair(sum(save, r => r.h), sum(save, r => r.v))}<span>Lãi dự kiến <b class="fhv-pos">${vnd(sum(save, r => r.one))}</b>/tháng</span></div>` : empty("Chưa có quỹ để dành."))}
-    ${card("Nợ", D.rows.length ? `<div class="bd-debts"><div class="bd-donut">${ring(D.pct, `<b>${D.pct}%</b>đã tiết kiệm`, "green")}<p><b>${vnd(D.saved)}</b>trên ${vnd(D.total)}</p></div><div>${D.rows.map(r => debtRow(r, today)).join("")}</div></div>` : empty("Chưa ghi khoản nợ nào."), openBtn("debt", "", "+ Khoản nợ"))}
+    ${card("Nợ", D.rows.length ? `<div class="bd-debts"><div class="bd-donut">${ring(D.pct, `<b>${D.pct}%</b>đã tiết kiệm`, "green")}<p><b>${vnd(D.saved)}</b>trên ${vnd(D.total)}</p></div><div>${D.rows.map(r => debtRow(r, today)).join("")}</div></div>` : empty("Chưa ghi khoản nợ nào."), openBtn("debt", "", "+ Khoản nợ"))}</div>
+    <div class="dx-col">
     ${card("Dự kiến chi tiêu 3 tháng", `<div class="bd-3">${ahead.map(x => `<button type="button" data-a="hvmOpen" data-k="drill" data-t="fc" data-ym="${x.ym}"><strong>Tháng ${+x.ym.slice(5)}</strong>${flow("Thu", x.income, "in-bar")}${flow("Chi", x.need, "out-bar")}<span class="left"><em>Còn lại</em><b class="${x.left < 0 ? "fhv-neg" : x.left > 0 ? "fhv-pos" : ""}">${vnd(x.left)}</b></span></button>`).join("")}</div>`, `${openBtn("fc", "", "+ Khoản dự kiến")}${openBtn("paste", "", "Dán bảng")}`)}
     ${card("Mục tiêu", goals.length ? `<div class="bd-grid g2">${goals.map(goalTile).join("")}</div>` : empty("Chưa có mục tiêu."), openBtn("fund", "", "+ Mục tiêu", "sm", `data-t="goal"`))}
-    ${card("Dự án đã xong", done.length ? `<div class="bd-grid g2">${done.map(x => { const v = projectCost(f, x); return `<div class="bd-tile bd-done"><i class="bd-ic green">${icon("check", 19)}</i>${open(x.name, { t: "project", id: x.id })}<b>${v ? vnd(v) : ""}</b></div>`; }).join("")}</div>` : empty("Chưa có dự án nào."), openBtn("project", "", "+ Dự án"))}
+</div></div>
+    ${fold(moneyUi.open, "bd_done", "Dự án đã xong", done.length ? `<b>${done.length}</b>` : "", () => `${done.length ? `<div class="bd-grid g2">${done.map(x => { const v = projectCost(f, x); return `<div class="bd-tile bd-done"><i class="bd-ic green">${icon("check", 19)}</i>${open(x.name, { t: "project", id: x.id })}<b>${v ? vnd(v) : ""}</b></div>`; }).join("")}</div>` : empty("Chưa có dự án nào.")}<div class="pm-btns">${openBtn("project", "", "+ Dự án")}</div>`)}
     <div class="pm-btns bd-paste">${openBtn("paste", "", "Dán từ bảng")}${openBtn("flow", "", "Lịch sử đóng góp")}</div>`;
 }

@@ -6,7 +6,7 @@ import { accountBalance, assetValue, fundBalance, isOpen, isSaving, kindOf, read
 import { assetParts } from "./finAssets.js";
 import { renderBoard } from "./finBoard.js";
 import { moneyUi } from "./finMoney.js";
-import { bar, card, empty, fold, num, openBtn } from "./finUi.js";
+import { bar, card, empty, fold, kpi, num, openBtn, pie } from "./finUi.js";
 
 /** Link và nút cũ (#finance/assets, #finance/funds, …) đều mở trang tổng quát. */
 export const OLD_TABS = ["assets", "accounts", "debts", "funds", "vaults", "wishlist", "plans"];
@@ -17,16 +17,16 @@ function byKind(f, w) {
   const as = f.assets.filter(a => ready(a) && !isSaving(a)), of = k => sum(as.filter(a => kindOf(a) === k), a => assetValue(f, a)), gold = of("Vàng"), silver = of("Bạc");
   return [["bank", "Ngân hàng", w.bank, "money"], ["cash", "Tiền mặt", w.cash, "money"], ["sav", "Tiết kiệm", w.saving, "saving"], ["gold", "Vàng", gold, "other"], ["silver", "Bạc", silver, "other"], ["else", "Tài sản khác", w.invest - gold - silver, "other"]].filter(p => Math.round(p[2]));
 }
-/** Đầu trang: ô đậm là tài sản ròng với đường biến động, ô bên cạnh là tài sản đang ở đâu. */
-function hero(f, w) {
-  const NA = `<span class="fx-na">Chưa khai báo</span>`, v = (f.netLog || []).slice(-60).map(o => o.t - o.n), lo = Math.min(...v), gap = Math.max(...v) - lo || 1, ok = w.known && w.debtKnown;
-  const pts = v.map((k, i) => `${(i / (v.length - 1) * 300).toFixed(1)},${(52 - (k - lo) / gap * 44).toFixed(1)}`).join(" ");
+const KIND_COLORS = { bank: "#3b6cf6", cash: "#8aa7f5", sav: "#1fa463", gold: "#d9a92e", silver: "#9aa2b1", else: "#7c5cd6" };
+/** Đầu trang: dải bốn chỉ số. */
+function strip(w) {
+  const NA = `<span class="fx-na">Chưa khai báo</span>`, ok = w.known && w.debtKnown;
+  return `<div class="dx-strip">${ok ? kpi("Tài sản ròng", vnd(w.net), { t: "net" }) : kpi("Tài sản ròng", NA)}${w.known ? kpi("Tài sản", vnd(w.total), { t: "own" }) : kpi("Tài sản", NA)}${w.debtKnown ? kpi("Nợ", vnd(w.debt), { t: "owe" }, w.debt ? "fhv-neg" : "") : kpi("Nợ", `<span class="fx-na">Chưa xác nhận</span>`)}${w.known ? kpi("Tiết kiệm", vnd(w.saving), { t: "own", c: "saving" }) : kpi("Tiết kiệm", NA)}</div>`;
+}
+/** Tài sản đang ở đâu: vòng cơ cấu theo loại. */
+function where(f, w) {
   const parts = byKind(f, w), tot = sum(parts, p => Math.max(0, p[2])) || 1;
-  return `<div class="bd-top"><section class="bd-hero"><span>Tài sản ròng</span>${ok ? num(vnd(w.net), { t: "net" }) : NA}
-      ${ok && v.length > 1 ? `<svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,60 ${pts} 300,60"/><polyline points="${pts}"/></svg>` : ""}
-      <div class="bd-hero-in"><span>Tài sản${w.known ? num(vnd(w.total), { t: "own" }) : NA}</span><span>Nợ${w.debtKnown ? num(vnd(w.debt), { t: "owe" }) : `<span class="fx-na">Chưa xác nhận</span>`}</span></div></section>
-    ${card("Tài sản đang ở đâu", parts.length ? `<div class="pm-seg4">${parts.filter(p => p[2] > 0).map(p => `<i class="k-${p[0]}" style="flex:${p[2] / tot}" title="${p[1]}: ${vnd(p[2])}"></i>`).join("")}</div>
-      <div class="bd-kinds">${parts.map(p => `<div><i class="fx-dot k-${p[0]}"></i><span>${p[1]}</span><small>${Math.round(Math.max(0, p[2]) / tot * 100)}%</small>${num(vnd(p[2]), { t: "own", c: p[3] }, p[2] < 0 ? "fhv-neg" : "")}</div>`).join("")}</div>` : empty("Chưa khai báo tài sản nào.", w.known ? "" : openBtn("wealth", "", "Khai báo", "sm pri")))}</div>`;
+  return card("Tài sản đang ở đâu", parts.length ? `<div class="dx-where">${pie(parts.map(p => [KIND_COLORS[p[0]], p[2]]))}<div class="bd-kinds">${parts.map(p => `<div><i class="fx-dot" style="background:${KIND_COLORS[p[0]]}"></i><span>${p[1]}</span><small>${Math.round(Math.max(0, p[2]) / tot * 100)}%</small>${num(vnd(p[2]), { t: "own", c: p[3] }, p[2] < 0 ? "fhv-neg" : "")}</div>`).join("")}</div></div>` : empty("Chưa khai báo tài sản nào.", w.known ? "" : openBtn("wealth", "", "Khai báo", "sm pri")));
 }
 function fundChart(f, w) {
   const a = f.funds.filter(isOpen).map(x => ({ x, v: fundBalance(f, x) })).filter(o => Math.round(o.v)).sort((p, q) => q.v - p.v), max = Math.max(1, ...a.map(o => o.v));
@@ -43,5 +43,5 @@ function trend(f) {
 }
 export function renderWealth() {
   const f = state.finance, w = wealth(f), A = assetParts();
-  return `<div class="fd pm">${A.alerts}${hero(f, w)}${renderBoard(f)}${fold(moneyUi.open, "bd_chart", "Biểu đồ", "", () => `<div class="pm-two"><div class="pm-col">${fundChart(f, w)}</div><div class="pm-col">${A.people}</div></div>${trend(f)}`)}</div>`;
+  return `<div class="fd pm dx-money">${A.alerts}${strip(w)}<div class="dx-one-two">${where(f, w)}${trend(f)}</div>${renderBoard(f)}${fold(moneyUi.open, "bd_chart", "Tiền trong quỹ, của ai", "", () => `<div class="pm-two"><div class="pm-col">${fundChart(f, w)}</div><div class="pm-col">${A.people}</div></div>`)}</div>`;
 }

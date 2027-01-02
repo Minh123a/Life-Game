@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.19.0 (2027-01-02): Finance bố cục dashboard
+- Xong: xếp lại 4 tab Finance (`css/finance-dash.css`), không đổi dữ liệu và công thức.
+- Chưa xong: chờ Minh xem ảnh và đồng ý mới gộp; chưa thử Safari, điện thoại thật; chưa dùng Chart.js (thư viện do nhánh khác thêm).
+- Bước tiếp theo: Minh xem PR, gộp, rồi chỉnh theo phản hồi.
+
 ## 3.17.0 (2027-01-02): EXP và Dashboard kiểu idle
 - Xong: EXP từ hoạt động thật, rương tích dần, nhiệm vụ hôm nay. Luật điểm ở `js/game/expData.js`.
 - Chưa xong: phần thưởng theo cấp, trang bị đổi theo level; chưa thử trên điện thoại thật.

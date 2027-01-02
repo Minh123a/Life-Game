@@ -1,0 +1,62 @@
+/* BỐ CỤC DASHBOARD của Finance: dải chỉ số ở trên, biểu đồ ở giữa, bảng chi tiết ở dưới.
+   File nạp sau cùng, chỉ đổi cách xếp và màu, không đổi dữ liệu. Lớp mới đều có tiền tố dx-. */
+.fhv .fx-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.fhv .pm,.fhv .dx-col{gap:14px}
+.fhv .fhv-main .fhv-card{border-radius:18px;padding:18px 20px}
+.fhv .fhv-main .fhv-card.fx-fold,.fhv .pm>.fx-fold{padding:0 20px}
+.fhv .fhv-main .fhv-card-title{font-size:16px;margin-bottom:10px}
+.fhv .fx-fold-h{padding:15px 0;font-size:16px}.fhv .fx-fold-b{padding-bottom:16px}
+
+.dx-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;align-items:stretch}
+.fhv .fhv-main .dx-strip>.fx-kpi{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-radius:18px;padding:14px 16px;gap:4px;background:#fff;border:0}
+.fhv .dx-strip .fx-kpi>b,.fhv .dx-strip .fx-kpi>.fx-num{font-size:clamp(17px,1.35vw,22px);font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+.dx-strip .fx-na{font-size:15px}
+.dx-two,.dx-two-one,.dx-one-two,.dx-split,.dx-board,.dx-three{display:grid;gap:14px;align-items:start}
+.dx-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dx-two-one,.dx-split{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.dx-one-two{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:stretch}
+.dx-board{grid-template-columns:repeat(2,minmax(0,1fr))}.dx-col{display:grid;align-content:start;min-width:0}
+.dx-three{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.fhv .dx-three>*,.fhv .dx-two>*,.fhv .dx-two-one>*,.fhv .dx-one-two>*,.fhv .dx-split>*{min-width:0;margin:0}
+.dx-pie{width:132px;height:132px;flex:none;border-radius:50%;margin:0 auto 12px;-webkit-mask:radial-gradient(circle,transparent 54%,#000 55%);mask:radial-gradient(circle,transparent 54%,#000 55%)}
+.fhv i.fx-dot{display:inline-block;width:9px;height:9px;margin-right:7px}
+.dx-where{display:flex;gap:18px;align-items:center}.fhv .dx-where .dx-pie{margin:0}.dx-where .bd-kinds{flex:1;min-width:0;gap:2px;grid-template-columns:minmax(0,1fr)}
+
+/* PRESENT */
+.fhv .sf .sf-top{position:static;justify-self:end}
+.fhv .fhv-main .dx-strip>.dx-main{grid-row:1}.dx-strip:has(.dx-main){grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));grid-auto-flow:row}
+.fhv .dx-main .sf-acts{display:flex;gap:8px;margin:6px 0 0}.fhv .dx-main .sf-acts .fhv-btn{padding:8px 14px;font-size:14px;min-height:0}
+.fhv .fhv-main .sf-alerts{padding:4px 20px;box-shadow:none}.fhv .fhv-main .sf-alerts.hot{box-shadow:inset 0 0 0 1.5px #f9ccd3}
+.fhv .sf-alerts .fx-todo{padding:8px 0}
+
+/* HISTORY */
+.dx-hist .dx-strip{grid-template-columns:auto repeat(3,minmax(0,1fr));grid-auto-flow:row}.fhv .dx-hist .dx-strip>.fx-month{align-self:center;margin:0}
+.fhv .dx-side .fhv-main,.fhv .dx-side .fe-two{grid-template-columns:minmax(0,1fr)}.fhv .dx-side .fe-two{gap:14px;margin:0}
+.fx-cat{display:none}
+.fhv .dx-hist .fx-tx{display:grid;grid-template-columns:46px minmax(0,1fr) 100px 52px 130px;gap:10px;align-items:center}
+.fhv .dx-hist .fx-tx .fx-cat{display:block;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fhv .dx-hist .fx-tx .fx-amt{text-align:right}
+
+/* TÀI SẢN & QUỸ: ô quỹ, dự kiến và mục tiêu thành hàng gọn */
+.dx-money .fx-run{height:120px}
+.dx-board .bd-grid{grid-template-columns:minmax(0,1fr);gap:0}
+.dx-board .bd-tile{background:none;border-radius:0;padding:10px 0;border-bottom:1px solid var(--rule)}.dx-board .bd-tile:last-child{border-bottom:0}.dx-board .bd-tile:hover{background:var(--wash)}
+.dx-board .bd-head{min-height:0;gap:10px}.dx-board .bd-ic{width:30px;height:30px;border-radius:10px}.dx-board .bd-ic svg{width:16px;height:16px}
+.dx-board .bd-big{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0}.dx-board .bd-big b{font-size:18px}.dx-board .bd-big:last-child{margin-bottom:0}
+.dx-board .bd-meter{height:7px}.dx-board .bd-ends{margin-top:4px}.dx-board .bd-ends+.bd-pair{margin-top:4px;padding-top:0;border:0}
+.dx-board .bd-rate{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px;padding-top:6px}
+.dx-board .bd-goal{gap:12px;padding:8px 0}.dx-board .bd-ring{width:44px;height:44px}.dx-board .bd-goal>div>b{font-size:16px}
+.dx-board .bd-3{grid-template-columns:minmax(0,1fr);gap:0}
+.dx-board .bd-3 button{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:10px;align-items:end;background:none;border-radius:0;padding:10px 0;border-bottom:1px solid var(--rule)}.dx-board .bd-3 button:last-child{border-bottom:0}.dx-board .bd-3 button:hover{background:var(--wash)}
+.dx-board .bd-3 strong{margin:0;align-self:center;font-size:14px}.dx-board .bd-3 span,.dx-board .bd-3 .left{display:block;margin:0;padding:0;border:0;text-align:right}
+.dx-board .bd-3 span>i{display:block;height:5px;margin:4px 0 0 auto}.dx-board .bd-3 em{display:block;font-size:12px}.dx-board .bd-3 b{font-size:14px}
+.dx-board .bd-debts{grid-template-columns:120px minmax(0,1fr);gap:16px}.dx-board .bd-donut .bd-ring{width:104px;height:104px}.dx-board .bd-donut .bd-ring b{font-size:22px}.dx-board .bd-donut .bd-ring>span{font-size:11px}
+
+@media(max-width:1150px){.dx-two,.dx-two-one,.dx-one-two,.dx-split,.dx-board{grid-template-columns:minmax(0,1fr)}
+.dx-side{order:-1}.fhv .dx-side .fe-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dx-strip:has(.dx-main){grid-template-columns:repeat(2,minmax(0,1fr))}.fhv .fhv-main .dx-strip>.dx-main{grid-column:1/-1;grid-row:auto}}
+@media(max-width:760px){.dx-strip,.dx-strip:has(.dx-main),.dx-hist .dx-strip{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:10px}
+.fhv .dx-hist .dx-strip>.fx-month{grid-column:1/-1;justify-self:start}.dx-hist .dx-strip>.fx-kpi:last-child{grid-column:1/-1}
+.fhv .sf .sf-top{justify-self:start}.fhv .dx-side .fe-two{grid-template-columns:minmax(0,1fr)}.dx-where{flex-direction:column}
+.fhv .dx-hist .fx-tx{grid-template-columns:42px minmax(0,1fr) auto}.fhv .dx-hist .fx-tx .fx-cat{display:none}.fhv .dx-hist .fx-tx .fx-who{display:none}
+.dx-board .bd-rate{grid-template-columns:1fr 1fr}.dx-board .bd-3 button{grid-template-columns:repeat(3,minmax(0,1fr))}.dx-board .bd-3 strong{grid-column:1/-1}}

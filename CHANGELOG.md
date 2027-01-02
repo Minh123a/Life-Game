@@ -1,6 +1,13 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.19.0] — 2027-01-02 · Finance theo bố cục dashboard
+**Added:** `css/finance-dash.css` (bố cục mới, lớp `dx-`), vòng cơ cấu `pie()` trong `finUi.js`.
+**Changed:** PRESENT, HISTORY, OVERVIEW, Tài sản & Quỹ xếp lại thành dải chỉ số, biểu đồ, bảng; bỏ tiêu đề lớn lặp tên tab; "Dự án đã xong" thu gọn.
+**Removed:** ô tài sản ròng nền chuyển màu (đường biến động vẫn còn ở biểu đồ Biến động tài sản).
+**Notes:** không đổi công thức, dữ liệu, tab, đường dẫn. Không thêm thư viện. Số 3.18.0 để cho PR 30.
+**Testing:** `node --test tests/*.mjs`; Chromium 1280, 1440, 1920, 390px bằng dữ liệu mẫu; so số tiền, nút bấm và dữ liệu lưu trước/sau; thêm, sửa, xóa một khoản thu chi. Chưa thử Safari, điện thoại thật, dữ liệu thật.
+
 ## [3.17.0] — 2027-01-02 · EXP từ hoạt động thật, Dashboard kiểu game idle
 **Added:** thẻ hồ sơ anh hùng kiểu RPG trên Dashboard, `js/game/expData.js` (luật EXP, rương), `js/game/idleView.js` (thẻ, sân khấu, nhiệm vụ hôm nay), `css/game.css`, `tests/exp.test.mjs`.
 **Changed:** level nhân vật và module = EXP quest đã lưu + EXP tính lại từ dữ liệu (kể cả dữ liệu đã có từ trước). Dashboard cũ gom vào "Chi tiết".
