@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.23.0 (2027-01-02): Phần thưởng EXP và trang bị
+- Xong: mở khóa trang bị tính từ Level (`js/game/rewards.js`), không lưu thêm dữ liệu; mỗi máy nhớ cấp đã xem ở `LIFE_GAME_UI_V1`.
+- Chưa giải quyết: chưa thử điện thoại thật. Huy hiệu mới khi đạt sẽ cộng vào Power.
+- Bước tiếp theo: Minh xem ảnh rồi gộp.
+
 ## 3.22.0: giao diện RPG và hoàn thiện các mục
 - Chưa giải quyết: EXP chưa tính cho bài tập, cân nặng, khóa học (phần thưởng EXP làm riêng).
 - Bước tiếp theo: Minh xem trên điện thoại thật.
