@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.26.0";
+export const VERSION = "3.27.0";
 export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.27.0", date: "2027-01-02", title: "Kế hoạch trong Career và trang Cài đặt", summary: "Career có thêm việc hôm nay, tuần, thời gian biểu, lịch âm và Pomodoro. Cài đặt chung cho cả trang nằm ở mục Settings.",
+    added: ["Việc hôm nay có ưu tiên, giờ nhắc, việc con, lặp theo tuần", "Kế hoạch tuần kéo thả, mục tiêu và ghi chú tuần", "Thời gian biểu 24 giờ, lịch âm dương, Pomodoro", "Settings: cỡ chữ, hình nền, cài app, chia sẻ sao lưu"], improved: [], fixed: [], milestone: "" },
   { v: "3.26.0", date: "2027-01-02", title: "Finance theo bố cục dashboard", summary: "Số quan trọng ở trên, biểu đồ ở giữa, bảng chi tiết ở dưới. Dữ liệu, cách tính, tab và đường dẫn giữ nguyên.",
     added: ["Vòng cơ cấu cho tiền đang ở đâu, tài sản và chi tiêu."], improved: ["PRESENT có dải 5 chỉ số, ngân sách và đóng quỹ mở sẵn, khu phố 3D nằm dưới.", "HISTORY đặt danh sách cạnh hai ô nhập.", "Tài sản & Quỹ chia hai cột cân nhau (Nợ sang cột phải), biểu đồ lên đầu."], fixed: [], milestone: "" },
   { v: "3.25.0", date: "2027-01-02", title: "Ảnh, video dùng chung hai máy", summary: "Đăng nhập Google thì ảnh, video thêm ở máy này xem được ở máy kia.",

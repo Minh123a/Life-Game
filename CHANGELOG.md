@@ -1,6 +1,12 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
+## [3.27.0] — 2027-01-02 · Kế hoạch trong Career và trang Cài đặt
+**Added:** `js/career/planCalc.js`, `js/career/planView.js`, `js/settings/settingsView.js`, `tests/plan.test.mjs`; dữ liệu `modules.career.{tasks,blocks,focus,weeks}` (đồng bộ qua `life`).
+**Changed:** Career có 6 tab (lộ trình giữ nguyên); menu có thêm Settings.
+**Notes:** tính năng tham khảo TimeFlow, tự viết lại vì repo đó không có license. Cỡ chữ, hình nền chỉ lưu trên từng máy. Nhắc giờ chỉ chạy khi app đang mở.
+**Testing:** `node --test tests/*.mjs` (105 đạt); Chromium 1360px và 390px. Chưa thử điện thoại thật.
+
 ## [3.26.0] — 2027-01-02 · Finance theo bố cục dashboard
 **Added:** `css/finance-dash.css` (bố cục mới, lớp `dx-`), vòng cơ cấu `pie()` trong `finUi.js`.
 **Changed:** PRESENT, HISTORY, OVERVIEW, Tài sản & Quỹ xếp lại thành dải chỉ số, biểu đồ, bảng; bỏ tiêu đề lớn lặp tên tab; "Dự án đã xong" thu gọn.

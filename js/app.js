@@ -27,6 +27,8 @@ import { devAction, devChange } from "./dev/devActions.js";
 import { renderDev } from "./dev/devView.js";
 import { renderCareer, careerAction } from "./career/careerView.js";
 import { ui as devUi, sortedVersions } from "./dev/devData.js";
+import { planAction } from "./career/planView.js";
+import { renderSettings, settingsAction, settingsChange, initSettings, applyScale } from "./settings/settingsView.js";
 import { renderKnowledge } from "./knowledge/knView.js";
 import { renderCity, mountCity } from "./city/cityView.js";
 import { mountSky } from "./weather/skyHero.js";
@@ -37,7 +39,7 @@ const v = id => ($(id)?.value || "").trim();
 const today = () => new Date().toISOString().slice(0, 10);
 
 const navItem = m => `<div class="nav ${state.nav === m.id ? "on" : ""}" data-a="nav" data-n="${m.id}" tabindex="0" role="button" title="${m.name} — ${m.vn}"><span><i class="ic">${m.icon}</i><em class="nm">${m.name}</em></span><small>${m.vn}</small></div>`;
-const pageTitle = n => n === "dashboard" ? ["🏠", "Dashboard", "Tổng quan"] : n === "development" ? ["🛠", "Development", "Phát triển"] : n === "city" ? ["🏙️", "Our City", "Thành phố của mình"] : (m => m ? [m.icon, m.name, m.vn] : ["", n, ""])(MODULES.find(x => x.id === n));
+const pageTitle = n => n === "dashboard" ? ["🏠", "Dashboard", "Tổng quan"] : n === "development" ? ["🛠", "Development", "Phát triển"] : n === "city" ? ["🏙️", "Our City", "Thành phố của mình"] : n === "settings" ? ["⚙️", "Settings", "Cài đặt"] : (m => m ? [m.icon, m.name, m.vn] : ["", n, ""])(MODULES.find(x => x.id === n));
 const HERO = ["character", "achievement"];
 let logOpen = false;
 
@@ -70,12 +72,14 @@ function render() {
     <div class="sp">HERO</div>${MODULES.filter(m => HERO.includes(m.id)).map(navItem).join("")}
     <div class="sp">LIFE OS</div>${MODULES.filter(m => !HERO.includes(m.id) && shown(state, m.id)).map(navItem).join("")}
     <div class="sp">SYSTEM</div><div class="nav ${state.nav === "development" ? "on" : ""}" data-a="nav" data-n="development" tabindex="0" role="button" title="Development — Phát triển"><span><i class="ic">🛠</i><em class="nm">Development</em></span><small>Phát triển</small></div>
+    <div class="nav ${state.nav === "settings" ? "on" : ""}" data-a="nav" data-n="settings" tabindex="0" role="button" title="Settings — Cài đặt"><span><i class="ic">⚙️</i><em class="nm">Settings</em></span><small>Cài đặt</small></div>
     <div class="side-foot" style="margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:12px">
       <button class="btn" data-a="exportFull" title="Toàn bộ dữ liệu, cài đặt và ảnh/video Experience trong một file">Sao lưu đầy đủ</button><button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="theme">${getUi().theme === "light" ? "Giao diện tối" : "Giao diện sáng"}</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
   $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span>${lifePill()}<button type="button" class="pill arc-theme" data-a="theme" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối">${getUi().theme === "light" ? "🌙" : "☀️"}</button><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() + rpgHero(n) +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "city" ? renderCity() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "city" ? renderCity() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "settings" ? renderSettings() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
+  applyScale();
   mountSky();
   mountCity();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
@@ -90,6 +94,8 @@ document.addEventListener("click", e => {
   const fr = finAction(a, t); if (fr) { if (fr === true) commit(); return; }
   const gr = goalsAction(a, t); if (gr) { if (gr === true) commit(); return; }
   const cr = careerAction(a, t); if (cr) { if (cr === true) commit(); return; }
+  const pr = planAction(a, t); if (pr) { if (pr === true) commit(); return; }
+  const sr = settingsAction(a, t); if (sr) { if (sr === true) commit(); return; }
   const xr = expAction(a, t); if (xr) { if (xr === true) commit(); return; }
   const hr = healthAction(a, t); if (hr) { if (hr === true) commit(); return; }
   if (a === "openLog") logOpen = true;
@@ -128,7 +134,7 @@ document.addEventListener("change", e => {
   if (el.id === "imp") { importFile(el.files[0]); el.value = ""; }
   else if (el.id === "rp-img") readAvatar(el.files[0]);
   else if (el.id === "fin-imp") { importFinance(el.files[0]); el.value = ""; }
-  else if (devChange(el)) commit();
+  else if (devChange(el) || settingsChange(el)) commit();
   else if (el.dataset.hf) { state.finance.filters[el.dataset.hf] = el.value; commit(); }
   else if (el.dataset.f) { state.finance.ui.filters[el.dataset.f] = el.value; commit(); }
 });
@@ -146,5 +152,6 @@ onChange(render);
 initSync(); initGold(); initLife(); initMedia(); initCloud();
 initBackup();
 render();
+initSettings();
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => { /* không cài được thì app vẫn chạy như web thường */ });

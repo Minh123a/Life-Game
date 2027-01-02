@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.27.0 (2027-01-02): Kế hoạch Career và Cài đặt
+- Xong: 5 tab kế hoạch trong Career, trang Settings.
+- Chưa giải quyết: chưa có tiếng Anh; việc xong và Pomodoro chưa cộng EXP; việc của Career tách riêng với Goals; chưa thử điện thoại thật.
+- Bước tiếp theo: Minh xem ảnh rồi gộp.
+
 ## 3.26.0 (2027-01-02): Finance bố cục dashboard
 - Xong: xếp lại 4 tab Finance (`css/finance-dash.css`), không đổi dữ liệu và công thức.
 - Chưa xong: chờ Minh xem ảnh và đồng ý mới gộp; chưa thử Safari, điện thoại thật; chưa dùng Chart.js (thư viện do nhánh khác thêm).
