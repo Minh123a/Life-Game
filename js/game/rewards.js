@@ -1,4 +1,10 @@
 // PHẦN THƯỞNG THEO CẤP: hàm thuần. Mở khóa tính từ Level (Level tính từ việc thật), không lưu thêm dữ liệu.
+// Tên và hình riêng cho Vi (bác sĩ), cùng thứ tự với 18 món ở GEAR.
+const VI = [
+  ["Bút ghi bệnh án", "🖊️"], ["Áo thực tập", "👚"], ["Sổ tay lâm sàng", "📓"], ["Mũ phẫu thuật", "🧢"], ["Nhiệt kế chuẩn", "🌡️"], ["Đồng hồ kỷ luật", "⌚"], ["Áo blouse trắng", "🥼"], ["Ống nghe", "🩺"], ["La bàn định hướng", "🧭"], ["Giày khoa trực", "👟"], ["Hồ sơ bệnh án số", "💻"], ["Chìa khóa tổ ấm", "🔑"], ["Giáp Đội Trưởng", "🛡️"], ["Trượng chữa lành", "⚕️"], ["Nhẫn cam kết", "💍"], ["Vương miện Anh Hùng", "👑"], ["Gậy thầy thuốc", "🪄"], ["Sao Huyền Thoại", "🌟"],
+];
+/** Món đồ theo người: { name, icon }. */
+export const itemFor = (item, who) => { const v = who === "vi" && VI[GEAR.indexOf(item)]; return v ? { name: v[0], icon: v[1] } : item; };
 export const SLOTS = [["Weapon", "Công cụ"], ["Armor", "Giáp"], ["Accessory", "Phụ kiện"]];
 const g = (lv, slot, icon, name) => ({ lv, slot, icon, name });
 export const GEAR = [

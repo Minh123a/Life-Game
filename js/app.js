@@ -28,6 +28,7 @@ import { renderDev } from "./dev/devView.js";
 import { renderCareer, careerAction } from "./career/careerView.js";
 import { ui as devUi, sortedVersions } from "./dev/devData.js";
 import { renderKnowledge } from "./knowledge/knView.js";
+import { pickHero, mountHero } from "./game/heroLobby.js";
 import { renderCity, mountCity } from "./city/cityView.js";
 import { mountSky } from "./weather/skyHero.js";
 import { initAmbient, uiAfterRender } from "./ui/ambient.js";
@@ -78,6 +79,7 @@ function render() {
     (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "city" ? renderCity() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
   mountSky();
   mountCity();
+  mountHero();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
 }
 
@@ -99,6 +101,7 @@ document.addEventListener("click", e => {
   else if (a === "finTheme") setUi({ theme: getUi().theme === "light" ? "dark" : "light" });
   else if (a === "tab") state.tab = t.dataset.t;
   else if (a === "toggle") { const q = d.quests[+t.dataset.i]; q.done = !q.done; gain(m, q.done ? q.exp : -q.exp, "Hoàn thành: " + q.title); }
+  else if (a === "heroWho") pickHero(t.dataset.who);
   else if (a === "seenLevel") setUi({ seenLevel: charLevel() });
   else if (a === "claimIdle") { if (!claimIdle()) return; }
   else if (a === "addQuest") { if (!v("q-t")) return; d.quests.push({ title: v("q-t"), exp: Math.max(1, parseInt(v("q-e"), 10) || 10), done: false }); }

@@ -1,5 +1,10 @@
 # PROJECT_STATE — LIFE GAME
 
+## 3.27.0 (2027-01-02): Nhân vật 3D
+- Xong: `js/game/hero3d.js`, `js/game/heroLobby.js`, `assets/hero/*.glb` (khoảng 6 MB, chỉ tải khi mở Character).
+- Chưa giải quyết: cấp và EXP dùng chung cho hai người; giáp dựng bằng hình khối; chưa thử điện thoại thật.
+- Bước tiếp theo: Minh xem ảnh rồi gộp.
+
 ## 3.26.0 (2027-01-02): Finance bố cục dashboard
 - Xong: xếp lại 4 tab Finance (`css/finance-dash.css`), không đổi dữ liệu và công thức.
 - Chưa xong: chờ Minh xem ảnh và đồng ý mới gộp; chưa thử Safari, điện thoại thật; chưa dùng Chart.js (thư viện do nhánh khác thêm).
