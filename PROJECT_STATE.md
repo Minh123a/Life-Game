@@ -1,5 +1,7 @@
 # PROJECT_STATE — LIFE GAME
 
+**Ảnh, video dùng chung (2027-01-02):** xem `js/life/mediaCloud.js`. Chưa giải quyết: phải Publish Rules; video trên 15 MB chỉ ở một máy; chưa thử Gmail thật. Bước tiếp: gộp PR, Publish Rules, hai người thử.
+
 ## 3.24.0 (2027-01-02): Our City nâng cấp
 - Xong: nhân vật chi tiết hơn, nhẹ hơn trên điện thoại, nền theo giao diện.
 - Chưa giải quyết: chưa thử điện thoại thật; app vẫn có hai bản Three.js.

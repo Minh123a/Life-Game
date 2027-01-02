@@ -3,7 +3,7 @@
 import { state, save } from "../store.js";
 import { toast } from "../ui/ambient.js";
 import { ensureExp } from "./expData.js";
-import { cacheBlob, getMedia, hydrate, setRemoteFetcher } from "./expMedia.js";
+import { cacheBlob, getMedia, hydrate, addRemoteFetcher } from "./expMedia.js";
 import { ensureExpStyle } from "./expStyle.js";
 import { cleanName, connect, disconnect, downloadBlob, getCfg, hasToken, quota, setCfg, trashFile, uploadFile, withFolder } from "../cloud/driveApi.js";
 
@@ -116,7 +116,7 @@ function render() {
 
 /* ---------- khởi tạo ---------- */
 export function initCloud() {
-  setRemoteFetcher(async (id, v) => {
+  addRemoteFetcher(async (id, v) => {
     const m = X().media.find(i => i.id === id), fid = m?.remote && (v === "thumb" ? m.remote.thumbId : m.remote.id); if (!fid || !hasToken()) return null;
     try { return await downloadBlob(fid); } catch { return null; }
   });
