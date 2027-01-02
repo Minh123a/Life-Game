@@ -1,7 +1,8 @@
 import { state } from "../store.js";
 import { esc } from "../views.js";
-import { PEOPLE, LEVELS, ZONES, zoneById, today, dmy, points, marks } from "./healthData.js";
+import { PEOPLE, LEVELS, ZONES, zoneById, today, dmy, points, marks, KINDS, GOALS, bodyOf } from "./healthData.js";
 import { ui } from "./healthActions.js";
+import { sparkline } from "../ui/arc.js";
 
 const nameOf = id => (PEOPLE.find(p => p[0] === id) || [, id])[1];
 const pains = () => state.modules.health.pains || [];
@@ -46,10 +47,37 @@ function sheet() {
     <button class="hl-btn pri" data-a="hlAdd">Ghi đau</button></div></div>`;
 }
 
-const PLANS = [["Bài tập", "🏃"], ["Ăn uống", "🥗"]];
-const plan = ([title, icon]) => `<section class="hl-plan"><h3>${icon} ${title}</h3>
-  <details><summary>Hồi phục</summary><p>Chưa có nội dung.</p></details>
-  <details><summary>Tăng cường</summary><p>Chưa có nội dung.</p></details></section>`;
+const seg = (name, checked) => `<div class="hl-seg">${PEOPLE.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${v === checked ? "checked" : ""}/><span>${l}</span></label>`).join("")}</div>`;
+const mine = () => ui.who === "all" ? "hieu" : ui.who;
+
+function plan([kind, title, icon]) {
+  const all = state.modules.health.plan || [];
+  return `<section class="hl-plan"><h3>${icon} ${title}</h3>${GOALS.map(([goal, label]) => {
+    const key = `${kind}-${goal}`, items = all.filter(x => x.kind === kind && x.goal === goal), done = items.filter(x => x.last === today()).length;
+    return `<details data-plan="${key}" ${ui.open.has(key) ? "open" : ""}><summary>${label}${items.length ? ` <small>${done}/${items.length} hôm nay</small>` : ""}</summary>
+      ${items.map(x => `<div class="hl-item"><button class="hl-check ${x.last === today() ? "on" : ""}" data-a="hlPlanDone" data-id="${esc(x.id)}" aria-pressed="${x.last === today()}" aria-label="Xong hôm nay">✓</button><span>${esc(x.text)}</span><button class="hl-btn ghost" data-a="hlPlanDel" data-id="${esc(x.id)}" aria-label="Xóa">✕</button></div>`).join("")}
+      <div class="hl-add"><input id="hlp-${key}" data-enter-hl="1" maxlength="120" placeholder="${kind === "ex" ? "Thêm bài tập" : "Thêm món, thói quen"}"/><button class="hl-btn" data-a="hlPlanAdd" data-k="${key}">Thêm</button></div></details>`;
+  }).join("")}</section>`;
+}
+
+function body() {
+  const logs = state.modules.health.logs || [];
+  const card = ([id, name]) => {
+    const b = bodyOf(logs, id);
+    return `<div class="hl-stat"><b class="hl-who ${id}">${name}</b><span>${b.weight ? `${b.weight} kg` : "— kg"}${b.delta ? ` <small>${b.delta > 0 ? "+" : ""}${b.delta}</small>` : ""}</span><span>${b.sleep ? `${b.sleep} giờ ngủ` : "— giờ ngủ"}</span>${sparkline(b.weights)}</div>`;
+  };
+  const recent = logs.slice(0, 6);
+  return `<section class="hl-plan"><h3>⚖️ Cân nặng, giấc ngủ</h3><div class="hl-stats">${PEOPLE.map(card).join("")}</div>
+    ${seg("hl-body-who", mine())}<div class="hl-add"><input id="hl-weight" inputmode="decimal" placeholder="Cân nặng (kg)" aria-label="Cân nặng"/><input id="hl-sleep" inputmode="decimal" placeholder="Giờ ngủ" aria-label="Giờ ngủ"/><button class="hl-btn" data-a="hlLog">Ghi</button></div>
+    ${recent.length ? `<details><summary>Các lần đo gần đây</summary>${recent.map(x => `<div class="hl-item"><span>${tag(x)} ${dmy(x.date)}${x.weight ? ` · ${x.weight} kg` : ""}${x.sleep ? ` · ${x.sleep} giờ` : ""}</span><button class="hl-btn ghost" data-a="hlLogDel" data-id="${esc(x.id)}" aria-label="Xóa">✕</button></div>`).join("")}</details>` : ""}</section>`;
+}
+
+function visits() {
+  const list = [...(state.modules.health.visits || [])].filter(x => ui.who === "all" || x.who === ui.who).sort((a, b) => a.date.localeCompare(b.date));
+  return `<section class="hl-plan"><h3>🩺 Lịch khám</h3>
+    ${list.map(x => `<div class="hl-item ${x.date < today() ? "past" : ""}"><span>${tag(x)} ${dmy(x.date)} · ${esc(x.title)}</span><button class="hl-btn ghost" data-a="hlVisitDel" data-id="${esc(x.id)}" aria-label="Xóa">✕</button></div>`).join("") || `<small>Chưa có lịch nào.</small>`}
+    ${seg("hl-visit-who", mine())}<div class="hl-add"><input type="date" id="hl-visit-date" aria-label="Ngày khám"/><input id="hl-visit" data-enter-hl="1" maxlength="120" placeholder="Khám gì, ở đâu"/><button class="hl-btn" data-a="hlVisitAdd">Thêm</button></div></section>`;
+}
 
 export function renderHealth() {
   const list = marks(pains(), ui.who);
@@ -60,6 +88,6 @@ export function renderHealth() {
     <div class="hl-body">${figure("f", list)}${figure("b", list)}</div>
     <div class="hl-chips">${seen.map(chip).join("") || `<small>Chạm vào chỗ đau để ghi.</small>`}</div>
     ${seen.length ? `<div class="hl-key"><span><i class="hl-pip on"></i>đang đau</span><span><i class="hl-pip"></i>đã từng đau</span></div>` : ""}
-    <div class="hl-plans">${PLANS.map(plan).join("")}</div>
+    <div class="hl-plans">${KINDS.map(plan).join("")}${body()}${visits()}</div>
   </div>${sheet()}`;
 }

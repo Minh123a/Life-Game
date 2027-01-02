@@ -38,6 +38,9 @@ export function activity(state, today = dayKey(new Date())) {
   return out;
 }
 
+/** Chữ hiển thị cho một lần được EXP: quest/rương có sẵn text, hoạt động lấy tên luật. */
+export const eventText = e => e.text || RULES[e.rule]?.label || "Hoạt động";
+
 export function totals(list) {
   const mods = {};
   let total = 0;
