@@ -1,12 +1,25 @@
 # LIFE GAME — CHANGELOG
 Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Added · Changed · Fixed · Removed · Files Changed · Testing · Notes.
 
-## [3.19.0] — 2027-01-02 · Finance theo bố cục dashboard
+## [3.22.0] — 2027-01-02 · Finance theo bố cục dashboard
 **Added:** `css/finance-dash.css` (bố cục mới, lớp `dx-`), vòng cơ cấu `pie()` trong `finUi.js`.
 **Changed:** PRESENT, HISTORY, OVERVIEW, Tài sản & Quỹ xếp lại thành dải chỉ số, biểu đồ, bảng; bỏ tiêu đề lớn lặp tên tab; "Dự án đã xong" thu gọn.
 **Removed:** ô tài sản ròng nền chuyển màu (đường biến động vẫn còn ở biểu đồ Biến động tài sản).
-**Notes:** không đổi công thức, dữ liệu, tab, đường dẫn. Không thêm thư viện. Số 3.18.0 để cho PR 30.
+**Notes:** không đổi công thức, dữ liệu, tab, đường dẫn. Không thêm thư viện. Ghép trên nền 3.21.0: giữ đường nhỏ, biểu đồ tròn, mục tiêu lướt ngang, so sánh lãi tiết kiệm; có nền tối.
 **Testing:** `node --test tests/*.mjs`; Chromium 1280, 1440, 1920, 390px bằng dữ liệu mẫu; so số tiền, nút bấm và dữ liệu lưu trước/sau; thêm, sửa, xóa một khoản thu chi. Chưa thử Safari, điện thoại thật, dữ liệu thật.
+
+## 3.21.0 (2027-01-02)
+- Nền tối đồng bộ cho mọi trang, mặc định là nền tối.
+- Thành phần dùng chung: thanh tiến độ, nhãn, chữ lấp lánh, nút đổi sáng/tối.
+- Dashboard: đếm ngược Tết, vòng việc hôm nay, chấm trạng thái.
+- Finance: số liệu kèm đường nhỏ, biểu đồ tròn, % đã dùng quỹ, mục tiêu lướt ngang, so sánh lãi tiết kiệm.
+- Knowledge: kéo thả ảnh, phân trang, ghi chú dài thu gọn.
+
+## [3.20.0] — 2027-01-02 · Our City
+**Added:** mục menu Our City; `js/city/` (`cityDefs.js`, `cityData.js`, `cityScene.js`, `cityView.js`), `css/city.css`, `tests/city.test.mjs`; `js/vendor/city/` (Three.js 0.188.0, N8AO 2.1.2, postprocessing 6.39.7 gộp một file, khoảng 300 KB nén, chỉ tải khi mở Our City).
+**Changed:** thêm `state.city.items` (chỉ lưu % tự nhập, kích hoạt, xác nhận xong) và đồng bộ cùng kho `life`.
+**Notes:** khu phố ở Finance PRESENT giữ nguyên và vẫn dùng Three.js r170, nên app có hai bản Three.js. Công trình khu 1 ghi sẵn ngày hoàn thành. Tiến độ chung là trung bình các công trình đã kích hoạt hoặc xong và có số.
+**Testing:** `node --test tests/*.mjs`; Chromium (WebGL bằng phần mềm) 1440px và 390px, dữ liệu trống. Chưa thử điện thoại thật, Safari, đồng bộ Firebase thật.
 
 ## [3.17.0] — 2027-01-02 · EXP từ hoạt động thật, Dashboard kiểu game idle
 **Added:** thẻ hồ sơ anh hùng kiểu RPG trên Dashboard, `js/game/expData.js` (luật EXP, rương), `js/game/idleView.js` (thẻ, sân khấu, nhiệm vụ hôm nay), `css/game.css`, `tests/exp.test.mjs`.

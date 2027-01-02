@@ -1,9 +1,19 @@
 # PROJECT_STATE — LIFE GAME
 
-## 3.19.0 (2027-01-02): Finance bố cục dashboard
+## 3.22.0 (2027-01-02): Finance bố cục dashboard
 - Xong: xếp lại 4 tab Finance (`css/finance-dash.css`), không đổi dữ liệu và công thức.
 - Chưa xong: chờ Minh xem ảnh và đồng ý mới gộp; chưa thử Safari, điện thoại thật; chưa dùng Chart.js (thư viện do nhánh khác thêm).
 - Bước tiếp theo: Minh xem PR, gộp, rồi chỉnh theo phản hồi.
+
+## 3.21.0 (2027-01-02): Nền tối và thành phần kiểu Arc UI (nhóm 1)
+- Xong: `css/theme-dark.css` sinh bằng `python3 tools/gen_dark.py` (chạy lại sau khi sửa CSS các mục), `css/arc.css`, `js/ui/arc.js`.
+- Xong cả nhóm Dashboard, Finance, Knowledge (`finSavingCalc.js` là máy tính thử, không ghi dữ liệu Finance). Chưa giải quyết: chưa thử điện thoại thật; PR 31 đổi bố cục Finance nên sẽ cần ghép tay.
+- Bước tiếp theo: Minh xem ảnh rồi gộp.
+
+## 3.20.0 (2027-01-02): Our City
+- Xong: mục Our City (`js/city/`), 13 công trình, tiến độ đọc từ Finance, đồng bộ qua `life`.
+- Chưa giải quyết: chưa thử điện thoại thật; app dùng hai bản Three.js (PRESENT r170, Our City 0.188); nhân vật còn đơn giản.
+- Bước tiếp theo: Minh xem trên điện thoại thật rồi chỉnh.
 
 ## 3.17.0 (2027-01-02): EXP và Dashboard kiểu idle
 - Xong: EXP từ hoạt động thật, rương tích dần, nhiệm vụ hôm nay. Luật điểm ở `js/game/expData.js`.

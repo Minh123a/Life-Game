@@ -13,6 +13,7 @@ export const PATHS = [
   ["skill", ["character", "skills"]], ["gear", ["character", "equipment"]], ["hist", ["history"], "date"],
   ["person", ["relationships", "people"]], ["meet", ["relationships", "events"]], ["help", ["relationships", "helps"]],
   ["task", ["goalsPlanner", "tasks"]], ["event", ["goalsPlanner", "events"]], ["goal", ["goalsPlanner", "goals"]], ["tcat", ["goalsPlanner", "taskCats"]], ["ecat", ["goalsPlanner", "eventCats"]],
+  ["city", ["city", "items"]],
   ["xentry", ["experience", "entries"]], ["xalbum", ["experience", "albums"]], ["xmedia", ["experience", "media"]], ["xba", ["experience", "ba"]],
 ];
 

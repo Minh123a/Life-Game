@@ -1,12 +1,16 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.19.0";
+export const VERSION = "3.22.0";
 export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
-  { v: "3.19.0", date: "2027-01-02", title: "Finance theo bố cục dashboard", summary: "Số quan trọng ở trên, biểu đồ ở giữa, bảng chi tiết ở dưới. Dữ liệu, cách tính, tab và đường dẫn giữ nguyên.",
-    added: ["Vòng cơ cấu cho tiền đang ở đâu, tài sản và chi tiêu."], improved: ["PRESENT có dải 5 chỉ số, ngân sách và đóng quỹ mở sẵn, khu phố 3D nằm dưới.", "HISTORY đặt danh sách cạnh hai ô nhập.", "Tài sản & Quỹ chia hai cột, biểu đồ lên đầu."], fixed: [], milestone: "" },
+  { v: "3.22.0", date: "2027-01-02", title: "Finance theo bố cục dashboard", summary: "Số quan trọng ở trên, biểu đồ ở giữa, bảng chi tiết ở dưới. Dữ liệu, cách tính, tab và đường dẫn giữ nguyên.",
+    added: ["Vòng cơ cấu cho tiền đang ở đâu, tài sản và chi tiêu."], improved: ["PRESENT có dải 5 chỉ số, ngân sách và đóng quỹ mở sẵn, khu phố 3D nằm dưới.", "HISTORY đặt danh sách cạnh hai ô nhập.", "Tài sản & Quỹ chia hai cột cân nhau (Nợ sang cột phải), biểu đồ lên đầu."], fixed: [], milestone: "" },
+  { v: "3.21.0", date: "2027-01-02", title: "Nền tối đồng bộ và các thành phần mới kiểu Arc UI", summary: "Mọi trang theo nền tối, vẫn đổi lại sáng được. Thêm nút đổi giao diện trên thanh đầu, thanh tiến độ chạy mượt, nhãn trạng thái, chữ lấp lánh.",
+    added: ["Nút đổi sáng/tối trên thanh đầu trang", "Nhãn trạng thái ở Thành tựu", "Đếm ngược Tết Âm lịch và vòng việc hôm nay ở Dashboard", "So sánh lãi gửi tiết kiệm, biểu đồ tròn chi theo danh mục, mục tiêu dạng lướt ngang", "Knowledge kéo thả ảnh và chia trang"], improved: ["Mọi trang dùng chung nền tối", "Thanh tiến độ bo tròn, có chuyển động"], fixed: ["Finance, Health, Career, Knowledge bị nền trắng khi giao diện đang tối"] },
+  { v: "3.20.0", date: "2027-01-02", title: "Our City: thành phố 3D bốn khu", summary: "Mục mới Our City trên menu. Bấm công trình để xem tiến độ đọc từ Finance.",
+    added: ["Thành phố 3D bốn khu với 13 công trình, người và xe chuyển động.", "Tiến độ theo tiền đã gom và mục tiêu của quỹ, chưa có mục tiêu thì tự nhập %.", "Kích hoạt công trình và tự bấm xác nhận hoàn thành."], improved: [], fixed: [] },
   { v: "3.17.0", date: "2027-01-02", title: "EXP từ hoạt động thật, Dashboard kiểu game idle", summary: "Ghi việc thật ở các mục là có EXP. Nhân vật tự đi, rương EXP tích dần để bấm nhận.",
     added: ["Thẻ hồ sơ anh hùng kiểu RPG trên Dashboard.", "EXP tính từ thu chi, sức khỏe, sự nghiệp, kiến thức, gặp gỡ, kỷ niệm, ghi chú.", "Rương EXP tích tối đa 24 giờ.", "Nhiệm vụ hôm nay trên Dashboard."], improved: ["Các ô số liệu cũ gom vào mục Chi tiết."], fixed: ["Ngày của lịch sử EXP tính theo giờ Việt Nam."] },
   { v: "3.16.0", date: "2027-01-02", title: "Dùng chung cả trang, Hôm nay, giao diện đồng bộ, Chốt tháng", summary: "Hiếu và Vi thấy cùng dữ liệu ở mọi mục, Dashboard gom việc trong ngày, cài được lên điện thoại.",
