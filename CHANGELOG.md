@@ -8,6 +8,11 @@ Ghi mới nhất ở trên cùng, không xóa lịch sử cũ. Mỗi mục: Adde
 **Notes:** ảnh lớn hơn 600 KB gửi bản 1600px, bản gốc ở lại máy đã thêm. Video trên 15 MB và GIF trên 8 MB không gửi. Kho miễn phí 1 GB dùng chung với Finance. Xóa ảnh thì xóa cả trên kho.
 **Testing:** `node --test tests/*.mjs` (98 đạt); Firebase giả lập, hai trình duyệt: ảnh, video 2 MB sang máy kia, xóa thì kho trống. Chưa thử Gmail thật và điện thoại.
 
+## 3.22.0 (2027-01-02)
+- Thẻ đầu trang kiểu RPG và khung tím vàng cho Health, Career, Knowledge, Goals, Relationships, Experience.
+- Health: kế hoạch tập/ăn tự nhập, cân nặng và giấc ngủ, lịch khám. Career: hạn, tiến độ, chứng chỉ. Knowledge: sách/khóa học. Relationships: sinh nhật sắp tới.
+- Dữ liệu mới đồng bộ qua `life`, không cần đổi Rules.
+
 ## 3.21.0 (2027-01-02)
 - Nền tối đồng bộ cho mọi trang, mặc định là nền tối.
 - Thành phần dùng chung: thanh tiến độ, nhãn, chữ lấp lánh, nút đổi sáng/tối.

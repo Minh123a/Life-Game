@@ -3,7 +3,7 @@
 import { state, commit, modLevel } from "../store.js";
 import { storeFile, delMedia, hydrate } from "../experience/expMedia.js";
 import { toast } from "../ui/ambient.js";
-import { TYPES, parseInput, listItems, titleOf, youtubeId, isFacebook, safeUrl, host } from "./knData.js";
+import { TYPES, parseInput, listItems, COURSE_KINDS, stepPct, titleOf, youtubeId, isFacebook, safeUrl, host } from "./knData.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mod = () => state.modules.knowledge;
@@ -37,6 +37,13 @@ function extras() {
     <h3>Ghi chú</h3>${notes}<div class="kn-row"><input id="n-t" placeholder="Bài học, ý tưởng"><button type="button" data-a="addNote" data-m="knowledge">Thêm</button></div></details>`;
 }
 
+function courses() {
+  const list = [...(mod().courses || [])].sort((a, b) => (a.pct >= 100) - (b.pct >= 100));
+  return `<section class="kn-courses"><h3>📖 Đang học</h3>
+    ${list.map(c => `<div class="kn-course"><div class="kn-li"><span><small>${esc(c.kind)}</small> ${esc(c.title)}</span><span class="kn-steps"><b>${c.pct >= 100 ? "Xong" : c.pct + "%"}</b><button type="button" data-kn="course" data-id="${esc(c.id)}" data-d="-10" aria-label="Giảm 10%">−</button><button type="button" data-kn="course" data-id="${esc(c.id)}" data-d="10" aria-label="Tăng 10%">+</button><button type="button" class="kn-x" data-kn="courseDel" data-id="${esc(c.id)}" aria-label="Xóa">✕</button></span></div><div class="arc-progress"><i style="width:${c.pct}%"></i></div></div>`).join("")}
+    <div class="kn-row"><select id="kn-ckind" aria-label="Loại">${COURSE_KINDS.map(k => `<option>${k}</option>`).join("")}</select><input id="kn-course" maxlength="120" placeholder="Tên sách, khóa học"><button type="button" data-kn="courseAdd">Thêm</button></div></section>`;
+}
+
 export function renderKnowledge() {
   const all = listItems(mod());
   const has = t => t === "all" || all.some(x => x.item.type === t);
@@ -54,7 +61,7 @@ export function renderKnowledge() {
     ${all.length ? `<div class="kn-bar"><div class="kn-tabs">${TYPES.filter(([t]) => has(t)).map(([t, n]) => `<button type="button" class="${ui.filter === t ? "on" : ""}" data-kn="filter" data-t="${t}">${n}</button>`).join("")}</div>
       ${all.length > 6 ? `<input id="kn-search" type="search" placeholder="Tìm" value="${esc(ui.search)}" aria-label="Tìm trong kho">` : ""}</div>` : ""}
     ${all.length ? `<div class="kn-grid">${list.map(card).join("")}</div>${pages > 1 ? `<nav class="arc-pages" aria-label="Phân trang">${Array.from({ length: pages }, (_, i) => `<button type="button" class="${ui.page === i + 1 ? "on" : ""}" data-kn="page" data-p="${i + 1}" aria-label="Trang ${i + 1}">${i + 1}</button>`).join("")}</nav>` : ""}` : `<p class="kn-empty">Chưa có gì. Lưu link, video, ảnh hay câu nói để xem sau.</p>`}
-    ${extras()}</div>`;
+    ${courses()}${extras()}</div>`;
 }
 
 // Đang tìm thì xét mọi mục, không tìm thì chỉ hiện trang đang chọn.
@@ -123,6 +130,11 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-kn]"); if (!t) return;
   const a = t.dataset.kn;
   if (a === "save") saveText();
+  else if (a === "courseAdd") {
+    const title = document.getElementById("kn-course").value.trim(); if (!title) return;
+    (mod().courses ||= []).push({ id: newId(), title, kind: document.getElementById("kn-ckind").value, pct: 0 }); document.getElementById("kn-course").value = ""; commit();
+  } else if (a === "course") { const c = (mod().courses || []).find(x => x.id === t.dataset.id); if (c) { c.pct = stepPct(c.pct, +t.dataset.d); commit(); } }
+  else if (a === "courseDel") { if (confirm("Xóa mục này?")) { mod().courses = mod().courses.filter(x => x.id !== t.dataset.id); commit(); } }
   else if (a === "filter") { ui.filter = t.dataset.t; ui.page = 1; commit(); }
   else if (a === "page") { ui.page = Number(t.dataset.p); commit(); }
   else if (a === "more") ui.more = !t.parentElement.open; // <details> tự đóng mở, chỉ nhớ lại cho lần vẽ sau

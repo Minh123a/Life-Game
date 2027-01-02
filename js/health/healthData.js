@@ -44,3 +44,13 @@ export function marks(pains, who = "all") {
   });
   return [...out.values()];
 }
+
+export const KINDS = [["ex", "Bài tập", "🏃"], ["food", "Ăn uống", "🥗"]];
+export const GOALS = [["heal", "Hồi phục"], ["build", "Tăng cường"]];
+
+/** Số đo của một người, mới nhất trước, kèm chênh lệch cân nặng so với lần trước. */
+export function bodyOf(logs, who) {
+  const mine = (logs || []).filter(x => x.who === who).sort((a, b) => b.date.localeCompare(a.date));
+  const w = mine.filter(x => x.weight), s = mine.filter(x => x.sleep);
+  return { weight: w[0]?.weight ?? null, delta: w.length > 1 ? Math.round((w[0].weight - w[1].weight) * 10) / 10 : null, sleep: s[0]?.sleep ?? null, weights: w.slice(0, 12).map(x => x.weight).reverse() };
+}

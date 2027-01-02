@@ -2,6 +2,9 @@
 // link lưu từ bản cũ (modules.knowledge.links) vẫn ở nguyên chỗ, chỉ được hiển thị chung.
 export const TYPES = [["all", "Tất cả"], ["video", "Video"], ["link", "Link"], ["image", "Ảnh"], ["quote", "Quote"]];
 
+export const COURSE_KINDS = ["Sách", "Khóa học", "Ngoại ngữ"];
+export const stepPct = (pct, d) => Math.min(100, Math.max(0, (pct || 0) + d));
+
 /** Chỉ chấp nhận http/https. */
 export function safeUrl(u) {
   try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; }

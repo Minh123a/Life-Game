@@ -1,5 +1,5 @@
 import { MODULES, shown } from "./data.js";
-import { state, commit, onChange, gain, claimIdle, charLevel, modLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
+import { state, commit, onChange, gain, claimIdle, charLevel, achPoints, streak, exportData, resetAll, health, corruptCopies, PRE_KEY, PRE_VERSION } from "./store.js";
 import { exportFull, importFile, download } from "./backup.js";
 import { getUi, setUi } from "./ui/prefs.js";
 import { riseTheme } from "./ui/arc.js";
@@ -21,6 +21,7 @@ import { renderExperience } from "./experience/expView.js";
 import { renderCharacter, renderModule, renderAchievement, esc } from "./views.js";
 import { healthAction } from "./health/healthActions.js";
 import { renderHome } from "./ui/home.js";
+import { rpgHero } from "./ui/rpgHero.js";
 import { VERSION, RELEASE_DATE } from "./version.js";
 import { devAction, devChange } from "./dev/devActions.js";
 import { renderDev } from "./dev/devView.js";
@@ -73,8 +74,8 @@ function render() {
       <button class="btn" data-a="exportFull" title="Toàn bộ dữ liệu, cài đặt và ảnh/video Experience trong một file">Sao lưu đầy đủ</button><button class="btn" data-a="export">Xuất JSON</button><button class="btn" data-a="import">Nhập JSON</button><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="theme">${getUi().theme === "light" ? "Giao diện tối" : "Giao diện sáng"}</button>
       <input type="file" id="imp" accept=".json" style="display:none"/></div>`;
   const n = state.nav, [ti, tn, tv] = pageTitle(n);
-  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span>${lifePill()}<button type="button" class="pill arc-theme" data-a="theme" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối">${getUi().theme === "light" ? "🌙" : "☀️"}</button><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() +
-    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "city" ? renderCity() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true), modLevel(n)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
+  $("main").innerHTML = `<div class="top"><button type="button" class="ds-burger" data-ds="menu" aria-label="Mở/đóng menu" title="Menu">☰</button><div class="ds-title"><span>${ti}</span><b>${esc(tn)}</b><small>${esc(tv)}</small></div><span class="ds-grow"></span>${lifePill()}<button type="button" class="pill arc-theme" data-a="theme" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối">${getUi().theme === "light" ? "🌙" : "☀️"}</button><span class="pill">LVL ${charLevel()}</span><span class="pill">🏆 ${achPoints()} Points</span><span class="pill">🔥 ${streak()} ngày</span></div>` + safetyHtml() + rpgHero(n) +
+    (n === "character" ? renderCharacter() : n === "achievement" ? renderAchievement() : n === "dashboard" ? renderHome() : n === "city" ? renderCity() : n === "finance" ? renderFinance() : n === "family" ? renderRelationships() : n === "experience" ? renderExperience() : n === "development" ? renderDev() : n === "knowledge" ? renderKnowledge() : n === "career" ? renderCareer(renderModule(n, true)) : renderModule(n)) + (logOpen ? changelogHtml() : "") + lifeModal();
   mountSky();
   mountCity();
   uiAfterRender(n, n === "finance" ? state.finance.tab : "");
