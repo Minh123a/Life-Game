@@ -4,6 +4,7 @@ import { EXP_PER_LEVEL } from "../data.js";
 import { esc } from "../views.js";
 import { RULES, dayKey } from "./expData.js";
 import { nextTet, gauge } from "../ui/arc.js";
+import { duoFigures } from "../ui/duo.js";
 import { tier } from "./rewards.js";
 import { gearPanel, levelUpBanner } from "./rewardsView.js";
 
@@ -13,7 +14,7 @@ const STAT = { STR: ["🗡️", "Sức mạnh"], INT: ["📘", "Trí tuệ"], VI
 function heroCard(c, lv, ex) {
   const rk = rank(), img = c.image || c.fallbackImageUrl;
   return `<section class="rpg gt${tier(lv)}" data-a="nav" data-n="character" role="button" tabindex="0" title="Xem nhân vật">
-    ${img ? `<img class="rpg-art" src="${esc(img)}" alt="" onerror="this.remove()">` : `<span class="rpg-art rpg-emoji">${esc(c.avatar)}</span>`}
+    ${/\/girl\.(png|jpg)$/.test(img || "") ? duoFigures("rpg-duo") : img ? `<img class="rpg-art" src="${esc(img)}" alt="" onerror="this.remove()">` : `<span class="rpg-art rpg-emoji">${esc(c.avatar)}</span>`}
     <span class="rpg-pill rpg-lv">LEVEL ${lv}</span><span class="rpg-pill rpg-pw">⚡ ${power().toLocaleString("vi-VN")}</span>
     <span class="rpg-flag" title="Hạng ${rk.rank}"><b>${rk.rank}</b></span>
     <div class="rpg-body">
@@ -40,7 +41,7 @@ export function renderStage() {
     <small class="ig-today">Hôm nay +${gained} EXP · 🔥 ${streak()} ngày</small>
     <div class="ig-road" aria-hidden="true">
       <div class="ig-far">🌳　　🏡　　　🌲　　🌳　　　⛰️　　🌲　　　🌳　　🏡　　　🌲　　🌳　　　⛰️　　🌲　　　</div>
-      <div class="ig-hero"><span>🚶‍♂️</span><span>🚶‍♀️</span>${pops}</div>
+      ${duoFigures("")}<div class="ig-hero">${pops}</div>
       <div class="ig-ground"></div>
     </div>
     <button type="button" class="ig-chest ${ch.exp ? "ready" : ""}" data-a="claimIdle" ${ch.exp ? "" : "disabled"}>

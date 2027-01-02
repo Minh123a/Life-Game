@@ -1,10 +1,12 @@
 // PHIÊN BẢN + CÁC BẢN PHÁT HÀNH đi kèm code. Mỗi lần nâng cấp: đổi VERSION/RELEASE_DATE và thêm mục MỚI vào RELEASES.
 // Development Center tự đồng bộ bản mới vào dữ liệu người dùng (không ghi đè phần đã chỉnh sửa). Không xóa mục cũ.
-export const VERSION = "3.31.0";
+export const VERSION = "3.32.0";
 export const RELEASE_DATE = "2027-01-02";
 
 // Quy ước: Major = đổi lớn cấu trúc · Minor = thêm module/tính năng · Patch = sửa lỗi, tối ưu giao diện/hiệu năng.
 export const RELEASES = [
+  { v: "3.32.0", date: "2027-01-02", title: "Hiếu, Vi làm hình đại diện", summary: "Ảnh Hiếu và Vi ở menu, Dashboard và cạnh tên trong Finance; hai nhân vật thở nhẹ, nảy lên khi được cộng EXP. Trang Character giữ nhân vật 3D.",
+    added: ["Hình Hiếu, Vi ở menu, Dashboard, ô chọn và ô nhập"], improved: [], fixed: [], milestone: "" },
   { v: "3.31.0", date: "2027-01-02", title: "Kế hoạch trong Career và trang Cài đặt", summary: "Career có thêm việc hôm nay, tuần, thời gian biểu, lịch âm và Pomodoro. Cài đặt chung cho cả trang nằm ở mục Settings.",
     added: ["Việc hôm nay có ưu tiên, giờ nhắc, việc con, lặp theo tuần", "Kế hoạch tuần kéo thả, mục tiêu và ghi chú tuần", "Thời gian biểu 24 giờ, lịch âm dương, Pomodoro", "Settings: cỡ chữ, hình nền, cài app, chia sẻ sao lưu"], improved: [], fixed: [], milestone: "" },
   { v: "3.30.0", date: "2027-01-02", title: "Finance gọn thêm", summary: "Số gom vào một khung, các phần thu gọn thành một danh sách, chi tiết quỹ bấm mới mở. Dữ liệu và cách tính giữ nguyên.",
