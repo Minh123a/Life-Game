@@ -118,7 +118,7 @@ function open() {
   if (ov) return; if (!accs().length) return void alert("Bạn cần tạo ít nhất một tài khoản (tab PLAN) trước khi nhập giao dịch. Gợi ý: Ví Hiếu, Ví Vi, Quỹ chung.");
   ensureCss(); G = { rows: startRows(), err: {}, dirty: false };
   const dl = (id, a) => `<datalist id="${id}">${a.map(x => `<option value="${esc(x)}"></option>`).join("")}</datalist>`;
-  ov = document.createElement("div"); ov.id = "fg-ov"; ov.className = "fg-ov"; ov.dataset.theme = F().settings.theme;
+  ov = document.createElement("div"); ov.id = "fg-ov"; ov.className = "fg-ov"; ov.dataset.theme = document.documentElement.dataset.theme;
   ov.innerHTML = `<div class="fg-box" role="dialog" aria-label="Nhập thu chi dạng bảng"><div class="fg-h"><div><h3>Nhập thu chi dạng bảng</h3><p>Dán nhiều dòng từ Google Sheet bằng Ctrl+V vào bất kỳ ô nào: app tự nhận ngày, số tiền, tài khoản, danh mục. Gõ tay: Enter xuống dòng, Tab sang ô; ngày và tài khoản trống sẽ lấy theo dòng trên.</p></div><button type="button" data-g="close" aria-label="Đóng">✕</button></div>
     <div class="fg-wrap"><table class="fg-t"><thead><tr><th></th>${COLS.map(([, l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody id="fg-body">${G.rows.map(rowHtml).join("")}</tbody></table></div>
     <div class="fg-f"><div><span id="fg-sum"></span><span id="fg-msg" role="status"></span></div><div class="fg-b"><button type="button" data-g="add">＋ Thêm dòng</button><button type="button" data-g="clear">Xóa hết</button><button type="button" class="pri" data-g="save">Lưu tất cả</button></div></div>

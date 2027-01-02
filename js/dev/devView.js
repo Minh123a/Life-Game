@@ -100,7 +100,7 @@ function modal() {
 }
 
 export function renderDev() {
-  const d = state.dev, s = stats(d), light = state.finance?.settings?.theme === "light";
+  const d = state.dev, s = stats(d), light = document.documentElement.dataset.theme === "light";
   const add = (a, t, x = "") => `<button class="btn pri dv-add" data-a="${a}" ${x}>${t}</button>`;
   return `<div class="dv" data-theme="${light ? "light" : "dark"}"><div class="dv-head"><div><h1>🛠 Development</h1><div class="mute">Trung tâm theo dõi quá trình phát triển LifeOS — dữ liệu lưu trong trình duyệt, sao lưu cùng Xuất JSON.</div></div><button class="btn" data-a="finTheme">${light ? "☾ Dark" : "☀ Light"}</button></div>
     ${sec("ov", "1 · LifeOS Development Overview", "", overview(d, s))}
