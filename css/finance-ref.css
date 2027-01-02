@@ -66,3 +66,20 @@ html[data-theme] .fhv .fhv-main .pm .dx-strip>.fx-kpi{border:1px solid var(--rul
 html[data-theme=dark] .fhv .fhv-main .pm .dx-strip>.fx-kpi{background:var(--fhv-card);border-color:var(--fhv-border)!important}
 html[data-theme=light] .fhv .fhv-main .pm .dx-strip>.fx-kpi{background:#fff}
 @media(max-width:760px){html[data-theme] .fhv .fhv-main .pm .dx-strip{gap:10px!important}html[data-theme] .fhv .fhv-main .pm .dx-strip>.fx-kpi{padding:12px 14px}}
+
+/* THEO BẢNG THIẾT KẾ LensP (chỉ giao diện tối): màu nền, chữ, viền, nút 8px, tiêu đề 24px.
+   Thẻ vẫn bo góc theo ảnh mẫu; chữ nhỏ không hạ xuống 10–12px để còn đọc được trên điện thoại. */
+html[data-theme=dark] .fhv{--fhv-bg:#09090b;--fhv-card:#111114;--fhv-border:rgba(255,255,255,.1);--fhv-text:#fff;--fhv-accent:#3b82f6;
+  --ink:#fff;--ink-2:#a1a1aa;--rule:rgba(255,255,255,.1);--grid:#1f1f24;--paper:#18181b;--wash:#18181b;--hieu:#3b82f6;--sub:#4ade80}
+html[data-theme=dark] .fhv .fhv-main .fhv-card,html[data-theme=dark] .fhv .fhv-main .pm .dx-strip>.fx-kpi,html[data-theme=dark] .fhv .fhv-main .fx-kpis .fx-kpi{background:linear-gradient(rgb(22,22,27),rgb(17,17,20))}
+html[data-theme=dark] .fhv .rf-good{color:#4ade80}
+html[data-theme=dark] .fhv .rf-x,html[data-theme=dark] .fhv .rf-y{color:#71717a}
+html[data-theme=dark] .fhv .fhv-btn{border-radius:8px;background:rgb(20,20,24);border:1px solid rgba(255,255,255,.1);color:#e4e4e7}
+html[data-theme=dark] .fhv .fhv-btn:hover{background:rgb(28,28,34);color:#f4f4f5}
+html[data-theme=dark] .fhv .fhv-btn.pri,html[data-theme=dark] .fhv .fhv-btn.pri:hover{background:#3b82f6;border-color:#3b82f6;color:#fff}
+html[data-theme=dark] .fhv .fhv-btn.pri:hover{background:#2563eb}
+html[data-theme=dark] .fhv .fe-box .fhv-btn.pri,html[data-theme=dark] .fhv .fe-box .fhv-btn.pri:hover{background:var(--p);border-color:var(--p)}
+.fhv .rf-head h1{font-size:24px;letter-spacing:-.6px}
+.fhv .rf-card .rf-num,.fhv .rf-card .rf-num .fx-num,.rf-big b{font-size:24px;letter-spacing:-.6px}
+.fhv .rf-head .fhv-btn,.fhv .rf-head .fx-month,.rf-seg,.rf-legend{border-radius:8px}
+@media(max-width:560px){.fhv .rf-card .rf-num,.fhv .rf-card .rf-num .fx-num{font-size:clamp(17px,13cqw,24px)}}
